@@ -16,7 +16,17 @@ Run `ng build` to build the project. The build artifacts will be stored in the `
 
 ## Running unit tests
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+Run the Karma/Jasmine suite headlessly:
+
+```bash
+npx ng test --watch=false --browsers=ChromeHeadless
+```
+
+`ng test` without flags starts watch mode and opens a browser. Specs live next to
+the code they cover (`src/app/**/*.spec.ts`). The first suites are
+`src/app/core/time-ago.spec.ts` (relative-time boundaries) and
+`src/app/core/post-interaction.util.spec.ts` (optimistic vote/save and revert).
+CI runs the same headless command once W1-03 lands.
 
 ## Running end-to-end tests
 

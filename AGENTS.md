@@ -2,6 +2,8 @@
 
 Package: `com.community` | Stack: Spring Boot 3.2 (source Java 17, runtime Java 21) + Angular 18 + PostgreSQL 16 + Maven
 
+> **Project memory:** read [`TRACKER.md`](TRACKER.md) first for status and next steps, then [`docs/PLAN.md`](docs/PLAN.md). Process entry point: [`CLAUDE.md`](CLAUDE.md). This file remains the code-convention source of truth.
+
 ---
 
 ## Non-Obvious Conventions
@@ -28,7 +30,7 @@ Package: `com.community` | Stack: Spring Boot 3.2 (source Java 17, runtime Java 
 - **No Lombok in new code**: New/changed services (BlockService, ReportService, FollowService rewrite, NotificationService) use explicit constructor injection.
 - **Markdown**: `marked@14.1.4` library for rendering. `MarkdownEditorComponent` at `features/shared/markdown-editor/` with Write/Preview tabs, toolbar (B/I/Link/Code/Quote/Lists), exposes `cursorPos`, `insertAtCursorPos()`, `editorKeydown`, `focus()` for mention/GIF integration.
 - **PostgreSQL enum cast issue**: `post_type` and `notification_type` are native enums. `@Enumerated(EnumType.STRING)` sends VARCHAR which PostgreSQL rejects without the implicit cast in V9/V13.
-- **Responsive design system**: CSS variables in `styles.css` for layout tokens (`--header-height`, `--container-max-width`), spacing scale (`--sp-xs` through `--sp-2xl`), font scale (`--fs-xs` through `--fs-title`), and safe area (`--safe-top/bottom/left/right`). Responsive typography at 767/1023px. Ultrawide cap at 1440px (900px container) and 1920px (1000px container). Touch targets 44px via `@media (pointer: coarse)`. No component CSS duplication — use `var(--*)` everywhere, never hardcoded values.
+- **Responsive design system**: CSS variables in `styles.css` for layout tokens (`--header-height`, `--container-max-width`), spacing scale (`--sp-xs` through `--sp-2xl`), font scale (`--fs-xs` through `--fs-title`), and safe area (`--safe-top/bottom/left/right`). Responsive typography at 767/1023px. Ultrawide cap at 1440px (900px container) and 1920px (1000px container). Touch targets 44px via `@media (pointer: coarse)` — applied to controls (`button`, `[role="button"]`, `select`, `.action-pill`, `.nav-tab`) and standalone links only; links inside prose (`p`, `li`, rendered Markdown bodies) keep their line height. No component CSS duplication — use `var(--*)` everywhere, never hardcoded values. **Target token migration and visual direction: [`docs/PLAN.md`](docs/PLAN.md) §7.4** (the current token layer is declared but largely unused — see `frontend-audit.md`).
 - **Sidebar responsive**: `SidebarService` (core/sidebar.service.ts) with RxJS Subject for global open/close/toggle state. Sidebar uses `translateX(-100%)` overlay + backdrop at ≤1023px. Route-change (NavigationEnd), backdrop click, and Escape key close it. Hamburger button in header shown only ≤1023px.
 - **Responsive breakpoints**: 0–767px mobile (full-width, stacked layout), 768–1023px tablet (partial adjustments), 1024px+ desktop (standard layout), 1440px+ ultrawide (wider container), 1920px+ (max container). All responsive CSS lives inline in component `styles: []` arrays.
 - **`flex-wrap: wrap` pattern**: All flex container headers, meta lines, and action bars use `flex-wrap: wrap` to avoid horizontal overflow at any width.

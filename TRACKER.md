@@ -1,0 +1,155 @@
+# Vayam — Build tracker
+
+**Read this first when you pick the project up.** It says where we are, what's next, and what changed from the plan.
+**Update it at the end of every working session**: tick items, add to the next-up list, and record any deviation from `docs/PLAN.md`.
+
+| | |
+|---|---|
+| Last updated | 2026-10-27 |
+| Current phase | **Phase 0 complete** — P0-01…P0-08 done; baseline docs committed 2026-10-27; Wave 1 test foundation next |
+| Next milestone | Wave 1 exit: backend and frontend test harnesses, auth contract tests, permission/isolation suite green in CI |
+| Plan | [`docs/PLAN.md`](docs/PLAN.md) · **Backlog: [`docs/plan/waves.md`](docs/plan/waves.md)** · API: [`docs/plan/api-catalogue.md`](docs/plan/api-catalogue.md) · Data: [`docs/plan/schema-usage.md`](docs/plan/schema-usage.md) |
+| Repo | https://github.com/vishank020/Vayam.git · snapshot `75406ea` (2026-06-19) |
+
+---
+
+## 1. How to run it
+
+Prerequisites: Docker Desktop, JDK 17+ (21 runtime), Node 20+, Maven wrapper (in repo), Angular CLI via `npx ng`.
+
+```bash
+docker compose up -d                 # PostgreSQL :5434 + MinIO :9000/:9001
+cd backend                           # then set DB_* / JWT_SECRET / ENCRYPTION_SECRET / GIPHY_API_KEY
+mvnw.cmd spring-boot:run             # API on :8080
+cd frontend && ng serve              # SPA on :4200
+```
+
+| What | Where |
+|---|---|
+| Frontend | http://localhost:4200 |
+| Backend API | http://localhost:8080/api |
+| PostgreSQL (Docker) | localhost:5434 / `community_db` |
+| MinIO | http://localhost:9000 (console :9001) |
+| WebSocket | `/ws` (STOMP + SockJS) |
+| Test users | No seed/fixture user exists; register through `/register` |
+
+Full setup: [`docs/SETUP.md`](docs/SETUP.md). Production: [`docker-compose.prod.yml`](docker-compose.prod.yml) + `backend/Dockerfile`, `frontend/Dockerfile`, `frontend/nginx.conf`.
+
+---
+
+## 2. Progress
+
+Legend: `[x]` done · `[~]` in progress · `[ ]` not started
+
+### Phase 0 — Documentation baseline and design quality floor
+- [x] P0-01 Bootstrap the documentation system (`CLAUDE.md`, `TRACKER.md`, `docs/PLAN.md`, catalogues, source manifest)
+- [x] P0-02 Owner review of PLAN §2 findings, §3 assumptions and §7.4 design direction (approved 2026-10-27 after verification; kept `--surface #FBFBF8` and `--rule #C7C6BC`)
+- [x] P0-03 Confirm the analysis areas in `docs/analysis/README.md` (A–H confirmed 2026-10-27)
+- [x] P0-04 Write analysis A (auth, identity, security) as the reference analysis file (2026-10-27; [`docs/analysis/A_auth.md`](docs/analysis/A_auth.md))
+- [x] P0-05 Focus floor: introduce `--signal`; replace 23 `outline: none` with one global `:focus-visible` ring; verify tab order
+- [x] P0-06 Contrast floor: fix the four AA failures; hover never reduces contrast; record measured pairs
+- [x] P0-07 Breakpoint floor: collapse `767/768` and `479/480` to one boundary each
+- [x] P0-08 Touch floor: scope 44px targets to controls, exclude inline `p a` links
+
+> **P0-02 verification — 2026-10-27.** Re-counted §2, §3 and §7.4 against snapshot `75406ea`; report at `docs/analysis/P0-02_plan_verification.md`. Nine of eleven findings stand. F1's "README says 15 tables" was a misattribution (`docs/database-schema.md` is the 15-table source). F11's 402 spacing count is not reproducible: measured **780** lines / **845** declarations (417 single-value); `--accent-color` is **89** not 79, `--primary-rgb` **29** not 28, shadows **54** not 55, radius **12 numeric values** not 11. §7.4's `--surface` is **1.08:1** on paper (a 1.4:1 step is impossible; pure white is 1.12:1) and `--rule` is **1.53 / 1.66**, not 1.8. Corrections applied to `docs/PLAN.md`, the audit errata, `docs/source/MANIFEST.md`, `docs/plan/waves.md` and this tracker. Owner decision (2026-10-27): keep `--surface #FBFBF8` (1.08:1, rule-led separation) and `--rule #C7C6BC` (1.53/1.66); the white-surface and darker-rule alternatives were declined. A-09 is a target, not current state: Testcontainers is not in `pom.xml` yet.
+
+> **P0-04 auth analysis — 2026-10-27.** The reference analysis is [`docs/analysis/A_auth.md`](docs/analysis/A_auth.md): **19 findings** (1 critical, 4 high, 10 medium, 4 low), **14 open questions** (Q-01…Q-14) and **18 Wave 1 test targets**. Headline findings: the `TEMP_2FA` token is a normal access token, so a password-only login can reach every non-admin authenticated endpoint and can re-enroll 2FA with an attacker-controlled secret — a full account takeover (AUTH-01); the frontend never calls `/api/auth/refresh`, so a 15-minute access token ends the session despite a 7-day refresh cookie (AUTH-02); logout/password change/reset do not revoke tokens (AUTH-04); `GET /api/auth/token` hands the access token to JavaScript for STOMP (AUTH-06). The two documentation contradictions a reviewer would rely on are `SameSite=Strict` (actually `None`/`Lax`) and "emails stored as hash only" (V49 stores the raw address).
+
+> **P0-08 touch pass — 2026-10-27.** The `pointer: coarse` rule no longer targets every `a` and `label`. It now applies `min-height: 44px` to `button`, `[role="button"]`, `select`, `.checkbox-label`, `.radio`, `.radio-label`, and anchors outside prose; `min-width: 44px` stays on `button`, `[role="button"]`, `.nav-tab` and `.action-pill`. Removed `label` and `input[type="checkbox"]` from the rule: form labels lose their 44px empty block (25.6px on `/register` instead of 44), checkboxes render at their real 13×13 instead of being stretched, and the 24px settings switch track keeps its shape. Prose links are excluded inside `p`, `li`, `.post-content`, `.comment-body`, `.body-preview`, `.md-preview-content`, `.question-body` and `.answer-body`. Verified with CDP touch emulation (`matchMedia('(pointer: coarse)') === true`) at 375px: `.checkbox-label` 59px, submit button 44px, logo/nav links 44px, back link 44px, inline Markdown links 19.2px with `min-height: 0`; no horizontal overflow. `ng build` green.
+
+> **P0-07 breakpoint pass — 2026-10-27.** All `max-width: 768px` queries are now `767px` (9 occurrences across 8 files; the header's two mobile blocks were merged into one) and both `max-width: 480px` queries are now `479px`; the header's dead 480 search block was deleted because the search bar is already hidden below 768. The app-component bottom-nav padding moved from `max-width: 768px` to `max-width: 1023px` because the bottom nav is visible from 0 to 1023px. Final inventory: 5 × `max-width: 1023px`, 2 × `479px`, 2 × `600px`, 32 × `767px`, 2 × `min-width: 1024px`, 4 × `min-width: 768px and max-width: 1023px`, 1 × `pointer: coarse`. `ng build` green; Playwright computed styles at 375/479/480/768/1024 report no horizontal overflow, search hidden below 768, sidebar full-width below 768, bottom nav visible below 1024. Playwright's fractional DPR reports 767 as 767.2, so the 767 boundary was verified at an inner width of 766.
+
+> **P0-06 contrast pass — 2026-10-27.** Measured in the browser with the WCAG 2.1 sRGB formula on `/login` (375×812, Playwright), in both themes. Tokens changed: dark `--accent-hover` `#6366F1` → `#A5B4FC` (3.91 → **8.76**); light `--text-muted` `#6B7280` → `#5F6672` (4.47 → **5.35**); light `--accent-color` `#6366F1` → `#4F46E5` (4.13 → **5.81**); light `--accent-hover` `#4F46E5` → `#4338CA` (5.81 → **7.31**). All four audit failures now pass AA. `--primary` is no longer used as a text colour: **24** `color: var(--primary)` declarations across 12 components moved to `var(--accent-color)`; a page scan on `/login` finds **0** elements rendering text in `rgb(74,108,247)`. Added `--accent-strong` (`#4F46E5` dark / `#3730A3` light) for solid button hover so lightening `--accent-hover` does not put white text on a pale fill (white on `--accent-strong` = **6.29 / 9.93**). Global link hover no longer uses `opacity: 0.8` (which reduced contrast); inline links underline instead. Markdown body links now use the accent tokens instead of hardcoded `#A5B4FC`/`#C7D2FE`, which also fixes their light-theme contrast. A page-wide scan of visible leaf text on `/login` reports one residual outside the audit’s four: white on a solid `--primary` button (`#4a6cf7`) = **4.39:1**; W3-07 retires `--primary` and should carry the fix. `ng build` green.
+
+> **P0-05 keyboard pass — 2026-10-27.** `ng build` green; `ng serve` at 375×812 and 1440×900 on `/login`, with the first Tab checked on `/register`, `/forgot-password` and `/reset-password`. Tab order at 375: hamburger → logo → Sign In → Sign Up → username → password → password toggle → “Create one” → footer; the closed sidebar is removed from the tab order with `visibility: hidden`. At 1440: logo → search → Sign In → Sign Up → sidebar Feed → Q&A → Communities → Messages → Settings → Privacy. Every stop reported `:focus-visible = true` and `outline: solid 2px var(--signal)` (`#FF6B8A` dark, `#B3123C` light). All 23 `outline: none` declarations are gone; authenticated screens were not exercised because no backend was running, but the ring is global in `styles.css` and no component overrides `outline`.
+
+### Wave 1 — Test foundation
+- [ ] W1-01 Backend test harness: JUnit 5 + Spring Boot Test + Testcontainers PostgreSQL; migration smoke test from an empty DB
+- [ ] W1-02 Frontend test harness: Angular CLI Karma/Jasmine; specs for `timeAgo()` and `post-interaction.util.ts`
+- [ ] W1-03 CI test jobs: stop skipping backend tests; run frontend tests on every push/PR
+- [ ] W1-04 Auth contract tests: register, login, 2FA verify, refresh, me, logout, email verification, password reset
+- [ ] W1-05 Permission/isolation suite: posts, comments, DMs, anonymous mapping; this suite blocks merges
+
+### Wave 2 — Documentation truth and settings quality
+- [ ] W2-01 Documentation truth pass: reconcile README, AGENTS, DATABASE, database-schema and API with the actual V1–V51 schema and routes
+- [ ] W2-02 Re-run the settings audit and write `docs/analysis/F_settings.md`
+- [ ] W2-03 Tokenize remaining hardcoded light colors in settings
+- [ ] W2-04 Debounce settings toggles with a short trailing delay
+- [ ] W2-05 Account deletion: backend endpoint + settings UI with current-password confirmation
+
+> IDs **W2-06…W2-09 were retired before execution** and moved to **P0-05…P0-08** (Phase 0), so the audit's quality floor lands before Wave 1. Do not reuse those IDs.
+
+### Wave 3 — Make the design system real
+- [ ] W3-01 Token layer: light-first root, 8-step type + 7-step spacing scales, 3 radii, overlay-only shadow; update ThemeService
+- [ ] W3-02 Type scale adoption: replace 492 hardcoded font sizes with `--fs-*`
+- [ ] W3-03 Spacing adoption: replace 780 lines / 845 declarations with hardcoded padding/margin (417 single-value) with `--sp-*`
+- [ ] W3-04 Radius and elevation: 3 radius tokens; remove 54 decorative shadows
+- [ ] W3-05 Inline styles: move 243 static inline styles into component classes
+- [ ] W3-06 Shared stylesheet: extract `.action-pill`, `.post-meta`, `.avatar-*`, `.flair-*`
+- [ ] W3-07 One accent: delete `--primary`/`--accent-color`/`--color-*`; replace `#e74c3c` and pastel chips; picker drives `--signal`
+
+### Wave 4 — Visual identity
+- [ ] W4-01 Typography: Newsreader + IBM Plex Sans, self-hosted/preconnected; delete ALL CAPS labels except the logo
+- [ ] W4-02 Reading measure: feed at ~70ch, post detail ~73ch, restore in-article heading hierarchy
+- [ ] W4-03 Hero at `/`: signed/anonymous landing moment with one CTA; keep `/feed` public
+- [ ] W4-04 Copy pass: one verb per action; sentence case; link names match destinations
+- [ ] W4-05 Motion and chrome: no `transition: all`, no hover reflow, no decorative gradient washes
+
+### Hardening
+- [ ] H-01 Security sweep: secrets, auth bypass, anonymous leak, rate limits, headers, dependency audit
+- [ ] H-02 Performance, accessibility and design regression pass at 375/768/1024/1440px; feed query counts; Lighthouse budgets; re-run audit appendix counts
+- [ ] H-03 Verify deployment and backup runbooks against `docker-compose.prod.yml`; reconcile missing `scripts/*` and deploy workflow references
+
+### Wave gate results
+
+| Date | Wave | Suites run | Result | Notes (regressions found, fixes, deferred items) |
+|---|---|---|---|---|
+| — | — | — | — | No wave gate has run yet |
+
+**Commit convention:** `<story ID>: <story title>` (for example `P0-05: focus floor`) — one story per commit. Wave done: commit `Wave <n> complete`, tag `wave-<n>-done`.
+
+---
+
+## 3. Next up (in order)
+
+1. **Wave 1 — test foundation** (`docs/plan/waves.md`): W1-01 backend harness (JUnit 5 + Testcontainers), W1-02 frontend harness, W1-03 CI test jobs, W1-04 auth contract tests, W1-05 permission/isolation suite. The auth targets are in `docs/analysis/A_auth.md` §14; start with AUTH-01 and AUTH-03.
+2. **Wave 2 — documentation truth** (`docs/plan/waves.md`): W2-01 reconciles `API.md`, `AUTH.md`, README/AGENTS counts; W2-02 recreates the settings audit.
+3. **Wave 3 — make the design system real** (`docs/plan/waves.md`): W3-01 token layer, W3-02 type adoption, W3-03 spacing adoption, W3-04 radius/elevation, W3-05 inline styles, W3-06 shared stylesheet, W3-07 one accent.
+
+---
+
+## 4. Deviations from the plan (and why)
+
+| Date | Plan said | We did | Why |
+|---|---|---|---|
+| 2026-10-27 | Template assumes a greenfield project with raw inputs copied into `docs/source/` | Applied the kit to an existing built project; sources are frozen by git snapshot `75406ea` and listed in `docs/source/MANIFEST.md` instead of copied | The repo predates the kit; copying 1,400+ lines would create duplicate sources that drift. The snapshot hash is the immutable reference. |
+| 2026-10-27 | Template uses `W<wave>-<nn>: <title>` for commits | Keep it for tracked stories; other work uses the conventional commits in `docs/CONTRIBUTING.md` | CONTRIBUTING.md already defines commit style; tracked stories need IDs for `git log` traceability. |
+| 2026-10-27 | Template makes `CLAUDE.md` the single source of truth | `CLAUDE.md` is the process entry point; `AGENTS.md` stays the code-convention source | Avoid duplicating ~300 lines of stack conventions and creating two sources that drift. |
+| 2026-10-27 | P0-06: retune `--primary` until its text contrast passes | Removed `--primary` as a text colour (24 declarations → `--accent-color`), kept it as a surface token, and added `--accent-strong` for solid-button hover | No single colour is both ≥4.5:1 as text on `#181A1B` and ≥4.5:1 behind white button text. Splitting the roles fixes both without changing the button design. |
+
+---
+
+## 5. Rules for anyone working here
+
+- **`TRACKER.md` wins over any stale count or claim elsewhere.** README/AGENTS/DATABASE contain known drift (see §6) until W2-01.
+- **The schema baseline is V1–V51.** Migrations are forward-only; never edit an applied migration.
+- **Anonymous data is isolated.** `post_anonymous_map` is never joined in public queries.
+- **Authorization is central.** All access rules live in `SecurityConfig`; no `@PreAuthorize`.
+- **Assumptions A-01… in `docs/PLAN.md` §3 settle the open questions.** Change one only by updating PLAN §3 and adding a deviation row here.
+- **No test suite exists yet.** Do not report "all tests pass"; report exactly what was run.
+- **Wave gate before the next wave.** Full suite over Phase 0 + all earlier waves; record the row above; tag only when green.
+
+---
+
+## 6. Known issues / notes
+
+- **Frontend design audit (F11):** `frontend-audit.md` (2026-10-27) scores the UI **40/100**. Two blockers: the token system is declared but unused (`--fs-*` 0 consumers, `--sp-*` 1) and keyboard focus is invisible (23 `outline: none`, 0 `:focus-visible`). Baselines: 492 hardcoded font sizes, 780 lines / 845 declarations with hardcoded spacing (417 single-value), 293 radius declarations, 243 static inline styles, 54 decorative shadows, 43 uppercase labels. The **P0-05…P0-08** quality floor is now green (visible focus, AA contrast, one breakpoint pair, scoped touch targets); W3-01…W3-07 (token system) and W4-01…W4-05 (identity) remain under the “Margin” direction (PLAN §7.4). Do not patch one-off colors outside those stories.
+- **Contrast residual:** the default solid `--primary` button is white on `#4a6cf7` = **4.39:1**, just under AA. The audit’s four failures are fixed; W3-07 retires `--primary` and must choose the solid fill from the measured pair. Until then a custom accent colour can produce an arbitrary ratio.
+- **Documentation drift (F1):** README says 36 migrations; the repo has **51 migrations (V1–V51)** and **32 tables**. `docs/database-schema.md` lists **15** tables. AGENTS.md repeats V1–V36 and stops at V49.
+- **Broken doc links (F3):** README links `PROGRESS.md` (does not exist); AGENTS.md points at `frontend/audit/SETTINGS_AUDIT_REPORT.md` (does not exist).
+- **Missing deployment files (F8):** AGENTS.md lists `scripts/deploy-oci.sh`, `scripts/nginx-ssl.conf` and `.github/workflows/deploy.yml`; only `scripts/db-backup.sh` and `.github/workflows/build.yml` exist.
+- **No automated tests (F2):** zero `*.spec.ts` and zero `*Test.java` files; CI runs `./mvnw verify -DskipTests` and `ng build` only.
+- **DM encryption wording (F6):** `backend/.../dm/README.md` states messages are stored as plaintext and E2EE is planned. Do not describe DMs as encrypted.
+- **API docs lag (F4):** `docs/API.md` predates email verification, password reset, username/email change, admin, drafts, QnA votes/edits and DM deletion.
+- **Port conflict:** native PostgreSQL often occupies 5432; Docker PostgreSQL is mapped to **5434** for this reason.
+- **Working tree note:** the documentation baseline (`CLAUDE.md`, `TRACKER.md`, `docs/PLAN.md`, `docs/plan/`, `docs/analysis/`, `docs/source/`, `frontend-audit.md`, `AGENTS.md`) was committed on 2026-10-27. `.gitignore` remains a pre-existing modification; `.opencode/` and `docs/INTERVIEW.md` are intentionally untracked.

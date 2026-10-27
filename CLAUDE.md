@@ -1,0 +1,51 @@
+# Vayam
+
+**Last updated:** 2026-10-27 · process entry point (status lives in [`TRACKER.md`](TRACKER.md))
+
+Community platform for college students and developers: communities, posts (including anonymous posts), Q&A, project portfolios, direct messages, notifications and search. Spring Boot 3.2 API + Angular 18 SPA + PostgreSQL 16, with MinIO object storage and STOMP/WebSocket realtime.
+
+- **Start every session by reading [`TRACKER.md`](TRACKER.md).** It holds the current phase, next up, deviations and known issues. Update it before you finish.
+- Plan: [`docs/PLAN.md`](docs/PLAN.md) — assumptions A-01… in §3; frontend design direction in §7.4. Backlog: [`docs/plan/waves.md`](docs/plan/waves.md). API status: [`docs/plan/api-catalogue.md`](docs/plan/api-catalogue.md). Data map: [`docs/plan/schema-usage.md`](docs/plan/schema-usage.md).
+- Frontend design audit: [`frontend-audit.md`](frontend-audit.md) — 2026-10-27 baseline (40/100); its P0 quality floor is Phase 0 (P0-05…P0-08), then Waves 3–4. Read it before touching visual CSS.
+- Requirement detail: [`docs/analysis/`](docs/analysis/). Frozen inputs: [`docs/source/`](docs/source/).
+- **Code conventions: [`AGENTS.md`](AGENTS.md).** It is the single source of truth for stack rules, API gotchas, migrations and production setup. This file and `PLAN.md` govern process and status, not code style.
+
+## Hard rules
+
+1. **AGENTS.md conventions win.** Do not duplicate or silently diverge from them; if a convention changes, update AGENTS.md and note it in `TRACKER.md` §4.
+2. **Flyway only.** `ddl-auto: validate`; migrations are forward-only, `V{n}__{description}.sql`, never edit an applied migration. Current baseline: **V1–V51**.
+3. **Anonymous isolation.** Never join `post_anonymous_map` in public feed or detail queries. Author resolution is an author-only path.
+4. **All authorization lives in `SecurityConfig`.** No `@PreAuthorize`, no `@EnableMethodSecurity`, no `@CrossOrigin`.
+5. **No secrets in the repo.** All secrets come from environment variables; no stack traces in API responses.
+6. **No Angular Material and no hardcoded CSS values.** Use the `var(--*)` tokens in `frontend/src/styles.css`.
+7. **Do not claim tests passed.** There is no automated test suite yet (PLAN §2 F2). Until Wave 1 lands, say what you actually ran — build, manual check, or nothing.
+
+## Commands
+
+Run from the repo root unless noted.
+
+- `docker compose up -d` — PostgreSQL (:5434) and MinIO (:9000/:9001) for local development.
+- `cd backend; $env:DB_USERNAME="community_user"; $env:DB_PASSWORD="community_pass"; $env:DB_URL="jdbc:postgresql://localhost:5434/community_db"; $env:JWT_SECRET="change-me-at-least-32-chars-long!"; $env:ENCRYPTION_SECRET="change-me-at-least-32-chars-long!"; $env:GIPHY_API_KEY=""; mvnw.cmd spring-boot:run` — backend on :8080.
+- `cd frontend; ng serve` — frontend on :4200.
+- `cd backend; mvnw.cmd package -DskipTests` — backend build (current CI command).
+- `cd frontend; npm ci; npx ng build` — frontend build (current CI command).
+- `cd backend; mvnw.cmd test` — test command after W1-01 exists (currently no tests).
+- `cd frontend; npx ng test --watch=false` — test command after W1-02 exists (currently no specs).
+
+## Workflow (story loop and wave gate)
+
+- One story at a time, in `docs/plan/waves.md` order. Do not start a story until the previous one is ticked.
+- Per story: build → test what the story defines → tick `TRACKER.md` → commit. If the story changes endpoints or data access, update `docs/plan/api-catalogue.md` / `docs/plan/schema-usage.md`.
+- **Commit convention:** tracked stories use `W<wave>-<nn>: <story title>` (also `P0-nn`, `H-nn`). Other work uses the conventional commits in `docs/CONTRIBUTING.md`. One story = one commit.
+- **Push policy:** commit locally after each story; push only when the owner asks. Never force-push.
+- **Wave gate:** when a wave's last story is ticked, run the full suite over Phase 0 and every earlier wave, check the wave's exit criteria, record the result in `TRACKER.md` "Wave gate results", then commit `Wave <n> complete` and tag `wave-<n>-done`. No next wave until it is green.
+- A test that fails twice: stop and report. Never weaken or delete a test to get green.
+- Deviations go in `TRACKER.md` §4 (date | plan said | we did | why). Never rewrite the plan to match reality.
+
+## Conventions
+
+- **New endpoint** → implement in the owning `backend/src/main/java/com/community/<module>/` package, document it in `docs/API.md`, and add or update its row in `docs/plan/api-catalogue.md`.
+- **New screen/route** → add it to `frontend/src/app/app.routes.ts` with `data.title`/`data.description`; reuse the shell, shared components and design tokens; verify at 375px, 768px, 1024px and 1440px.
+- **New table/column/migration** → next free `V{n}`; update `docs/DATABASE.md`, `docs/database-schema.md` and `docs/plan/schema-usage.md`; add the migration test required by PLAN §10.
+- **New convention** → update `AGENTS.md` (code) or this file (process), not both.
+- **Docs status** → `TRACKER.md` is authoritative for what is done. `README.md`, `AGENTS.md` and `docs/DATABASE.md` contain stale counts until W2-01; do not copy their numbers.

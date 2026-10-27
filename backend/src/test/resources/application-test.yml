@@ -1,0 +1,48 @@
+# Test profile. The datasource is supplied by Testcontainers through
+# @ServiceConnection; the values below only keep the property placeholders in
+# application.yml resolvable when a test runs without a container.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/community_test
+    username: community_test
+    password: community_test
+  jpa:
+    show-sql: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+
+app:
+  jwt:
+    access-token-expiration: 900000
+    refresh-token-expiration: 604800000
+    secret: test-only-jwt-secret-at-least-32-bytes-long-0123456789
+  encryption:
+    secret: test-only-encryption-secret-at-least-32-bytes-long-0123456789
+  storage:
+    endpoint: http://localhost:9000
+    access-key: test-access-key
+    secret-key: test-secret-key
+    bucket-name: community-test
+    region: us-east-1
+  cookies:
+    secure: false
+  url: http://localhost:4200
+
+cors:
+  allowed-origin: http://localhost:4200
+
+giphy:
+  api:
+    key: ""
+
+# An empty key makes EmailConfigurationChecker skip its startup network call.
+brevo:
+  api-key: ""
+  from-email: no-reply@vayam.test
+
+logging:
+  level:
+    org.testcontainers: INFO
+    com.community: INFO

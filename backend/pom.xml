@@ -22,6 +22,8 @@
         <lombok.version>1.18.32</lombok.version>
         <minio.version>8.5.12</minio.version>
         <totp.version>1.7.1</totp.version>
+        <!-- Boot 3.2.5 manages 1.19.7, which cannot negotiate with Docker Engine 29. -->
+        <testcontainers.version>1.21.3</testcontainers.version>
     </properties>
 
     <dependencies>
@@ -117,6 +119,21 @@
             <artifactId>spring-security-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-testcontainers</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -144,6 +161,21 @@
                             <artifactId>lombok</artifactId>
                         </exclude>
                     </excludes>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <!--
+                      Testcontainers 1.21.3 still asks docker-java for Docker API 1.32 by default.
+                      Docker Engine 29 (Docker Desktop 4.52+) rejects anything below 1.44 with a 400
+                      and Testcontainers reports "Could not find a valid Docker environment".
+                      1.44 is the minimum Engine 29 accepts and is supported by Engine 25+.
+                    -->
+                    <systemPropertyVariables>
+                        <api.version>1.44</api.version>
+                    </systemPropertyVariables>
                 </configuration>
             </plugin>
         </plugins>

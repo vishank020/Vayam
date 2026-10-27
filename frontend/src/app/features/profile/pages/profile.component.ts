@@ -353,7 +353,7 @@ import { ShareDmModalComponent } from '../../../shared/components/share-dm-modal
     .form-group.half { flex: 1; margin-bottom: 0; }
     .form-group label { display: block; margin-bottom: 0.4rem; font-weight: 700; color: var(--text-main); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; }
     .form-group input, .form-group textarea { width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-main); color: var(--text-main); font-family: inherit; font-size: 0.95rem; box-sizing: border-box; }
-    .form-group input:focus, .form-group textarea:focus { outline: none; border-color: var(--text-main); }
+    .form-group input:focus, .form-group textarea:focus { border-color: var(--text-main); }
     .form-group textarea { resize: vertical; min-height: 80px; }
     .upload-error { color: var(--danger); font-size: 0.85rem; margin-top: 0.5rem; }
 

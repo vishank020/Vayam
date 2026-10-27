@@ -109,7 +109,6 @@ import { marked } from 'marked';
     .md-textarea {
       width: 100%;
       border: none;
-      outline: none;
       resize: vertical;
       padding: 0.6rem 0.75rem;
       font-size: 0.95rem;
@@ -119,9 +118,6 @@ import { marked } from 'marked';
       min-height: 80px;
       background: transparent;
       color: var(--text-main);
-    }
-    .md-textarea:focus {
-      box-shadow: none;
     }
     .md-textarea::placeholder {
       color: var(--text-muted);

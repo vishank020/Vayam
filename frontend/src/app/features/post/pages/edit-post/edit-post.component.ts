@@ -114,9 +114,7 @@ import { SeoService } from '../../../../core/seo.service';
       color: var(--text-main);
     }
     .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
-      outline: none;
       border-color: var(--accent-color);
-      box-shadow: 0 0 0 2px rgba(99,102,241,0.15);
     }
     .form-row .form-group { flex: 1; }
     .checkbox-group { margin-top: 0.5rem; }

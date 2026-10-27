@@ -244,7 +244,6 @@ import { SeoService } from '../../../../core/seo.service';
       font-size: 0.9rem;
     }
     .message-form input:focus {
-      outline: none;
       border-color: var(--accent-color);
     }
     .message-form button {
@@ -269,7 +268,7 @@ import { SeoService } from '../../../../core/seo.service';
       .message-list { padding: 0.5rem 0.75rem; padding-bottom: 70px; }
       .message { max-width: 75%; font-size: 0.9rem; }
       .message-form { position: fixed; bottom: 56px; left: 0; right: 0; z-index: 100; background: var(--bg-main); padding: 0.6rem 0.75rem; border-top: 1px solid var(--border-color); gap: 0.5rem; box-sizing: border-box; }
-      .message-form input { flex: 1; padding: 0.6rem 0.75rem; border: 1px solid var(--border-color); border-radius: 20px; font-size: 0.9rem; font-family: inherit; background: var(--bg-main); color: var(--text-main); outline: none; box-sizing: border-box; height: 44px; }
+      .message-form input { flex: 1; padding: 0.6rem 0.75rem; border: 1px solid var(--border-color); border-radius: 20px; font-size: 0.9rem; font-family: inherit; background: var(--bg-main); color: var(--text-main); box-sizing: border-box; height: 44px; }
       .message-form input:focus { border-color: var(--accent-color); }
       .send-btn { width: 44px; height: 44px; padding: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: var(--accent-color); color: white; border: none; cursor: pointer; }
       .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }

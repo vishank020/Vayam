@@ -111,7 +111,7 @@ import { CommunityService } from '../../../../core/community.service';
       font-size: 0.95rem; box-sizing: border-box;
     }
     input:focus, textarea:focus {
-      outline: none; border-color: var(--primary); box-shadow: 0 0 0 2px rgba(var(--primary-rgb),0.15);
+      border-color: var(--primary);
     }
     textarea { resize: vertical; font-family: inherit; }
     .slug-input-wrapper {

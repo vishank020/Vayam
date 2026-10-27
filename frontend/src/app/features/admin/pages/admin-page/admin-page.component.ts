@@ -147,7 +147,7 @@ import { AdminSkeletonComponent } from '../../../../shared/components/admin-skel
 
     .search-bar { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
     .search-input { flex: 1; padding: 0.75rem 1rem; border: 1px solid var(--border-color); border-radius: 8px; font-size: 0.95rem; font-family: inherit; background: var(--bg-elevated); color: var(--text-main); }
-    .search-input:focus { outline: none; border-color: var(--text-main); }
+    .search-input:focus { border-color: var(--text-main); }
     .btn-search { padding: 0.75rem 1.5rem; border-radius: 8px; border: none; background: var(--text-main); color: var(--bg-main); font-weight: 700; cursor: pointer; }
     .btn-search:disabled { opacity: 0.5; cursor: not-allowed; }
 

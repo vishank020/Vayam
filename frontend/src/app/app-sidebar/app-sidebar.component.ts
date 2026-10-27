@@ -156,12 +156,16 @@ import { Subscription } from 'rxjs';
 
     @media (max-width: 1023px) {
       .sidebar {
+        visibility: hidden;
         transform: translateX(-100%);
+        transition: transform 0.25s ease, visibility 0s linear 0.25s;
         z-index: 1100;
         box-shadow: 4px 0 20px rgba(0,0,0,0.2);
       }
       .sidebar--open {
+        visibility: visible;
         transform: translateX(0);
+        transition: transform 0.25s ease, visibility 0s;
       }
     }
     @media (max-width: 768px) {

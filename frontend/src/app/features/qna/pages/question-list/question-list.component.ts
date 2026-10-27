@@ -91,7 +91,7 @@ import { timeAgo } from '../../../../core/time-ago';
     .empty { text-align: center; color: var(--text-muted); padding: 3rem; background: var(--bg-main); border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.08); }
     .search-bar { margin-bottom: 0.75rem; }
     .search-input { width: 100%; padding: 0.65rem 0.75rem; border: 1px solid var(--border-color); border-radius: 8px; font-size: 0.95rem; box-sizing: border-box; background: var(--bg-main); color: var(--text-main); font-family: inherit; }
-    .search-input:focus { outline: none; border-color: var(--accent-color); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-color) 15%, transparent); }
+    .search-input:focus { border-color: var(--accent-color); }
     .filter-tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
     .filter-tab { padding: 0.4rem 0.9rem; border: 1px solid var(--border-color); border-radius: 9999px; background: transparent; color: var(--text-muted); font-size: 0.85rem; cursor: pointer; font-family: inherit; }
     .filter-tab.active { background: var(--accent-color); color: white; border-color: var(--accent-color); }

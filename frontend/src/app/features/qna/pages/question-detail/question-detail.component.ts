@@ -146,7 +146,7 @@ import { timeAgo } from '../../../../core/time-ago';
     .edit-actions { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
     .question-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.5rem; }
     .edit-title-input { width: 100%; padding: 0.6rem 0.75rem; border: 1px solid var(--border-color); border-radius: 8px; font-size: 1.2rem; font-weight: 600; box-sizing: border-box; font-family: inherit; background: var(--bg-main); color: var(--text-main); margin-bottom: 0.5rem; }
-    .edit-title-input:focus { outline: none; border-color: var(--accent-color); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-color) 15%, transparent); }
+    .edit-title-input:focus { border-color: var(--accent-color); }
     .question-body-edit { padding: 1rem 0; border-bottom: 1px solid var(--border-color); }
     .question-content { display: flex; gap: 0.75rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border-color); }
     .question-body-col { flex: 1; min-width: 0; }
@@ -162,7 +162,7 @@ import { timeAgo } from '../../../../core/time-ago';
     .your-answer { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border-color); }
     .your-answer h4 { margin: 0 0 0.5rem; color: var(--text-main); }
     textarea { width: 100%; padding: 0.6rem 0.75rem; border: 1px solid var(--border-color); border-radius: 8px; font-size: 0.95rem; box-sizing: border-box; resize: vertical; font-family: inherit; margin-bottom: 0.75rem; background: var(--bg-main); color: var(--text-main); }
-    textarea:focus { outline: none; border-color: var(--accent-color); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-color) 15%, transparent); }
+    textarea:focus { border-color: var(--accent-color); }
     .answer-actions { display: flex; gap: 0.5rem; align-items: center; }
     .btn-draft { padding: 0.6rem 1.25rem; border: 1px solid var(--border-color, #ddd); border-radius: 8px; background: transparent; color: var(--text-secondary, #666); cursor: pointer; font-size: 0.95rem; }
     .btn-draft:hover { background: var(--hover-bg, #f5f5f5); }

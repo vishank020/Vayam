@@ -94,9 +94,7 @@ import { AuthService } from '../../../../core/auth.service';
       box-sizing: border-box;
     }
     input:focus {
-      outline: none;
       border-color: var(--primary);
-      box-shadow: 0 0 0 2px rgba(var(--primary-rgb),0.15);
     }
     .error {
       color: #e74c3c;

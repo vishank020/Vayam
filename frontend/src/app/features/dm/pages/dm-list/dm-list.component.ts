@@ -83,7 +83,6 @@ import { CommentSkeletonComponent } from '../../../../shared/components/comment-
       font-size: 0.9rem;
     }
     .new-conversation input:focus {
-      outline: none;
       border-color: var(--accent-color);
     }
     .new-conversation button {

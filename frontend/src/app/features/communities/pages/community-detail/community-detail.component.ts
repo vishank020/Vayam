@@ -703,7 +703,7 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
     .form-group { margin-bottom: 0.75rem; }
     .form-group label { display: block; margin-bottom: 0.3rem; font-size: 0.85rem; font-weight: 500; color: var(--text-muted); }
     .form-input { width: 100%; padding: 0.5rem 0.6rem; border: 1px solid var(--border-color); background: var(--bg-main); color: var(--text-main); font-size: 0.9rem; box-sizing: border-box; }
-    .form-input:focus { outline: none; border-color: var(--accent-color); }
+    .form-input:focus { border-color: var(--accent-color); }
     .file-input { font-size: 0.85rem; margin-top: 0.3rem; }
     .avatar-upload { display: flex; align-items: center; gap: 1rem; }
     .btn-primary { padding: 0.5rem 1rem; background: var(--accent-color); color: white; font-size: 0.85rem; font-weight: 600; }

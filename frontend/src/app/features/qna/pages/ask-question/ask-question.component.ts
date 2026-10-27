@@ -61,7 +61,7 @@ import { MarkdownEditorComponent } from '../../../shared/markdown-editor/markdow
     .form-group { margin-bottom: 1.25rem; }
     label { display: block; margin-bottom: 0.4rem; font-weight: 500; color: var(--text-main); }
     input, textarea { width: 100%; padding: 0.7rem 0.75rem; border: 1px solid var(--border-color); border-radius: 8px; font-size: 0.95rem; box-sizing: border-box; }
-    input:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 2px rgba(var(--primary-rgb),0.15); }
+    input:focus, textarea:focus { border-color: var(--primary); }
     textarea { resize: vertical; font-family: inherit; }
     .error { color: #e74c3c; font-size: 0.8rem; margin-top: 0.25rem; display: block; }
     .error-message { background: #fde8e8; color: #c0392b; padding: 0.6rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.9rem; }

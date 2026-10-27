@@ -32,7 +32,7 @@ import { environment } from '../../../../environments/environment';
     .gif-picker { position: absolute; bottom: 100%; right: 0; width: 320px; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 8px; z-index: 1001; padding: 0.75rem; box-shadow: 0 4px 12px rgba(0,0,0,0.15); margin-bottom: 0.5rem; }
     .picker-header { display: flex; gap: 0.5rem; margin-bottom: 0.75rem; }
     .picker-header input { flex: 1; padding: 0.4rem 0.6rem; border: 1px solid var(--border-color); border-radius: 6px; font-size: 0.9rem; background: var(--bg-elevated); color: var(--text-main); }
-    .picker-header input:focus { outline: none; border-color: var(--accent-color); }
+    .picker-header input:focus { border-color: var(--accent-color); }
     .picker-header button { padding: 0.4rem 0.8rem; background: var(--accent-color); color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.85rem; font-weight: 500; }
     .gif-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; max-height: 250px; overflow-y: auto; }
     .gif-grid img { width: 100%; height: 100px; object-fit: cover; border-radius: 6px; cursor: pointer; background: var(--bg-hover); transition: opacity 0.1s ease; }

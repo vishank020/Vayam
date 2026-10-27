@@ -127,7 +127,7 @@ import { FollowService } from '../../../../core/follow.service';
     .radio-label input[type="radio"] { accent-color: var(--text-main); width: 1.1rem; height: 1.1rem; }
     
     .custom-reason textarea { width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-main); color: var(--text-main); font-family: inherit; font-size: 0.9rem; resize: vertical; margin-bottom: 1.5rem; box-sizing: border-box; }
-    .custom-reason textarea:focus { outline: none; border-color: var(--text-main); }
+    .custom-reason textarea:focus { border-color: var(--text-main); }
     
     .modal-actions { display: flex; justify-content: flex-end; gap: 0.75rem; }
     .btn-cancel, .btn-submit { padding: 0.6rem 1.25rem; border-radius: 8px; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: opacity 0.15s; }

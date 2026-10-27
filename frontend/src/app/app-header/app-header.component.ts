@@ -58,28 +58,37 @@ import { SidebarService } from '../core/sidebar.service';
 
           <app-notification-bell></app-notification-bell>
 
-          <div class="avatar-container" (click)="toggleDropdown($event)">
-            <ng-container *ngIf="isAnonymousMode; else normalAvatar">
-              <div class="avatar-circle anon-avatar">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-              </div>
-            </ng-container>
-            <ng-template #normalAvatar>
-              <img *ngIf="user.avatarUrl" [src]="user.avatarUrl" class="avatar-img" alt="User Avatar" />
-              <div *ngIf="!user.avatarUrl" class="avatar-circle">
-                {{ getInitials(user.displayName || user.username) }}
-              </div>
-            </ng-template>
-            
-            <div class="dropdown-menu" *ngIf="dropdownOpen">
-              <a routerLink="/profile" class="dropdown-item">Profile</a>
-              <a routerLink="/settings" class="dropdown-item">Settings</a>
-              <a routerLink="/drafts" class="dropdown-item">Drafts</a>
-              <div class="dropdown-item" (click)="toggleAnonymousMode()">
+          <div class="avatar-container" (keydown.escape)="dropdownOpen = false">
+            <button
+              type="button"
+              class="avatar-trigger"
+              (click)="toggleDropdown($event)"
+              aria-label="Account menu"
+              aria-haspopup="menu"
+              [attr.aria-expanded]="dropdownOpen"
+            >
+              <ng-container *ngIf="isAnonymousMode; else normalAvatar">
+                <span class="avatar-circle anon-avatar">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                </span>
+              </ng-container>
+              <ng-template #normalAvatar>
+                <img *ngIf="user.avatarUrl" [src]="user.avatarUrl" class="avatar-img" alt="User Avatar" />
+                <span *ngIf="!user.avatarUrl" class="avatar-circle">
+                  {{ getInitials(user.displayName || user.username) }}
+                </span>
+              </ng-template>
+            </button>
+
+            <div class="dropdown-menu" *ngIf="dropdownOpen" role="menu">
+              <a routerLink="/profile" class="dropdown-item" role="menuitem">Profile</a>
+              <a routerLink="/settings" class="dropdown-item" role="menuitem">Settings</a>
+              <a routerLink="/drafts" class="dropdown-item" role="menuitem">Drafts</a>
+              <button type="button" class="dropdown-item" role="menuitem" (click)="toggleAnonymousMode()">
                 {{ isAnonymousMode ? 'Disable Anonymous' : 'Enable Anonymous' }}
-              </div>
+              </button>
               <div class="dropdown-divider"></div>
-              <div class="dropdown-item text-danger" (click)="logout()">Logout</div>
+              <button type="button" class="dropdown-item text-danger" role="menuitem" (click)="logout()">Logout</button>
             </div>
           </div>
         </ng-container>
@@ -213,7 +222,6 @@ import { SidebarService } from '../core/sidebar.service';
       color: var(--text-main);
       width: 100%;
       font-size: 0.9rem;
-      outline: none;
       font-family: inherit;
     }
 
@@ -272,6 +280,14 @@ import { SidebarService } from '../core/sidebar.service';
 
     .avatar-container {
       position: relative;
+    }
+
+    .avatar-trigger {
+      display: block;
+      padding: 0;
+      border: none;
+      background: transparent;
+      border-radius: 50%;
       cursor: pointer;
     }
 
@@ -324,6 +340,11 @@ import { SidebarService } from '../core/sidebar.service';
       text-decoration: none;
       text-transform: uppercase;
       letter-spacing: 0.05em;
+      width: 100%;
+      background: transparent;
+      border: none;
+      text-align: left;
+      font-family: inherit;
     }
 
     .dropdown-item:hover {

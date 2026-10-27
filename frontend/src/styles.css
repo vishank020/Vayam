@@ -11,6 +11,7 @@
   --text-muted: #BCC5D0;
   --accent-color: #818CF8;
   --accent-hover: #6366F1;
+  --signal: #FF6B8A;
   --danger: #F87171;
   --success: #4ADE80;
   --color-success: #22c55e;
@@ -67,6 +68,7 @@ body.light-theme {
   --text-muted: #6B7280;
   --accent-color: #6366F1;
   --accent-hover: #4F46E5;
+  --signal: #B3123C;
   --danger: #DC2626;
   --success: #16A34A;
   --color-success: #22c55e;
@@ -92,6 +94,22 @@ body {
 
 a { color: var(--accent-color); text-decoration: none; transition: opacity 0.1s; }
 a:hover { opacity: 0.8; }
+
+/* One focus ring for the whole app. Never remove it per component. */
+:where(
+  a[href],
+  button,
+  input,
+  select,
+  textarea,
+  summary,
+  [role="button"],
+  [tabindex]:not([tabindex="-1"]),
+  [contenteditable="true"]
+):focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
 
 .body-preview a, .post-content a, .comment-body a { color: #A5B4FC; }
 .body-preview a:hover, .post-content a:hover, .comment-body a:hover { color: #C7D2FE; }

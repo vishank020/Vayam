@@ -205,9 +205,7 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
       color: var(--text-main);
     }
     .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
-      outline: none;
       border-color: var(--accent-color);
-      box-shadow: 0 0 0 2px rgba(99,102,241,0.15);
     }
     .form-row {
       display: flex;

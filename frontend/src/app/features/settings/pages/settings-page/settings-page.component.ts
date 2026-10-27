@@ -568,7 +568,6 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
     }
 
     .setting-control select:focus {
-      outline: none;
       border-color: var(--text-main);
     }
 
@@ -600,7 +599,6 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
     }
     
     .settings-input:focus {
-      outline: none;
       border-color: var(--text-main);
     }
 

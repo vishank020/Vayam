@@ -13,7 +13,10 @@ mvnw.cmd test          # Windows
 ```
 
 Docker must be running. The first run pulls `postgres:16-alpine` (about 250 MB);
-later runs reuse the local image.
+later runs reuse the local image. CI (`.github/workflows/build.yml`) runs
+`./mvnw verify --batch-mode` on `ubuntu-latest`, where Docker and the image pull
+are available; the surefire `api.version` workaround covers Docker Engine 29 both
+locally and on newer runners.
 
 ## Layout
 

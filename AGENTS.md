@@ -66,10 +66,10 @@ cd frontend; ng build
 ## CI (GitHub Actions)
 
 `.github/workflows/build.yml` runs on push/PR to `main`:
-- **Backend**: JDK 17 (temurin), `./mvnw verify -DskipTests --batch-mode`
-- **Frontend**: Node 20, `npm ci`, `npx ng build`
+- **Backend** (`Backend` job): JDK 17 (temurin), `./mvnw verify --batch-mode` — JUnit 5 + MockMvc + Testcontainers PostgreSQL 16 (Docker is available on `ubuntu-latest`).
+- **Frontend** (`Frontend` job): Node 20, `npm ci`, `npx ng test --watch=false --browsers=ChromeHeadless` (Chrome is preinstalled), `npx ng build`.
 
-No tests exist yet (both `skipTests: true` and zero `.spec`/`Test.java` files). Pipeline is build-only.
+Both jobs are intended as required checks; branch protection is a repository setting, not part of the workflow. Test layout and conventions: [`backend/src/test/README.md`](backend/src/test/README.md) and [`frontend/README.md`](frontend/README.md).
 
 **JWT_SECRET and ENCRYPTION_SECRET must each be ≥32 bytes** or JJWT throws `WeakKeyException`. GIPHY_API_KEY can be empty (GIF picker degrades gracefully).
 

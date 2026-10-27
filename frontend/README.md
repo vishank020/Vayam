@@ -26,7 +26,7 @@ npx ng test --watch=false --browsers=ChromeHeadless
 the code they cover (`src/app/**/*.spec.ts`). The first suites are
 `src/app/core/time-ago.spec.ts` (relative-time boundaries) and
 `src/app/core/post-interaction.util.spec.ts` (optimistic vote/save and revert).
-CI runs the same headless command once W1-03 lands.
+CI runs the same headless command, plus the backend `verify` job.
 
 ## Running end-to-end tests
 

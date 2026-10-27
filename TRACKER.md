@@ -6,7 +6,7 @@
 | | |
 |---|---|
 | Last updated | 2026-10-27 |
-| Current phase | **Wave 1 — test foundation** — W1-01, W1-02 and W1-04 done; CI test jobs (W1-03) next |
+| Current phase | **Wave 1 — test foundation** — W1-01…W1-04 done; permission/isolation suite (W1-05) next |
 | Next milestone | Wave 1 exit: backend and frontend test harnesses, auth contract tests, permission/isolation suite green in CI |
 | Plan | [`docs/PLAN.md`](docs/PLAN.md) · **Backlog: [`docs/plan/waves.md`](docs/plan/waves.md)** · API: [`docs/plan/api-catalogue.md`](docs/plan/api-catalogue.md) · Data: [`docs/plan/schema-usage.md`](docs/plan/schema-usage.md) |
 | Repo | https://github.com/vishank020/Vayam.git · snapshot `75406ea` (2026-06-19) |
@@ -66,13 +66,15 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started
 ### Wave 1 — Test foundation
 - [x] W1-01 Backend test harness: JUnit 5 + Spring Boot Test + Testcontainers PostgreSQL; migration smoke test from an empty DB (2026-10-27; 3 tests green)
 - [x] W1-02 Frontend test harness: Angular CLI Karma/Jasmine; specs for `timeAgo()` and `post-interaction.util.ts` (2026-10-27; 21 tests green)
-- [ ] W1-03 CI test jobs: stop skipping backend tests; run frontend tests on every push/PR
+- [x] W1-03 CI test jobs: stop skipping backend tests; run frontend tests on every push/PR (2026-10-27; workflow updated, branch protection still owner action)
 - [x] W1-04 Auth contract tests: register, login, 2FA verify, refresh, me, logout, email verification, password reset (2026-10-27; 31 auth tests green)
 - [ ] W1-05 Permission/isolation suite: posts, comments, DMs, anonymous mapping; this suite blocks merges
 
 > **W1-01 backend harness — 2026-10-27.** Testcontainers PostgreSQL 16 (`postgres:16-alpine`) with `@ServiceConnection`; `test` profile in `backend/src/test/resources/application-test.yml`. Three tests green: `ApplicationContextTest.contextLoads`, `MigrationSmokeTest.appliesEveryMigration` (51 applied, V51 current, none pending, 51 successful history rows) and `MigrationSmokeTest.createsTheApplicationTables` (exactly the 32 application tables). The first context start takes ~31 s (image + 51 migrations + Hibernate validate); the second class reuses the cached context in ~1 s. The container is a `@Bean` in `TestcontainersConfiguration`, not a `@Container` field, because a static field is stopped after the first class while the cached context keeps pointing at the dead port. Testcontainers is pinned to **1.21.3** (Boot 3.2.5 manages 1.19.7, which cannot negotiate with Docker Engine 29); surefire sets `-Dapi.version=1.44` because Docker Engine 29 rejects the default 1.32 with a 400. Run instructions and conventions: [`backend/src/test/README.md`](backend/src/test/README.md).
 
 > **W1-02 frontend harness — 2026-10-27.** The Angular 18 Karma/Jasmine target already existed (`@angular-devkit/build-angular:karma`, `tsconfig.spec.json`, zone.js/testing polyfills) but had no specs; `test.ts` is not needed. Added `src/app/core/time-ago.spec.ts` (9 specs: 10 s / 1 m / 1 h / 1 d / 1 w / 5 w / 12 mo boundaries, future timestamps) and `src/app/core/post-interaction.util.spec.ts` (12 specs: vote insert/retract/switch, failure revert, non-negative counts, save/unsave and failure revert, event suppression). **21 specs green** with `npx ng test --watch=false --browsers=ChromeHeadless` (Chrome 155, `CHROME_BIN` set locally). Mutation check: changing the 10 s and 5 w thresholds and corrupting the downvote switch fails 4 specs, so the suite is not vacuous; no production code changed. Run notes in [`frontend/README.md`](frontend/README.md).
+
+> **W1-03 CI test jobs — 2026-10-27.** `.github/workflows/build.yml` now runs `./mvnw verify --batch-mode` (no `-DskipTests`) for the `Backend` job and `npx ng test --watch=false --browsers=ChromeHeadless` before `npx ng build` for the `Frontend` job. `mvnw` keeps mode `100755`; Docker (Testcontainers) and Chrome are preinstalled on `ubuntu-latest`. Both commands were run locally before the change. **Branch protection is not enabled on `main`** (GitHub returns 404): the owner must mark `Backend` and `Frontend` as required checks. That is a remote repository setting, not something a workflow file can do; no remote change was made. `AGENTS.md` §CI was corrected — it claimed the pipeline was build-only and that no tests existed.
 
 > **W1-04 auth contract tests — 2026-10-27.** 31 new tests across `AuthFlowContractTest` (16), `AuthSecurityContractTest` (9) and `TwoFactorContractTest` (6); total suite now **34 tests**, all green, `mvnw verify` clean. Email is replaced by `RecordingEmailService` (`@Primary` in `TestEmailConfiguration`) so no test needs Brevo or the network; `AuthTestSupport` provides registration/login/cookie/TOTP helpers. Four production fixes were required, each proven by running its test against the old code first (6/6 and 2/2 failed): **AUTH-01** — the JWT filter never authenticates `TEMP_2FA`, and `/2fa/enable` returns **409** when a factor is already enrolled; **AUTH-03** — an invalid token clears the context and continues the chain instead of 401-ing `permitAll` routes (a bad cookie is expired, a bad Bearer header is not); **AUTH-09** — `verifyEmail` rejects `RESET_PASSWORD` tokens (400, address stays unverified); **AUTH-15 (partial)** — `resend-verification` for a verified address returns **400**, not 500. Deferred with their §14 rows: refresh replay (AUTH-04), unauthenticated writes 403-vs-401 (AUTH-11, W1-05), `/admin` reload (AUTH-12, W1-02), `check-auth` removal (AUTH-13). Status appended to [`docs/analysis/A_auth.md`](docs/analysis/A_auth.md) §14.
 
@@ -118,10 +120,9 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started
 
 ## 3. Next up (in order)
 
-1. **W1-03 — CI test jobs** (`docs/plan/waves.md`): backend `./mvnw verify` without `-DskipTests`; frontend `ng test --watch=false --browsers=ChromeHeadless`; both required checks. Requires Docker on the runner for Testcontainers.
-2. **W1-05 — permission/isolation suite** (`docs/plan/waves.md`): posts, comments, DMs, `post_anonymous_map`; blocking suite. Also decide the `AuthenticationEntryPoint` so protected routes answer **401**, not 403 (AUTH-11).
-3. **Wave 2 — documentation truth** (`docs/plan/waves.md`): W2-01 reconciles `API.md`, `AUTH.md`, README/AGENTS counts; W2-02 recreates the settings audit.
-4. **Wave 3 — make the design system real** (`docs/plan/waves.md`): W3-01 token layer, W3-02 type adoption, W3-03 spacing adoption, W3-04 radius/elevation, W3-05 inline styles, W3-06 shared stylesheet, W3-07 one accent.
+1. **W1-05 — permission/isolation suite** (`docs/plan/waves.md`): posts, comments, DMs, `post_anonymous_map`; blocking suite. Also decide the `AuthenticationEntryPoint` so protected routes answer **401**, not 403 (AUTH-11).
+2. **Wave 2 — documentation truth** (`docs/plan/waves.md`): W2-01 reconciles `API.md`, `AUTH.md`, README/AGENTS counts; W2-02 recreates the settings audit.
+3. **Wave 3 — make the design system real** (`docs/plan/waves.md`): W3-01 token layer, W3-02 type adoption, W3-03 spacing adoption, W3-04 radius/elevation, W3-05 inline styles, W3-06 shared stylesheet, W3-07 one accent.
 
 ---
 

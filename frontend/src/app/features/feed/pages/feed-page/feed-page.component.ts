@@ -307,7 +307,7 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
     @media (min-width: 768px) and (max-width: 1023px) {
       .feed-page { max-width: 100%; padding: 1rem 1.25rem; }
     }
-    @media (max-width: 768px) {
+    @media (max-width: 767px) {
       .desktop-text { display: none; }
       .feed-page { padding: 0.75rem; }
       .post-item {

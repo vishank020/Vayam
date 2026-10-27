@@ -168,7 +168,7 @@ import { Subscription } from 'rxjs';
         transition: transform 0.25s ease, visibility 0s;
       }
     }
-    @media (max-width: 768px) {
+    @media (max-width: 767px) {
       .sidebar {
         width: 100%;
         max-width: 100%;

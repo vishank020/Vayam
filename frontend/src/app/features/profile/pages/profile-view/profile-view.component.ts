@@ -423,7 +423,7 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
       background-color: rgba(var(--primary-rgb), 0.2);
     }
 
-    @media (max-width: 768px) {
+    @media (max-width: 767px) {
       .profile-container { padding: 1rem 0; }
       .cover-container { height: 120px; }
       .profile-header-top {

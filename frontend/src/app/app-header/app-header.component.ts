@@ -374,7 +374,7 @@ import { SidebarService } from '../core/sidebar.service';
       .btn-create-post span { display: none; }
     }
 
-    @media (max-width: 768px) {
+    @media (max-width: 767px) {
       .search-bar { display: none; }
       .navbar-center { flex: 0; }
       .btn-create-post {
@@ -385,14 +385,7 @@ import { SidebarService } from '../core/sidebar.service';
         justify-content: center;
         border: none;
       }
-    }
-    @media (max-width: 767px) {
       .navbar-right { gap: 0.5rem; }
-    }
-
-    @media (max-width: 480px) {
-      .search-bar { max-width: 120px; }
-      .search-bar input { width: 80px; }
     }
   `]
 })

@@ -69,7 +69,8 @@ import { SeoService } from './core/seo.service';
         z-index: 1050;
       }
     }
-    @media (max-width: 768px) {
+    /* The bottom nav is visible below 1024px. */
+    @media (max-width: 1023px) {
       .main-content {
         padding-bottom: calc(56px + env(safe-area-inset-bottom));
       }

@@ -125,7 +125,7 @@ import { CommentSkeletonComponent } from '../../../../shared/components/comment-
 
     .fab { display: none; }
 
-    @media (max-width: 768px) {
+    @media (max-width: 767px) {
       .dm-page { padding: 0; }
       .dm-header { position: sticky; top: 0; z-index: 10; background: var(--bg-main); padding: 0.75rem 0.75rem 0; }
       .dm-header h1 { font-size: 1.2rem; margin-bottom: 0.75rem; }

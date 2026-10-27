@@ -194,11 +194,11 @@ import { SeoService } from '../../../../core/seo.service';
       letter-spacing: -0.03em;
       font-size: 2.2rem;
 
-      @media (max-width: 768px) {
+      @media (max-width: 767px) {
         font-size: 1.75rem;
       }
 
-      @media (max-width: 480px) {
+      @media (max-width: 479px) {
         font-size: 1.4rem;
       }
     }
@@ -307,7 +307,7 @@ import { SeoService } from '../../../../core/seo.service';
       background-color: rgba(var(--primary-rgb), 0.2);
     }
 
-    @media (max-width: 768px) {
+    @media (max-width: 767px) {
       .post-detail-page { padding: 1.25rem 0.75rem calc(3rem + 56px); }
       .post-content { font-size: 1rem; }
       .post-content h1 { font-size: 1.5rem; }

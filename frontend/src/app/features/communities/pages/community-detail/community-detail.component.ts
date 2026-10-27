@@ -772,7 +772,7 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
     .filter-pill:hover { background: var(--bg-hover); color: var(--text-main); }
     .filter-pill.active { background: var(--accent-color); color: white; border-color: var(--accent-color); }
 
-    @media (max-width: 768px) {
+    @media (max-width: 767px) {
       .container { margin: 1rem auto; }
       .banner { height: 100px; }
       .header { flex-direction: column; align-items: center; gap: 0.5rem; }

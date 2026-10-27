@@ -405,7 +405,7 @@ import { ShareDmModalComponent } from '../../../shared/components/share-dm-modal
     .action-pill.active-dislike { color: #e74c3c; background-color: rgba(231, 76, 60, 0.1); }
     .action-pill.active-save { color: var(--accent-color); background-color: rgba(var(--primary-rgb), 0.1); }
 
-    @media (max-width: 768px) {
+    @media (max-width: 767px) {
       .profile-container { padding: 1rem 0; }
       .cover-container { height: 120px; }
       .profile-header-top {

@@ -262,7 +262,7 @@ import { SeoService } from '../../../../core/seo.service';
 
     .send-icon { display: none; }
 
-    @media (max-width: 768px) {
+    @media (max-width: 767px) {
       .chat-page { padding: 0; max-width: 100%; height: calc(100vh - var(--header-height, 56px) - 56px); }
       .back-link { position: sticky; top: 0; z-index: 10; background: var(--bg-main); padding: 0.75rem; margin: 0; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; gap: 0.5rem; width: 100%; font-size: 1rem; box-sizing: border-box; }
       .message-list { padding: 0.5rem 0.75rem; padding-bottom: 70px; }

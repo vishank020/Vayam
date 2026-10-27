@@ -168,7 +168,7 @@ import { AuthService } from '../../../../core/auth.service';
       gap: 1rem;
     }
     .success-link {
-      color: var(--primary);
+      color: var(--accent-color);
       text-decoration: none;
       font-weight: 600;
     }
@@ -200,7 +200,7 @@ import { AuthService } from '../../../../core/auth.service';
       color: var(--text-muted);
     }
     .footer-text a {
-      color: var(--primary);
+      color: var(--accent-color);
       text-decoration: none;
       font-weight: 500;
     }

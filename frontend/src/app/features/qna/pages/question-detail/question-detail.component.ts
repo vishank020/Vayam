@@ -139,7 +139,7 @@ import { timeAgo } from '../../../../core/time-ago';
     .answer-meta { display: flex; align-items: center; gap: 0.75rem; font-size: 0.8rem; color: var(--text-muted); flex-wrap: wrap; }
     .accepted-badge { background: #2e7d32; color: white; padding: 0.15rem 0.45rem; border-radius: 6px; font-size: 0.75rem; font-weight: 500; }
     .btn-accept { padding: 0.3rem 0.6rem; background: var(--accent-color); color: white; border: none; border-radius: 6px; font-size: 0.75rem; cursor: pointer; }
-    .btn-accept:hover { background: var(--accent-hover, #3a5ce5); }
+    .btn-accept:hover { background: var(--accent-strong); }
     .btn-edit { padding: 0.3rem 0.6rem; background: transparent; color: var(--accent-color); border: 1px solid var(--accent-color); border-radius: 6px; font-size: 0.75rem; cursor: pointer; }
     .btn-edit:hover { background: var(--accent-color); color: white; }
     .answer-edit { margin-bottom: 0.6rem; }
@@ -167,7 +167,7 @@ import { timeAgo } from '../../../../core/time-ago';
     .btn-draft { padding: 0.6rem 1.25rem; border: 1px solid var(--border-color, #ddd); border-radius: 8px; background: transparent; color: var(--text-secondary, #666); cursor: pointer; font-size: 0.95rem; }
     .btn-draft:hover { background: var(--hover-bg, #f5f5f5); }
     .btn-primary { padding: 0.6rem 1.25rem; background: var(--accent-color); color: white; border: none; border-radius: 8px; font-size: 0.95rem; font-weight: 600; cursor: pointer; }
-    .btn-primary:hover:not(:disabled) { background: var(--accent-hover, #3a5ce5); }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-strong); }
     .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
     .your-answer-mobile { display: none; }
     .btn-toggle-answer { display: none; }

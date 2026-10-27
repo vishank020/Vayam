@@ -64,7 +64,7 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
       cursor: pointer;
       background: var(--bg-main);
     }
-    .btn-edit { color: var(--primary); }
+    .btn-edit { color: var(--accent-color); }
     .btn-delete { color: #e74c3c; }
     .btn-sm:hover { background: var(--bg-main); }
     .project-description {
@@ -76,14 +76,14 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
     .project-tech { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.5rem 0; }
     .tech-tag {
       background: #eef2ff;
-      color: var(--primary);
+      color: var(--accent-color);
       font-size: 0.75rem;
       padding: 0.15rem 0.45rem;
       border-radius: 4px;
     }
     .project-links { display: flex; gap: 0.75rem; }
     .project-link {
-      color: var(--primary);
+      color: var(--accent-color);
       font-size: 0.85rem;
       font-weight: 600;
       text-decoration: none;

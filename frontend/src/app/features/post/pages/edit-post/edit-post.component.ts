@@ -145,7 +145,7 @@ import { SeoService } from '../../../../core/seo.service';
       opacity: 0.6;
       cursor: not-allowed;
     }
-    .btn-submit:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-submit:hover:not(:disabled) { background: var(--accent-strong); }
     .error-message {
       color: var(--danger);
       margin-top: 0.75rem;

@@ -144,7 +144,7 @@ import { AuthService } from '../../../../core/auth.service';
       color: var(--text-muted);
     }
     .footer-text a {
-      color: var(--primary);
+      color: var(--accent-color);
       text-decoration: none;
       font-weight: 500;
     }

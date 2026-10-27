@@ -192,7 +192,7 @@ import { AuthService } from '../../../../core/auth.service';
       color: var(--text-muted);
     }
     .footer-text a {
-      color: var(--primary);
+      color: var(--accent-color);
       text-decoration: none;
       font-weight: 500;
     }
@@ -206,7 +206,7 @@ import { AuthService } from '../../../../core/auth.service';
       text-decoration: none;
     }
     .legal-links a:hover {
-      color: var(--primary);
+      color: var(--accent-hover);
       text-decoration: underline;
     }
     .separator {

@@ -105,7 +105,7 @@ import { timeAgo } from '../../../../core/time-ago';
     .stat-num { font-size: 1.3rem; font-weight: 700; color: var(--text-main); display: block; }
     .stat-label { font-size: 0.75rem; color: var(--text-muted); }
     .card-body { flex: 1; min-width: 0; }
-    .card-body h3 { margin: 0 0 0.3rem; font-size: 1.1rem; color: var(--primary); }
+    .card-body h3 { margin: 0 0 0.3rem; font-size: 1.1rem; color: var(--accent-color); }
     .body-preview { color: var(--text-muted); margin: 0.3rem 0 0.5rem; font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .card-meta { display: flex; gap: 1rem; font-size: 0.8rem; color: var(--text-muted); flex-wrap: wrap; }
     .pagination { display: flex; justify-content: center; align-items: center; gap: 1rem; margin-top: 1.5rem; }

@@ -279,7 +279,7 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
     }
 
     .action-pill.active-like {
-      color: var(--primary);
+      color: var(--accent-color);
       background-color: rgba(var(--primary-rgb), 0.1);
       box-shadow: 0 0 8px rgba(var(--primary-rgb), 0.4);
     }

@@ -401,7 +401,7 @@ import { ShareDmModalComponent } from '../../../shared/components/share-dm-modal
       text-decoration: none; transition: background-color 0.15s, color 0.15s, border-color 0.15s; min-width: 44px; min-height: 44px; user-select: none;
     }
     .action-pill:hover { background-color: var(--bg-hover); color: var(--text-main); }
-    .action-pill.active-like { color: var(--primary); background-color: rgba(var(--primary-rgb), 0.1); }
+    .action-pill.active-like { color: var(--accent-color); background-color: rgba(var(--primary-rgb), 0.1); }
     .action-pill.active-dislike { color: #e74c3c; background-color: rgba(231, 76, 60, 0.1); }
     .action-pill.active-save { color: var(--accent-color); background-color: rgba(var(--primary-rgb), 0.1); }
 

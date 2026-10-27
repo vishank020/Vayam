@@ -69,7 +69,7 @@ import { MarkdownEditorComponent } from '../../../shared/markdown-editor/markdow
     .btn-primary:hover:not(:disabled) { background: #3a5ce5; }
     .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
     .footer-text { text-align: center; margin-top: 1.25rem; }
-    .footer-text a { color: var(--primary); text-decoration: none; font-weight: 500; }
+    .footer-text a { color: var(--accent-color); text-decoration: none; font-weight: 500; }
     .footer-text a:hover { text-decoration: underline; }
 
     @media (max-width: 767px) {

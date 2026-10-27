@@ -207,7 +207,7 @@ import { AuthService } from '../../../../core/auth.service';
       flex-shrink: 0;
     }
     .checkbox-label a {
-      color: var(--primary);
+      color: var(--accent-color);
       text-decoration: none;
       font-weight: 500;
     }
@@ -221,7 +221,7 @@ import { AuthService } from '../../../../core/auth.service';
       line-height: 1.4;
     }
     .legal-disclaimer a {
-      color: var(--primary);
+      color: var(--accent-color);
       text-decoration: none;
     }
     .legal-disclaimer a:hover {
@@ -252,7 +252,7 @@ import { AuthService } from '../../../../core/auth.service';
       color: var(--text-muted);
     }
     .footer-text a {
-      color: var(--primary);
+      color: var(--accent-color);
       text-decoration: none;
       font-weight: 500;
     }

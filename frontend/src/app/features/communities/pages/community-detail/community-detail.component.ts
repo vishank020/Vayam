@@ -707,7 +707,7 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
     .file-input { font-size: 0.85rem; margin-top: 0.3rem; }
     .avatar-upload { display: flex; align-items: center; gap: 1rem; }
     .btn-primary { padding: 0.5rem 1rem; background: var(--accent-color); color: white; font-size: 0.85rem; font-weight: 600; }
-    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:hover { background: var(--accent-strong); }
     .btn-primary:disabled { opacity: 0.5; }
     .btn-secondary { padding: 0.5rem 1rem; background: var(--bg-elevated); color: var(--text-main); font-size: 0.85rem; border: 1px solid var(--border-color); }
     .btn-danger { padding: 0.5rem 1rem; background: var(--danger); color: white; font-size: 0.85rem; font-weight: 600; }
@@ -864,7 +864,7 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
     .action-bar { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.75rem; }
     .action-pill { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; padding: 0.5rem 0.8rem; border-radius: 9999px; background: transparent; border: 1px solid transparent; color: var(--text-muted); font-size: 0.9rem; font-weight: 600; cursor: pointer; text-decoration: none; transition: background-color 0.15s, color 0.15s, border-color 0.15s; min-width: 44px; min-height: 44px; user-select: none; }
     .action-pill:hover { background-color: var(--bg-hover); color: var(--text-main); }
-    .action-pill.active-like { color: var(--primary); background-color: rgba(var(--primary-rgb), 0.1); box-shadow: 0 0 8px rgba(var(--primary-rgb), 0.4); }
+    .action-pill.active-like { color: var(--accent-color); background-color: rgba(var(--primary-rgb), 0.1); box-shadow: 0 0 8px rgba(var(--primary-rgb), 0.4); }
     .action-pill.active-like:hover { background-color: rgba(var(--primary-rgb), 0.2); }
     .action-pill.active-dislike { color: #e74c3c; background-color: rgba(231, 76, 60, 0.1); box-shadow: 0 0 8px rgba(231, 76, 60, 0.4); }
     .action-pill.active-dislike:hover { background-color: rgba(231, 76, 60, 0.2); }

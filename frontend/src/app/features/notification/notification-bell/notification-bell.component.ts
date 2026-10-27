@@ -123,7 +123,7 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
     .btn-mark-read {
       background: none;
       border: none;
-      color: var(--primary);
+      color: var(--accent-color);
       font-size: 0.8rem;
       cursor: pointer;
       font-weight: 500;
@@ -196,7 +196,7 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
     .item-type {
       font-size: 0.7rem;
       font-weight: 600;
-      color: var(--primary);
+      color: var(--accent-color);
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
@@ -213,7 +213,7 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
     .btn-mark-single-read {
       background: none;
       border: none;
-      color: var(--primary);
+      color: var(--accent-color);
       cursor: pointer;
       padding: 0.4rem;
       border-radius: 50%;

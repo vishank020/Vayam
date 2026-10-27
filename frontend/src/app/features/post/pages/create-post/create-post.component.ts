@@ -336,7 +336,7 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
       cursor: not-allowed;
     }
     .btn-submit:hover:not(:disabled) {
-      background: var(--accent-hover);
+      background: var(--accent-strong);
     }
     .spinner {
       width: 16px;

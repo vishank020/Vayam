@@ -3,8 +3,8 @@ package com.community.auth.dto;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 
-// WHY: New email is applied immediately without verification.
-// An email-verification flow should be added before production use.
+// WHY: The new address takes effect only after the link is clicked; the user
+// receives a CHANGE_EMAIL verification email first.
 public record UpdateEmailRequest(
         @NotBlank(message = "Current password is required")
         String currentPassword,

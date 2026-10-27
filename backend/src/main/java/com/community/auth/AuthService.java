@@ -175,6 +175,13 @@ public class AuthService {
             throw new IllegalArgumentException("Verification token has expired");
         }
 
+        // WHY: Only verification links may verify an address. Accepting any
+        // token lets a password-reset link silently mark an email verified
+        // (AUTH-09).
+        if (!"VERIFY_EMAIL".equals(vt.getType()) && !"CHANGE_EMAIL".equals(vt.getType())) {
+            throw new IllegalArgumentException("Invalid token type");
+        }
+
         vt.setUsed(true);
         verificationTokenRepository.save(vt);
 
@@ -269,7 +276,9 @@ public class AuthService {
         User user = userRepository.findById(UUID.fromString(userId))
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
         if (user.isEmailVerified()) {
-            throw new IllegalStateException("Email is already verified");
+            // WHY: A 500 for a normal client state is wrong; the request is
+            // invalid, not the server (AUTH-15).
+            throw new IllegalArgumentException("Email is already verified");
         }
         sendVerificationEmail(user);
     }

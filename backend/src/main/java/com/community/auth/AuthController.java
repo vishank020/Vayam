@@ -111,6 +111,13 @@ public class AuthController {
         if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         User user = userRepository.findById(UUID.fromString(principal.userId())).orElseThrow();
 
+        // WHY: Replacing an active second factor must prove possession of the
+        // current factor. Without this, a password-only TEMP_2FA token could
+        // enroll an attacker-controlled secret (AUTH-01). Disable first.
+        if (user.isTotpEnabled()) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
+        }
+
         if (twoFactorService.isOtpValid(request.secret(), request.code())) {
             user.setTotpSecret(request.secret());
             user.setTotpEnabled(true);

@@ -21,8 +21,13 @@ later runs reuse the local image.
 |---|---|
 | `AbstractIntegrationTest` | `@SpringBootTest` + `test` profile + the shared container. Extend this for any test that needs the database. |
 | `TestcontainersConfiguration` | One `postgres:16-alpine` container per Spring context, exposed through `@ServiceConnection`. |
+| `TestEmailConfiguration` | Registers `RecordingEmailService` as the primary `EmailService`, so mail is recorded instead of sent to Brevo. |
 | `ApplicationContextTest` | Context-load smoke test: fails if any bean, migration or entity mapping is broken. |
 | `MigrationSmokeTest` | Pins the schema baseline: 51 applied migrations, nothing pending, exactly the 32 application tables. |
+| `auth/AuthTestSupport` | Unique-user registration, login, response-cookie helpers, TOTP code generation and email-token lookup. |
+| `auth/AuthFlowContractTest` | Register, login, refresh, logout, verification, reset and email-change contracts, including cookie attributes and single-use tokens. |
+| `auth/AuthSecurityContractTest` | Session boundary: `TEMP_2FA` is not a session (AUTH-01) and garbage tokens do not break public reads (AUTH-03). |
+| `auth/TwoFactorContractTest` | TOTP enrollment and the two-step login, including no cookies until the code is verified. |
 | `resources/application-test.yml` | Test-only secrets and placeholders. The datasource is overridden by Testcontainers. |
 
 The container is a bean rather than a `@Container` field so that its lifetime
@@ -50,8 +55,20 @@ server (STOMP, cookies over the wire). MockMvc is faster and sufficient for
 status/body/cookie-header assertions.
 
 The `test` profile sets `brevo.api-key` to an empty string, which makes
-`EmailConfigurationChecker` skip its startup network call. Tests that need to
-observe email must stub `EmailService` rather than call Brevo.
+`EmailConfigurationChecker` skip its startup network call. `RecordingEmailService`
+records `{to, token, type}` and always succeeds, so a test can click the link the
+user would have received — use `emailToken(type, email)` from `AuthTestSupport`,
+which waits for the asynchronous send. Never call Brevo from a test.
+
+## Auth tests
+
+`auth/AuthTestSupport` is the base class for the auth suite. It registers a
+unique user per test (`unique(prefix)`), so tests are independent without
+truncating tables, and provides `register`, `login`, `accessCookie`,
+`refreshCookie`, `newTotpSecret`, `totpCode`, `wrongTotpCode` and
+`enableTwoFactor`. The targets and their expected statuses are listed in
+[`docs/analysis/A_auth.md`](../../../docs/analysis/A_auth.md) §14; the findings
+those tests pin are AUTH-01, AUTH-03, AUTH-09 and AUTH-15.
 
 ## Docker Engine 29
 

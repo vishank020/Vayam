@@ -32,25 +32,47 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if (token != null) {
             try {
                 Claims claims = jwtTokenProvider.validateAccessToken(token);
-                String userId = claims.getSubject();
-                String username = claims.get("username", String.class);
                 String role = claims.get("role", String.class);
 
-                UsernamePasswordAuthenticationToken authentication =
-                        new UsernamePasswordAuthenticationToken(
-                                new AuthPrincipal(userId, username, role),
-                                null,
-                                List.of(new SimpleGrantedAuthority("ROLE_" + role))
-                        );
-                SecurityContextHolder.getContext().setAuthentication(authentication);
+                // WHY: A pending 2FA challenge is not a session (AUTH-01). The
+                // only consumer is /api/auth/login/verify, which reads the token
+                // from the request body, so the filter must never turn a
+                // TEMP_2FA token into an authenticated principal.
+                if (!"TEMP_2FA".equals(role)) {
+                    UsernamePasswordAuthenticationToken authentication =
+                            new UsernamePasswordAuthenticationToken(
+                                    new AuthPrincipal(claims.getSubject(),
+                                            claims.get("username", String.class), role),
+                                    null,
+                                    List.of(new SimpleGrantedAuthority("ROLE_" + role))
+                            );
+                    SecurityContextHolder.getContext().setAuthentication(authentication);
+                }
             } catch (Exception e) {
+                // WHY: An expired or corrupt cookie must degrade to anonymous
+                // browsing, not 401 the public feed (AUTH-03). The authorization
+                // rules decide which routes actually need a principal.
                 SecurityContextHolder.clearContext();
-                response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Invalid or expired token");
-                return;
+                if (isCookieToken(request)) {
+                    expireAccessTokenCookie(response);
+                }
             }
         }
 
         filterChain.doFilter(request, response);
+    }
+
+    private boolean isCookieToken(HttpServletRequest request) {
+        String bearerToken = request.getHeader("Authorization");
+        return !(StringUtils.hasText(bearerToken) && bearerToken.startsWith("Bearer "));
+    }
+
+    private void expireAccessTokenCookie(HttpServletResponse response) {
+        Cookie cookie = new Cookie("access_token", "");
+        cookie.setHttpOnly(true);
+        cookie.setPath("/");
+        cookie.setMaxAge(0);
+        response.addCookie(cookie);
     }
 
     // WHY: Supports both Authorization header (for API clients like curl/Postman)

@@ -601,3 +601,16 @@ The reference analysis is only useful if it turns into executable checks. Minimu
 | `GET /api/users/check-auth` | 404 after deletion | AUTH-13 |
 
 The suite should run against Testcontainers PostgreSQL (target stack, `PLAN §3 A-09`) so the `email_verification_tokens`, nullable `email` and enum casts behave like production.
+
+### Status after W1-04 — 2026-10-27
+
+`backend/src/test/java/com/community/auth/` now pins every row above that does not depend on AUTH-04, AUTH-11 or AUTH-12: **31 tests** across `AuthFlowContractTest` (16), `AuthSecurityContractTest` (9) and `TwoFactorContractTest` (6). Run notes: [`backend/src/test/README.md`](../../backend/src/test/README.md).
+
+Production code changed to make the contract true (all six bug-pinning tests fail on the previous code, verified):
+
+- **AUTH-01** — `JwtAuthenticationFilter` never turns a `TEMP_2FA` token into a principal; `/2fa/enable` returns **409** when a factor is already enrolled instead of silently replacing it.
+- **AUTH-03** — an invalid access token clears the context and continues the chain; an invalid cookie is expired, a bad `Authorization` header is left alone.
+- **AUTH-09** — `verifyEmail` accepts only `VERIFY_EMAIL` / `CHANGE_EMAIL`; a reset token is rejected with 400 and the address stays unverified.
+- **AUTH-15 (partial)** — `resend-verification` for an already-verified address returns **400**, not 500. The registration/forgot-password enumeration trade-offs remain open.
+
+Deferred with their target rows: refresh replay and revocation (**AUTH-04**, needs a token version), unauthenticated writes returning **403 rather than 401** because `SecurityConfig` has no `AuthenticationEntryPoint` (**AUTH-11**, W1-05), `/admin` reload race (**AUTH-12**, W1-02), and the `check-auth` debug route (**AUTH-13**, removal).

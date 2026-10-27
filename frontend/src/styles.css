@@ -170,12 +170,23 @@ img, video, iframe, embed {
   height: auto;
 }
 
-/* Touch-friendly tap targets */
+/* Touch-friendly tap targets: controls and standalone links only.
+   Links inside prose keep their line height, and form labels/checkboxes stay
+   at their designed size. */
 @media (pointer: coarse) {
-  button, a, [role="button"], input[type="checkbox"], select, label {
+  button,
+  [role="button"],
+  select,
+  .checkbox-label,
+  .radio,
+  .radio-label,
+  a:not(:is(p, li, .post-content, .comment-body, .body-preview, .md-preview-content, .question-body, .answer-body) a) {
     min-height: 44px;
   }
-  button, a, [role="button"] {
+  button,
+  [role="button"],
+  .nav-tab,
+  .action-pill {
     min-width: 44px;
   }
 }

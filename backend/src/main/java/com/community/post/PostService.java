@@ -28,6 +28,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -288,7 +289,7 @@ public class PostService {
                 .orElseThrow(() -> new IllegalArgumentException("Post not found"));
 
         if (principal == null || !principal.userId().equals(post.getUserId().toString())) {
-            throw new IllegalArgumentException("Only the author can update this post");
+            throw new AccessDeniedException("Only the author can update this post");
         }
         User author = userRepository.findById(UUID.fromString(principal.userId()))
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
@@ -417,7 +418,7 @@ public class PostService {
                 .orElseThrow(() -> new IllegalArgumentException("Post not found"));
 
         if (principal == null || !principal.userId().equals(post.getUserId().toString())) {
-            throw new IllegalArgumentException("Only the author can delete this post");
+            throw new AccessDeniedException("Only the author can delete this post");
         }
         User author = userRepository.findById(UUID.fromString(principal.userId()))
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));

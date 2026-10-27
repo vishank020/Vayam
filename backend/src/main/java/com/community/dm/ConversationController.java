@@ -96,13 +96,8 @@ public class ConversationController {
 
     private void notifyParticipants(UUID conversationId, MessageResponse msg) {
         messagingTemplate.convertAndSend("/topic/chat/" + conversationId, msg);
-        List<ConversationParticipant> participants = participantRepository.findByConversationId(conversationId);
-        for (ConversationParticipant cp : participants) {
-            messagingTemplate.convertAndSendToUser(
-                cp.getUser().getUsername(),
-                "/queue/messages",
-                msg
-            );
+        for (String username : participantRepository.findUsernamesByConversationId(conversationId)) {
+            messagingTemplate.convertAndSendToUser(username, "/queue/messages", msg);
         }
     }
 

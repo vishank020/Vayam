@@ -27,10 +27,15 @@ locally and on newer runners.
 | `TestEmailConfiguration` | Registers `RecordingEmailService` as the primary `EmailService`, so mail is recorded instead of sent to Brevo. |
 | `ApplicationContextTest` | Context-load smoke test: fails if any bean, migration or entity mapping is broken. |
 | `MigrationSmokeTest` | Pins the schema baseline: 51 applied migrations, nothing pending, exactly the 32 application tables. |
-| `auth/AuthTestSupport` | Unique-user registration, login, response-cookie helpers, TOTP code generation and email-token lookup. |
+| `support/ApiTestSupport` | HTTP fixtures shared by every contract suite: unique verified users, cookies, JSON helpers, email-token lookup and direct `JdbcTemplate` access. Extend this rather than duplicating registration. |
+| `auth/AuthTestSupport` | Adds TOTP helpers (`newTotpSecret`, `totpCode`, `wrongTotpCode`, `enableTwoFactor`) on top of `ApiTestSupport`. |
 | `auth/AuthFlowContractTest` | Register, login, refresh, logout, verification, reset and email-change contracts, including cookie attributes and single-use tokens. |
 | `auth/AuthSecurityContractTest` | Session boundary: `TEMP_2FA` is not a session (AUTH-01) and garbage tokens do not break public reads (AUTH-03). |
 | `auth/TwoFactorContractTest` | TOTP enrollment and the two-step login, including no cookies until the code is verified. |
+| `isolation/IsolationTestSupport` | `ApiTestSupport` plus post, comment and conversation fixtures created over HTTP, and the JSON navigation those assertions need. |
+| `isolation/PostIsolationContractTest` | Only the author edits/deletes a post or comment; anonymous posts and comments hide author fields from everyone except the people involved; block and mute filter one feed only. |
+| `isolation/ConversationIsolationContractTest` | Only participants read/write a conversation; only the sender edits/deletes a message; delete is a soft delete both participants still see. |
+| `isolation/WriteGuardContractTest` | AUTH-11: unauthenticated writes under the public prefixes are 401 (not 400/500), and the public GETs stay anonymous. |
 | `resources/application-test.yml` | Test-only secrets and placeholders. The datasource is overridden by Testcontainers. |
 
 The container is a bean rather than a `@Container` field so that its lifetime
@@ -60,18 +65,37 @@ status/body/cookie-header assertions.
 The `test` profile sets `brevo.api-key` to an empty string, which makes
 `EmailConfigurationChecker` skip its startup network call. `RecordingEmailService`
 records `{to, token, type}` and always succeeds, so a test can click the link the
-user would have received — use `emailToken(type, email)` from `AuthTestSupport`,
+user would have received — use `emailToken(type, email)` from `ApiTestSupport`,
 which waits for the asynchronous send. Never call Brevo from a test.
 
 ## Auth tests
 
-`auth/AuthTestSupport` is the base class for the auth suite. It registers a
-unique user per test (`unique(prefix)`), so tests are independent without
-truncating tables, and provides `register`, `login`, `accessCookie`,
-`refreshCookie`, `newTotpSecret`, `totpCode`, `wrongTotpCode` and
-`enableTwoFactor`. The targets and their expected statuses are listed in
-[`docs/analysis/A_auth.md`](../../../docs/analysis/A_auth.md) §14; the findings
-those tests pin are AUTH-01, AUTH-03, AUTH-09 and AUTH-15.
+`auth/AuthTestSupport` is the base class for the auth suite. It builds on
+`support/ApiTestSupport`, which registers a unique user per test
+(`unique(prefix)`), so tests are independent without truncating tables, and
+provides `register`, `login`, `accessCookie`, `refreshCookie` and
+`emailToken`. The TOTP helpers (`newTotpSecret`, `totpCode`, `wrongTotpCode`,
+`enableTwoFactor`) stay in `AuthTestSupport`. The targets and their expected
+statuses are listed in [`docs/analysis/A_auth.md`](../../../docs/analysis/A_auth.md)
+§14; the findings those tests pin are AUTH-01, AUTH-03, AUTH-09, AUTH-11 and
+AUTH-15.
+
+## Isolation tests
+
+The permission boundary has two distinct failures and the tests distinguish
+them:
+
+| Situation | Status | Where |
+|---|---|---|
+| No session on a protected route | **401** | `SecurityConfig` entry point |
+| Signed in but not the owner/participant | **403** | `AccessDeniedException` from the service |
+| Anonymous but on a public GET | 200 | `GET`-only `permitAll` matchers |
+
+The suite is **48 tests** in total: 31 auth, 14 isolation and 3
+context/migration smoke checks (1 + 2). Any change to `SecurityConfig`, the
+anonymous mapping or the block/mute filters must keep these green; the
+red-check (removing the guards) fails 5 isolation tests and 2 write-guard
+tests.
 
 ## Docker Engine 29
 

@@ -614,3 +614,15 @@ Production code changed to make the contract true (all six bug-pinning tests fai
 - **AUTH-15 (partial)** — `resend-verification` for an already-verified address returns **400**, not 500. The registration/forgot-password enumeration trade-offs remain open.
 
 Deferred with their target rows: refresh replay and revocation (**AUTH-04**, needs a token version), unauthenticated writes returning **403 rather than 401** because `SecurityConfig` has no `AuthenticationEntryPoint` (**AUTH-11**, W1-05), `/admin` reload race (**AUTH-12**, W1-02), and the `check-auth` debug route (**AUTH-13**, removal).
+
+### Status after W1-05 — 2026-10-27
+
+`backend/src/test/java/com/community/isolation/` now pins the permission boundary: **14 tests** across `PostIsolationContractTest` (8), `ConversationIsolationContractTest` (3) and `WriteGuardContractTest` (3). Total backend suite: **48 green** (`mvnw verify` clean).
+
+Production code changed to make the contract true (the red-check fails 5 isolation tests and 2 write-guard tests when the guards are removed, verified):
+
+- **AUTH-11** — `/api/communities/**`, `/api/questions/**` and `/api/posts/**` are now `GET`-only `permitAll`; every write falls through to `authenticated()`. A new `AuthenticationEntryPoint` returns **401** with the `ErrorResponse` shape, so unauthenticated `POST /api/communities`, `POST /api/questions`, `POST /api/posts` and `POST /api/conversations` no longer produce 400/500. A corrupt cookie on a protected write is 401, not 500.
+- **Cross-user writes** — `PostService`, `CommentService` and `ConversationService` throw `AccessDeniedException` instead of `IllegalArgumentException`, so a non-author/ non-participant gets **403** rather than 400. `GlobalExceptionHandler` now surfaces the exception message.
+- **DM send** — `notifyParticipants` reads usernames with a projection query instead of touching a detached lazy `participant.user`; HTTP message send used to answer 500 with `LazyInitializationException`.
+
+Still deferred: refresh replay and revocation (**AUTH-04**), `/admin` reload race (**AUTH-12**), and the `check-auth` debug route (**AUTH-13**).

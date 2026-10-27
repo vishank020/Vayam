@@ -16,6 +16,7 @@ import com.community.user.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -152,7 +153,7 @@ public class CommentService {
                 .orElseThrow(() -> new IllegalArgumentException("Comment not found"));
 
         if (principal == null || !principal.userId().equals(comment.getUserId().toString())) {
-            throw new IllegalArgumentException("Only the author can delete this comment");
+            throw new AccessDeniedException("Only the author can delete this comment");
         }
         User author = userRepository.findById(UUID.fromString(principal.userId()))
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
@@ -173,7 +174,7 @@ public class CommentService {
                 .orElseThrow(() -> new IllegalArgumentException("Comment not found"));
 
         if (!principal.userId().equals(comment.getUserId().toString())) {
-            throw new IllegalArgumentException("Only the author can edit this comment");
+            throw new AccessDeniedException("Only the author can edit this comment");
         }
         User author = userRepository.findById(UUID.fromString(principal.userId()))
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));

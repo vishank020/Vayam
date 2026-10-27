@@ -14,6 +14,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -173,10 +174,10 @@ public class ConversationService {
 
     @Transactional
     public void markAsRead(UUID conversationId, AuthPrincipal principal) {
-        if (principal == null) throw new IllegalArgumentException("Authentication required");
+        if (principal == null) throw new AccessDeniedException("Authentication required");
         UUID userId = UUID.fromString(principal.userId());
         boolean isParticipant = participantRepository.findByConversationIdAndUserId(conversationId, userId).isPresent();
-        if (!isParticipant) throw new IllegalArgumentException("Not a participant in this conversation");
+        if (!isParticipant) throw new AccessDeniedException("Not a participant in this conversation");
         
         messageRepository.markAsRead(conversationId, userId, Instant.now());
 
@@ -188,12 +189,12 @@ public class ConversationService {
     @Transactional(readOnly = true)
     public Page<MessageResponse> getMessages(UUID conversationId, AuthPrincipal principal, Pageable pageable) {
         if (principal == null) {
-            throw new IllegalArgumentException("Authentication required");
+            throw new AccessDeniedException("Authentication required");
         }
         UUID userId = UUID.fromString(principal.userId());
         boolean isParticipant = participantRepository.findByConversationIdAndUserId(conversationId, userId).isPresent();
         if (!isParticipant) {
-            throw new IllegalArgumentException("Not a participant in this conversation");
+            throw new AccessDeniedException("Not a participant in this conversation");
         }
         return messageRepository.findByConversationIdOrderBySentAtDesc(conversationId, pageable)
                 .map(this::toMessageResponse);
@@ -202,7 +203,7 @@ public class ConversationService {
     @Transactional
     public MessageResponse sendMessage(UUID conversationId, AuthPrincipal principal, String body) {
         if (principal == null) {
-            throw new IllegalArgumentException("Authentication required");
+            throw new AccessDeniedException("Authentication required");
         }
         UUID userId = UUID.fromString(principal.userId());
         User currentUser = userRepository.findById(userId)
@@ -213,7 +214,7 @@ public class ConversationService {
 
         boolean isParticipant = participantRepository.findByConversationIdAndUserId(conversationId, userId).isPresent();
         if (!isParticipant) {
-            throw new IllegalArgumentException("Not a participant in this conversation");
+            throw new AccessDeniedException("Not a participant in this conversation");
         }
 
         Message msg = new Message();
@@ -227,7 +228,7 @@ public class ConversationService {
 
     @Transactional
     public MessageResponse editMessage(UUID conversationId, UUID messageId, String newBody, AuthPrincipal principal) {
-        if (principal == null) throw new IllegalArgumentException("Authentication required");
+        if (principal == null) throw new AccessDeniedException("Authentication required");
         UUID userId = UUID.fromString(principal.userId());
         User currentUser = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
@@ -243,7 +244,7 @@ public class ConversationService {
         }
 
         if (!msg.getSenderId().equals(userId)) {
-            throw new IllegalArgumentException("Only the sender can edit this message");
+            throw new AccessDeniedException("Only the sender can edit this message");
         }
 
         if (msg.isDeleted()) {
@@ -261,7 +262,7 @@ public class ConversationService {
 
     @Transactional
     public MessageResponse deleteMessage(UUID conversationId, UUID messageId, AuthPrincipal principal) {
-        if (principal == null) throw new IllegalArgumentException("Authentication required");
+        if (principal == null) throw new AccessDeniedException("Authentication required");
         UUID userId = UUID.fromString(principal.userId());
         User currentUser = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
@@ -277,7 +278,7 @@ public class ConversationService {
         }
 
         if (!msg.getSenderId().equals(userId)) {
-            throw new IllegalArgumentException("Only the sender can delete this message");
+            throw new AccessDeniedException("Only the sender can delete this message");
         }
 
         msg.setBody("[Message deleted]");

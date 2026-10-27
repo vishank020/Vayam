@@ -6,8 +6,8 @@
 | | |
 |---|---|
 | Last updated | 2026-10-27 |
-| Current phase | **Wave 1 — test foundation** — W1-01…W1-04 done; permission/isolation suite (W1-05) next |
-| Next milestone | Wave 1 exit: backend and frontend test harnesses, auth contract tests, permission/isolation suite green in CI |
+| Current phase | **Wave 1 — test foundation** — W1-01…W1-05 done; Wave 2 documentation truth next |
+| Next milestone | Wave 1 exit met (48 backend tests, 21 frontend specs, CI wired); Wave 2 exit: docs truth and settings quality |
 | Plan | [`docs/PLAN.md`](docs/PLAN.md) · **Backlog: [`docs/plan/waves.md`](docs/plan/waves.md)** · API: [`docs/plan/api-catalogue.md`](docs/plan/api-catalogue.md) · Data: [`docs/plan/schema-usage.md`](docs/plan/schema-usage.md) |
 | Repo | https://github.com/vishank020/Vayam.git · snapshot `75406ea` (2026-06-19) |
 
@@ -68,7 +68,7 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started
 - [x] W1-02 Frontend test harness: Angular CLI Karma/Jasmine; specs for `timeAgo()` and `post-interaction.util.ts` (2026-10-27; 21 tests green)
 - [x] W1-03 CI test jobs: stop skipping backend tests; run frontend tests on every push/PR (2026-10-27; workflow updated, branch protection still owner action)
 - [x] W1-04 Auth contract tests: register, login, 2FA verify, refresh, me, logout, email verification, password reset (2026-10-27; 31 auth tests green)
-- [ ] W1-05 Permission/isolation suite: posts, comments, DMs, anonymous mapping; this suite blocks merges
+- [x] W1-05 Permission/isolation suite: posts, comments, DMs, anonymous mapping; this suite blocks merges (2026-10-27; 14 tests green, total suite 48)
 
 > **W1-01 backend harness — 2026-10-27.** Testcontainers PostgreSQL 16 (`postgres:16-alpine`) with `@ServiceConnection`; `test` profile in `backend/src/test/resources/application-test.yml`. Three tests green: `ApplicationContextTest.contextLoads`, `MigrationSmokeTest.appliesEveryMigration` (51 applied, V51 current, none pending, 51 successful history rows) and `MigrationSmokeTest.createsTheApplicationTables` (exactly the 32 application tables). The first context start takes ~31 s (image + 51 migrations + Hibernate validate); the second class reuses the cached context in ~1 s. The container is a `@Bean` in `TestcontainersConfiguration`, not a `@Container` field, because a static field is stopped after the first class while the cached context keeps pointing at the dead port. Testcontainers is pinned to **1.21.3** (Boot 3.2.5 manages 1.19.7, which cannot negotiate with Docker Engine 29); surefire sets `-Dapi.version=1.44` because Docker Engine 29 rejects the default 1.32 with a 400. Run instructions and conventions: [`backend/src/test/README.md`](backend/src/test/README.md).
 
@@ -77,6 +77,8 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started
 > **W1-03 CI test jobs — 2026-10-27.** `.github/workflows/build.yml` now runs `./mvnw verify --batch-mode` (no `-DskipTests`) for the `Backend` job and `npx ng test --watch=false --browsers=ChromeHeadless` before `npx ng build` for the `Frontend` job. `mvnw` keeps mode `100755`; Docker (Testcontainers) and Chrome are preinstalled on `ubuntu-latest`. Both commands were run locally before the change. **Branch protection is not enabled on `main`** (GitHub returns 404): the owner must mark `Backend` and `Frontend` as required checks. That is a remote repository setting, not something a workflow file can do; no remote change was made. `AGENTS.md` §CI was corrected — it claimed the pipeline was build-only and that no tests existed.
 
 > **W1-04 auth contract tests — 2026-10-27.** 31 new tests across `AuthFlowContractTest` (16), `AuthSecurityContractTest` (9) and `TwoFactorContractTest` (6); total suite now **34 tests**, all green, `mvnw verify` clean. Email is replaced by `RecordingEmailService` (`@Primary` in `TestEmailConfiguration`) so no test needs Brevo or the network; `AuthTestSupport` provides registration/login/cookie/TOTP helpers. Four production fixes were required, each proven by running its test against the old code first (6/6 and 2/2 failed): **AUTH-01** — the JWT filter never authenticates `TEMP_2FA`, and `/2fa/enable` returns **409** when a factor is already enrolled; **AUTH-03** — an invalid token clears the context and continues the chain instead of 401-ing `permitAll` routes (a bad cookie is expired, a bad Bearer header is not); **AUTH-09** — `verifyEmail` rejects `RESET_PASSWORD` tokens (400, address stays unverified); **AUTH-15 (partial)** — `resend-verification` for a verified address returns **400**, not 500. Deferred with their §14 rows: refresh replay (AUTH-04), unauthenticated writes 403-vs-401 (AUTH-11, W1-05), `/admin` reload (AUTH-12, W1-02), `check-auth` removal (AUTH-13). Status appended to [`docs/analysis/A_auth.md`](docs/analysis/A_auth.md) §14.
+
+> **W1-05 permission/isolation suite — 2026-10-27.** **14 new tests**, total suite **48 green**, `mvnw verify` clean. `support/ApiTestSupport` now holds the shared HTTP fixtures (registration, cookies, verified users, email tokens); `isolation/IsolationTestSupport` adds posts, comments and conversations. `PostIsolationContractTest` (8): non-author edit/delete is 403, anonymous posts hide author fields in feed/detail/profile while the author still sees them, anonymous comments hide the commenter from strangers but not from the commenter/post author, block and mute filter the blocker's/muter's feed only (idempotent, one-directional; anonymous feed unaffected), self-block/self-mute are 400. `ConversationIsolationContractTest` (3): non-participants cannot read/send/mark read (and the list stays scoped), only the sender edits/deletes, soft delete keeps one row with `isDeleted=true` and `[Message deleted]` and blocks later edits. `WriteGuardContractTest` (3): unauthenticated writes under the public prefixes return **401**, corrupt cookies do not 500, public GETs stay open. Production fixes: `/api/communities/**`, `/api/questions/**`, `/api/posts/**` are now **GET-only permitAll** with an `AuthenticationEntryPoint` (AUTH-11; previously `POST` produced 400/500), cross-user writes throw `AccessDeniedException` → **403**, and `notifyParticipants` now reads usernames by query instead of touching a detached lazy `participant.user` (HTTP message send used to 500 with `LazyInitializationException`). Red-check: removing the participant guard, anonymous masking, block/mute filters and GET-only matchers fails 5 + 2 tests; the lazy-load failure was observed before the fix.
 
 ### Wave 2 — Documentation truth and settings quality
 - [ ] W2-01 Documentation truth pass: reconcile README, AGENTS, DATABASE, database-schema and API with the actual V1–V51 schema and routes
@@ -120,9 +122,8 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started
 
 ## 3. Next up (in order)
 
-1. **W1-05 — permission/isolation suite** (`docs/plan/waves.md`): posts, comments, DMs, `post_anonymous_map`; blocking suite. Also decide the `AuthenticationEntryPoint` so protected routes answer **401**, not 403 (AUTH-11).
-2. **Wave 2 — documentation truth** (`docs/plan/waves.md`): W2-01 reconciles `API.md`, `AUTH.md`, README/AGENTS counts; W2-02 recreates the settings audit.
-3. **Wave 3 — make the design system real** (`docs/plan/waves.md`): W3-01 token layer, W3-02 type adoption, W3-03 spacing adoption, W3-04 radius/elevation, W3-05 inline styles, W3-06 shared stylesheet, W3-07 one accent.
+1. **Wave 2 — documentation truth** (`docs/plan/waves.md`): W2-01 reconciles `API.md`, `AUTH.md`, README/AGENTS counts with the V1–V51 schema and routes; W2-02 recreates the settings audit.
+2. **Wave 3 — make the design system real** (`docs/plan/waves.md`): W3-01 token layer, W3-02 type adoption, W3-03 spacing adoption, W3-04 radius/elevation, W3-05 inline styles, W3-06 shared stylesheet, W3-07 one accent.
 
 ---
 

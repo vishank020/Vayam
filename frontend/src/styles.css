@@ -19,6 +19,13 @@
   --color-error: #ef4444;
   --border-color: #2D2F31;
 
+  /* Status surfaces (badges, banners) — measured in docs/analysis/F_settings.md §3 */
+  --success-surface: #26382C;
+  --success-strong: #4ADE80;
+  --danger-surface: #3B2A2C;
+  --danger-strong: #F87171;
+  --on-danger: #181A1B;
+
   /* Skeleton */
   --skeleton-bg: #3A3C3F;
   --skeleton-highlight: #4C4E51;
@@ -76,6 +83,13 @@ body.light-theme {
   --color-success: #22c55e;
   --color-error: #ef4444;
   --border-color: #E3E1DC;
+
+  /* Status surfaces (badges, banners) — measured in docs/analysis/F_settings.md §3 */
+  --success-surface: #DCFCE7;
+  --success-strong: #166534;
+  --danger-surface: #FEE2E2;
+  --danger-strong: #991B1B;
+  --on-danger: #FFFFFF;
 
   /* Skeleton */
   --skeleton-bg: #E2E1DC;

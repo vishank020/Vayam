@@ -143,6 +143,8 @@ The save banner is a light-theme green box in both themes; the badges are light-
 
 Disposition: **W2-03** — replace with `--success`/`--danger`/surface tokens; W3-07 later removes the `--primary`/`--accent-color` split.
 
+**Resolved in W2-03 (2026-10-28).** Five status tokens were added to both theme blocks in `styles.css` (`--success-surface`, `--success-strong`, `--danger-surface`, `--danger-strong`, `--on-danger`). The component now contains **zero** hex, `white`, `black` or `rgb()` literals: `.save-status` and `.badge-success` use `--success-surface`/`--success-strong`, `.badge-danger` uses `--danger-surface`/`--danger-strong`, `.btn-danger` uses `--danger`/`--on-danger` with `filter: brightness(0.92)` on hover, both password hints use `var(--danger)`, and the switch uses `--text-muted` (off) / `--accent-color` + `--bg-elevated` (on). The four `white` keywords and the `rgba()` knob shadow are gone. Measured pairs are in §11.
+
 ### SET-02 — Four contrast failures (AA) and a switch-state failure — **Medium**
 
 Measured with the current tokens (`styles.css` 7–20 dark, 65–78 light):
@@ -169,11 +171,15 @@ The switch is a separate **1.4.11 non-text** failure. `.slider` uses `--border-c
 
 Disposition: **W2-03** — pick token pairs that keep the knob ≥3:1 against both track states and the track ≥3:1 against the card, or give the track an outline. Candidate light chip pairs already measured: `#166534` on `#DCFCE7` = **6.49**, `#991B1B` on `#FEE2E2` = **6.80**, `#B91C1C` on `#FEE2E2` = 5.30. For the solid danger button, white on light `#DC2626` = 4.83 passes; dark `#F87171` needs dark text (`--bg-main` = 6.31), so a `--danger-solid` / `--on-danger` pair is required rather than one `color: white`.
 
+**Resolved in W2-03 (2026-10-28).** Every pair now passes, in both themes, at the sizes used. The switch gained a visible boundary in the off state: a transparent track with a `1.5px solid var(--text-muted)` outline and a `--text-muted` knob (the hardcoded 3 px knob shadow was removed). The on state uses an `--accent-color` track with a `--bg-elevated` knob, so the knob no longer disappears in dark theme. All measurements are in §11.
+
 ### SET-03 — `--success` fails AA as text in the light theme — **Low**
 
-`--success` is `#4ADE80` in dark (8.94 on `#222426`) but `#16A34A` in light (**3.19** on `#FCFBFA`). The settings page uses it for "2FA is currently enabled." at 0.9 rem / 600 (line 384), so that line fails AA in light. The banner's `#166534` (6.49) is the value that works in light.
+`--success` is `#4ADE80` in dark (8.94 on `#222426`) but `#16A34A` in light (**3.19** on `#FCFBFA`). The settings page used it for "2FA is currently enabled." at 0.9 rem / 600 (line 384), so that line failed AA in light. The banner's `#166534` (6.49) is the value that works in light.
 
 Disposition: **deferred** — the token is global; W3-07 owns the palette and H-02 re-measures. W2-03 must not introduce a new `#16A34A` text usage.
+
+**Narrowed in W2-03 (2026-10-28).** The settings page no longer reads `--success` as text: the 2FA line now uses `--success-strong`, which measures 6.90 on `--bg-elevated` in light and 8.94 in dark. The remaining issue is the global `--success` token itself, still owned by W3-07 (palette) and H-02 (re-measure); no settings usage depends on it any more.
 
 ### SET-10 — The accent picker writes the legacy token, not the text accent — **Low**
 
@@ -266,13 +272,13 @@ Disposition: **deferred (High)** — enforcing these requires a cross-cutting st
 | # | Finding | Severity | Selector / source | Disposition |
 |---|---|---|---|---|
 | SET-08 | 10 of 13 settings are never read; privacy toggles are false assurances | **High** | `UserSettingsService`; `NotificationService:45`; `UserService:137` | **Deferred** — cross-cutting story; `TRACKER.md` §6 |
-| SET-01 | Hardcoded light colours in the settings component | Medium | `.save-status`, `.badge-*`, `.btn-danger:hover`, `.slider:before`, template 333/351 | **W2-03** |
-| SET-02 | AA failures: badges 2.87/3.82, `.btn-danger` dark 2.77, hints 3.70–4.08; switch knob 1.27–1.31 | Medium | `.badge-success`, `.badge-danger`, `.btn-danger`, `.slider` | **W2-03** |
+| SET-01 | Hardcoded light colours in the settings component | Medium | `.save-status`, `.badge-*`, `.btn-danger:hover`, `.slider:before`, template 333/351 | **Done (W2-03)** — zero colour literals remain |
+| SET-02 | AA failures: badges 2.87/3.82, `.btn-danger` dark 2.77, hints 3.70–4.08; switch knob 1.27–1.31 | Medium | `.badge-success`, `.badge-danger`, `.btn-danger`, `.slider` | **Done (W2-03)** — all pairs pass, §11 |
 | SET-04 | 12 of 13 controls PUT per change; accent only debounced (500 ms) | Medium | `saveSingleSetting` 827–837; `debounceTime(500)` 776 | **W2-04** |
 | SET-05 | Optimistic revert is a no-op (model written before `previous` is read) | Medium | `saveSingleSetting` 827–837; template 79 | **W2-04** (+ spec) |
 | SET-07 | No account deletion | Medium | `UserController:38,45`; no `DELETE /me` | **W2-05** |
 | SET-09 | Switches unlabeled; focus ring invisible; status not announced | Medium | `.switch input` 651–655; `styles.css` 105–119; `.save-status` 451 | **W2-04** |
-| SET-03 | `--success` light text 3.19:1 | Low | `styles.css:75`; component 384 | Deferred — W3-07 + H-02 |
+| SET-03 | `--success` light text 3.19:1 | Low | `styles.css:82`; no settings usage now | Deferred — W3-07 + H-02 (settings narrowed in W2-03) |
 | SET-06 | Anonymous browsing bypasses the shared path; copy overpromises | Low | `toggleAnonymousMode` 872–887 | **W2-04** (copy + path) |
 | SET-10 | Accent picker writes `--primary`, text uses `--accent-color` | Low | 816–825, 845–852 | W3-07 |
 | SET-11 | "Email updated." while the change is pending verification | Low | 952–975 | **W2-04** |
@@ -293,8 +299,8 @@ Disposition: **deferred (High)** — enforcing these requires a cross-cutting st
 | No server-side enforcement for privacy/notification settings | SET-08 cannot be closed by CSS or the settings component; it needs service-level stories |
 | No settings tests of any kind | W2-04's debounce spec is the first; W2-05 adds isolation tests |
 | No follow-request model | `allowFollowRequests` cannot be honoured without new schema; decide "implement" vs "remove the toggle" |
-| No design decision for switch state colours | W2-03 must choose values and record the measured pairs; the current ones fail 1.4.11 |
-| No runtime screenshots | `/settings` needs an authenticated session; this audit records selectors + computed contrast instead. W2-03 should capture before/after at 375 px and 1440 px in both themes when it runs the app |
+| No design decision for switch state colours | Resolved in W2-03: off is a `--text-muted` outline + knob on a transparent track, on is `--accent-color` with a `--bg-elevated` knob; §11 records the measured pairs |
+| No runtime screenshots | `/settings` needs an authenticated session; this audit records selectors + computed contrast instead. W2-03 recorded the measured pairs (§11) rather than screenshots — no authenticated backend session was started |
 | No server-side anonymity | `anonymousBrowsing` is a client interceptor; the JWT still identifies the user (copy fix in W2-04, enforcement out of scope) |
 
 ## 9. Open questions
@@ -311,6 +317,35 @@ Disposition: **deferred (High)** — enforcing these requires a cross-cutting st
 
 | Story | Done when |
 |---|---|
-| W2-03 | Zero hex/`white`/`rgb` literals remain in `settings-page.component.ts`; every settings text/background pair measures ≥4.5:1 (≥3:1 for switch state) in both themes at the sizes actually used; before/after screenshots or measured pairs recorded |
+| W2-03 | **Met 2026-10-28** — zero hex/`white`/`rgb` literals remain in `settings-page.component.ts`; every settings text/background pair measures ≥4.5:1 (≥3:1 for switch state) in both themes at the sizes actually used; measured pairs are recorded in §11. `ng build` green, 21/21 frontend specs green |
 | W2-04 | A spec toggles one switch five times in <300 ms and asserts **one** `PUT`; a failed `PUT` restores the control to the server value (SET-05); each switch has an accessible name; the switch shows a focus ring; the theme and email/2FA copy are correct; dead files and the unused import are gone |
 | W2-05 | `DELETE /api/users/me` requires the current password, cascades per Q-F04, clears both cookies; isolation tests prove a third party cannot delete another account; the Danger Zone requires typed confirmation |
+
+## 11. W2-03 token and contrast record
+
+Five tokens were added to `:root` (dark) and `body.light-theme` in `frontend/src/styles.css`:
+
+| Token | Dark | Light | Used by |
+|---|---|---|---|
+| `--success-surface` | `#26382C` | `#DCFCE7` | `.save-status`, `.badge-success` |
+| `--success-strong` | `#4ADE80` | `#166534` | `.save-status`, `.badge-success`, the 2FA status line |
+| `--danger-surface` | `#3B2A2C` | `#FEE2E2` | `.badge-danger` |
+| `--danger-strong` | `#F87171` | `#991B1B` | `.badge-danger` |
+| `--on-danger` | `#181A1B` | `#FFFFFF` | `.btn-danger` text |
+
+Measured with the WCAG 2.1 sRGB formula. The settings content sits on `--bg-elevated` (`#222426` dark, `#FCFBFA` light), so those are the comparison backgrounds.
+
+| Element | Dark | Light | Requirement |
+|---|---|---|---|
+| `.save-status`, `.badge-success` | **7.15** (`#4ADE80` / `#26382C`) | **6.49** (`#166534` / `#DCFCE7`) | 4.5 |
+| `.badge-danger` | **4.89** (`#F87171` / `#3B2A2C`) | **6.80** (`#991B1B` / `#FEE2E2`) | 4.5 |
+| `.btn-danger` (rest) | **6.31** (`#181A1B` / `#F87171`) | **4.83** (`#FFFFFF` / `#DC2626`) | 4.5 |
+| `.btn-danger` (`brightness(0.92)`) | **5.50** (`#161819` / `#E46868`) | **4.67** (`#EBEBEB` / `#CA2323`) | 4.5 |
+| Password hints (`var(--danger)`) | **5.63** (`#F87171` / `#222426`) | **4.67** (`#DC2626` / `#FCFBFA`) | 4.5 |
+| 2FA enabled line (`--success-strong`) | **8.94** (`#4ADE80` / `#222426`) | **6.90** (`#166534` / `#FCFBFA`) | 4.5 |
+| Switch off — border/knob vs card | **8.93** (`#BCC5D0` / `#222426`) | **5.60** (`#5F6672` / `#FCFBFA`) | 3.0 |
+| Switch on — knob vs track | **5.22** (`#222426` / `#818CF8`) | **6.08** (`#FCFBFA` / `#4F46E5`) | 3.0 |
+
+The off-state track is transparent with a `1.5px solid var(--text-muted)` outline, so its boundary is the same measured 8.93/5.60 pair. The on-state track boundary against the card is also 5.22/6.08 because the knob and card share `--bg-elevated`.
+
+**Verification run (2026-10-28):** `npx ng build` succeeded with only the pre-existing per-component style-budget warnings; `npx ng test --watch=false --browsers=ChromeHeadless` reported **21/21 SUCCESS**. No settings screenshot was captured: `/settings` is `authGuard`-protected and no authenticated backend session was running. The measurements above are the recorded evidence.

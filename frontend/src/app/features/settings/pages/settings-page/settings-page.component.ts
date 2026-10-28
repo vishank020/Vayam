@@ -330,7 +330,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
                   </svg>
                 </button>
               </div>
-              <small *ngIf="newPassword && !PASSWORD_PATTERN.test(newPassword)" style="color: #e74c3c; font-size: 0.8rem; display: block; margin-top: -0.25rem;">
+              <small *ngIf="newPassword && !PASSWORD_PATTERN.test(newPassword)" style="color: var(--danger); font-size: 0.8rem; display: block; margin-top: -0.25rem;">
                 Password must be 8-100 characters and contain at least one uppercase, lowercase, digit, and special character (&#64;$!%*?&._#-).
               </small>
 
@@ -348,7 +348,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
                   </svg>
                 </button>
               </div>
-              <small *ngIf="confirmPassword && newPassword !== confirmPassword" style="color: #e74c3c; font-size: 0.8rem; display: block; margin-top: -0.25rem;">
+              <small *ngIf="confirmPassword && newPassword !== confirmPassword" style="color: var(--danger); font-size: 0.8rem; display: block; margin-top: -0.25rem;">
                 Passwords do not match.
               </small>
 
@@ -381,7 +381,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
               </div>
 
               <div *ngIf="currentUser?.isTotpEnabled" style="display: flex; flex-direction: column; gap: 1rem;">
-                <p style="margin: 0; font-size: 0.9rem; color: var(--success); font-weight: 600;">2FA is currently enabled.</p>
+                <p style="margin: 0; font-size: 0.9rem; color: var(--success-strong); font-weight: 600;">2FA is currently enabled.</p>
                 <div style="display: flex; gap: 0.5rem;">
                   <input type="text" [(ngModel)]="totpCode" placeholder="Enter 6-digit code to disable" class="settings-input" maxlength="6" style="flex: 1;" />
                   <button class="btn-danger" [disabled]="totpCode.length !== 6" (click)="disable2fa()">Disable</button>
@@ -623,15 +623,15 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
     .btn-danger {
       padding: 0.75rem 1rem;
       background: var(--danger);
-      color: white;
+      color: var(--on-danger);
       border: none;
       border-radius: 8px;
       font-weight: 700;
       cursor: pointer;
-      transition: background 0.2s;
+      transition: filter 0.2s;
     }
     .btn-danger:hover {
-      background: #dc2626;
+      filter: brightness(0.92);
     }
 
     .error-msg {
@@ -658,8 +658,9 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
       position: absolute;
       cursor: pointer;
       top: 0; left: 0; right: 0; bottom: 0;
-      background-color: var(--border-color);
-      transition: .2s;
+      background-color: transparent;
+      border: 1.5px solid var(--text-muted);
+      transition: background-color .2s, border-color .2s;
       border-radius: 24px;
     }
 
@@ -670,25 +671,26 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
       width: 18px;
       left: 3px;
       bottom: 3px;
-      background-color: white;
-      transition: .2s;
+      background-color: var(--text-muted);
+      transition: transform .2s, background-color .2s;
       border-radius: 50%;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
     }
 
     input:checked + .slider {
-      background-color: var(--text-main);
+      background-color: var(--accent-color);
+      border-color: var(--accent-color);
     }
 
     input:checked + .slider:before {
+      background-color: var(--bg-elevated);
       transform: translateX(20px);
     }
 
     .save-status {
       margin-top: 2rem;
       padding: 1rem;
-      background: #dcfce7;
-      color: #166534;
+      background: var(--success-surface);
+      color: var(--success-strong);
       border-radius: 8px;
       font-weight: 600;
       font-size: 0.9rem;
@@ -702,8 +704,8 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
       100% { opacity: 0; }
     }
 
-    .badge-success { background-color: #27ae60; color: white; }
-    .badge-danger { background-color: #e74c3c; color: white; }
+    .badge-success { background-color: var(--success-surface); color: var(--success-strong); }
+    .badge-danger { background-color: var(--danger-surface); color: var(--danger-strong); }
 
     @media (max-width: 767px) {
       .settings-container { flex-direction: column; gap: 1.5rem; margin: 1rem auto; }

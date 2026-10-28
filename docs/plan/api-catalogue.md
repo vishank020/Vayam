@@ -48,6 +48,7 @@ No known documentation drift remains. W2-01 closed PLAN §2 F4; `docs/API.md` wa
 | Method | Path | Perm | Notes | Contract |
 |---|---|---|---|---|
 | GET/PUT | `/me` | auth | Profile read/update | — |
+| DELETE | `/me` | auth | `{password}`; 204, clears both cookies, immediate hard delete (W2-05) | `AccountDeletionContractTest` |
 | DELETE | `/me/avatar` | auth | Clears the avatar | — |
 | PUT | `/me/public-key` | auth | E2EE public key | — |
 | GET | `/by-username/{username}` | public | `isFollowing` is `null` for guests | — |
@@ -63,7 +64,6 @@ No known documentation drift remains. W2-01 closed PLAN §2 F4; `docs/API.md` wa
 | GET | `/me/blocked` | auth | Blocked UUID list | — |
 | POST/DELETE | `/{id}/mute` | auth | One-directional; filters both feeds and notification generation | ✅ W1-05 |
 | POST | `/{id}/report` | auth | `{reason}` ≤ 1000 chars; stores `reported_user_id` | — |
-| DELETE | `/me` | auth | **Planned W2-05:** current-password confirmation, cascade, clear cookies | — |
 
 ## 3. Other areas
 
@@ -94,6 +94,6 @@ Detailed paths, payloads and examples: [`../API.md`](../API.md). Feature → tab
 | W1-04 | Auth rows above: register, login, 2FA challenge/verify/enable/disable, refresh, me, logout, verification, resend, forgot/reset, email-change re-auth |
 | W1-05 | Post/comment ownership (403), anonymous author hiding, block/mute feed filtering, DM participant and sender isolation, soft delete, 401 write guards (AUTH-11) |
 | W2-01 | Documentation rows for all controllers; F4 closed |
-| W2-05 | `DELETE /api/users/me` and cascade |
+| W2-05 | `DELETE /api/users/me` and cascade — **Built (W2-05)** |
 
 Add **Built (W#-##)** to a row when its contract test lands; add **Changed (W#-##)** when a payload or status changes.

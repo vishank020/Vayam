@@ -36,6 +36,7 @@ locally and on newer runners.
 | `isolation/PostIsolationContractTest` | Only the author edits/deletes a post or comment; anonymous posts and comments hide author fields from everyone except the people involved; block and mute filter one feed only. |
 | `isolation/ConversationIsolationContractTest` | Only participants read/write a conversation; only the sender edits/deletes a message; delete is a soft delete both participants still see. |
 | `isolation/WriteGuardContractTest` | AUTH-11: unauthenticated writes under the public prefixes are 401 (not 400/500), and the public GETs stay anonymous. |
+| `isolation/AccountDeletionContractTest` | W2-05: wrong password cannot delete; a successful delete clears both cookies and the owned rows; the seven non-cascading references are removed; another user's content and session survive. |
 | `resources/application-test.yml` | Test-only secrets and placeholders. The datasource is overridden by Testcontainers. |
 
 The container is a bean rather than a `@Container` field so that its lifetime
@@ -91,7 +92,7 @@ them:
 | Signed in but not the owner/participant | **403** | `AccessDeniedException` from the service |
 | Anonymous but on a public GET | 200 | `GET`-only `permitAll` matchers |
 
-The suite is **48 tests** in total: 31 auth, 14 isolation and 3
+The suite is **52 tests** in total: 31 auth, 18 isolation and 3
 context/migration smoke checks (1 + 2). Any change to `SecurityConfig`, the
 anonymous mapping or the block/mute filters must keep these green; the
 red-check (removing the guards) fails 5 isolation tests and 2 write-guard

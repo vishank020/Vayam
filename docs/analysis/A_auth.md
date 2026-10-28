@@ -472,6 +472,8 @@ The docs are the source of intent; the code is the source of current behaviour. 
 
 **Fix direction.** Define the policy first (hard delete vs anonymize; what happens to authored posts and DMs), then implement an authenticated, password-confirmed endpoint with a grace period and an audit record. Include the `post_anonymous_map` and `email_verification_tokens` cascades.
 
+**Resolved in W2-05 (2026-10-28) — immediate hard delete, no grace period.** `DELETE /api/users/me` accepts `{password}`, re-checks it (401 on mismatch), returns **204**, and clears both cookies through `AuthCookieService`. `UserService.deleteAccount()` removes the seven non-cascading references explicitly (communities owned, questions, answers, community invites, invite links, bans issued, moderation-log entries), deletes conversations for both participants, then deletes the user; `post_anonymous_map`, `email_verification_tokens` and the rest cascade from `users`. Settings exposes a Danger Zone with exact-username + password confirmation. Covered by `AccountDeletionContractTest` (4 cases). The 30-day grace/audit alternative from Q-10 and MinIO object cleanup are deferred. See `F_settings.md` §13.
+
 ### AUTH-18 — Password policy is duplicated and narrow · **Low**
 
 **Evidence.** The same regex `^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&._#\-]).{8,100}$` is repeated in `RegisterRequest`, `ChangePasswordRequest` and `ResetPasswordRequest`. The special set excludes spaces, `+`, `/`, `:` and most Unicode, which conflicts with generated passwords and some password managers. There is no shared constant or custom validator.
@@ -510,7 +512,7 @@ The docs are the source of intent; the code is the source of current behaviour. 
 | AUTH-14 | Auth docs contradict the code | **Medium** | `SameSite`, raw email, CSRF rationale and API coverage are wrong |
 | AUTH-15 | Enumeration and error-shape inconsistencies | **Medium** | Registration oracle; forgot-password 400 oracle; resend 500 |
 | AUTH-16 | `acceptedTerms` not persisted | **Low** | No consent record |
-| AUTH-17 | No account deletion | **Medium** | Manual ops and compliance gap |
+| AUTH-17 | No account deletion | **Medium** → **Resolved (W2-05)** | Manual ops and compliance gap |
 | AUTH-18 | Password regex duplicated and narrow | **Low** | Three copies; rejects valid generated passwords |
 | AUTH-19 | Global `MOD` role has no authorization | **Low** | Promoting a user to `MOD` grants nothing; collides with community `MOD` |
 
@@ -567,7 +569,7 @@ Each becomes an assumption in `PLAN §3` or a story in the backlog. IDs are glob
 | Q-07 | Should email be normalized to lowercase and made mandatory for all users? | Yes; backfill and unique-index `lower(email)` (AUTH-08) |
 | Q-08 | Should `verifyEmail` enforce the token type? | Yes; reject `RESET_PASSWORD` (AUTH-09) |
 | Q-09 | What rate-limit and lockout values are acceptable? | 5 failures / 15 min per IP+username, exponential backoff, no permanent lockout (AUTH-05) |
-| Q-10 | What does account deletion do to authored content and DMs? | Anonymize authored content, delete DMs and tokens, 30-day grace (AUTH-17) |
+| Q-10 | What does account deletion do to authored content and DMs? | **Answered in W2-05:** immediate hard delete of authored content, DMs deleted for both participants, no grace period; MinIO cleanup deferred (AUTH-17) |
 | Q-11 | Should terms acceptance be versioned and re-prompted? | Store `accepted_terms_at` + version; re-prompt on change (AUTH-16) |
 | Q-12 | Are recovery codes required, or is admin reset enough? | Recovery codes at enrollment; admin reset as a last resort (AUTH-05) |
 | Q-13 | Should registration reveal that a username/email exists? | Keep the explicit messages for UX, document the trade-off (AUTH-15) |

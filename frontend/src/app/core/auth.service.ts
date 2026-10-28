@@ -190,4 +190,12 @@ export class AuthService {
       }
     });
   }
+
+  /**
+   * Permanently deletes the signed-in account. The backend re-checks the
+   * password and clears both HttpOnly cookies.
+   */
+  deleteAccount(password: string): Observable<void> {
+    return this.http.delete<void>(`${environment.apiUrl}/users/me`, { body: { password } });
+  }
 }

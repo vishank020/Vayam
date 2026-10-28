@@ -10,7 +10,6 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -19,7 +18,7 @@ import java.util.Map;
 import java.util.UUID;
 
 // WHY: JWT tokens are set as HttpOnly cookies on login/register/refresh.
-// This prevents XSS attacks — JavaScript cannot read HttpOnly cookies.
+// This prevents XSS attacks - JavaScript cannot read HttpOnly cookies.
 // Access token: 15min expiry. Refresh token: 7 day expiry.
 // The /api/auth/me endpoint lets the frontend check auth state without token storage.
 
@@ -32,18 +31,18 @@ public class AuthController {
     private final TwoFactorService twoFactorService;
     private final UserRepository userRepository;
     private final JwtTokenProvider jwtTokenProvider;
-    private final boolean secureCookies;
+    private final AuthCookieService authCookieService;
 
     public AuthController(AuthService authService, UserService userService, 
                           TwoFactorService twoFactorService, UserRepository userRepository,
                           JwtTokenProvider jwtTokenProvider,
-                          @Value("${app.cookies.secure}") boolean secureCookies) {
+                          AuthCookieService authCookieService) {
         this.authService = authService;
         this.userService = userService;
         this.twoFactorService = twoFactorService;
         this.userRepository = userRepository;
         this.jwtTokenProvider = jwtTokenProvider;
-        this.secureCookies = secureCookies;
+        this.authCookieService = authCookieService;
     }
 
     @PostMapping("/register")
@@ -51,7 +50,7 @@ public class AuthController {
             @Valid @RequestBody RegisterRequest request,
             HttpServletResponse response) {
         AuthTokens tokens = authService.register(request);
-        setAuthCookies(response, tokens);
+        authCookieService.setAuthCookies(response, tokens);
         return ResponseEntity.ok(new AuthResponse(tokens.userId(), tokens.username(), tokens.role()));
     }
 
@@ -63,7 +62,7 @@ public class AuthController {
         if (result.requires2fa()) {
             return ResponseEntity.ok(new LoginResponse(null, null, null, true, result.tempToken()));
         }
-        setAuthCookies(response, result.tokens());
+        authCookieService.setAuthCookies(response, result.tokens());
         return ResponseEntity.ok(new LoginResponse(result.tokens().userId(), result.tokens().username(), result.tokens().role(), false, null));
     }
 
@@ -89,7 +88,7 @@ public class AuthController {
         String refreshToken = jwtTokenProvider.generateRefreshToken(user.getId().toString());
 
         AuthTokens tokens = new AuthTokens(accessToken, refreshToken, user.getId().toString(), user.getUsername(), user.getRole());
-        setAuthCookies(response, tokens);
+        authCookieService.setAuthCookies(response, tokens);
         return ResponseEntity.ok(new AuthResponse(tokens.userId(), tokens.username(), tokens.role()));
     }
 
@@ -165,7 +164,7 @@ public class AuthController {
         }
 
         AuthTokens tokens = authService.refresh(refreshToken);
-        setAuthCookies(response, tokens);
+        authCookieService.setAuthCookies(response, tokens);
         return ResponseEntity.ok(new AuthResponse(tokens.userId(), tokens.username(), tokens.role()));
     }
 
@@ -256,42 +255,7 @@ public class AuthController {
 
     @PostMapping("/logout")
     public ResponseEntity<Void> logout(HttpServletResponse response) {
-        clearAuthCookies(response);
+        authCookieService.clearAuthCookies(response);
         return ResponseEntity.ok().build();
-    }
-
-    private void setAuthCookies(HttpServletResponse response, AuthTokens tokens) {
-        var accessCookie = new jakarta.servlet.http.Cookie("access_token", tokens.accessToken());
-        accessCookie.setHttpOnly(true);
-        accessCookie.setSecure(this.secureCookies);
-        accessCookie.setPath("/");
-        accessCookie.setMaxAge(900);
-        accessCookie.setAttribute("SameSite", this.secureCookies ? "None" : "Lax");
-        response.addCookie(accessCookie);
-
-        var refreshCookie = new jakarta.servlet.http.Cookie("refresh_token", tokens.refreshToken());
-        refreshCookie.setHttpOnly(true);
-        refreshCookie.setSecure(this.secureCookies);
-        refreshCookie.setPath("/api/auth");
-        refreshCookie.setMaxAge(604800);
-        refreshCookie.setAttribute("SameSite", this.secureCookies ? "None" : "Lax");
-        response.addCookie(refreshCookie);
-    }
-
-    private void clearAuthCookies(HttpServletResponse response) {
-        var accessCookie = new jakarta.servlet.http.Cookie("access_token", null);
-        accessCookie.setHttpOnly(true);
-        accessCookie.setSecure(this.secureCookies);
-        accessCookie.setPath("/");
-        accessCookie.setMaxAge(0);
-        accessCookie.setAttribute("SameSite", this.secureCookies ? "None" : "Lax");
-        response.addCookie(accessCookie);
-
-        var refreshCookie = new jakarta.servlet.http.Cookie("refresh_token", null);
-        refreshCookie.setHttpOnly(true);
-        refreshCookie.setSecure(this.secureCookies);
-        refreshCookie.setPath("/api/auth");
-        refreshCookie.setMaxAge(0);
-        response.addCookie(refreshCookie);
     }
 }

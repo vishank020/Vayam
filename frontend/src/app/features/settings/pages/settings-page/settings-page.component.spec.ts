@@ -19,6 +19,7 @@ describe('SettingsPageComponent settings saves', () => {
   let anonymousBrowsing: jasmine.SpyObj<AnonymousBrowsingService>;
   let themeService: jasmine.SpyObj<ThemeService>;
   let toastService: jasmine.SpyObj<ToastService>;
+  let authService: jasmine.SpyObj<AuthService>;
 
   const serverSettings: UserSettingsResponse = {
     theme: 'dark',
@@ -46,13 +47,14 @@ describe('SettingsPageComponent settings saves', () => {
     ]);
     themeService = jasmine.createSpyObj<ThemeService>('ThemeService', ['applyTheme']);
     toastService = jasmine.createSpyObj<ToastService>('ToastService', ['showError', 'showSuccess']);
+    authService = jasmine.createSpyObj<AuthService>('AuthService', ['deleteAccount', 'logout']);
 
     settingsService.getSettings.and.returnValue(of({ ...serverSettings }));
     settingsService.updateSettings.and.returnValue(of({ ...serverSettings }));
 
     component = new SettingsPageComponent(
       settingsService,
-      {} as AuthService,
+      authService,
       anonymousBrowsing,
       {} as Router,
       themeService,
@@ -130,4 +132,50 @@ describe('SettingsPageComponent settings saves', () => {
     expect(themeService.applyTheme).toHaveBeenCalledWith('dark');
     component.ngOnDestroy();
   }));
+
+  it('requires the exact username and a password before enabling deletion', () => {
+    component.currentUser = { username: 'alice' };
+    authService.deleteAccount.and.returnValue(of(void 0));
+
+    expect(component.canDeleteAccount()).toBeFalse();
+
+    component.deleteConfirmation = 'alice';
+    expect(component.canDeleteAccount()).toBeFalse();
+
+    component.deletePassword = 'secret';
+    expect(component.canDeleteAccount()).toBeTrue();
+
+    component.deleteConfirmation = 'ALICE';
+    expect(component.canDeleteAccount()).toBeFalse();
+
+    component.deleteConfirmation = 'alice';
+    component.deleteAccount();
+    expect(authService.deleteAccount).toHaveBeenCalledOnceWith('secret');
+  });
+
+  it('logs out after a successful account deletion', () => {
+    component.currentUser = { username: 'alice' };
+    component.deleteConfirmation = 'alice';
+    component.deletePassword = 'secret';
+    authService.deleteAccount.and.returnValue(of(void 0));
+
+    component.deleteAccount();
+
+    expect(authService.deleteAccount).toHaveBeenCalledOnceWith('secret');
+    expect(authService.logout).toHaveBeenCalled();
+    expect(component.deleteLoading).toBeFalse();
+  });
+
+  it('shows the wrong-password message and keeps the session on a 401', () => {
+    component.currentUser = { username: 'alice' };
+    component.deleteConfirmation = 'alice';
+    component.deletePassword = 'wrong';
+    authService.deleteAccount.and.returnValue(throwError(() => ({ status: 401 })));
+
+    component.deleteAccount();
+
+    expect(component.deleteError).toBe('Current password is incorrect.');
+    expect(component.deleteLoading).toBeFalse();
+    expect(authService.logout).not.toHaveBeenCalled();
+  });
 });

@@ -101,6 +101,21 @@ POST /api/auth/logout
 
 Refresh tokens are **not** persisted or revoked server-side; a stolen refresh token stays usable until it expires (AUTH-04, deferred). There is no denylist.
 
+## Account deletion
+
+```text
+DELETE /api/users/me
+  { "password": "..." }
+    -> re-check the password (401 on mismatch, no state change)
+    -> delete the seven non-cascading references, both participants' conversations,
+       then the users row (everything else cascades)
+    -> Set-Cookie access_token="";  Max-Age=0; Path=/
+    -> Set-Cookie refresh_token=""; Max-Age=0; Path=/api/auth
+    -> 204
+```
+
+Immediate hard delete, no grace period or tombstone (Q-F04). The endpoint is under `/api/users/**` and therefore requires a session. Both cookies are cleared through `AuthCookieService`, the same component used by `/api/auth/logout`. MinIO objects are not removed by the endpoint (follow-up). Full policy and the non-cascading table list: `analysis/F_settings.md` §13.
+
 ## Email verification
 
 - On registration, `AuthService.sendVerificationEmail()` deletes any previous token for the user, creates a `VERIFY_EMAIL` token, and sends the link asynchronously.

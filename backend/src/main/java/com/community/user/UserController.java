@@ -1,10 +1,12 @@
 package com.community.user;
 
 import com.community.auth.AuthPrincipal;
+import com.community.auth.AuthCookieService;
 import com.community.comment.CommentService;
 import com.community.comment.dto.CommentResponse;
 import com.community.user.dto.*;
 import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -24,10 +26,13 @@ public class UserController {
 
     private final UserService userService;
     private final CommentService commentService;
+    private final AuthCookieService authCookieService;
 
-    public UserController(UserService userService, CommentService commentService) {
+    public UserController(UserService userService, CommentService commentService,
+                          AuthCookieService authCookieService) {
         this.userService = userService;
         this.commentService = commentService;
+        this.authCookieService = authCookieService;
     }
 
     @GetMapping("/me")
@@ -45,6 +50,16 @@ public class UserController {
     @DeleteMapping("/me/avatar")
     public ResponseEntity<UserResponse> removeAvatar(@AuthenticationPrincipal AuthPrincipal principal) {
         return ResponseEntity.ok(userService.removeAvatar(principal));
+    }
+
+    @DeleteMapping("/me")
+    public ResponseEntity<Void> deleteAccount(
+            @AuthenticationPrincipal AuthPrincipal principal,
+            @Valid @RequestBody DeleteAccountRequest request,
+            HttpServletResponse response) {
+        userService.deleteAccount(principal.userId(), request.password());
+        authCookieService.clearAuthCookies(response);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/check-auth")

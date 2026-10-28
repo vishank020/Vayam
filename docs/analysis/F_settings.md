@@ -250,6 +250,12 @@ Disposition: **W2-04**.
 
 Disposition: **W2-05** — endpoint with current-password confirmation, cookie clearing, owned-row cascade per the schema, isolation tests and the typed-confirmation UI.
 
+**Resolved in W2-05 (2026-10-28).** `DELETE /api/users/me` takes `{password}` and returns **204** after clearing both HttpOnly cookies. The password is re-checked with the same `BadCredentialsException` path as the other account changes (401 on mismatch). The Danger Zone is a seventh settings section: the user must type their exact username and the current password before the button enables. Four isolation/contract tests cover wrong password, successful deletion and cookie clearing, the non-cascading rows, and another user's survival. Policy and test record are in §13.
+
+### Q-F04 — hard delete or anonymise?
+
+**Resolved in W2-05 — immediate hard delete.** The `users` row and every row that references it are removed in one transaction; there is no grace period and no tombstone. Rows covered by `ON DELETE CASCADE` (posts, comments, votes, saves, follows, blocks, mutes, notifications, reports, projects, profile, settings, email tokens, anonymous mappings) follow the schema. The seven foreign keys created without a cascade are removed explicitly: communities owned by the user, questions and answers authored by the user, community invites, invite links, bans issued and moderation-log entries. Direct messages are deleted for both participants. MinIO objects are not removed (follow-up), and the 30-day grace / anonymise-content alternative in `A_auth` Q-10 is deferred.
+
 ### SET-11 — Email-change success copy is wrong — **Low**
 
 `changeEmail()` shows `'Email updated.'` (962), but the backend only creates a `CHANGE_EMAIL` token and mails the new address; nothing changes until the link is clicked (`docs/AUTH.md` §Email change, 111–113). `currentUser.email` correctly stays old, so the toast contradicts the badge next to it. `resendVerificationEmail()` uses the right wording ("Verification link sent…", 982).
@@ -298,7 +304,7 @@ Disposition: **deferred (High)** — enforcing these requires a cross-cutting st
 | SET-02 | AA failures: badges 2.87/3.82, `.btn-danger` dark 2.77, hints 3.70–4.08; switch knob 1.27–1.31 | Medium | `.badge-success`, `.badge-danger`, `.btn-danger`, `.slider` | **Done (W2-03)** — all pairs pass, §11 |
 | SET-04 | 12 of 13 controls PUT per change; accent only debounced (500 ms) | Medium | `queueSettingSave`; old `saveSingleSetting` 827–837 | **Done (W2-04)** — 300 ms per-key debounce |
 | SET-05 | Optimistic revert is a no-op (model written before `previous` is read) | Medium | `confirmedValues`; new spec | **Done (W2-04)** — revert + 4 specs |
-| SET-07 | No account deletion | Medium | `UserController:38,45`; no `DELETE /me` | **W2-05** |
+| SET-07 | No account deletion | Medium | `UserController`; no `DELETE /me` before W2-05 | **Done (W2-05)** — endpoint + Danger Zone + 4 tests, §13 |
 | SET-09 | Switches unlabeled; focus ring invisible; status not announced | Medium | `.switch input` 651–655; `styles.css` 105–119; `.save-status` 451 | **Done (W2-04)** — labels, ring, `role="status"` |
 | SET-03 | `--success` light text 3.19:1 | Low | `styles.css:82`; no settings usage now | Deferred — W3-07 + H-02 (settings narrowed in W2-03) |
 | SET-06 | Anonymous browsing bypasses the shared path; copy overpromises | Low | `toggleAnonymousMode` 872–887 | **Done (W2-04)** — shared path + copy |
@@ -310,7 +316,7 @@ Disposition: **deferred (High)** — enforcing these requires a cross-cutting st
 | SET-15 | 40 static inline `style="…"` attributes (2 with colour) | Low | template 19–456 | W3-05 (colours done in W2-03) |
 | SET-16 | Nav state not exposed; buttons lack `type="button"` | Low | 24–29 | **Done (W2-04)** — `aria-current` + `type` |
 
-**Story load:** W2-03 = SET-01, SET-02 (and the two inline colours from SET-15). W2-04 = SET-04, SET-05, SET-06, SET-09, SET-11, SET-12, SET-13, SET-16 — **all done 2026-10-28**. W2-05 = SET-07. Deferred = SET-03 (W3-07/H-02), SET-08 (new story, `TRACKER.md` §6), SET-10 (W3-07), SET-14 (H-02), SET-15 (W3-05).
+**Story load:** W2-03 = SET-01, SET-02 (and the two inline colours from SET-15). W2-04 = SET-04, SET-05, SET-06, SET-09, SET-11, SET-12, SET-13, SET-16 — **all done 2026-10-28**. W2-05 = SET-07 — **done 2026-10-28**. Deferred = SET-03 (W3-07/H-02), SET-08 (new story, `TRACKER.md` §6), SET-10 (W3-07), SET-14 (H-02), SET-15 (W3-05).
 
 ---
 
@@ -319,7 +325,7 @@ Disposition: **deferred (High)** — enforcing these requires a cross-cutting st
 | Gap | Consequence |
 |---|---|
 | No server-side enforcement for privacy/notification settings | SET-08 cannot be closed by CSS or the settings component; it needs service-level stories |
-| No settings tests of any kind | W2-04 added the first four specs (debounce, revert, anonymous path, theme revert); W2-05 adds isolation tests |
+| No settings tests of any kind | W2-04 added four component specs (debounce, revert, anonymous path, theme revert); W2-05 added four backend contract tests for deletion |
 | No follow-request model | `allowFollowRequests` cannot be honoured without new schema; decide "implement" vs "remove the toggle" |
 | No design decision for switch state colours | Resolved in W2-03: off is a `--text-muted` outline + knob on a transparent track, on is `--accent-color` with a `--bg-elevated` knob; §11 records the measured pairs |
 | No runtime screenshots | `/settings` needs an authenticated session; this audit records selectors + computed contrast instead. W2-03 recorded the measured pairs (§11) rather than screenshots — no authenticated backend session was started |
@@ -341,7 +347,7 @@ Disposition: **deferred (High)** — enforcing these requires a cross-cutting st
 |---|---|
 | W2-03 | **Met 2026-10-28** — zero hex/`white`/`rgb` literals remain in `settings-page.component.ts`; every settings text/background pair measures ≥4.5:1 (≥3:1 for switch state) in both themes at the sizes actually used; measured pairs are recorded in §11. `ng build` green, 21/21 frontend specs green |
 | W2-04 | **Met 2026-10-28** — the spec toggles one switch five times inside 300 ms and asserts **one** `PUT`; a failed `PUT` restores the server value for a boolean, the anonymous switch and the theme; all 11 switches have an accessible name; the switch shows a focus ring on the slider; the 2FA/email copy is correct; dead files and the unused import are gone. `ng build` green, **25/25** frontend specs green (§12) |
-| W2-05 | `DELETE /api/users/me` requires the current password, cascades per Q-F04, clears both cookies; isolation tests prove a third party cannot delete another account; the Danger Zone requires typed confirmation |
+| W2-05 | **Met 2026-10-28** — `DELETE /api/users/me` requires the current password, cascades per Q-F04, clears both cookies; four contract tests prove a third party cannot delete another account and the non-cascading rows go first; the Danger Zone requires the exact username plus the password. Backend **52/52**, frontend **28/28** (§13) |
 
 ## 11. W2-03 token and contrast record
 
@@ -397,3 +403,52 @@ The off-state track is transparent with a `1.5px solid var(--text-muted)` outlin
 | Theme failure | the model and the applied theme both return to the confirmed value |
 
 **Verification run (2026-10-28):** `npx ng build` succeeded with only the pre-existing style-budget warnings; `npx ng test --watch=false --browsers=ChromeHeadless` reported **25/25 SUCCESS** (21 existing + 4 new).
+
+## 13. W2-05 account-deletion record
+
+### Policy — Q-F04
+
+**Immediate hard delete.** The `users` row and everything that references it are removed in one transaction; there is no grace period, tombstone or anonymised content. Rows with `ON DELETE CASCADE` follow the schema: posts, comments (and nested replies), votes, saves, follows, blocks, mutes, notifications, reports, projects, the profile, settings, email-verification tokens and `post_anonymous_map`.
+
+Seven foreign keys were created **without** a cascade and are removed explicitly before the user row:
+
+| Table | Column | Why it blocks |
+|---|---|---|
+| `communities` | `owner_id` | no `ON DELETE CASCADE` |
+| `questions` | `author_id` | no cascade |
+| `answers` | `author_id` | no cascade |
+| `community_invites` | `inviter_id` / `invitee_id` | no cascade on either side |
+| `community_invite_links` | `created_by` | no cascade |
+| `community_bans` | `banned_by` | no cascade |
+| `moderation_log` | `actor_id` | no cascade |
+
+Direct messages are deleted for **both** participants (the conversation row, and `messages` follows by cascade); leaving a half-conversation would break the surviving participant's list query. Communities owned by the user disappear with their members, rules, tags, requests and invite links (those all cascade from `communities`). Authored posts, comments, questions and answers are deleted with the account — shared content is not preserved. MinIO objects are **not** deleted by this endpoint (follow-up), and the 30-day grace / anonymise alternative noted in `A_auth` Q-10 is deferred.
+
+### Backend
+
+| Piece | Behaviour |
+|---|---|
+| `DeleteAccountRequest` | record with `@NotBlank password` |
+| `UserService.deleteAccount(userId, password)` | `@Transactional`; re-checks the password with `passwordEncoder.matches` and throws `BadCredentialsException` (→ **401**) before touching anything; runs the seven deletes plus the conversation delete; `userRepository.deleteById` |
+| `UserController DELETE /api/users/me` | `@Valid` body, `204 No Content`, clears both cookies |
+| `AuthCookieService` | new component that owns set/clear for `access_token` (path `/`, 900 s) and `refresh_token` (path `/api/auth`, 604800 s), so logout and deletion cannot drift; `AuthController` now delegates to it |
+
+`DELETE /api/users/me` falls under `/api/users/**` → `authenticated()`; there is no public path to it.
+
+### Frontend
+
+The settings page gains a seventh section, **Danger Zone**, with two fields: type the exact username (case-sensitive) and the current password. `canDeleteAccount()` gates the button on both, plus `!deleteLoading`. On success the service clears local state, shows a toast and calls `logout()`; on 401 it shows "Current password is incorrect." and keeps the session. The section uses the existing `--danger`/`--danger-surface`/`--danger-strong` tokens and has no new colour literals.
+
+### Tests
+
+| Suite | Case | Proves |
+|---|---|---|
+| `AccountDeletionContractTest` | wrong password | **401**, user still exists, login still works |
+| `AccountDeletionContractTest` | successful delete | **204**, both cookies `Max-Age=0`, user/profile/post/question gone, login **401**, refresh **400** |
+| `AccountDeletionContractTest` | non-cascading rows | owned community, question, answer, invite and moderation entry gone; the other user's rows survive |
+| `AccountDeletionContractTest` | isolation | deleting one account leaves the other user's post, session and account intact; the shared conversation and its messages are gone |
+| `settings-page.component.spec.ts` | confirmation gating | exact username + non-empty password required; case-sensitive; service called once |
+| `settings-page.component.spec.ts` | success | calls `deleteAccount(password)`, clears loading, logs out |
+| `settings-page.component.spec.ts` | 401 | shows the wrong-password message, keeps the session |
+
+**Verification run (2026-10-28):** `mvnw verify` → **52/52** backend tests, BUILD SUCCESS; `npx ng build` green with only the pre-existing style-budget warnings; `npx ng test --watch=false --browsers=ChromeHeadless` → **28/28 SUCCESS**.

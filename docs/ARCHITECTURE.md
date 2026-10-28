@@ -160,5 +160,5 @@ DM send
 - `AbstractIntegrationTest` boots `@SpringBootTest` with the `test` profile and a shared `postgres:16-alpine` Testcontainers instance (`TestcontainersConfiguration`, `@ServiceConnection`). Flyway V1–V51 runs against real PostgreSQL; `ddl-auto: validate` catches mapping drift.
 - `TestEmailConfiguration` replaces `EmailService` with a recording implementation, so no test talks to SMTP.
 - `ApiTestSupport` creates unique verified users per test over HTTP, so suites do not truncate tables.
-- Contract suites: `auth/` (31 tests), `isolation/` (14 tests), plus context/migration smoke checks — **48 tests** total. Frontend: Karma/Jasmine, **25 specs** for `timeAgo()`, shared vote/save logic and the settings save path.
+- Contract suites: `auth/` (31 tests), `isolation/` (18 tests), plus context/migration smoke checks — **52 tests** total. Frontend: Karma/Jasmine, **28 specs** for `timeAgo()`, shared vote/save logic, the settings save path and account deletion.
 - CI (`.github/workflows/build.yml`) runs `mvnw verify` and `ng test --watch=false --browsers=ChromeHeadless` + `ng build` on push/PR to `main`.

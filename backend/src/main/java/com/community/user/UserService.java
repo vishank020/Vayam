@@ -6,6 +6,9 @@ import com.community.post.PostRepository;
 import com.community.comment.CommentRepository;
 import com.community.user.dto.*;
 import com.community.mute.MuteService;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,15 +24,20 @@ public class UserService {
     private final PostRepository postRepository;
     private final CommentRepository commentRepository;
     private final MuteService muteService;
+    private final PasswordEncoder passwordEncoder;
+    private final JdbcTemplate jdbcTemplate;
 
     public UserService(UserRepository userRepository, UserProfileRepository userProfileRepository,
-                       FollowService followService, PostRepository postRepository, CommentRepository commentRepository, MuteService muteService) {
+                       FollowService followService, PostRepository postRepository, CommentRepository commentRepository,
+                       MuteService muteService, PasswordEncoder passwordEncoder, JdbcTemplate jdbcTemplate) {
         this.userRepository = userRepository;
         this.userProfileRepository = userProfileRepository;
         this.followService = followService;
         this.postRepository = postRepository;
         this.commentRepository = commentRepository;
         this.muteService = muteService;
+        this.passwordEncoder = passwordEncoder;
+        this.jdbcTemplate = jdbcTemplate;
     }
 
     public UserResponse getProfile(AuthPrincipal principal) {
@@ -81,6 +89,46 @@ public class UserService {
         profile.setAvatarUrl(null);
         userProfileRepository.save(profile);
         return toResponse(user, principal);
+    }
+
+    /**
+     * Permanently deletes the caller's account.
+     *
+     * <p>The schema cascades most owned rows from {@code users}, but seven
+     * foreign keys were created without {@code ON DELETE CASCADE}: communities
+     * owned by the user, questions and answers authored by the user, community
+     * invites, invite links, bans issued by the user and moderation-log entries
+     * they acted on. Those are removed explicitly so the final
+     * {@code DELETE FROM users} cannot be blocked. Direct messages are deleted
+     * for both sides; shared posts, comments and Q&amp;A authored by the user go
+     * with the account (Q-F04, hard delete, no grace period).
+     */
+    @Transactional
+    public void deleteAccount(String userId, String password) {
+        User user = findUserById(userId);
+        if (!passwordEncoder.matches(password, user.getPasswordHash())) {
+            throw new BadCredentialsException("Current password is incorrect");
+        }
+
+        UUID id = user.getId();
+
+        // DMs are private to the pair, so the whole conversation goes when one
+        // participant leaves; leaving a half-conversation behind would break
+        // the other side's participant lookup.
+        jdbcTemplate.update(
+                "DELETE FROM conversations WHERE id IN " +
+                        "(SELECT conversation_id FROM conversation_participants WHERE user_id = ?)",
+                id);
+
+        jdbcTemplate.update("DELETE FROM communities WHERE owner_id = ?", id);
+        jdbcTemplate.update("DELETE FROM questions WHERE author_id = ?", id);
+        jdbcTemplate.update("DELETE FROM answers WHERE author_id = ?", id);
+        jdbcTemplate.update("DELETE FROM community_invites WHERE inviter_id = ? OR invitee_id = ?", id, id);
+        jdbcTemplate.update("DELETE FROM community_invite_links WHERE created_by = ?", id);
+        jdbcTemplate.update("DELETE FROM community_bans WHERE banned_by = ?", id);
+        jdbcTemplate.update("DELETE FROM moderation_log WHERE actor_id = ?", id);
+
+        userRepository.deleteById(id);
     }
 
     public void updatePublicKey(AuthPrincipal principal, String publicKey) {

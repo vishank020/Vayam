@@ -139,6 +139,7 @@ Both jobs are intended as required checks; branch protection is a repository set
 - `POST /api/auth/reset-password` accepts `{ token, newPassword }`. Token is single-use, expires after 1 hour.
 - `POST /api/users/{id}/report` stores in `reported_user_id` column. Accepts `@NotBlank @Size(max=1000) String reason`.
 - `PUT /api/auth/username` and `PUT /api/auth/email` require `currentPassword` + new value. Returns 401/403 on wrong password, 400 on validation/uniqueness failure.
+- `DELETE /api/users/me` accepts `{password}`, re-checks it (401 on mismatch), returns **204**, and clears both auth cookies. It is an immediate hard delete (Q-F04): the seven non-cascading references are removed explicitly, conversations go for both participants, and MinIO objects are not deleted.
 - Authenticated-but-not-owner writes are **403**; missing sessions are **401** with the standard `ErrorResponse` shape.
 
 ---
@@ -287,6 +288,8 @@ Complete mobile-first responsive overhaul, shared vote/save logic, real-time DM 
 - **Password visibility toggles (eye buttons)**: Custom SVGs added to all password inputs across login, register, reset password, and settings pages (both account & security settings).
 - **Strong password validations**: Configured `@Pattern` validation checks on backend DTOs (`RegisterRequest`, `ChangePasswordRequest`, `ResetPasswordRequest`) and template-driven/reactive validations on frontend components using standard strong regex pattern (`^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&._#\-]).{8,100}$`).
 - **Email verification**: V49 migration adds `email`/`email_verified` columns + `email_verification_tokens` table. `EmailService` sends async verification/password-reset emails via SMTP (Gmail-compatible). `AuthService.verifyEmail()` handles VERIFY_EMAIL + CHANGE_EMAIL tokens. `changeEmail()` creates verification token instead of immediate update. `forgotPassword()`/`resetPassword()` flow with 1hr expiry. Frontend `/verify-email`, `/forgot-password`, `/reset-password` pages. `spring.mail` env vars in docker-compose.prod.yml.
+- **Account deletion (W2-05)**: `DELETE /api/users/me` with `{password}`, immediate hard delete per Q-F04. `UserService.deleteAccount()` clears the seven non-cascading references (communities owned, questions, answers, community invites, invite links, bans issued, moderation-log entries) and both participants' conversations before `userRepository.deleteById`. Returns **204** and clears both cookies through `AuthCookieService` (new; `AuthController` delegates to it). Settings has a **Danger Zone** requiring the exact username + current password. 4 backend contract tests + 3 settings specs.
+- **Settings quality (W2-03/W2-04)**: five status tokens in both themes; all settings pairs pass AA. One shared 300 ms per-key debounce with a real revert to the last confirmed value, 11 switch labels, focus ring, `role="status"`, nav `aria-current`. Audit at `docs/analysis/F_settings.md`; SET-07 closed, SET-08 remains unscheduled.
 
 ### In Progress
 (none)
@@ -295,6 +298,5 @@ Complete mobile-first responsive overhaul, shared vote/save logic, real-time DM 
 (none)
 
 ### Known Issues
-- Settings: no account deletion section; `DELETE /api/users/me` absent (F_settings SET-07, W2-05)
 - Settings: 10 of 13 settings are never enforced — notification preferences and privacy switches are inert (F_settings SET-08, unscheduled)
 - `no-elser` lint rule preferred — use early returns

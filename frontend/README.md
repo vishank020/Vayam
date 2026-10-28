@@ -27,8 +27,9 @@ the code they cover (`src/app/**/*.spec.ts`). The suites are
 `src/app/core/time-ago.spec.ts` (relative-time boundaries),
 `src/app/core/post-interaction.util.spec.ts` (optimistic vote/save and revert) and
 `src/app/features/settings/pages/settings-page/settings-page.component.spec.ts`
-(settings debounce, revert and the anonymous/theme paths). CI runs the same
-headless command, plus the backend `verify` job.
+(settings debounce/revert, the anonymous/theme paths and account-deletion
+confirmation) — **28 specs**. CI runs the same headless command, plus the
+backend `verify` job.
 
 ## Running end-to-end tests
 

@@ -23,6 +23,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
           <button type="button" [class.active]="activeSection === 'privacy'" [attr.aria-current]="activeSection === 'privacy' ? 'page' : null" (click)="activeSection = 'privacy'">Privacy &amp; Safety</button>
           <button type="button" [class.active]="activeSection === 'account'" [attr.aria-current]="activeSection === 'account' ? 'page' : null" (click)="activeSection = 'account'">Account</button>
           <button type="button" [class.active]="activeSection === 'security'" [attr.aria-current]="activeSection === 'security' ? 'page' : null" (click)="activeSection = 'security'">Security</button>
+          <button type="button" [class.active]="activeSection === 'danger'" [attr.aria-current]="activeSection === 'danger' ? 'page' : null" (click)="activeSection = 'danger'">Danger Zone</button>
           <button type="button" [class.active]="activeSection === 'about'" [attr.aria-current]="activeSection === 'about' ? 'page' : null" (click)="activeSection = 'about'">About</button>
         </nav>
       </div>
@@ -399,6 +400,38 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
           </div>
         </div>
 
+        <!-- Danger Zone -->
+        <div class="settings-section" *ngIf="activeSection === 'danger'">
+          <h3>Danger Zone</h3>
+          <p class="section-description">Permanently delete your account and everything you own.</p>
+
+          <div class="danger-zone">
+            <h4>Delete account</h4>
+            <p>
+              This removes your profile, posts, comments, questions, answers, communities you own,
+              direct messages and settings. It cannot be undone.
+            </p>
+
+            <div class="danger-field">
+              <label for="delete-confirmation">Type <strong>{{ currentUser?.username }}</strong> to confirm</label>
+              <input id="delete-confirmation" type="text" [(ngModel)]="deleteConfirmation"
+                     class="settings-input" autocomplete="off" />
+            </div>
+
+            <div class="danger-field">
+              <label for="delete-password">Current password</label>
+              <input id="delete-password" type="password" [(ngModel)]="deletePassword"
+                     class="settings-input" autocomplete="current-password" />
+            </div>
+
+            <div *ngIf="deleteError" class="error-msg">{{ deleteError }}</div>
+
+            <button type="button" class="btn-danger" [disabled]="!canDeleteAccount()" (click)="deleteAccount()">
+              {{ deleteLoading ? 'Deleting…' : 'Permanently delete my account' }}
+            </button>
+          </div>
+        </div>
+
         <!-- About -->
         <div class="settings-section" *ngIf="activeSection === 'about'">
           <h3>About</h3>
@@ -633,6 +666,47 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
       filter: brightness(0.92);
     }
 
+    .btn-danger:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      filter: none;
+    }
+
+    .danger-zone {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      padding: 1.5rem;
+      border: 1px solid var(--danger);
+      border-radius: 12px;
+      background: var(--danger-surface);
+    }
+
+    .danger-zone h4 {
+      margin: 0;
+      color: var(--danger-strong);
+      font-size: 1.05rem;
+    }
+
+    .danger-zone p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .danger-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .danger-field label {
+      color: var(--text-main);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
     .error-msg {
       color: var(--danger);
       font-size: 0.85rem;
@@ -730,7 +804,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
   `]
 })
 export class SettingsPageComponent implements OnInit, OnDestroy {
-  activeSection: 'appearance' | 'notifications' | 'privacy' | 'account' | 'security' | 'about' = 'appearance';
+  activeSection: 'appearance' | 'notifications' | 'privacy' | 'account' | 'security' | 'danger' | 'about' = 'appearance';
   settings: UserSettingsResponse | null = null;
   settingsLoading = true;
   saveStatus = '';
@@ -753,6 +827,11 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
   confirmPassword = '';
   passwordError = '';
   passwordLoading = false;
+
+  deleteConfirmation = '';
+  deletePassword = '';
+  deleteError = '';
+  deleteLoading = false;
 
   showUsernamePassword = false;
   showEmailPassword = false;
@@ -1055,6 +1134,36 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
 
   logout(): void {
     this.authService.logout();
+  }
+
+  canDeleteAccount(): boolean {
+    const username = this.currentUser?.username;
+    return !!username
+      && this.deleteConfirmation === username
+      && this.deletePassword.length > 0
+      && !this.deleteLoading;
+  }
+
+  deleteAccount(): void {
+    if (!this.canDeleteAccount()) return;
+
+    this.deleteLoading = true;
+    this.deleteError = '';
+    this.authService.deleteAccount(this.deletePassword).subscribe({
+      next: () => {
+        this.deleteLoading = false;
+        this.deletePassword = '';
+        this.deleteConfirmation = '';
+        this.toastService.showSuccess('Your account has been deleted.');
+        this.authService.logout();
+      },
+      error: (err) => {
+        this.deleteLoading = false;
+        this.deleteError = err?.status === 401
+          ? 'Current password is incorrect.'
+          : (err?.error?.message || 'Could not delete your account. Please try again.');
+      }
+    });
   }
 
   start2faSetup(): void {

@@ -84,6 +84,7 @@ Cookie attributes: `HttpOnly`; `Secure` and `SameSite=None` when `COOKIE_SECURE=
 |---|---|---|---|
 | GET | `/me` | auth | Current profile |
 | PUT | `/me` | auth | `{displayName, bio, avatarUrl, coverUrl, website, location}` |
+| DELETE | `/me` | auth | `{password}`; **204**, clears both cookies, immediate hard delete (Q-F04) |
 | DELETE | `/me/avatar` | auth | Clears the avatar, returns the profile |
 | PUT | `/me/public-key` | auth | `{publicKey}` (E2EE scaffolding) |
 | GET | `/{id}` | auth | Profile by id |

@@ -61,23 +61,23 @@ import { CommentSkeletonComponent } from '../../../../shared/components/comment-
   `,
   styles: [`
     .dm-page {
-      max-width: 640px;
+      max-width: var(--container-feed);
       margin: 0 auto;
-      padding: 1.5rem 1rem;
+      padding: var(--sp-lg) var(--sp-md);
     }
     .dm-header h1 {
-      margin: 0 0 1rem;
+      margin: 0 0 var(--sp-md);
       font-size: var(--fs-xl);
       color: var(--text-main);
     }
     .new-conversation {
       display: flex;
       gap: 0.5rem;
-      margin-bottom: 1.5rem;
+      margin-bottom: var(--sp-lg);
     }
     .new-conversation input {
       flex: 1;
-      padding: 0.6rem 0.75rem;
+      padding: var(--sp-sm) var(--sp-md);
       border: 1px solid var(--border-color);
       border-radius: 8px;
       font-size: var(--fs-sm);
@@ -86,7 +86,7 @@ import { CommentSkeletonComponent } from '../../../../shared/components/comment-
       border-color: var(--accent-color);
     }
     .new-conversation button {
-      padding: 0.6rem 1rem;
+      padding: var(--sp-sm) var(--sp-md);
       background: var(--accent-color);
       color: white;
       border: none;
@@ -101,7 +101,7 @@ import { CommentSkeletonComponent } from '../../../../shared/components/comment-
     .loading, .empty {
       text-align: center;
       color: var(--text-muted);
-      padding: 2rem 0;
+      padding: var(--sp-xl) 0;
     }
     .conversation-list {
       display: flex;
@@ -112,7 +112,7 @@ import { CommentSkeletonComponent } from '../../../../shared/components/comment-
       display: flex;
       align-items: center;
       gap: 0.75rem;
-      padding: 0.75rem;
+      padding: var(--sp-md);
       border: 1px solid var(--border-color);
       border-radius: 10px;
       text-decoration: none;
@@ -127,14 +127,14 @@ import { CommentSkeletonComponent } from '../../../../shared/components/comment-
 
     @media (max-width: 767px) {
       .dm-page { padding: 0; }
-      .dm-header { position: sticky; top: 0; z-index: 10; background: var(--bg-main); padding: 0.75rem 0.75rem 0; }
-      .dm-header h1 { font-size: var(--fs-lg); margin-bottom: 0.75rem; }
-      .new-conversation { position: sticky; top: 56px; z-index: 10; background: var(--bg-main); padding: 0 0.75rem 0.75rem; margin: 0; flex-direction: row; }
+      .dm-header { position: sticky; top: 0; z-index: 10; background: var(--bg-main); padding: var(--sp-md) var(--sp-md) 0; }
+      .dm-header h1 { font-size: var(--fs-lg); margin-bottom: var(--sp-md); }
+      .new-conversation { position: sticky; top: 56px; z-index: 10; background: var(--bg-main); padding: 0 var(--sp-md) var(--sp-md); margin: 0; flex-direction: row; }
       .new-conversation input { height: 44px; }
       .new-conversation button { display: none; }
 
       .conversation-list { gap: 0; }
-      .conversation-card { padding: 0.75rem; border: none; border-radius: 0; border-bottom: 1px solid var(--border-color); gap: 0.75rem; }
+      .conversation-card { padding: var(--sp-md); border: none; border-radius: 0; border-bottom: 1px solid var(--border-color); gap: 0.75rem; }
       .conversation-card:hover { background: var(--bg-hover); }
       .conversation-info { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; gap: 0.15rem 0.5rem; }
       .conversation-name { grid-row: 1; grid-column: 1; }
@@ -175,20 +175,20 @@ import { CommentSkeletonComponent } from '../../../../shared/components/comment-
     .conversation-time {
       color: var(--text-muted);
       font-size: var(--fs-xs);
-      margin-top: 0.15rem;
+      margin-top: var(--sp-xs);
     }
     .unread-badge {
       background: #e74c3c;
       color: white;
       font-size: var(--fs-xs);
       font-weight: 700;
-      padding: 0.15rem 0.45rem;
+      padding: var(--sp-xs) var(--sp-sm);
       border-radius: 9999px;
       min-width: 16px;
       text-align: center;
       line-height: 1.2;
       flex-shrink: 0;
-      margin-left: 0.5rem;
+      margin-left: var(--sp-sm);
     }
   `]
 })

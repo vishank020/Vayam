@@ -58,7 +58,7 @@ import { ToastService } from '../../core/toast.service';
       align-items: center;
       justify-content: center;
       z-index: 2000;
-      padding: 1rem;
+      padding: var(--sp-md);
     }
     .modal-content {
       background: var(--bg-elevated);
@@ -76,7 +76,7 @@ import { ToastService } from '../../core/toast.service';
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 1rem 1.25rem;
+      padding: var(--sp-md) var(--sp-lg);
       border-bottom: 1px solid var(--border-color);
     }
     .modal-header h3 {
@@ -90,7 +90,7 @@ import { ToastService } from '../../core/toast.service';
       border: none;
       color: var(--text-muted);
       cursor: pointer;
-      padding: 0.25rem;
+      padding: var(--sp-xs);
       border-radius: 50%;
       display: flex;
       align-items: center;
@@ -101,7 +101,7 @@ import { ToastService } from '../../core/toast.service';
       color: var(--text-main);
     }
     .modal-body {
-      padding: 1.25rem;
+      padding: var(--sp-lg);
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -113,7 +113,7 @@ import { ToastService } from '../../core/toast.service';
       justify-content: center;
       gap: 0.5rem;
       width: 100%;
-      padding: 0.75rem;
+      padding: var(--sp-md);
       border-radius: 10px;
       font-weight: 700;
       font-size: var(--fs-base);
@@ -136,12 +136,12 @@ import { ToastService } from '../../core/toast.service';
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      margin: 0.5rem 0;
+      margin: var(--sp-sm) 0;
     }
     .loading-state, .empty-state {
       text-align: center;
       color: var(--text-muted);
-      padding: 1.5rem 0;
+      padding: var(--sp-lg) 0;
       font-size: var(--fs-sm);
     }
     .chats-list {
@@ -153,7 +153,7 @@ import { ToastService } from '../../core/toast.service';
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 0.5rem;
+      padding: var(--sp-sm);
       border-radius: 8px;
       transition: background 0.1s;
     }
@@ -188,7 +188,7 @@ import { ToastService } from '../../core/toast.service';
       text-overflow: ellipsis;
     }
     .send-btn {
-      padding: 0.4rem 1rem;
+      padding: var(--sp-sm) var(--sp-md);
       border-radius: 20px;
       font-size: var(--fs-sm);
       font-weight: 700;

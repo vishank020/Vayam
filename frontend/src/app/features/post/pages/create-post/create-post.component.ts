@@ -152,9 +152,9 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
   `,
   styles: [`
     .create-post-page {
-      max-width: 640px;
+      max-width: var(--container-feed);
       margin: 0 auto;
-      padding: 1.5rem 1rem;
+      padding: var(--sp-lg) var(--sp-md);
     }
     .back-link {
       color: var(--accent-color);
@@ -162,12 +162,12 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
       font-size: var(--fs-sm);
       font-weight: 500;
       display: inline-block;
-      margin-bottom: 1rem;
+      margin-bottom: var(--sp-md);
     }
     .back-link:hover { text-decoration: underline; }
     .login-prompt {
       text-align: center;
-      padding: 3rem 0;
+      padding: var(--sp-2xl) 0;
       color: var(--text-muted);
       font-size: var(--fs-base);
     }
@@ -176,26 +176,26 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
       background: var(--bg-elevated);
       border: 1px solid var(--border-color);
       border-radius: 10px;
-      padding: 1.5rem;
+      padding: var(--sp-lg);
     }
     .form-card h1 {
-      margin: 0 0 1.25rem;
+      margin: 0 0 var(--sp-lg);
       font-size: var(--fs-lg);
       color: var(--text-main);
     }
     .form-group {
-      margin-bottom: 1rem;
+      margin-bottom: var(--sp-md);
     }
     .form-group label {
       display: block;
       font-size: var(--fs-sm);
       font-weight: 600;
       color: var(--text-muted);
-      margin-bottom: 0.3rem;
+      margin-bottom: var(--sp-xs);
     }
     .form-group input, .form-group textarea, .form-group select {
       width: 100%;
-      padding: 0.6rem 0.75rem;
+      padding: var(--sp-sm) var(--sp-md);
       border: 1px solid var(--border-color);
       border-radius: 8px;
       font-size: var(--fs-base);
@@ -215,7 +215,7 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
       flex: 1;
     }
     .checkbox-group {
-      margin-top: 0.5rem;
+      margin-top: var(--sp-sm);
     }
     .checkbox-label {
       display: flex !important;
@@ -230,7 +230,7 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
     .error-hint {
       color: var(--danger);
       font-size: var(--fs-sm);
-      margin-top: 0.25rem;
+      margin-top: var(--sp-xs);
     }
     .media-upload-area {
       display: flex;
@@ -244,7 +244,7 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
       background: var(--bg-hover);
       border: 1px dashed var(--border-color);
       border-radius: 8px;
-      padding: 0.5rem 1rem;
+      padding: var(--sp-sm) var(--sp-md);
       font-size: var(--fs-sm);
       cursor: pointer;
       color: var(--text-muted);
@@ -265,7 +265,7 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
       display: flex;
       flex-wrap: wrap;
       gap: 0.5rem;
-      margin-top: 0.75rem;
+      margin-top: var(--sp-md);
     }
     .media-preview-item {
       position: relative;
@@ -290,7 +290,7 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
       font-size: var(--fs-xs);
       color: var(--text-muted);
       text-align: center;
-      padding: 0.25rem;
+      padding: var(--sp-xs);
       word-break: break-all;
     }
     .btn-remove-media {
@@ -316,13 +316,13 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
     .media-error {
       color: var(--danger);
       font-size: var(--fs-sm);
-      margin-top: 0.35rem;
+      margin-top: var(--sp-xs);
     }
     .btn-submit {
       background: var(--accent-color);
       color: white;
       border: none;
-      padding: 0.6rem 1.25rem;
+      padding: var(--sp-sm) var(--sp-lg);
       border-radius: 8px;
       font-size: var(--fs-base);
       font-weight: 600;
@@ -353,7 +353,7 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
       align-items: center;
     }
     .btn-draft {
-      padding: 0.6rem 1.25rem;
+      padding: var(--sp-sm) var(--sp-lg);
       border: 1px solid var(--border-color, #ddd);
       border-radius: 8px;
       background: transparent;
@@ -363,16 +363,16 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
     }
     .btn-draft:hover { background: var(--hover-bg, #f5f5f5); }
     .drafts-section {
-      margin-top: 1.5rem;
+      margin-top: var(--sp-lg);
       border-top: 1px solid var(--border-color, #eee);
-      padding-top: 1rem;
+      padding-top: var(--sp-md);
     }
-    .drafts-section h3 { font-size: var(--fs-base); margin-bottom: 0.5rem; }
+    .drafts-section h3 { font-size: var(--fs-base); margin-bottom: var(--sp-sm); }
     .draft-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 0.5rem 0.75rem;
+      padding: var(--sp-sm) var(--sp-md);
       border-radius: 6px;
       cursor: pointer;
       font-size: var(--fs-sm);
@@ -382,14 +382,14 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
     .draft-date { color: var(--text-secondary, #888); font-size: var(--fs-sm); }
     .error-message {
       color: var(--danger);
-      margin-top: 0.75rem;
+      margin-top: var(--sp-md);
       font-size: var(--fs-sm);
     }
     .locked-community-display {
       background: var(--bg-hover);
       border: 1px solid var(--border-color);
       border-radius: 8px;
-      padding: 0.6rem 0.75rem;
+      padding: var(--sp-sm) var(--sp-md);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -400,8 +400,8 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
     .community-slug { color: var(--text-muted); font-size: var(--fs-sm); }
 
     @media (max-width: 767px) {
-      .create-post-page { padding: 1rem 0.75rem; }
-      .form-card { padding: 1rem; }
+      .create-post-page { padding: var(--sp-md); }
+      .form-card { padding: var(--sp-md); }
       .form-row { flex-direction: column; gap: 0; }
       .media-previews { flex-direction: column; }
       .media-preview-item { width: 100%; height: auto; aspect-ratio: 16/9; }

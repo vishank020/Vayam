@@ -56,25 +56,25 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
     </div>
   `,
   styles: [`
-    .container { max-width: 800px; margin: 2rem auto; padding: 0 1rem; }
-    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.75rem; }
+    .container { max-width: var(--container-max-width); margin: var(--sp-xl) auto; padding: 0 var(--sp-md); }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--sp-lg); flex-wrap: wrap; gap: 0.75rem; }
     .header h1 { margin: 0; font-size: var(--fs-2xl); color: var(--text-main); }
     .btn-primary {
-      padding: 0.6rem 1.25rem; background: var(--primary); color: white; border: none;
+      padding: var(--sp-sm) var(--sp-lg); background: var(--primary); color: white; border: none;
       border-radius: 8px; font-size: var(--fs-base); font-weight: 600; cursor: pointer;
       text-decoration: none;
     }
     .btn-primary:hover { background: #3a5ce5; }
-    .loading { text-align: center; color: var(--text-muted); padding: 2rem; }
+    .loading { text-align: center; color: var(--text-muted); padding: var(--sp-xl); }
     .error-message {
-      background: #fde8e8; color: #c0392b; padding: 0.6rem; border-radius: 8px;
-      margin-bottom: 1rem; font-size: var(--fs-sm);
+      background: #fde8e8; color: #c0392b; padding: var(--sp-sm); border-radius: 8px;
+      margin-bottom: var(--sp-md); font-size: var(--fs-sm);
     }
-    .empty { text-align: center; color: var(--text-muted); padding: 3rem; background: var(--bg-main); border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.08); }
+    .empty { text-align: center; color: var(--text-muted); padding: var(--sp-2xl); background: var(--bg-main); border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.08); }
     .community-list { display: flex; flex-direction: column; gap: 0.75rem; }
     .community-card {
       background: var(--bg-main); border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.08);
-      padding: 1.25rem; cursor: pointer; transition: box-shadow 0.2s;
+      padding: var(--sp-lg); cursor: pointer; transition: box-shadow 0.2s;
       display: flex;
       align-items: flex-start;
       gap: 1rem;
@@ -85,29 +85,29 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
     .card-avatar-img { width: 100%; height: 100%; object-fit: cover; }
     .card-avatar-fallback { display: flex; align-items: center; justify-content: center; background: var(--primary); color: white; font-size: var(--fs-lg); font-weight: 700; }
     .card-body { flex: 1; min-width: 0; }
-    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem; flex-wrap: wrap; gap: 0.5rem; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--sp-sm); flex-wrap: wrap; gap: 0.5rem; }
     .card-top h3 { margin: 0; font-size: var(--fs-lg); color: var(--text-main); }
     .badge {
-      font-size: var(--fs-xs); padding: 0.2rem 0.5rem; border-radius: 8px; font-weight: 500;
+      font-size: var(--fs-xs); padding: var(--sp-xs) var(--sp-sm); border-radius: 8px; font-weight: 500;
     }
     .badge.public { background: #e8f5e9; color: #2e7d32; }
     .badge.private { background: #fff3e0; color: #e65100; }
-    .description { color: var(--text-muted); margin: 0.3rem 0 0.6rem; font-size: var(--fs-sm); }
+    .description { color: var(--text-muted); margin: var(--sp-xs) 0 var(--sp-sm); font-size: var(--fs-sm); }
     .card-meta { display: flex; gap: 1rem; font-size: var(--fs-sm); color: var(--text-muted); flex-wrap: wrap; }
     .pagination {
       display: flex; justify-content: center; align-items: center; gap: 1rem;
-      margin-top: 1.5rem;
+      margin-top: var(--sp-lg);
     }
     .pagination button {
-      padding: 0.4rem 1rem; border: 1px solid var(--border-color); background: var(--bg-main); border-radius: 6px;
+      padding: var(--sp-sm) var(--sp-md); border: 1px solid var(--border-color); background: var(--bg-main); border-radius: 6px;
       cursor: pointer;
     }
     .pagination button:disabled { opacity: 0.4; cursor: not-allowed; }
     .pagination span { font-size: var(--fs-sm); color: var(--text-muted); }
     @media (max-width: 767px) {
-      .container { margin: 1rem auto; }
+      .container { margin: var(--sp-md) auto; }
       .header h1 { font-size: var(--fs-xl); }
-      .community-card { padding: 1rem; }
+      .community-card { padding: var(--sp-md); }
     }
   `]
 })

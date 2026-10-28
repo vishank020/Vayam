@@ -34,9 +34,9 @@ import { CommonModule } from '@angular/common';
   `,
   styles: [`
     .admin-skeleton {
-      max-width: 900px;
+      max-width: var(--container-wide);
       margin: 0 auto;
-      padding: 2rem 1rem;
+      padding: var(--sp-xl) var(--sp-md);
     }
     .skeleton-table {
       border: 1px solid var(--border-color);
@@ -47,7 +47,7 @@ import { CommonModule } from '@angular/common';
       display: grid;
       grid-template-columns: 80px 100px 160px 140px 100px 100px;
       gap: 0.5rem;
-      padding: 0.75rem 1rem;
+      padding: var(--sp-md);
       background: var(--bg-elevated);
       border-bottom: 1px solid var(--border-color);
     }
@@ -55,7 +55,7 @@ import { CommonModule } from '@angular/common';
       display: grid;
       grid-template-columns: 80px 100px 160px 140px 100px 100px;
       gap: 0.5rem;
-      padding: 0.75rem 1rem;
+      padding: var(--sp-md);
       border-bottom: 1px solid var(--border-color);
       align-items: center;
     }

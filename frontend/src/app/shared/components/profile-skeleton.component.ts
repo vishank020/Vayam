@@ -77,65 +77,65 @@ import { CommonModule } from '@angular/common';
   `,
   styles: [`
     .profile-skeleton {
-      max-width: 1000px;
+      max-width: var(--container-wide);
       margin: 0 auto;
-      padding: 2rem 1rem;
+      padding: var(--sp-xl) var(--sp-md);
     }
     .skeleton-card {
       background: var(--bg-elevated);
       border: 1px solid var(--border-color);
       border-radius: 12px;
-      margin-bottom: 2rem;
+      margin-bottom: var(--sp-xl);
       overflow: hidden;
     }
     .skeleton-header-top {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      padding: 0 2rem;
+      padding: 0 var(--sp-xl);
       margin-top: -70px;
-      margin-bottom: 1.5rem;
+      margin-bottom: var(--sp-lg);
     }
     .skeleton-info {
-      padding: 0 2rem 2rem;
+      padding: 0 var(--sp-xl) var(--sp-xl);
     }
     .skeleton-stats {
       display: flex;
       gap: 1.5rem;
-      margin-top: 1.5rem;
+      margin-top: var(--sp-lg);
     }
     .skeleton-tabs {
       display: flex;
       gap: 2rem;
       border-bottom: 1px solid var(--border-color);
-      margin-bottom: 1.5rem;
-      padding-bottom: 1rem;
+      margin-bottom: var(--sp-lg);
+      padding-bottom: var(--sp-md);
     }
     .post-skeleton-item {
-      padding: 1.5rem;
+      padding: var(--sp-lg);
       border: 1px solid var(--border-color);
       border-radius: 12px;
-      margin-bottom: 1rem;
+      margin-bottom: var(--sp-md);
       background: var(--bg-elevated);
     }
     .skeleton-meta {
       display: flex;
       align-items: flex-start;
       gap: 0.75rem;
-      margin-bottom: 1rem;
+      margin-bottom: var(--sp-md);
     }
     .skeleton-action-bar {
       display: flex;
       align-items: center;
       gap: 0.5rem;
       border-top: 1px solid var(--border-color);
-      padding-top: 1rem;
-      margin-top: 1rem;
+      padding-top: var(--sp-md);
+      margin-top: var(--sp-md);
     }
     @media (max-width: 767px) {
-      .profile-skeleton { padding: 1rem 0.75rem; }
-      .skeleton-header-top { flex-direction: column; align-items: center; padding: 0 1rem; margin-top: -50px; }
-      .skeleton-info { padding: 0 1rem 1.5rem; }
+      .profile-skeleton { padding: var(--sp-md); }
+      .skeleton-header-top { flex-direction: column; align-items: center; padding: 0 var(--sp-md); margin-top: -50px; }
+      .skeleton-info { padding: 0 var(--sp-md) var(--sp-lg); }
       .skeleton-stats { justify-content: center; }
       .skeleton-tabs { gap: 1rem; overflow-x: auto; }
     }

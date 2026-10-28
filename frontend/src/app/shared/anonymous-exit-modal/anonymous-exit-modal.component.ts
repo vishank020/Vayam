@@ -53,7 +53,7 @@ import { Subscription } from 'rxjs';
       to { transform: translateY(0); opacity: 1; }
     }
     .modal-header {
-      padding: 1.25rem 1.5rem;
+      padding: var(--sp-lg);
       border-bottom: 1px solid var(--border-color);
       display: flex;
       justify-content: space-between;
@@ -76,11 +76,11 @@ import { Subscription } from 'rxjs';
       color: var(--text-main);
     }
     .modal-body {
-      padding: 1.5rem;
+      padding: var(--sp-lg);
       color: var(--text-main);
     }
     .modal-body p {
-      margin: 0 0 0.5rem;
+      margin: 0 0 var(--sp-sm);
       font-size: var(--fs-base);
     }
     .text-muted {
@@ -88,7 +88,7 @@ import { Subscription } from 'rxjs';
       font-size: var(--fs-sm) !important;
     }
     .modal-footer {
-      padding: 1rem 1.5rem;
+      padding: var(--sp-md) var(--sp-lg);
       border-top: 1px solid var(--border-color);
       display: flex;
       justify-content: flex-end;
@@ -101,7 +101,7 @@ import { Subscription } from 'rxjs';
       background: transparent;
       border: 1px solid var(--border-color);
       color: var(--text-main);
-      padding: 0.5rem 1rem;
+      padding: var(--sp-sm) var(--sp-md);
       border-radius: 6px;
       font-weight: 600;
       cursor: pointer;
@@ -113,7 +113,7 @@ import { Subscription } from 'rxjs';
       background: var(--text-main);
       color: var(--bg-main);
       border: none;
-      padding: 0.5rem 1rem;
+      padding: var(--sp-sm) var(--sp-md);
       border-radius: 6px;
       font-weight: 600;
       cursor: pointer;

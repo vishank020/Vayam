@@ -97,31 +97,31 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
     </div>
   `,
   styles: [`
-    .comments-section { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border-color); }
-    h3 { margin: 0 0 1rem; font-size: var(--fs-lg); color: var(--text-main); font-weight: 600; }
+    .comments-section { margin-top: var(--sp-lg); padding-top: var(--sp-lg); border-top: 1px solid var(--border-color); }
+    h3 { margin: 0 0 var(--sp-md); font-size: var(--fs-lg); color: var(--text-main); font-weight: 600; }
     
-    .comment-form { margin-bottom: 1.25rem; position: relative; }
+    .comment-form { margin-bottom: var(--sp-lg); position: relative; }
     .textarea-container { position: relative; }
     
-    .mention-dropdown { position: absolute; bottom: 100%; left: 0; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 250px; max-height: 200px; overflow-y: auto; z-index: 1000; margin-bottom: 4px; }
-    .mention-item { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.75rem; cursor: pointer; border-bottom: 1px solid var(--border-color); }
+    .mention-dropdown { position: absolute; bottom: 100%; left: 0; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 250px; max-height: 200px; overflow-y: auto; z-index: 1000; margin-bottom: var(--sp-xs); }
+    .mention-item { display: flex; align-items: center; gap: 0.5rem; padding: var(--sp-sm) var(--sp-md); cursor: pointer; border-bottom: 1px solid var(--border-color); }
     .mention-item:last-child { border-bottom: none; }
     .mention-item:hover, .mention-item.active { background: var(--bg-hover); }
     .mention-item img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
     .mention-item span { font-size: var(--fs-sm); color: var(--text-main); font-weight: 500; }
-    .mention-loading { padding: 0.5rem; text-align: center; color: var(--text-muted); font-size: var(--fs-sm); }
+    .mention-loading { padding: var(--sp-sm); text-align: center; color: var(--text-muted); font-size: var(--fs-sm); }
     
-    .form-actions { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem; position: relative; }
-    .btn-submit { padding: 0.5rem 1rem; background: var(--accent-color); color: white; border: none; border-radius: 6px; font-size: var(--fs-sm); font-weight: 500; cursor: pointer; transition: background-color 0.2s ease; }
+    .form-actions { display: flex; align-items: center; gap: 0.5rem; margin-top: var(--sp-sm); position: relative; }
+    .btn-submit { padding: var(--sp-sm) var(--sp-md); background: var(--accent-color); color: white; border: none; border-radius: 6px; font-size: var(--fs-sm); font-weight: 500; cursor: pointer; transition: background-color 0.2s ease; }
     .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-submit:hover:not(:disabled) { background: #3a5ce5; }
-    .btn-gif { background: transparent; border: 1px dashed var(--border-color); color: var(--text-main); border-radius: 6px; cursor: pointer; padding: 0.4rem 0.8rem; font-size: var(--fs-sm); font-weight: 600; }
+    .btn-gif { background: transparent; border: 1px dashed var(--border-color); color: var(--text-main); border-radius: 6px; cursor: pointer; padding: var(--sp-sm) var(--sp-md); font-size: var(--fs-sm); font-weight: 600; }
     .btn-gif:hover { background: var(--bg-hover); border-color: var(--text-muted); }
     
-    .loading, .empty { color: var(--text-muted); font-size: var(--fs-sm); padding: 0.5rem 0; text-align: center; }
+    .loading, .empty { color: var(--text-muted); font-size: var(--fs-sm); padding: var(--sp-sm) 0; text-align: center; }
     .comment-list { display: flex; flex-direction: column; }
     
-    .login-prompt { color: var(--text-muted); font-size: var(--fs-sm); padding: 0.5rem 0; }
+    .login-prompt { color: var(--text-muted); font-size: var(--fs-sm); padding: var(--sp-sm) 0; }
     .login-prompt a { color: var(--accent-color); font-weight: 500; text-decoration: none; }
     .login-prompt a:hover { text-decoration: underline; }
     .comment-editor-row { display: flex; gap: 10px; align-items: flex-start; }

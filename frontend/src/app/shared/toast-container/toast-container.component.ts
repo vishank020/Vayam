@@ -33,7 +33,7 @@ import { ToastService, Toast } from '../../core/toast.service';
     .toast {
       background-color: var(--text-main);
       color: var(--bg-main);
-      padding: 0.8rem 1.2rem;
+      padding: var(--sp-md);
       border-radius: 8px;
       display: flex;
       align-items: center;
@@ -61,7 +61,7 @@ import { ToastService, Toast } from '../../core/toast.service';
       text-transform: uppercase;
       letter-spacing: 0.05em;
       cursor: pointer;
-      padding: 0 0.5rem;
+      padding: 0 var(--sp-sm);
       transition: opacity 0.2s;
     }
     .btn-undo:hover { opacity: 0.7; }

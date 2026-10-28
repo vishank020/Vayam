@@ -43,7 +43,7 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
       background: var(--bg-main);
       border: 1px solid #e5e7eb;
       border-radius: 10px;
-      padding: 1.25rem;
+      padding: var(--sp-lg);
       text-align: left;
     }
     .project-header {
@@ -53,10 +53,10 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
       gap: 0.5rem;
     }
     .project-title { margin: 0; font-size: var(--fs-lg); color: var(--text-main); }
-    .project-dates { font-size: var(--fs-sm); color: var(--text-muted); margin-top: 0.2rem; }
+    .project-dates { font-size: var(--fs-sm); color: var(--text-muted); margin-top: var(--sp-xs); }
     .project-actions { display: flex; gap: 0.35rem; flex-shrink: 0; }
     .btn-sm {
-      padding: 0.25rem 0.5rem;
+      padding: var(--sp-xs) var(--sp-sm);
       border-radius: 4px;
       border: 1px solid var(--border-color);
       font-size: var(--fs-xs);
@@ -70,15 +70,15 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
     .project-description {
       color: var(--text-muted);
       font-size: var(--fs-sm);
-      margin: 0.5rem 0;
+      margin: var(--sp-sm) 0;
       line-height: 1.4;
     }
-    .project-tech { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.5rem 0; }
+    .project-tech { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: var(--sp-sm) 0; }
     .tech-tag {
       background: #eef2ff;
       color: var(--accent-color);
       font-size: var(--fs-xs);
-      padding: 0.15rem 0.45rem;
+      padding: var(--sp-xs) var(--sp-sm);
       border-radius: 4px;
     }
     .project-links { display: flex; gap: 0.75rem; }
@@ -89,7 +89,7 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
       text-decoration: none;
     }
     .project-link:hover { text-decoration: underline; }
-    .empty, .loading { color: var(--text-muted); padding: 1rem 0; font-size: var(--fs-sm); }
+    .empty, .loading { color: var(--text-muted); padding: var(--sp-md) 0; font-size: var(--fs-sm); }
   `]
 })
 export class ProjectListComponent implements OnInit {

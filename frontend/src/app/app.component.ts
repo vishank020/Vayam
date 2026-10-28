@@ -39,7 +39,7 @@ import { SeoService } from './core/seo.service';
       flex: 1;
       margin-left: var(--sidebar-width);
       min-height: calc(100vh - var(--header-height));
-      padding: 1.5rem;
+      padding: var(--sp-lg);
       background-color: var(--bg-main);
       transition: margin-left 0.2s ease;
     }
@@ -49,12 +49,12 @@ import { SeoService } from './core/seo.service';
     @media (max-width: 1023px) {
       .main-content {
         margin-left: 0;
-        padding: 1rem;
+        padding: var(--sp-md);
       }
     }
     @media (max-width: 767px) {
       .main-content {
-        padding: 0.75rem;
+        padding: var(--sp-md);
       }
     }
     @media (max-width: 1023px) {

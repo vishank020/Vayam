@@ -61,33 +61,33 @@ import { AuthService } from '../../../../core/auth.service';
     }
     .forgot-card {
       background: var(--bg-main);
-      padding: 2.5rem;
+      padding: var(--sp-2xl);
       border-radius: 12px;
       box-shadow: 0 4px 6px rgba(0,0,0,0.1);
       width: 100%;
-      max-width: 420px;
+      max-width: var(--container-narrow);
     }
     h1 {
-      margin: 0 0 0.25rem;
+      margin: 0 0 var(--sp-xs);
       font-size: var(--fs-2xl);
       color: var(--text-main);
     }
     .subtitle {
       color: var(--text-muted);
-      margin-bottom: 1.5rem;
+      margin-bottom: var(--sp-lg);
     }
     .form-group {
-      margin-bottom: 1rem;
+      margin-bottom: var(--sp-md);
     }
     label {
       display: block;
-      margin-bottom: 0.4rem;
+      margin-bottom: var(--sp-sm);
       font-weight: 500;
       color: var(--text-main);
     }
     input {
       width: 100%;
-      padding: 0.7rem 0.75rem;
+      padding: var(--sp-sm) var(--sp-md);
       border: 1px solid var(--border-color);
       border-radius: 8px;
       font-size: var(--fs-base);
@@ -99,29 +99,29 @@ import { AuthService } from '../../../../core/auth.service';
     .error {
       color: #e74c3c;
       font-size: var(--fs-sm);
-      margin-top: 0.25rem;
+      margin-top: var(--sp-xs);
       display: block;
     }
     .error-message {
       background: #fde8e8;
       color: #c0392b;
-      padding: 0.6rem;
+      padding: var(--sp-sm);
       border-radius: 8px;
-      margin-bottom: 1rem;
+      margin-bottom: var(--sp-md);
       font-size: var(--fs-sm);
     }
     .success-message {
       background: #e8fde8;
       color: #27ae60;
-      padding: 1rem;
+      padding: var(--sp-md);
       border-radius: 8px;
-      margin-bottom: 1rem;
+      margin-bottom: var(--sp-md);
       font-size: var(--fs-base);
       text-align: center;
     }
     .btn-primary {
       width: 100%;
-      padding: 0.75rem;
+      padding: var(--sp-md);
       background: var(--primary);
       color: white;
       border: none;
@@ -140,7 +140,7 @@ import { AuthService } from '../../../../core/auth.service';
     }
     .footer-text {
       text-align: center;
-      margin-top: 1.25rem;
+      margin-top: var(--sp-lg);
       color: var(--text-muted);
     }
     .footer-text a {
@@ -153,7 +153,7 @@ import { AuthService } from '../../../../core/auth.service';
     }
 
     @media (max-width: 767px) {
-      .forgot-card { padding: 1.5rem; }
+      .forgot-card { padding: var(--sp-lg); }
       h1 { font-size: var(--fs-xl); }
       .subtitle { font-size: var(--fs-sm); }
     }

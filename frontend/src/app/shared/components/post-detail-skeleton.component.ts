@@ -48,23 +48,23 @@ import { CommonModule } from '@angular/common';
   `,
   styles: [`
     .post-detail-skeleton {
-      max-width: 680px;
+      max-width: var(--container-feed);
       margin: 0 auto;
-      padding: 2rem 1rem 4rem;
+      padding: var(--sp-xl) var(--sp-md) var(--sp-3xl);
     }
     .skeleton-meta {
       display: flex;
       align-items: center;
       gap: 0.75rem;
-      margin-bottom: 1rem;
+      margin-bottom: var(--sp-md);
     }
     .comment-skeleton {
-      padding: 1rem 0;
+      padding: var(--sp-md) 0;
       border-bottom: 1px solid var(--border-color);
     }
     .comment-skeleton:last-child { border-bottom: none; }
     @media (max-width: 767px) {
-      .post-detail-skeleton { padding: 1.25rem 0.75rem 3rem; }
+      .post-detail-skeleton { padding: var(--sp-lg) var(--sp-md) var(--sp-2xl); }
     }
   `]
 })

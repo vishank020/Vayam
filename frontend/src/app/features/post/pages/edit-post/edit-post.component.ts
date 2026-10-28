@@ -62,9 +62,9 @@ import { SeoService } from '../../../../core/seo.service';
   `,
   styles: [`
     .edit-post-page {
-      max-width: 640px;
+      max-width: var(--container-feed);
       margin: 0 auto;
-      padding: 1.5rem 1rem;
+      padding: var(--sp-lg) var(--sp-md);
     }
     .back-link {
       color: var(--accent-color);
@@ -72,12 +72,12 @@ import { SeoService } from '../../../../core/seo.service';
       font-size: var(--fs-sm);
       font-weight: 500;
       display: inline-block;
-      margin-bottom: 1rem;
+      margin-bottom: var(--sp-md);
     }
     .back-link:hover { text-decoration: underline; }
     .error {
       text-align: center;
-      padding: 3rem 0;
+      padding: var(--sp-2xl) 0;
       color: var(--danger);
       font-size: var(--fs-base);
     }
@@ -85,26 +85,26 @@ import { SeoService } from '../../../../core/seo.service';
       background: var(--bg-elevated);
       border: 1px solid var(--border-color);
       border-radius: 10px;
-      padding: 1.5rem;
+      padding: var(--sp-lg);
     }
     .form-card h1 {
-      margin: 0 0 1.25rem;
+      margin: 0 0 var(--sp-lg);
       font-size: var(--fs-lg);
       color: var(--text-main);
     }
     .form-group {
-      margin-bottom: 1rem;
+      margin-bottom: var(--sp-md);
     }
     .form-group label {
       display: block;
       font-size: var(--fs-sm);
       font-weight: 600;
       color: var(--text-muted);
-      margin-bottom: 0.3rem;
+      margin-bottom: var(--sp-xs);
     }
     .form-group input, .form-group textarea, .form-group select {
       width: 100%;
-      padding: 0.6rem 0.75rem;
+      padding: var(--sp-sm) var(--sp-md);
       border: 1px solid var(--border-color);
       border-radius: 8px;
       font-size: var(--fs-base);
@@ -117,7 +117,7 @@ import { SeoService } from '../../../../core/seo.service';
       border-color: var(--accent-color);
     }
     .form-row .form-group { flex: 1; }
-    .checkbox-group { margin-top: 0.5rem; }
+    .checkbox-group { margin-top: var(--sp-sm); }
     .checkbox-label {
       display: flex !important;
       align-items: center;
@@ -129,13 +129,13 @@ import { SeoService } from '../../../../core/seo.service';
     .error-hint {
       color: var(--danger);
       font-size: var(--fs-sm);
-      margin-top: 0.25rem;
+      margin-top: var(--sp-xs);
     }
     .btn-submit {
       background: var(--accent-color);
       color: white;
       border: none;
-      padding: 0.6rem 1.25rem;
+      padding: var(--sp-sm) var(--sp-lg);
       border-radius: 8px;
       font-size: var(--fs-base);
       font-weight: 600;
@@ -148,12 +148,12 @@ import { SeoService } from '../../../../core/seo.service';
     .btn-submit:hover:not(:disabled) { background: var(--accent-strong); }
     .error-message {
       color: var(--danger);
-      margin-top: 0.75rem;
+      margin-top: var(--sp-md);
       font-size: var(--fs-sm);
     }
     @media (max-width: 767px) {
-      .edit-post-page { padding: 1rem 0.75rem; }
-      .form-card { padding: 1rem; }
+      .edit-post-page { padding: var(--sp-md); }
+      .form-card { padding: var(--sp-md); }
     }
   `]
 })

@@ -21,7 +21,7 @@ import { CommonModule } from '@angular/common';
   `,
   styles: [`
     .comment-skeleton-item {
-      padding: 1rem 0;
+      padding: var(--sp-md) 0;
       border-bottom: 1px solid var(--border-color);
     }
     .comment-skeleton-item:last-child {

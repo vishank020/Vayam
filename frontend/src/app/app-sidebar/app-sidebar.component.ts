@@ -71,14 +71,14 @@ import { Subscription } from 'rxjs';
     .sidebar-nav {
       display: flex;
       flex-direction: column;
-      padding: 1rem 0;
+      padding: var(--sp-md) 0;
       min-height: calc(100% - 2rem);
     }
 
     .nav-item {
       display: flex;
       align-items: center;
-      padding: 0.75rem 1.5rem;
+      padding: var(--sp-md) var(--sp-lg);
       color: var(--text-main);
       text-decoration: none;
       font-size: var(--fs-base);
@@ -112,7 +112,7 @@ import { Subscription } from 'rxjs';
       color: white;
       font-size: var(--fs-xs);
       font-weight: 700;
-      padding: 0.15rem 0.4rem;
+      padding: var(--sp-xs) var(--sp-sm);
       border-radius: 9999px;
       margin-left: auto;
       line-height: 1.1;
@@ -121,7 +121,7 @@ import { Subscription } from 'rxjs';
     .nav-divider {
       height: 1px;
       background-color: var(--border-color);
-      margin: 1rem 1.5rem;
+      margin: var(--sp-md) var(--sp-lg);
     }
 
     .nav-spacer {
@@ -129,7 +129,7 @@ import { Subscription } from 'rxjs';
     }
 
     .legal-section {
-      padding: 1rem 1.5rem;
+      padding: var(--sp-md) var(--sp-lg);
       border-top: 1px solid var(--border-color);
       display: flex;
       flex-direction: column;
@@ -151,7 +151,7 @@ import { Subscription } from 'rxjs';
       font-size: var(--fs-xs);
       color: var(--text-muted);
       opacity: 0.6;
-      margin-top: 0.15rem;
+      margin-top: var(--sp-xs);
     }
 
     @media (max-width: 1023px) {

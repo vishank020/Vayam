@@ -72,7 +72,7 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
       border: none;
       cursor: pointer;
       color: var(--text-muted);
-      padding: 0.35rem;
+      padding: var(--sp-xs);
       border-radius: 6px;
       display: flex;
       align-items: center;
@@ -88,7 +88,7 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
       color: white;
       font-size: var(--fs-xs);
       font-weight: 700;
-      padding: 0.1rem 0.35rem;
+      padding: var(--sp-xs);
       border-radius: 8px;
       min-width: 16px;
       text-align: center;
@@ -112,7 +112,7 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 0.75rem 1rem;
+      padding: var(--sp-md);
       border-bottom: 1px solid var(--border-color);
     }
     .dropdown-header h4 {
@@ -136,13 +136,13 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
       max-height: 360px;
     }
     .loading, .empty {
-      padding: 1.5rem;
+      padding: var(--sp-lg);
       text-align: center;
       color: var(--text-muted);
       font-size: var(--fs-sm);
     }
     .notification-item {
-      padding: 0.65rem 1rem;
+      padding: var(--sp-sm) var(--sp-md);
       cursor: pointer;
       border-bottom: 1px solid var(--border-color);
       transition: background 0.15s;
@@ -170,7 +170,7 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
       color: var(--accent-color);
     }
     .notification-avatar {
-      margin-right: 0.75rem;
+      margin-right: var(--sp-md);
       flex-shrink: 0;
       text-decoration: none;
     }
@@ -191,7 +191,7 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
     }
     .item-content {
       flex: 1;
-      padding-right: 0.5rem;
+      padding-right: var(--sp-sm);
     }
     .item-type {
       font-size: var(--fs-xs);
@@ -201,7 +201,7 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
       letter-spacing: 0.5px;
     }
     .item-message {
-      margin: 0.2rem 0;
+      margin: var(--sp-xs) 0;
       font-size: var(--fs-sm);
       color: var(--text-main);
       line-height: 1.3;
@@ -215,7 +215,7 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
       border: none;
       color: var(--accent-color);
       cursor: pointer;
-      padding: 0.4rem;
+      padding: var(--sp-sm);
       border-radius: 50%;
       display: flex;
       align-items: center;

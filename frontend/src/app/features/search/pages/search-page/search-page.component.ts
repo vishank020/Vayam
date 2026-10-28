@@ -58,25 +58,25 @@ import { AuthService } from '../../../../core/auth.service';
   `,
   styles: [`
     .search-page {
-      max-width: 720px;
-      margin: 2rem auto;
-      padding: 0 1rem;
+      max-width: var(--container-feed);
+      margin: var(--sp-xl) auto;
+      padding: 0 var(--sp-md);
     }
 
     .loading, .no-results {
       text-align: center;
       color: var(--text-muted);
-      padding: 3rem 0;
+      padding: var(--sp-2xl) 0;
     }
     .results { display: flex; flex-direction: column; gap: 0.75rem; }
     .result-card {
       background: var(--bg-main);
       border: 1px solid var(--border-color);
       border-radius: 12px;
-      padding: 1rem 1.25rem;
+      padding: var(--sp-md) var(--sp-lg);
     }
     .result-card-header {
-      margin-bottom: 0.5rem;
+      margin-bottom: var(--sp-sm);
     }
     .result-content-row {
       display: flex;
@@ -110,7 +110,7 @@ import { AuthService } from '../../../../core/auth.service';
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      padding: 0.15rem 0.5rem;
+      padding: var(--sp-xs) var(--sp-sm);
       border-radius: 12px;
       border: 1px solid var(--border-color);
     }
@@ -123,7 +123,7 @@ import { AuthService } from '../../../../core/auth.service';
       font-weight: 700;
       color: var(--text-main);
       text-decoration: none;
-      margin-bottom: 0.25rem;
+      margin-bottom: var(--sp-xs);
     }
     .result-title:hover { text-decoration: underline; }
     .result-desc {
@@ -141,14 +141,14 @@ import { AuthService } from '../../../../core/auth.service';
       align-items: center;
       justify-content: center;
       gap: 1rem;
-      margin-top: 2rem;
+      margin-top: var(--sp-xl);
     }
     .pagination button {
       background: transparent;
       border: 1px solid var(--border-color);
       color: var(--text-main);
       border-radius: 12px;
-      padding: 0.4rem 0.8rem;
+      padding: var(--sp-sm) var(--sp-md);
       cursor: pointer;
       font-size: var(--fs-sm);
       font-weight: 600;
@@ -162,7 +162,7 @@ import { AuthService } from '../../../../core/auth.service';
       flex-shrink: 0;
     }
     .follow-btn {
-      padding: 0.4rem 1rem;
+      padding: var(--sp-sm) var(--sp-md);
       border-radius: 9999px;
       font-size: var(--fs-sm);
       font-weight: 700;
@@ -187,12 +187,12 @@ import { AuthService } from '../../../../core/auth.service';
     }
 
     @media (max-width: 767px) {
-      .search-page { margin: 1rem auto; }
+      .search-page { margin: var(--sp-md) auto; }
       .search-bar { flex-wrap: wrap; }
       .search-input { min-width: 100%; }
       .search-type { flex: 1; }
       .search-btn { flex: 1; }
-      .result-card { padding: 0.75rem 1rem; }
+      .result-card { padding: var(--sp-md); }
       .result-title { font-size: var(--fs-base); }
       .search-avatar-img, .search-avatar-initials { width: 36px; height: 36px; font-size: var(--fs-base); }
     }

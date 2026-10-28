@@ -488,9 +488,9 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
   `,
   styles: [`
     .settings-container {
-      max-width: 900px;
-      margin: 2rem auto;
-      padding: 0 1rem;
+      max-width: var(--container-wide);
+      margin: var(--sp-xl) auto;
+      padding: 0 var(--sp-md);
       display: flex;
       gap: 3rem;
       align-items: flex-start;
@@ -501,7 +501,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
     }
 
     .settings-sidebar h2 {
-      margin: 0 0 1.5rem;
+      margin: 0 0 var(--sp-lg);
       font-size: var(--fs-xl);
       color: var(--text-main);
       font-weight: 800;
@@ -518,7 +518,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
       background: none;
       border: none;
       text-align: left;
-      padding: 0.75rem 1rem;
+      padding: var(--sp-md);
       font-size: var(--fs-base);
       font-weight: 600;
       color: var(--text-muted);
@@ -537,18 +537,18 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
       color: var(--bg-main);
     }
 
-    .settings-loading { text-align: center; color: var(--text-muted); padding: 3rem 1rem; font-size: var(--fs-base); }
+    .settings-loading { text-align: center; color: var(--text-muted); padding: var(--sp-2xl) var(--sp-md); font-size: var(--fs-base); }
     .settings-content {
       flex: 1;
       background: var(--bg-elevated);
       border: 1px solid var(--border-color);
       border-radius: 12px;
-      padding: 2.5rem;
+      padding: var(--sp-2xl);
       min-height: 400px;
     }
 
     .settings-section h3 {
-      margin: 0 0 0.5rem;
+      margin: 0 0 var(--sp-sm);
       font-size: var(--fs-lg);
       color: var(--text-main);
       font-weight: 800;
@@ -557,8 +557,8 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
     .section-description {
       color: var(--text-muted);
       font-size: var(--fs-base);
-      margin: 0 0 2rem;
-      padding-bottom: 1rem;
+      margin: 0 0 var(--sp-xl);
+      padding-bottom: var(--sp-md);
       border-bottom: 1px solid var(--border-color);
     }
 
@@ -566,7 +566,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 1.25rem 0;
+      padding: var(--sp-lg) 0;
       border-bottom: 1px solid var(--border-color);
     }
 
@@ -578,7 +578,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
       display: block;
       font-weight: 700;
       color: var(--text-main);
-      margin-bottom: 0.25rem;
+      margin-bottom: var(--sp-xs);
       font-size: var(--fs-base);
     }
 
@@ -589,7 +589,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
     }
 
     .setting-control select {
-      padding: 0.6rem 1rem;
+      padding: var(--sp-sm) var(--sp-md);
       border: 1px solid var(--border-color);
       border-radius: 8px;
       background: var(--bg-main);
@@ -621,7 +621,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
     }
 
     .settings-input {
-      padding: 0.75rem 1rem;
+      padding: var(--sp-md);
       border: 1px solid var(--border-color);
       border-radius: 8px;
       font-size: var(--fs-base);
@@ -635,7 +635,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
     }
 
     .btn-primary {
-      padding: 0.75rem 1rem;
+      padding: var(--sp-md);
       background: var(--text-main);
       color: var(--bg-main);
       border: none;
@@ -653,7 +653,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
     }
 
     .btn-danger {
-      padding: 0.75rem 1rem;
+      padding: var(--sp-md);
       background: var(--danger);
       color: var(--on-danger);
       border: none;
@@ -676,7 +676,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
       display: flex;
       flex-direction: column;
       gap: 1rem;
-      padding: 1.5rem;
+      padding: var(--sp-lg);
       border: 1px solid var(--danger);
       border-radius: 12px;
       background: var(--danger-surface);
@@ -765,8 +765,8 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
     }
 
     .save-status {
-      margin-top: 2rem;
-      padding: 1rem;
+      margin-top: var(--sp-xl);
+      padding: var(--sp-md);
       background: var(--success-surface);
       color: var(--success-strong);
       border-radius: 8px;
@@ -786,20 +786,20 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
     .badge-danger { background-color: var(--danger-surface); color: var(--danger-strong); }
 
     @media (max-width: 767px) {
-      .settings-container { flex-direction: column; gap: 1.5rem; margin: 1rem auto; }
+      .settings-container { flex-direction: column; gap: 1.5rem; margin: var(--sp-md) auto; }
       .settings-sidebar { flex: none; width: 100%; }
-      .settings-sidebar h2 { margin-bottom: 1rem; font-size: var(--fs-lg); }
+      .settings-sidebar h2 { margin-bottom: var(--sp-md); font-size: var(--fs-lg); }
       .settings-nav { flex-direction: row; flex-wrap: wrap; gap: 0.35rem; }
-      .settings-nav button { flex: 1; min-width: 100px; text-align: center; font-size: var(--fs-sm); padding: 0.6rem 0.5rem; }
-      .settings-content { padding: 1.25rem; min-height: auto; }
+      .settings-nav button { flex: 1; min-width: 100px; text-align: center; font-size: var(--fs-sm); padding: var(--sp-sm); }
+      .settings-content { padding: var(--sp-lg); min-height: auto; }
       .settings-section h3 { font-size: var(--fs-base); }
-      .setting-item { flex-direction: column; align-items: flex-start; gap: 0.5rem; padding: 1rem 0; }
+      .setting-item { flex-direction: column; align-items: flex-start; gap: 0.5rem; padding: var(--sp-md) 0; }
       .setting-control { width: 100%; }
       .setting-control select { width: 100%; }
     }
     @media (min-width: 768px) and (max-width: 1023px) {
       .settings-container { gap: 2rem; }
-      .settings-content { padding: 1.5rem; }
+      .settings-content { padding: var(--sp-lg); }
     }
   `]
 })

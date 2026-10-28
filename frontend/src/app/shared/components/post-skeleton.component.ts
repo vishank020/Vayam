@@ -37,7 +37,7 @@ import { CommonModule } from '@angular/common';
   `,
   styles: [`
     .post-skeleton-item {
-      padding: 2rem 0;
+      padding: var(--sp-xl) 0;
       border-bottom: 1px solid var(--border-color);
     }
     .post-skeleton-item:first-child { padding-top: 0; }
@@ -45,7 +45,7 @@ import { CommonModule } from '@angular/common';
       display: flex;
       align-items: flex-start;
       gap: 0.75rem;
-      margin-bottom: 1rem;
+      margin-bottom: var(--sp-md);
     }
     .meta-skeleton-row {
       display: flex;
@@ -54,7 +54,7 @@ import { CommonModule } from '@angular/common';
       flex-wrap: wrap;
     }
     @media (max-width: 767px) {
-      .post-skeleton-item { padding: 1.25rem 0; }
+      .post-skeleton-item { padding: var(--sp-lg) 0; }
     }
   `]
 })

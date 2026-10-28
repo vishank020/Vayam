@@ -118,14 +118,14 @@ import { SidebarService } from '../core/sidebar.service';
       display: flex;
       align-items: center;
       gap: 1rem;
-      padding: 0.4rem 1rem;
+      padding: var(--sp-sm) var(--sp-md);
     }
     .btn-disable-anon {
       background: transparent;
       border: 1px solid var(--bg-main);
       color: var(--bg-main);
       border-radius: 4px;
-      padding: 0.15rem 0.5rem;
+      padding: var(--sp-xs) var(--sp-sm);
       font-size: var(--fs-xs);
       font-weight: 700;
       cursor: pointer;
@@ -146,7 +146,7 @@ import { SidebarService } from '../core/sidebar.service';
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 1.5rem;
+      padding: 0 var(--sp-lg);
       z-index: 1000;
       transition: top 0.2s;
     }
@@ -177,8 +177,8 @@ import { SidebarService } from '../core/sidebar.service';
       border: none;
       color: var(--text-main);
       cursor: pointer;
-      padding: 0.4rem;
-      margin-right: 0.5rem;
+      padding: var(--sp-sm);
+      margin-right: var(--sp-sm);
       align-items: center;
       justify-content: center;
     }
@@ -201,7 +201,7 @@ import { SidebarService } from '../core/sidebar.service';
       background-color: var(--bg-main);
       border: 1px solid var(--border-color);
       border-radius: 12px;
-      padding: 0.4rem 1rem;
+      padding: var(--sp-sm) var(--sp-md);
       width: 100%;
       max-width: 400px;
       transition: border-color 0.2s;
@@ -213,7 +213,7 @@ import { SidebarService } from '../core/sidebar.service';
 
     .search-bar svg {
       color: var(--text-muted);
-      margin-right: 0.5rem;
+      margin-right: var(--sp-sm);
     }
 
     .search-bar input {
@@ -236,7 +236,7 @@ import { SidebarService } from '../core/sidebar.service';
       background-color: transparent;
       color: var(--text-main);
       border: 1px solid var(--border-color);
-      padding: 0.4rem 0.8rem;
+      padding: var(--sp-sm) var(--sp-md);
       font-size: var(--fs-sm);
       font-weight: 700;
       text-transform: uppercase;
@@ -254,7 +254,7 @@ import { SidebarService } from '../core/sidebar.service';
     .btn-primary {
       background-color: var(--text-main);
       color: var(--bg-main);
-      padding: 0.4rem 1rem;
+      padding: var(--sp-sm) var(--sp-md);
       font-size: var(--fs-sm);
       font-weight: 700;
       text-decoration: none;
@@ -331,7 +331,7 @@ import { SidebarService } from '../core/sidebar.service';
     }
 
     .dropdown-item {
-      padding: 0.75rem 1rem;
+      padding: var(--sp-md);
       color: var(--text-main);
       font-size: var(--fs-sm);
       font-weight: 600;
@@ -367,7 +367,7 @@ import { SidebarService } from '../core/sidebar.service';
 
     @media (max-width: 1023px) {
       .hamburger { display: inline-flex; }
-      .navbar { padding: 0 0.75rem; }
+      .navbar { padding: 0 var(--sp-md); }
       .navbar-center { flex: 0; }
       .search-bar { max-width: 220px; }
       .navbar-right { gap: 0.75rem; }

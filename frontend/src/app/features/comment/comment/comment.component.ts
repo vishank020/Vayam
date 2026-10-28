@@ -134,9 +134,9 @@ import { AnonymousBrowsingService } from '../../../core/anonymous-browsing.servi
       color: white;
       font-size: var(--fs-xs);
       font-weight: 700;
-      padding: 0.1rem 0.35rem;
+      padding: var(--sp-xs);
       border-radius: 4px;
-      margin-left: 0.35rem;
+      margin-left: var(--sp-xs);
       text-transform: uppercase;
       letter-spacing: 0.5px;
       display: inline-block;
@@ -144,7 +144,7 @@ import { AnonymousBrowsingService } from '../../../core/anonymous-browsing.servi
     }
     
     .comment-depth-0 {
-      padding: 1.5rem 0;
+      padding: var(--sp-lg) 0;
       border-top: 1px solid var(--border-color);
     }
     .comment-depth-0:first-child {
@@ -153,9 +153,9 @@ import { AnonymousBrowsingService } from '../../../core/anonymous-browsing.servi
     
     .comment-depth-1 {
       position: relative;
-      margin-left: 2rem;
-      padding-left: 1.5rem;
-      padding-top: 1rem;
+      margin-left: var(--sp-xl);
+      padding-left: var(--sp-lg);
+      padding-top: var(--sp-md);
       padding-bottom: 0;
     }
     .comment-depth-1::before {
@@ -168,7 +168,7 @@ import { AnonymousBrowsingService } from '../../../core/anonymous-browsing.servi
       background: var(--border-color);
     }
     
-    .comment-header { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.5rem; }
+    .comment-header { display: flex; align-items: center; gap: 0.4rem; margin-bottom: var(--sp-sm); }
     
     .comment-avatar-link { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; transition: opacity 0.2s; flex-shrink: 0; }
     .comment-avatar-link:hover { opacity: 0.8; }
@@ -187,17 +187,17 @@ import { AnonymousBrowsingService } from '../../../core/anonymous-browsing.servi
     
     .comment-time { color: var(--text-muted); font-size: var(--fs-sm); font-family: monospace; letter-spacing: 0.05em; }
     
-    .comment-body { margin: 0 0 1rem 0; color: var(--text-main); font-size: var(--fs-base); line-height: 1.6; word-break: break-word; font-weight: 400; padding-left: 0.5rem; }
-    .comment-body p { margin: 0 0 0.5rem; }
+    .comment-body { margin: 0 0 var(--sp-md); color: var(--text-main); font-size: var(--fs-base); line-height: 1.6; word-break: break-word; font-weight: 400; padding-left: var(--sp-sm); }
+    .comment-body p { margin: 0 0 var(--sp-sm); }
     .comment-body p:last-child { margin-bottom: 0; }
-    .comment-body img { max-width: 100%; max-height: 400px; border: 1px solid var(--border-color); display: block; margin: 0.5rem 0; }
-    .comment-body code { background: var(--bg-hover); padding: 0.1rem 0.35rem; font-size: var(--fs-sm); font-family: monospace; border: 1px solid var(--border-color); }
+    .comment-body img { max-width: 100%; max-height: 400px; border: 1px solid var(--border-color); display: block; margin: var(--sp-sm) 0; }
+    .comment-body code { background: var(--bg-hover); padding: var(--sp-xs); font-size: var(--fs-sm); font-family: monospace; border: 1px solid var(--border-color); }
     .comment-body a { color: var(--accent-color); text-decoration: underline; }
     
     .btn-delete:hover { opacity: 0.7; }
     
-    .edit-form { margin-bottom: 1rem; padding-left: 0.5rem; }
-    .edit-actions { display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 0.5rem; }
+    .edit-form { margin-bottom: var(--sp-md); padding-left: var(--sp-sm); }
+    .edit-actions { display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: var(--sp-sm); }
     
     .comment-actions { display: flex; align-items: center; gap: 1rem; }
     .btn-vote { display: inline-flex; align-items: center; gap: 0.4rem; background: transparent; border: none; color: var(--text-muted); font-size: var(--fs-sm); font-weight: 600; padding: 0; cursor: pointer; transition: color 0.1s ease; }
@@ -207,25 +207,25 @@ import { AnonymousBrowsingService } from '../../../core/anonymous-browsing.servi
     .btn-reply { background: transparent; border: none; color: var(--text-main); font-size: var(--fs-sm); font-weight: 700; cursor: pointer; text-transform: uppercase; letter-spacing: 0.05em; padding: 0; }
     .btn-reply:hover { opacity: 0.7; }
     
-    .reply-form { margin-top: 1rem; position: relative; border-left: 1px solid var(--text-main); padding-left: 1rem; margin-left: 0.5rem; }
-    .textarea-container { position: relative; margin-bottom: 0.5rem; }
+    .reply-form { margin-top: var(--sp-md); position: relative; border-left: 1px solid var(--text-main); padding-left: var(--sp-md); margin-left: var(--sp-sm); }
+    .textarea-container { position: relative; margin-bottom: var(--sp-sm); }
     
-    .mention-dropdown { position: absolute; bottom: 100%; left: 0; background: var(--bg-main); border: 1px solid var(--border-color); width: 250px; max-height: 200px; overflow-y: auto; z-index: 1000; margin-bottom: 4px; }
-    .mention-item { padding: 0.5rem 1rem; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; color: var(--text-main); font-weight: 500; font-size: var(--fs-sm); }
+    .mention-dropdown { position: absolute; bottom: 100%; left: 0; background: var(--bg-main); border: 1px solid var(--border-color); width: 250px; max-height: 200px; overflow-y: auto; z-index: 1000; margin-bottom: var(--sp-xs); }
+    .mention-item { padding: var(--sp-sm) var(--sp-md); cursor: pointer; display: flex; align-items: center; gap: 0.5rem; color: var(--text-main); font-weight: 500; font-size: var(--fs-sm); }
     .mention-item:hover, .mention-item.active { background: var(--border-color); }
     .mention-avatar { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
-    .mention-loading { padding: 0.5rem 1rem; color: var(--text-muted); font-style: italic; font-size: var(--fs-sm); }
+    .mention-loading { padding: var(--sp-sm) var(--sp-md); color: var(--text-muted); font-style: italic; font-size: var(--fs-sm); }
     
     .reply-actions { display: flex; justify-content: space-between; align-items: center; }
     .action-right { display: flex; align-items: center; gap: 1rem; }
-    .btn-submit { padding: 0.4rem 1rem; background: var(--text-main); color: var(--bg-main); border: none; font-size: var(--fs-sm); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; cursor: pointer; transition: opacity 0.2s ease; }
+    .btn-submit { padding: var(--sp-sm) var(--sp-md); background: var(--text-main); color: var(--bg-main); border: none; font-size: var(--fs-sm); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; cursor: pointer; transition: opacity 0.2s ease; }
     .btn-submit:disabled { opacity: 0.3; }
     .btn-submit:hover:not(:disabled) { opacity: 0.8; }
-    .btn-sm { padding: 0.3rem 0.6rem; font-size: var(--fs-sm); }
+    .btn-sm { padding: var(--sp-xs) var(--sp-sm); font-size: var(--fs-sm); }
     .btn-cancel { background: transparent; border: none; color: var(--text-muted); font-weight: 600; text-transform: uppercase; cursor: pointer; }
 
     @media (max-width: 767px) {
-      .comment-depth-1 { margin-left: 0.75rem; padding-left: 0.75rem; }
+      .comment-depth-1 { margin-left: var(--sp-md); padding-left: var(--sp-md); }
       .comment-depth-0 .avatar-img, .comment-depth-0 .avatar-initials { width: 28px; height: 28px; font-size: var(--fs-sm); }
       .comment-depth-1 .avatar-img, .comment-depth-1 .avatar-initials { width: 24px; height: 24px; font-size: var(--fs-xs); }
       .comment-author-name strong { font-size: var(--fs-sm); }
@@ -234,14 +234,14 @@ import { AnonymousBrowsingService } from '../../../core/anonymous-browsing.servi
       .comment-actions { gap: 0.6rem; }
       .btn-vote { font-size: var(--fs-sm); }
       .btn-reply { font-size: var(--fs-sm); }
-      .reply-form { margin-left: 0; padding-left: 0.75rem; }
+      .reply-form { margin-left: 0; padding-left: var(--sp-md); }
       .mention-dropdown { width: 220px; }
     }
     .btn-cancel:hover { color: var(--text-main); }
-    .btn-gif { background: transparent; border: 1px solid var(--text-main); color: var(--text-main); cursor: pointer; padding: 0.3rem 0.6rem; font-size: var(--fs-sm); font-weight: 700; text-transform: uppercase; }
+    .btn-gif { background: transparent; border: 1px solid var(--text-main); color: var(--text-main); cursor: pointer; padding: var(--sp-xs) var(--sp-sm); font-size: var(--fs-sm); font-weight: 700; text-transform: uppercase; }
     .btn-gif:hover { background: var(--text-main); color: var(--bg-main); }
     
-    .replies { display: flex; flex-direction: column; margin-top: 1rem; }
+    .replies { display: flex; flex-direction: column; margin-top: var(--sp-md); }
   `]
 })
 export class CommentComponent implements OnDestroy {

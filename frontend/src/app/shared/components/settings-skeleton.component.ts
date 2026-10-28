@@ -32,9 +32,9 @@ import { CommonModule } from '@angular/common';
     .settings-skeleton {
       display: flex;
       gap: 2rem;
-      max-width: 780px;
+      max-width: var(--container-wide);
       margin: 0 auto;
-      padding: 2rem 1rem;
+      padding: var(--sp-xl) var(--sp-md);
     }
     .skeleton-sidebar {
       width: 180px;
@@ -47,11 +47,11 @@ import { CommonModule } from '@angular/common';
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 1rem 0;
+      padding: var(--sp-md) 0;
       border-bottom: 1px solid var(--border-color);
     }
     @media (max-width: 767px) {
-      .settings-skeleton { flex-direction: column; padding: 1rem 0.75rem; }
+      .settings-skeleton { flex-direction: column; padding: var(--sp-md); }
       .skeleton-sidebar { width: 100%; }
     }
   `]

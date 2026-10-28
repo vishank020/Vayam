@@ -61,15 +61,15 @@ import { CommonModule } from '@angular/common';
   `,
   styles: [`
     .community-skeleton {
-      max-width: 780px;
-      margin: 2rem auto;
-      padding: 0 1rem;
+      max-width: var(--container-max-width);
+      margin: var(--sp-xl) auto;
+      padding: 0 var(--sp-md);
     }
     .community-header {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      margin-bottom: 0.5rem;
+      margin-bottom: var(--sp-sm);
       gap: 1rem;
       flex-wrap: wrap;
     }
@@ -77,36 +77,36 @@ import { CommonModule } from '@angular/common';
       display: flex;
       gap: 0;
       border-bottom: 1px solid var(--border-color);
-      margin: 1rem 0;
-      padding-bottom: 0.6rem;
+      margin: var(--sp-md) 0;
+      padding-bottom: var(--sp-sm);
       gap: 2rem;
     }
     .post-type-filters {
       display: flex;
       gap: 0.5rem;
-      margin-bottom: 1.5rem;
+      margin-bottom: var(--sp-lg);
       flex-wrap: wrap;
     }
     .post-skeleton-item {
-      padding: 2rem 0;
+      padding: var(--sp-xl) 0;
       border-bottom: 1px solid var(--border-color);
     }
     .skeleton-meta {
       display: flex;
       align-items: flex-start;
       gap: 0.75rem;
-      margin-bottom: 1rem;
+      margin-bottom: var(--sp-md);
     }
     .skeleton-action-bar {
       display: flex;
       align-items: center;
       gap: 0.5rem;
-      margin-top: 0.75rem;
+      margin-top: var(--sp-md);
     }
     @media (max-width: 767px) {
-      .community-skeleton { margin: 1rem auto; }
+      .community-skeleton { margin: var(--sp-md) auto; }
       .community-header { flex-direction: column; }
-      .post-skeleton-item { padding: 1.25rem 0; }
+      .post-skeleton-item { padding: var(--sp-lg) 0; }
     }
   `]
 })

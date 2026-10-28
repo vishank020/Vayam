@@ -83,25 +83,25 @@ import { RouterLink } from '@angular/router';
   `,
   styles: [`
     .legal-page {
-      max-width: 900px;
-      margin: 2rem auto;
-      padding: 0 1.5rem;
+      max-width: var(--container-max-width);
+      margin: var(--sp-xl) auto;
+      padding: 0 var(--sp-lg);
     }
     .legal-content {
       background: var(--bg-elevated);
       border: 1px solid var(--border-color);
       border-radius: 12px;
-      padding: 3rem;
+      padding: var(--sp-2xl);
       line-height: 1.8;
       color: var(--text-main);
     }
     .legal-header {
-      margin-bottom: 2.5rem;
-      padding-bottom: 1.5rem;
+      margin-bottom: var(--sp-2xl);
+      padding-bottom: var(--sp-lg);
       border-bottom: 1px solid var(--border-color);
     }
     .legal-header h1 {
-      margin: 0 0 0.5rem;
+      margin: 0 0 var(--sp-sm);
       font-size: var(--fs-2xl);
       font-weight: 800;
       letter-spacing: -0.02em;
@@ -114,30 +114,30 @@ import { RouterLink } from '@angular/router';
     h2 {
       font-size: var(--fs-xl);
       font-weight: 700;
-      margin: 2rem 0 1rem;
+      margin: var(--sp-xl) 0 var(--sp-md);
       color: var(--text-main);
     }
     p {
-      margin: 0 0 1rem;
+      margin: 0 0 var(--sp-md);
       color: var(--text-muted);
     }
     ul {
-      margin: 0 0 1rem 1.5rem;
+      margin: 0 0 var(--sp-md) var(--sp-lg);
       padding: 0;
     }
     li {
-      margin-bottom: 0.4rem;
+      margin-bottom: var(--sp-sm);
       color: var(--text-muted);
     }
     li strong {
       color: var(--text-main);
     }
     section {
-      margin-bottom: 0.5rem;
+      margin-bottom: var(--sp-sm);
     }
     .back-link {
       display: inline-block;
-      margin-top: 2rem;
+      margin-top: var(--sp-xl);
       color: var(--accent-color);
       text-decoration: none;
       font-weight: 600;

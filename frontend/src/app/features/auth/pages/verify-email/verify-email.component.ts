@@ -41,15 +41,15 @@ import { AuthService } from '../../../../core/auth.service';
     }
     .verify-card {
       background: var(--bg-main);
-      padding: 2.5rem;
+      padding: var(--sp-2xl);
       border-radius: 12px;
       box-shadow: 0 4px 6px rgba(0,0,0,0.1);
       width: 100%;
-      max-width: 420px;
+      max-width: var(--container-narrow);
       text-align: center;
     }
     h1 {
-      margin: 0 0 1.5rem;
+      margin: 0 0 var(--sp-lg);
       font-size: var(--fs-2xl);
       color: var(--text-main);
     }
@@ -74,9 +74,9 @@ import { AuthService } from '../../../../core/auth.service';
     .success-message {
       background: #e8fde8;
       color: #27ae60;
-      padding: 1.5rem;
+      padding: var(--sp-lg);
       border-radius: 8px;
-      margin-bottom: 1rem;
+      margin-bottom: var(--sp-md);
       font-size: var(--fs-lg);
       font-weight: 600;
       display: flex;
@@ -95,14 +95,14 @@ import { AuthService } from '../../../../core/auth.service';
     .error-message {
       background: #fde8e8;
       color: #c0392b;
-      padding: 1rem;
+      padding: var(--sp-md);
       border-radius: 8px;
-      margin-bottom: 1rem;
+      margin-bottom: var(--sp-md);
       font-size: var(--fs-base);
     }
     .footer-text {
       text-align: center;
-      margin-top: 1.25rem;
+      margin-top: var(--sp-lg);
       color: var(--text-muted);
     }
     .footer-text a {
@@ -115,7 +115,7 @@ import { AuthService } from '../../../../core/auth.service';
     }
 
     @media (max-width: 767px) {
-      .verify-card { padding: 1.5rem; }
+      .verify-card { padding: var(--sp-lg); }
       h1 { font-size: var(--fs-xl); }
     }
   `]

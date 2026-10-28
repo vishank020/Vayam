@@ -64,24 +64,24 @@ import { ProjectService, ProjectRequest, ProjectResponse } from '../../../../cor
     .project-form {
       background: var(--bg-main);
       border-radius: 12px;
-      padding: 1.5rem;
+      padding: var(--sp-lg);
       width: 90%;
       max-width: 520px;
       max-height: 90vh;
       overflow-y: auto;
     }
-    .project-form h3 { margin: 0 0 1rem; font-size: var(--fs-lg); }
-    .form-group { margin-bottom: 0.75rem; }
+    .project-form h3 { margin: 0 0 var(--sp-md); font-size: var(--fs-lg); }
+    .form-group { margin-bottom: var(--sp-md); }
     .form-group label {
       display: block;
       font-size: var(--fs-sm);
       font-weight: 600;
       color: var(--text-muted);
-      margin-bottom: 0.25rem;
+      margin-bottom: var(--sp-xs);
     }
     .form-group input, .form-group textarea {
       width: 100%;
-      padding: 0.5rem;
+      padding: var(--sp-sm);
       border: 1px solid var(--border-color);
       border-radius: 6px;
       font-size: var(--fs-sm);
@@ -90,16 +90,16 @@ import { ProjectService, ProjectRequest, ProjectResponse } from '../../../../cor
     .form-group textarea { resize: vertical; }
     .form-row { display: flex; gap: 0.75rem; }
     .form-row .form-group { flex: 1; }
-    .form-actions { display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 1rem; }
+    .form-actions { display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: var(--sp-md); }
     .btn-cancel {
-      padding: 0.4rem 1rem;
+      padding: var(--sp-sm) var(--sp-md);
       border: 1px solid var(--border-color);
       border-radius: 6px;
       background: var(--bg-main);
       cursor: pointer;
     }
     .btn-save {
-      padding: 0.4rem 1rem;
+      padding: var(--sp-sm) var(--sp-md);
       border: none;
       border-radius: 6px;
       background: var(--primary);
@@ -108,7 +108,7 @@ import { ProjectService, ProjectRequest, ProjectResponse } from '../../../../cor
       cursor: pointer;
     }
     .btn-save:disabled { opacity: 0.5; cursor: not-allowed; }
-    .error { color: #e74c3c; font-size: var(--fs-sm); margin-top: 0.5rem; }
+    .error { color: #e74c3c; font-size: var(--fs-sm); margin-top: var(--sp-sm); }
   `]
 })
 export class ProjectFormComponent implements OnInit {

@@ -23,10 +23,12 @@ npx ng test --watch=false --browsers=ChromeHeadless
 ```
 
 `ng test` without flags starts watch mode and opens a browser. Specs live next to
-the code they cover (`src/app/**/*.spec.ts`). The first suites are
-`src/app/core/time-ago.spec.ts` (relative-time boundaries) and
-`src/app/core/post-interaction.util.spec.ts` (optimistic vote/save and revert).
-CI runs the same headless command, plus the backend `verify` job.
+the code they cover (`src/app/**/*.spec.ts`). The suites are
+`src/app/core/time-ago.spec.ts` (relative-time boundaries),
+`src/app/core/post-interaction.util.spec.ts` (optimistic vote/save and revert) and
+`src/app/features/settings/pages/settings-page/settings-page.component.spec.ts`
+(settings debounce, revert and the anonymous/theme paths). CI runs the same
+headless command, plus the backend `verify` job.
 
 ## Running end-to-end tests
 

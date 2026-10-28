@@ -295,7 +295,6 @@ Complete mobile-first responsive overhaul, shared vote/save logic, real-time DM 
 (none)
 
 ### Known Issues
-- Settings: no toggle debounce; the optimistic revert is a no-op (F_settings SET-04/05, W2-04)
 - Settings: no account deletion section; `DELETE /api/users/me` absent (F_settings SET-07, W2-05)
 - Settings: 10 of 13 settings are never enforced — notification preferences and privacy switches are inert (F_settings SET-08, unscheduled)
 - `no-elser` lint rule preferred — use early returns

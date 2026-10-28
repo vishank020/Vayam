@@ -1,10 +1,7 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
-import { Subject, Subscription } from 'rxjs';
-import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
-import { SettingsService, UserSettingsResponse } from '../../../../core/settings.service';
+import { SettingsService, UpdateSettingsRequest, UserSettingsResponse } from '../../../../core/settings.service';
 import { AnonymousBrowsingService } from '../../../../core/anonymous-browsing.service';
 import { AuthService } from '../../../../core/auth.service';
 import { Router } from '@angular/router';
@@ -15,18 +12,18 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
 @Component({
   selector: 'app-settings-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, SettingsSkeletonComponent],
+  imports: [CommonModule, FormsModule, SettingsSkeletonComponent],
   template: `
     <div class="settings-container">
       <div class="settings-sidebar">
         <h2>Settings</h2>
         <nav class="settings-nav">
-          <button [class.active]="activeSection === 'appearance'" (click)="activeSection = 'appearance'">Appearance</button>
-          <button [class.active]="activeSection === 'notifications'" (click)="activeSection = 'notifications'">Notifications</button>
-          <button [class.active]="activeSection === 'privacy'" (click)="activeSection = 'privacy'">Privacy & Safety</button>
-          <button [class.active]="activeSection === 'account'" (click)="activeSection = 'account'">Account</button>
-          <button [class.active]="activeSection === 'security'" (click)="activeSection = 'security'">Security</button>
-          <button [class.active]="activeSection === 'about'" (click)="activeSection = 'about'">About</button>
+          <button type="button" [class.active]="activeSection === 'appearance'" [attr.aria-current]="activeSection === 'appearance' ? 'page' : null" (click)="activeSection = 'appearance'">Appearance</button>
+          <button type="button" [class.active]="activeSection === 'notifications'" [attr.aria-current]="activeSection === 'notifications' ? 'page' : null" (click)="activeSection = 'notifications'">Notifications</button>
+          <button type="button" [class.active]="activeSection === 'privacy'" [attr.aria-current]="activeSection === 'privacy' ? 'page' : null" (click)="activeSection = 'privacy'">Privacy &amp; Safety</button>
+          <button type="button" [class.active]="activeSection === 'account'" [attr.aria-current]="activeSection === 'account' ? 'page' : null" (click)="activeSection = 'account'">Account</button>
+          <button type="button" [class.active]="activeSection === 'security'" [attr.aria-current]="activeSection === 'security' ? 'page' : null" (click)="activeSection = 'security'">Security</button>
+          <button type="button" [class.active]="activeSection === 'about'" [attr.aria-current]="activeSection === 'about' ? 'page' : null" (click)="activeSection = 'about'">About</button>
         </nav>
       </div>
 
@@ -76,7 +73,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
             </div>
             <div class="setting-control">
               <label class="switch">
-                <input type="checkbox" [(ngModel)]="settings.notifyComments" (ngModelChange)="onToggleChange('notifyComments', $event)">
+                <input type="checkbox" aria-label="Comments" [(ngModel)]="settings.notifyComments" (ngModelChange)="onToggleChange('notifyComments', $event)">
                 <span class="slider"></span>
               </label>
             </div>
@@ -89,7 +86,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
             </div>
             <div class="setting-control">
               <label class="switch">
-                <input type="checkbox" [(ngModel)]="settings.notifyReplies" (ngModelChange)="onToggleChange('notifyReplies', $event)">
+                <input type="checkbox" aria-label="Replies" [(ngModel)]="settings.notifyReplies" (ngModelChange)="onToggleChange('notifyReplies', $event)">
                 <span class="slider"></span>
               </label>
             </div>
@@ -102,7 +99,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
             </div>
             <div class="setting-control">
               <label class="switch">
-                <input type="checkbox" [(ngModel)]="settings.notifyMentions" (ngModelChange)="onToggleChange('notifyMentions', $event)">
+                <input type="checkbox" aria-label="Mentions" [(ngModel)]="settings.notifyMentions" (ngModelChange)="onToggleChange('notifyMentions', $event)">
                 <span class="slider"></span>
               </label>
             </div>
@@ -115,7 +112,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
             </div>
             <div class="setting-control">
               <label class="switch">
-                <input type="checkbox" [(ngModel)]="settings.notifyFollows" (ngModelChange)="onToggleChange('notifyFollows', $event)">
+                <input type="checkbox" aria-label="New Followers" [(ngModel)]="settings.notifyFollows" (ngModelChange)="onToggleChange('notifyFollows', $event)">
                 <span class="slider"></span>
               </label>
             </div>
@@ -128,7 +125,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
             </div>
             <div class="setting-control">
               <label class="switch">
-                <input type="checkbox" [(ngModel)]="settings.notifySystem" (ngModelChange)="onToggleChange('notifySystem', $event)">
+                <input type="checkbox" aria-label="System notifications" [(ngModel)]="settings.notifySystem" (ngModelChange)="onToggleChange('notifySystem', $event)">
                 <span class="slider"></span>
               </label>
             </div>
@@ -147,7 +144,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
             </div>
             <div class="setting-control">
               <label class="switch">
-                <input type="checkbox" [(ngModel)]="settings.showLocation" (ngModelChange)="onToggleChange('showLocation', $event)">
+                <input type="checkbox" aria-label="Show Location" [(ngModel)]="settings.showLocation" (ngModelChange)="onToggleChange('showLocation', $event)">
                 <span class="slider"></span>
               </label>
             </div>
@@ -160,7 +157,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
             </div>
             <div class="setting-control">
               <label class="switch">
-                <input type="checkbox" [(ngModel)]="settings.showWebsite" (ngModelChange)="onToggleChange('showWebsite', $event)">
+                <input type="checkbox" aria-label="Show Website" [(ngModel)]="settings.showWebsite" (ngModelChange)="onToggleChange('showWebsite', $event)">
                 <span class="slider"></span>
               </label>
             </div>
@@ -173,7 +170,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
             </div>
             <div class="setting-control">
               <label class="switch">
-                <input type="checkbox" [(ngModel)]="settings.allowFollowRequests" (ngModelChange)="onToggleChange('allowFollowRequests', $event)">
+                <input type="checkbox" aria-label="Allow follow requests" [(ngModel)]="settings.allowFollowRequests" (ngModelChange)="onToggleChange('allowFollowRequests', $event)">
                 <span class="slider"></span>
               </label>
             </div>
@@ -182,11 +179,11 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
           <div class="setting-item">
             <div class="setting-info">
               <label>Anonymous Browsing</label>
-              <p>Browse without generating activity signals or exposing your identity.</p>
+              <p>Browse without creating new activity in this browser. Posting, commenting and other identity-required actions are paused while this is on.</p>
             </div>
             <div class="setting-control">
               <label class="switch">
-                <input type="checkbox" [ngModel]="isAnonymousMode" (ngModelChange)="toggleAnonymousMode($event)">
+                <input type="checkbox" aria-label="Anonymous Browsing" [ngModel]="isAnonymousMode" (ngModelChange)="toggleAnonymousMode($event)">
                 <span class="slider"></span>
               </label>
             </div>
@@ -199,7 +196,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
             </div>
             <div class="setting-control">
               <label class="switch">
-                <input type="checkbox" [(ngModel)]="settings.showEmail" (ngModelChange)="onToggleChange('showEmail', $event)">
+                <input type="checkbox" aria-label="Show email on profile" [(ngModel)]="settings.showEmail" (ngModelChange)="onToggleChange('showEmail', $event)">
                 <span class="slider"></span>
               </label>
             </div>
@@ -212,7 +209,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
             </div>
             <div class="setting-control">
               <label class="switch">
-                <input type="checkbox" [(ngModel)]="settings.allowDiscovery" (ngModelChange)="onToggleChange('allowDiscovery', $event)">
+                <input type="checkbox" aria-label="Allow profile discovery" [(ngModel)]="settings.allowDiscovery" (ngModelChange)="onToggleChange('allowDiscovery', $event)">
                 <span class="slider"></span>
               </label>
             </div>
@@ -448,8 +445,10 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
           </div>
         </div>
 
-        <div class="save-status" *ngIf="saveStatus">
-          {{ saveStatus }}
+        <div role="status" aria-live="polite">
+          <div class="save-status" *ngIf="saveStatus">
+            {{ saveStatus }}
+          </div>
         </div>
       </div>
     </div>
@@ -654,6 +653,11 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
       height: 0;
     }
 
+    .switch input:focus-visible + .slider {
+      outline: 2px solid var(--signal);
+      outline-offset: 2px;
+    }
+
     .slider {
       position: absolute;
       cursor: pointer;
@@ -764,8 +768,13 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
   totpCode = '';
   twoFactorError = '';
 
-  private accentColor$ = new Subject<string>();
-  private accentSub: Subscription;
+  private readonly SAVE_DEBOUNCE_MS = 300;
+  private saveTimers = new Map<string, ReturnType<typeof setTimeout>>();
+  private pendingValues = new Map<string, any>();
+  private inFlight = new Set<string>();
+  private confirmedValues: Partial<UserSettingsResponse> = {};
+  private destroyed = false;
+
   constructor(
     private settingsService: SettingsService,
     private authService: AuthService,
@@ -773,17 +782,20 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
     private router: Router,
     private themeService: ThemeService,
     private toastService: ToastService
-  ) {
-    this.accentSub = this.accentColor$.pipe(
-      debounceTime(500),
-      distinctUntilChanged()
-    ).subscribe(color => {
-      this.saveSingleSetting('accentColor', color);
-    });
-  }
+  ) {}
 
   ngOnDestroy(): void {
-    this.accentSub.unsubscribe();
+    this.destroyed = true;
+    this.saveTimers.forEach(timer => clearTimeout(timer));
+    this.saveTimers.clear();
+    // Do not drop the last click when the user navigates away inside the
+    // debounce window: send it now and let the request finish.
+    this.pendingValues.forEach((value, key) => {
+      if (!this.inFlight.has(key) && value !== (this.confirmedValues as any)[key]) {
+        this.sendSetting(key, value);
+      }
+    });
+    this.pendingValues.clear();
     if (this.saveTimeout) clearTimeout(this.saveTimeout);
   }
 
@@ -802,7 +814,8 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
     this.settingsLoading = true;
     this.settingsService.getSettings().subscribe({
       next: (res) => {
-        this.settings = res;
+        this.settings = { ...res };
+        this.confirmedValues = { ...res };
         this.isAnonymousMode = res.anonymousBrowsing;
         this.anonymousBrowsingService.setAnonymousMode(res.anonymousBrowsing);
         this.applySettingsToUI(res);
@@ -826,22 +839,76 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
     }
   }
 
-  saveSingleSetting(key: string, value: any): void {
-    if (!this.settings) return;
-    const previous = (this.settings as any)[key];
-    this.settingsService.updateSettings({ [key]: value }).subscribe({
-      next: () => this.showSavedStatus(),
+  /**
+   * Coalesces bursts of changes into one PUT per key. The control has already
+   * been updated optimistically by the template, so a failed request restores
+   * the last value the server confirmed.
+   */
+  private queueSettingSave(key: string, value: any): void {
+    this.pendingValues.set(key, value);
+    this.scheduleFlush(key, this.SAVE_DEBOUNCE_MS);
+  }
+
+  private scheduleFlush(key: string, delay: number): void {
+    const existing = this.saveTimers.get(key);
+    if (existing) clearTimeout(existing);
+    this.saveTimers.set(key, setTimeout(() => {
+      this.saveTimers.delete(key);
+      this.flushSetting(key);
+    }, delay));
+  }
+
+  private flushSetting(key: string): void {
+    const value = this.pendingValues.get(key);
+    if (value === undefined || this.destroyed) return;
+    if (this.inFlight.has(key)) {
+      this.scheduleFlush(key, 100);
+      return;
+    }
+    this.pendingValues.delete(key);
+    if (value === (this.confirmedValues as any)[key]) return;
+    this.sendSetting(key, value);
+  }
+
+  private sendSetting(key: string, value: any): void {
+    this.inFlight.add(key);
+    const payload = { [key]: value } as UpdateSettingsRequest;
+    this.settingsService.updateSettings(payload).subscribe({
+      next: () => {
+        this.inFlight.delete(key);
+        (this.confirmedValues as any)[key] = value;
+        if (this.destroyed) return;
+        this.showSavedStatus();
+      },
       error: () => {
-        (this.settings as any)[key] = previous;
-        this.toastService.showError(`Could not save ${key}.`);
+        this.inFlight.delete(key);
+        this.pendingValues.delete(key);
+        if (this.destroyed) return;
+        this.revertSetting(key);
+        this.toastService.showError('That change could not be saved. Please try again.');
       }
     });
   }
 
+  private revertSetting(key: string): void {
+    if (!this.settings) return;
+    const previous = (this.confirmedValues as any)[key];
+    (this.settings as any)[key] = previous;
+    if (key === 'theme') {
+      this.themeService.applyTheme(previous);
+    } else if (key === 'accentColor') {
+      this.previewAccentColor(previous);
+    } else if (key === 'anonymousBrowsing') {
+      this.isAnonymousMode = previous;
+      this.anonymousBrowsingService.setAnonymousMode(previous);
+    }
+  }
+
   onAccentInput(color: string): void {
-    if (!color) return;
+    if (!color || !this.settings) return;
+    this.settings.accentColor = color;
     this.previewAccentColor(color);
-    this.accentColor$.next(color);
+    this.queueSettingSave('accentColor', color);
   }
 
   previewAccentColor(color: string): void {
@@ -854,17 +921,21 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
   }
 
   onToggleChange(key: string, value: boolean): void {
-    this.saveSingleSetting(key, value);
+    this.queueSettingSave(key, value);
   }
 
   onThemeChange(): void {
     if (!this.settings) return;
     this.themeService.applyTheme(this.settings.theme);
-    this.saveSingleSetting('theme', this.settings.theme);
+    this.queueSettingSave('theme', this.settings.theme);
   }
 
   showSavedStatus(): void {
-    this.saveStatus = 'Settings saved.';
+    this.showStatus('Settings saved.');
+  }
+
+  private showStatus(message: string): void {
+    this.saveStatus = message;
     if (this.saveTimeout) clearTimeout(this.saveTimeout);
     this.saveTimeout = setTimeout(() => {
       this.saveStatus = '';
@@ -873,19 +944,10 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
 
   toggleAnonymousMode(enabled: boolean): void {
     if (!this.settings) return;
-    const previous = this.settings.anonymousBrowsing;
-    this.isAnonymousMode = enabled;
     this.settings.anonymousBrowsing = enabled;
+    this.isAnonymousMode = enabled;
     this.anonymousBrowsingService.setAnonymousMode(enabled);
-    this.settingsService.updateSettings({ anonymousBrowsing: enabled }).subscribe({
-      next: () => this.showSavedStatus(),
-      error: () => {
-        this.settings!.anonymousBrowsing = previous;
-        this.isAnonymousMode = previous;
-        this.anonymousBrowsingService.setAnonymousMode(previous);
-        this.toastService.showError('Could not save anonymous browsing setting.');
-      }
-    });
+    this.queueSettingSave('anonymousBrowsing', enabled);
   }
 
   canChangePassword(): boolean {
@@ -958,10 +1020,11 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
     this.emailError = '';
     this.authService.changeEmail(this.emailPassword, this.newEmail).subscribe({
       next: () => {
+        const pendingEmail = this.newEmail;
         this.newEmail = '';
         this.emailPassword = '';
         this.emailLoading = false;
-        this.toastService.showSuccess('Email updated.');
+        this.toastService.showSuccess(`Verification link sent to ${pendingEmail}. Your current email stays active until you confirm.`);
       },
       error: (err) => {
         if (err.status === 401 || err.status === 403) {
@@ -1013,8 +1076,7 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
         if (this.currentUser) this.currentUser.isTotpEnabled = true;
         this.is2faSetup = false;
         this.totpCode = '';
-        this.saveStatus = '2FA enabled successfully.';
-        this.showSavedStatus();
+        this.showStatus('2FA enabled successfully.');
       },
       error: () => this.twoFactorError = 'Invalid code. Please try again.'
     });
@@ -1026,8 +1088,7 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
       next: () => {
         if (this.currentUser) this.currentUser.isTotpEnabled = false;
         this.totpCode = '';
-        this.saveStatus = '2FA disabled successfully.';
-        this.showSavedStatus();
+        this.showStatus('2FA disabled successfully.');
       },
       error: () => this.twoFactorError = 'Invalid code. Please try again.'
     });

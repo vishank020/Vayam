@@ -1,0 +1,133 @@
+import { fakeAsync, tick } from '@angular/core/testing';
+import { of, throwError } from 'rxjs';
+import { Router } from '@angular/router';
+import { SettingsPageComponent } from './settings-page.component';
+import { SettingsService, UserSettingsResponse } from '../../../../core/settings.service';
+import { AnonymousBrowsingService } from '../../../../core/anonymous-browsing.service';
+import { AuthService } from '../../../../core/auth.service';
+import { ThemeService } from '../../../../core/theme.service';
+import { ToastService } from '../../../../core/toast.service';
+
+/**
+ * Settings writes are optimistic. These specs pin the two behaviours that used
+ * to be broken: a burst of clicks must coalesce into one request, and a failed
+ * request must put the control back to the value the server confirmed.
+ */
+describe('SettingsPageComponent settings saves', () => {
+  let component: SettingsPageComponent;
+  let settingsService: jasmine.SpyObj<SettingsService>;
+  let anonymousBrowsing: jasmine.SpyObj<AnonymousBrowsingService>;
+  let themeService: jasmine.SpyObj<ThemeService>;
+  let toastService: jasmine.SpyObj<ToastService>;
+
+  const serverSettings: UserSettingsResponse = {
+    theme: 'dark',
+    accentColor: '#4a6cf7',
+    notifyComments: true,
+    notifyReplies: true,
+    notifyMentions: true,
+    notifyFollows: true,
+    notifySystem: true,
+    showEmail: false,
+    showWebsite: true,
+    showLocation: true,
+    allowDiscovery: true,
+    allowFollowRequests: true,
+    anonymousBrowsing: false,
+  };
+
+  beforeEach(() => {
+    settingsService = jasmine.createSpyObj<SettingsService>('SettingsService', [
+      'getSettings',
+      'updateSettings',
+    ]);
+    anonymousBrowsing = jasmine.createSpyObj<AnonymousBrowsingService>('AnonymousBrowsingService', [
+      'setAnonymousMode',
+    ]);
+    themeService = jasmine.createSpyObj<ThemeService>('ThemeService', ['applyTheme']);
+    toastService = jasmine.createSpyObj<ToastService>('ToastService', ['showError', 'showSuccess']);
+
+    settingsService.getSettings.and.returnValue(of({ ...serverSettings }));
+    settingsService.updateSettings.and.returnValue(of({ ...serverSettings }));
+
+    component = new SettingsPageComponent(
+      settingsService,
+      {} as AuthService,
+      anonymousBrowsing,
+      {} as Router,
+      themeService,
+      toastService,
+    );
+    component.loadSettings();
+  });
+
+  afterEach(() => {
+    component.ngOnDestroy();
+  });
+
+  it('sends one request for a burst of toggles, using the final value', fakeAsync(() => {
+    component.settings!.notifyComments = false;
+    component.onToggleChange('notifyComments', false);
+    component.settings!.notifyComments = true;
+    component.onToggleChange('notifyComments', true);
+    component.settings!.notifyComments = false;
+    component.onToggleChange('notifyComments', false);
+    component.settings!.notifyComments = true;
+    component.onToggleChange('notifyComments', true);
+    component.settings!.notifyComments = false;
+    component.onToggleChange('notifyComments', false);
+
+    tick(299);
+    expect(settingsService.updateSettings).not.toHaveBeenCalled();
+
+    tick(1);
+    expect(settingsService.updateSettings).toHaveBeenCalledTimes(1);
+    expect(settingsService.updateSettings).toHaveBeenCalledWith({ notifyComments: false });
+
+    component.ngOnDestroy();
+  }));
+
+  it('restores the confirmed value when the save fails', fakeAsync(() => {
+    settingsService.updateSettings.and.returnValue(throwError(() => ({ status: 500 })));
+
+    component.settings!.notifyComments = false;
+    component.onToggleChange('notifyComments', false);
+    tick(300);
+
+    expect(component.settings!.notifyComments).toBeTrue();
+    expect(toastService.showError).toHaveBeenCalled();
+    component.ngOnDestroy();
+  }));
+
+  it('routes the anonymous-browsing toggle through the same debounced path and reverts it', fakeAsync(() => {
+    settingsService.updateSettings.and.returnValue(throwError(() => ({ status: 500 })));
+
+    component.toggleAnonymousMode(true);
+    expect(component.isAnonymousMode).toBeTrue();
+    expect(anonymousBrowsing.setAnonymousMode).toHaveBeenCalledWith(true);
+
+    tick(299);
+    expect(settingsService.updateSettings).not.toHaveBeenCalled();
+
+    tick(1);
+    expect(settingsService.updateSettings).toHaveBeenCalledOnceWith({ anonymousBrowsing: true });
+    expect(component.isAnonymousMode).toBeFalse();
+    expect(component.settings!.anonymousBrowsing).toBeFalse();
+    expect(anonymousBrowsing.setAnonymousMode).toHaveBeenCalledWith(false);
+
+    component.ngOnDestroy();
+  }));
+
+  it('reapplies the confirmed theme when a theme save fails', fakeAsync(() => {
+    settingsService.updateSettings.and.returnValue(throwError(() => ({ status: 500 })));
+
+    component.settings!.theme = 'light';
+    component.onThemeChange();
+    expect(themeService.applyTheme).toHaveBeenCalledWith('light');
+
+    tick(300);
+    expect(component.settings!.theme).toBe('dark');
+    expect(themeService.applyTheme).toHaveBeenCalledWith('dark');
+    component.ngOnDestroy();
+  }));
+});

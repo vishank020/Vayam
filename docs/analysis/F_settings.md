@@ -71,7 +71,7 @@
 | 12 | `allowFollowRequests` | `allow_follow_requests` (default `true`) | `.switch` (176) | same | **nothing** — there is no follow-request model; follows are immediate |
 | 13 | `anonymousBrowsing` | `anonymous_browsing` (default `false`) | `.switch` (189) | `toggleAnonymousMode` → immediate PUT | client-side `AnonymousBrowsingService.interceptAction()` only; the server never reads it |
 
-**Counts.** 13 persisted settings, 13 controls (1 select, 1 color input, 11 switches). **12 of 13 controls fire one `PUT` per change**; only the accent colour is debounced, at 500 ms. **10 of 13 settings are never read outside the settings module** (SET-08).
+**Counts.** 13 persisted settings, 13 controls (1 select, 1 color input, 11 switches). At the time of the audit **12 of 13 controls fired one `PUT` per change**; only the accent colour was debounced, at 500 ms. **10 of 13 settings are never read outside the settings module** (SET-08). W2-04 replaced the per-change writes with one shared 300 ms per-key debounce; §12 records the current state.
 
 ---
 
@@ -89,6 +89,8 @@ Impact: a user flipping five notification switches generates five requests; ther
 
 Disposition: **W2-04** — 300 ms trailing debounce on the shared path, one request per key.
 
+**Resolved in W2-04 (2026-10-28).** All 13 controls now go through one path: `onToggleChange()`, `onThemeChange()`, `onAccentInput()` and `toggleAnonymousMode()` call `queueSettingSave(key, value)`, which arms a 300 ms timer per key. A burst on one key produces **one** `PUT` with the last value; a value equal to the server-confirmed value is skipped. Requests for the same key are serialized (`inFlight` plus a 100 ms re-check), and a pending value is flushed if the component is destroyed inside the debounce window. The new spec proves five rapid toggles produce one `PUT`.
+
 ### SET-05 — The optimistic revert is a no-op — **Medium** (partly `derived`)
 
 `saveSingleSetting()` snapshots `const previous = this.settings[key]` **after** the handler starts (827–837). The template uses `[(ngModel)]` plus an explicit `(ngModelChange)`:
@@ -104,17 +106,31 @@ Angular expands `[(ngModel)]` into `[ngModel]` + `(ngModelChange)="settings.x = 
 
 Disposition: **W2-04**.
 
+**Resolved in W2-04.** `loadSettings()` snapshots the response into `confirmedValues`, independent of the editable `settings` object. A failed `PUT` writes `confirmedValues[key]` back into the model; theme, accent colour and anonymous browsing additionally reapply their side effects (theme class, `--primary`, local anonymity flag). The new revert spec changes the model first — mirroring the template's listener order — then fails the request and asserts the server value returns. The same test exists for the anonymous toggle and the theme select.
+
 ### SET-06 — Anonymous browsing bypasses the shared save path — **Low**
 
 `toggleAnonymousMode()` (872–887) duplicates snapshot, optimistic update, local-service sync, request and revert instead of using `saveSingleSetting()`. Its copy also overpromises: the setting blocks identity-required actions in the client (`interceptAction()`, `anonymous-browsing.service.ts` 37–48) but the server still receives the authenticated JWT, so it is **not** server-side anonymity.
 
 Disposition: **W2-04** — route through the debounced path and rewrite the description to say what it does. Server enforcement stays out of scope and is recorded in §8.
 
+**Resolved in W2-04.** `toggleAnonymousMode()` now updates the local mode, syncs `AnonymousBrowsingService`, and calls `queueSettingSave('anonymousBrowsing', enabled)`, so it shares the debounce, serialization and revert. The description now reads: "Browse without creating new activity in this browser. Posting, commenting and other identity-required actions are paused while this is on." The server still receives the authenticated session, so this remains a client-side convenience, not anonymity (recorded in §8).
+
 ### SET-12 — 2FA success text is immediately overwritten — **Low**
 
 `enable2fa()` sets `saveStatus = '2FA enabled successfully.'` and then calls `showSavedStatus()` (1014–1015), which overwrites it with `'Settings saved.'`; `disable2fa()` does the same (1027–1028). `showSavedStatus()` also restarts a 3 s timer while the CSS `fadeOut` animation (687–703) is keyed to the element, so repeated identical messages do not restart the animation.
 
 Disposition: **W2-04**.
+
+**Resolved in W2-04.** `enable2fa()` and `disable2fa()` now call `showStatus('2FA enabled/disabled successfully.')`, which sets the message without the second `showSavedStatus()` overwrite. The generic success path is still `showSavedStatus()`, so every other save keeps the "Settings saved." text.
+
+### SET-13 — Dead settings template/stylesheet and an unused import — **Low**
+
+`settings-page.component.html` contains only `<p>settings-page works!</p>` and `.css` is 0 bytes; both are unreferenced because the component uses inline `template`/`styles`. `RouterLink` is imported and listed in `imports` but no `routerLink` appears in the template.
+
+Disposition: **W2-04**.
+
+**Resolved in W2-04.** Both files were deleted and `RouterLink` was removed from the import list; the component imports only `CommonModule`, `FormsModule` and `SettingsSkeletonComponent`.
 
 ### SET-14 — A failed load leaves an empty pane — **Low**
 
@@ -207,11 +223,15 @@ Disposition: **W3-07** — the story already says "point the Settings accent pic
 
 Disposition: **W2-04** — bind `id`/`for` or `[attr.aria-label]` from the setting title, add `.switch input:focus-visible + .slider { outline: … }`, and mark the banner `role="status"`. H-02 re-checks keyboard order.
 
+**Resolved in W2-04.** All 11 switches carry an `aria-label` matching their visible title ("Comments", "Replies", "Mentions", "New Followers", "System notifications", "Show Location", "Show Website", "Allow follow requests", "Anonymous Browsing", "Show email on profile", "Allow profile discovery"). The focus ring is drawn on the sibling slider (`.switch input:focus-visible + .slider`), which is visible despite the hidden 0×0 input. The save banner sits inside a persistent `role="status" aria-live="polite"` wrapper, so a message inserted into it is announced. H-02 still owns the end-to-end keyboard-order check.
+
 ### SET-16 — Section navigation does not expose its state — **Low**
 
 The six nav buttons (24–29) set `[class.active]` but no `aria-current`/`aria-pressed`, and they omit `type="button"` (harmless today — no `<form>` wraps them — but a future form would submit). The section container also lacks an accessible name that matches the active button.
 
 Disposition: **W2-04**.
+
+**Resolved in W2-04.** Every nav button has `type="button"` and `[attr.aria-current]="activeSection === '<section>' ? 'page' : null"`, so only the active button exposes its state. The redundant `&` in "Privacy & Safety" was encoded as `&amp;`. The section container itself still has no named-region wrapper; H-02 can add landmark semantics if it wants them, but the active state is now programmatic.
 
 ### Verified-good (do not change)
 
@@ -235,6 +255,8 @@ Disposition: **W2-05** — endpoint with current-password confirmation, cookie c
 `changeEmail()` shows `'Email updated.'` (962), but the backend only creates a `CHANGE_EMAIL` token and mails the new address; nothing changes until the link is clicked (`docs/AUTH.md` §Email change, 111–113). `currentUser.email` correctly stays old, so the toast contradicts the badge next to it. `resendVerificationEmail()` uses the right wording ("Verification link sent…", 982).
 
 Disposition: **W2-04** — "Verification link sent to <new address>; your current email stays active until you confirm."
+
+**Resolved in W2-04.** The success toast now reads `Verification link sent to <address>. Your current email stays active until you confirm.` The address is captured before the field is cleared.
 
 ### Verified-good
 
@@ -274,21 +296,21 @@ Disposition: **deferred (High)** — enforcing these requires a cross-cutting st
 | SET-08 | 10 of 13 settings are never read; privacy toggles are false assurances | **High** | `UserSettingsService`; `NotificationService:45`; `UserService:137` | **Deferred** — cross-cutting story; `TRACKER.md` §6 |
 | SET-01 | Hardcoded light colours in the settings component | Medium | `.save-status`, `.badge-*`, `.btn-danger:hover`, `.slider:before`, template 333/351 | **Done (W2-03)** — zero colour literals remain |
 | SET-02 | AA failures: badges 2.87/3.82, `.btn-danger` dark 2.77, hints 3.70–4.08; switch knob 1.27–1.31 | Medium | `.badge-success`, `.badge-danger`, `.btn-danger`, `.slider` | **Done (W2-03)** — all pairs pass, §11 |
-| SET-04 | 12 of 13 controls PUT per change; accent only debounced (500 ms) | Medium | `saveSingleSetting` 827–837; `debounceTime(500)` 776 | **W2-04** |
-| SET-05 | Optimistic revert is a no-op (model written before `previous` is read) | Medium | `saveSingleSetting` 827–837; template 79 | **W2-04** (+ spec) |
+| SET-04 | 12 of 13 controls PUT per change; accent only debounced (500 ms) | Medium | `queueSettingSave`; old `saveSingleSetting` 827–837 | **Done (W2-04)** — 300 ms per-key debounce |
+| SET-05 | Optimistic revert is a no-op (model written before `previous` is read) | Medium | `confirmedValues`; new spec | **Done (W2-04)** — revert + 4 specs |
 | SET-07 | No account deletion | Medium | `UserController:38,45`; no `DELETE /me` | **W2-05** |
-| SET-09 | Switches unlabeled; focus ring invisible; status not announced | Medium | `.switch input` 651–655; `styles.css` 105–119; `.save-status` 451 | **W2-04** |
+| SET-09 | Switches unlabeled; focus ring invisible; status not announced | Medium | `.switch input` 651–655; `styles.css` 105–119; `.save-status` 451 | **Done (W2-04)** — labels, ring, `role="status"` |
 | SET-03 | `--success` light text 3.19:1 | Low | `styles.css:82`; no settings usage now | Deferred — W3-07 + H-02 (settings narrowed in W2-03) |
-| SET-06 | Anonymous browsing bypasses the shared path; copy overpromises | Low | `toggleAnonymousMode` 872–887 | **W2-04** (copy + path) |
+| SET-06 | Anonymous browsing bypasses the shared path; copy overpromises | Low | `toggleAnonymousMode` 872–887 | **Done (W2-04)** — shared path + copy |
 | SET-10 | Accent picker writes `--primary`, text uses `--accent-color` | Low | 816–825, 845–852 | W3-07 |
-| SET-11 | "Email updated." while the change is pending verification | Low | 952–975 | **W2-04** |
-| SET-12 | 2FA success text overwritten by "Settings saved." | Low | 1014–1015, 1027–1028 | **W2-04** |
-| SET-13 | Dead `settings-page.component.html` (placeholder) / `.css` (0 bytes); unused `RouterLink` import | Low | component files; import line 4 | **W2-04** |
+| SET-11 | "Email updated." while the change is pending verification | Low | 952–975 | **Done (W2-04)** |
+| SET-12 | 2FA success text overwritten by "Settings saved." | Low | 1014–1015, 1027–1028 | **Done (W2-04)** |
+| SET-13 | Dead `settings-page.component.html` (placeholder) / `.css` (0 bytes); unused `RouterLink` import | Low | component files; import line 4 | **Done (W2-04)** — files and import removed |
 | SET-14 | Failed load leaves a blank pane, no retry | Low | `loadSettings` 799–814 | Deferred — H-02 |
-| SET-15 | 40 static inline `style="…"` attributes (2 with colour) | Low | template 19–456 | W3-05 (colours in W2-03) |
-| SET-16 | Nav state not exposed; buttons lack `type="button"` | Low | 24–29 | **W2-04** |
+| SET-15 | 40 static inline `style="…"` attributes (2 with colour) | Low | template 19–456 | W3-05 (colours done in W2-03) |
+| SET-16 | Nav state not exposed; buttons lack `type="button"` | Low | 24–29 | **Done (W2-04)** — `aria-current` + `type` |
 
-**Story load:** W2-03 = SET-01, SET-02 (and the two inline colours from SET-15). W2-04 = SET-04, SET-05, SET-06, SET-09, SET-11, SET-12, SET-13, SET-16. W2-05 = SET-07. Deferred = SET-03 (W3-07/H-02), SET-08 (new story, `TRACKER.md` §6), SET-10 (W3-07), SET-14 (H-02), SET-15 (W3-05).
+**Story load:** W2-03 = SET-01, SET-02 (and the two inline colours from SET-15). W2-04 = SET-04, SET-05, SET-06, SET-09, SET-11, SET-12, SET-13, SET-16 — **all done 2026-10-28**. W2-05 = SET-07. Deferred = SET-03 (W3-07/H-02), SET-08 (new story, `TRACKER.md` §6), SET-10 (W3-07), SET-14 (H-02), SET-15 (W3-05).
 
 ---
 
@@ -297,7 +319,7 @@ Disposition: **deferred (High)** — enforcing these requires a cross-cutting st
 | Gap | Consequence |
 |---|---|
 | No server-side enforcement for privacy/notification settings | SET-08 cannot be closed by CSS or the settings component; it needs service-level stories |
-| No settings tests of any kind | W2-04's debounce spec is the first; W2-05 adds isolation tests |
+| No settings tests of any kind | W2-04 added the first four specs (debounce, revert, anonymous path, theme revert); W2-05 adds isolation tests |
 | No follow-request model | `allowFollowRequests` cannot be honoured without new schema; decide "implement" vs "remove the toggle" |
 | No design decision for switch state colours | Resolved in W2-03: off is a `--text-muted` outline + knob on a transparent track, on is `--accent-color` with a `--bg-elevated` knob; §11 records the measured pairs |
 | No runtime screenshots | `/settings` needs an authenticated session; this audit records selectors + computed contrast instead. W2-03 recorded the measured pairs (§11) rather than screenshots — no authenticated backend session was started |
@@ -311,14 +333,14 @@ Disposition: **deferred (High)** — enforcing these requires a cross-cutting st
 | Q-F02 | Keep `allowFollowRequests` and build a request model, or delete the toggle? | SET-08 |
 | Q-F03 | Should `showEmail` ever expose the address, given `getProfileByUsername` deliberately returns `null`? | SET-08 |
 | Q-F04 | Account deletion: hard delete or anonymise? Which owned rows cascade (posts, comments, DMs, communities owned by the user)? | W2-05 |
-| Q-F05 | 300 ms trailing debounce for every control, including the theme select and accent (currently 500 ms), or keep 500 ms for the colour picker? | W2-04 |
+| Q-F05 | 300 ms trailing debounce for every control, including the theme select and accent (currently 500 ms), or keep 500 ms for the colour picker? | **Resolved in W2-04** — one 300 ms trailing debounce for every control |
 
 ## 10. Verification hooks for the fixing stories
 
 | Story | Done when |
 |---|---|
 | W2-03 | **Met 2026-10-28** — zero hex/`white`/`rgb` literals remain in `settings-page.component.ts`; every settings text/background pair measures ≥4.5:1 (≥3:1 for switch state) in both themes at the sizes actually used; measured pairs are recorded in §11. `ng build` green, 21/21 frontend specs green |
-| W2-04 | A spec toggles one switch five times in <300 ms and asserts **one** `PUT`; a failed `PUT` restores the control to the server value (SET-05); each switch has an accessible name; the switch shows a focus ring; the theme and email/2FA copy are correct; dead files and the unused import are gone |
+| W2-04 | **Met 2026-10-28** — the spec toggles one switch five times inside 300 ms and asserts **one** `PUT`; a failed `PUT` restores the server value for a boolean, the anonymous switch and the theme; all 11 switches have an accessible name; the switch shows a focus ring on the slider; the 2FA/email copy is correct; dead files and the unused import are gone. `ng build` green, **25/25** frontend specs green (§12) |
 | W2-05 | `DELETE /api/users/me` requires the current password, cascades per Q-F04, clears both cookies; isolation tests prove a third party cannot delete another account; the Danger Zone requires typed confirmation |
 
 ## 11. W2-03 token and contrast record
@@ -349,3 +371,29 @@ Measured with the WCAG 2.1 sRGB formula. The settings content sits on `--bg-elev
 The off-state track is transparent with a `1.5px solid var(--text-muted)` outline, so its boundary is the same measured 8.93/5.60 pair. The on-state track boundary against the card is also 5.22/6.08 because the knob and card share `--bg-elevated`.
 
 **Verification run (2026-10-28):** `npx ng build` succeeded with only the pre-existing per-component style-budget warnings; `npx ng test --watch=false --browsers=ChromeHeadless` reported **21/21 SUCCESS**. No settings screenshot was captured: `/settings` is `authGuard`-protected and no authenticated backend session was running. The measurements above are the recorded evidence.
+
+## 12. W2-04 save-path and accessibility record
+
+### Implementation
+
+- `SettingsPageComponent` keeps `confirmedValues` — the last full server response — separate from the editable `settings` object.
+- `queueSettingSave(key, value)` stores the latest value per key and (re)arms a **300 ms** timer. When it fires, `flushSetting()` skips a value that already matches the confirmed value; otherwise it calls `sendSetting()`.
+- `sendSetting()` marks the key in flight and sends a one-field `PUT`. Success updates `confirmedValues`; failure restores `confirmedValues[key]` in the model and reapplies the side effects for theme, accent colour and anonymous browsing.
+- A key with a request in flight re-checks every **100 ms** so the last value is eventually sent; different keys may overlap.
+- `ngOnDestroy()` clears the timers and sends any pending, not-in-flight value, so a click made just before navigation is not lost.
+- The accent colour now uses the same 300 ms path instead of its own 500 ms `Subject`; `toggleAnonymousMode()` sets the local mode and uses the same queue.
+- The anonymous-browsing description now says what the client actually does: "Browse without creating new activity in this browser. Posting, commenting and other identity-required actions are paused while this is on."
+- Accessibility: 11 `aria-label`s, a `.switch input:focus-visible + .slider` ring, a persistent `role="status"`/`aria-live="polite"` wrapper, nav `type="button"` plus `aria-current="page"`.
+- Copy: an email change reports that the verification link was sent and the current address stays active; 2FA success uses `showStatus()` and is no longer overwritten by "Settings saved."
+- Deleted the dead `settings-page.component.html` (placeholder) and `.css` (0 bytes); removed `RouterLink`, `Subject`, `Subscription`, `debounceTime` and `distinctUntilChanged`.
+
+### Specs — `settings-page.component.spec.ts` (4 cases)
+
+| Case | Proves |
+|---|---|
+| Five toggles inside 300 ms | no request at 299 ms; exactly one `PUT` at 300 ms with the final value |
+| Failed boolean save | the model returns to the confirmed value; an error toast is shown |
+| Anonymous toggle failure | the shared debounce is used; local mode and the service revert |
+| Theme failure | the model and the applied theme both return to the confirmed value |
+
+**Verification run (2026-10-28):** `npx ng build` succeeded with only the pre-existing style-budget warnings; `npx ng test --watch=false --browsers=ChromeHeadless` reported **25/25 SUCCESS** (21 existing + 4 new).

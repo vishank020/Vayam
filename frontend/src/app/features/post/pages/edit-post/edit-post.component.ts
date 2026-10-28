@@ -69,7 +69,7 @@ import { SeoService } from '../../../../core/seo.service';
     .back-link {
       color: var(--accent-color);
       text-decoration: none;
-      font-size: 0.9rem;
+      font-size: var(--fs-sm);
       font-weight: 500;
       display: inline-block;
       margin-bottom: 1rem;
@@ -79,7 +79,7 @@ import { SeoService } from '../../../../core/seo.service';
       text-align: center;
       padding: 3rem 0;
       color: var(--danger);
-      font-size: 1rem;
+      font-size: var(--fs-base);
     }
     .form-card {
       background: var(--bg-elevated);
@@ -89,7 +89,7 @@ import { SeoService } from '../../../../core/seo.service';
     }
     .form-card h1 {
       margin: 0 0 1.25rem;
-      font-size: 1.3rem;
+      font-size: var(--fs-lg);
       color: var(--text-main);
     }
     .form-group {
@@ -97,7 +97,7 @@ import { SeoService } from '../../../../core/seo.service';
     }
     .form-group label {
       display: block;
-      font-size: 0.85rem;
+      font-size: var(--fs-sm);
       font-weight: 600;
       color: var(--text-muted);
       margin-bottom: 0.3rem;
@@ -107,7 +107,7 @@ import { SeoService } from '../../../../core/seo.service';
       padding: 0.6rem 0.75rem;
       border: 1px solid var(--border-color);
       border-radius: 8px;
-      font-size: 0.95rem;
+      font-size: var(--fs-base);
       font-family: inherit;
       box-sizing: border-box;
       background: var(--bg-main);
@@ -128,7 +128,7 @@ import { SeoService } from '../../../../core/seo.service';
     .checkbox-label input { width: auto; }
     .error-hint {
       color: var(--danger);
-      font-size: 0.8rem;
+      font-size: var(--fs-sm);
       margin-top: 0.25rem;
     }
     .btn-submit {
@@ -137,7 +137,7 @@ import { SeoService } from '../../../../core/seo.service';
       border: none;
       padding: 0.6rem 1.25rem;
       border-radius: 8px;
-      font-size: 0.95rem;
+      font-size: var(--fs-base);
       font-weight: 600;
       cursor: pointer;
     }
@@ -149,7 +149,7 @@ import { SeoService } from '../../../../core/seo.service';
     .error-message {
       color: var(--danger);
       margin-top: 0.75rem;
-      font-size: 0.9rem;
+      font-size: var(--fs-sm);
     }
     @media (max-width: 767px) {
       .edit-post-page { padding: 1rem 0.75rem; }

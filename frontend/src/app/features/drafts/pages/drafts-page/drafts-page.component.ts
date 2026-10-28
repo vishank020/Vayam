@@ -44,16 +44,16 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
   `,
   styles: [`
     .drafts-page { max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
-    h1 { margin-bottom: 1.5rem; font-size: 1.5rem; }
+    h1 { margin-bottom: 1.5rem; font-size: var(--fs-xl); }
     .loading { text-align: center; color: var(--text-muted); padding: 2rem; }
     .draft-section { margin-bottom: 2rem; }
-    .draft-section h2 { font-size: 1.1rem; margin-bottom: 0.75rem; color: var(--text-main); }
+    .draft-section h2 { font-size: var(--fs-lg); margin-bottom: 0.75rem; color: var(--text-main); }
     .draft-item { display: flex; align-items: center; padding: 0.75rem; border-radius: 8px; background: var(--bg-elevated); border: 1px solid var(--border-color); margin-bottom: 0.5rem; }
     .draft-item:hover { border-color: var(--accent-color); }
     .draft-info { flex: 1; min-width: 0; }
     .draft-title { font-weight: 500; color: var(--text-main); text-decoration: none; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .draft-title:hover { color: var(--accent-color); }
-    .draft-meta { font-size: 0.8rem; color: var(--text-muted); }
+    .draft-meta { font-size: var(--fs-sm); color: var(--text-muted); }
     .empty { text-align: center; color: var(--text-muted); padding: 3rem 1rem; }
     @media (max-width: 767px) { .drafts-page { margin: 1rem auto; } }
   `]

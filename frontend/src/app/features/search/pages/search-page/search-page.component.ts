@@ -101,12 +101,12 @@ import { AuthService } from '../../../../core/auth.service';
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.2rem;
+      font-size: var(--fs-lg);
       font-weight: 700;
     }
     .result-type {
       display: inline-block;
-      font-size: 0.65rem;
+      font-size: var(--fs-xs);
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
@@ -119,7 +119,7 @@ import { AuthService } from '../../../../core/auth.service';
     .type--user { background: var(--bg-hover); color: var(--text-main); }
     .result-title {
       display: block;
-      font-size: 1.05rem;
+      font-size: var(--fs-lg);
       font-weight: 700;
       color: var(--text-main);
       text-decoration: none;
@@ -128,7 +128,7 @@ import { AuthService } from '../../../../core/auth.service';
     .result-title:hover { text-decoration: underline; }
     .result-desc {
       color: var(--text-muted);
-      font-size: 0.85rem;
+      font-size: var(--fs-sm);
       margin: 0;
       line-height: 1.4;
       display: -webkit-box;
@@ -150,13 +150,13 @@ import { AuthService } from '../../../../core/auth.service';
       border-radius: 12px;
       padding: 0.4rem 0.8rem;
       cursor: pointer;
-      font-size: 0.85rem;
+      font-size: var(--fs-sm);
       font-weight: 600;
       text-transform: uppercase;
     }
     .pagination button:disabled { opacity: 0.5; cursor: not-allowed; }
     .pagination button:hover:not(:disabled) { background: var(--bg-hover); border-color: var(--text-main); }
-    .pagination span { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; }
+    .pagination span { font-size: var(--fs-sm); color: var(--text-muted); font-weight: 600; }
     
     .result-actions {
       flex-shrink: 0;
@@ -164,7 +164,7 @@ import { AuthService } from '../../../../core/auth.service';
     .follow-btn {
       padding: 0.4rem 1rem;
       border-radius: 9999px;
-      font-size: 0.85rem;
+      font-size: var(--fs-sm);
       font-weight: 700;
       border: 1px solid var(--text-main);
       background: var(--text-main);
@@ -193,8 +193,8 @@ import { AuthService } from '../../../../core/auth.service';
       .search-type { flex: 1; }
       .search-btn { flex: 1; }
       .result-card { padding: 0.75rem 1rem; }
-      .result-title { font-size: 0.95rem; }
-      .search-avatar-img, .search-avatar-initials { width: 36px; height: 36px; font-size: 1rem; }
+      .result-title { font-size: var(--fs-base); }
+      .search-avatar-img, .search-avatar-initials { width: 36px; height: 36px; font-size: var(--fs-base); }
     }
   `]
 })

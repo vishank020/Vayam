@@ -105,7 +105,7 @@ import { SidebarService } from '../core/sidebar.service';
       width: 100%;
       background-color: var(--text-main);
       color: var(--bg-main);
-      font-size: 0.85rem;
+      font-size: var(--fs-sm);
       font-weight: 600;
       display: flex;
       justify-content: center;
@@ -126,7 +126,7 @@ import { SidebarService } from '../core/sidebar.service';
       color: var(--bg-main);
       border-radius: 4px;
       padding: 0.15rem 0.5rem;
-      font-size: 0.75rem;
+      font-size: var(--fs-xs);
       font-weight: 700;
       cursor: pointer;
       text-transform: uppercase;
@@ -187,7 +187,7 @@ import { SidebarService } from '../core/sidebar.service';
     }
 
     .logo {
-      font-size: 1.25rem;
+      font-size: var(--fs-lg);
       font-weight: 800;
       letter-spacing: -0.03em;
       color: var(--text-main);
@@ -221,7 +221,7 @@ import { SidebarService } from '../core/sidebar.service';
       border: none;
       color: var(--text-main);
       width: 100%;
-      font-size: 0.9rem;
+      font-size: var(--fs-sm);
       font-family: inherit;
     }
 
@@ -237,7 +237,7 @@ import { SidebarService } from '../core/sidebar.service';
       color: var(--text-main);
       border: 1px solid var(--border-color);
       padding: 0.4rem 0.8rem;
-      font-size: 0.85rem;
+      font-size: var(--fs-sm);
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
@@ -255,7 +255,7 @@ import { SidebarService } from '../core/sidebar.service';
       background-color: var(--text-main);
       color: var(--bg-main);
       padding: 0.4rem 1rem;
-      font-size: 0.85rem;
+      font-size: var(--fs-sm);
       font-weight: 700;
       text-decoration: none;
       text-transform: uppercase;
@@ -272,7 +272,7 @@ import { SidebarService } from '../core/sidebar.service';
       color: var(--text-main);
       font-weight: 600;
       text-decoration: none;
-      font-size: 0.9rem;
+      font-size: var(--fs-sm);
       text-transform: uppercase;
       letter-spacing: 0.05em;
     }
@@ -301,7 +301,7 @@ import { SidebarService } from '../core/sidebar.service';
       align-items: center;
       justify-content: center;
       font-weight: 700;
-      font-size: 0.9rem;
+      font-size: var(--fs-sm);
       object-fit: cover;
     }
 
@@ -333,7 +333,7 @@ import { SidebarService } from '../core/sidebar.service';
     .dropdown-item {
       padding: 0.75rem 1rem;
       color: var(--text-main);
-      font-size: 0.85rem;
+      font-size: var(--fs-sm);
       font-weight: 600;
       cursor: pointer;
       display: block;

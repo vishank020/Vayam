@@ -86,7 +86,7 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
       right: -4px;
       background: #e74c3c;
       color: white;
-      font-size: 0.65rem;
+      font-size: var(--fs-xs);
       font-weight: 700;
       padding: 0.1rem 0.35rem;
       border-radius: 8px;
@@ -117,14 +117,14 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
     }
     .dropdown-header h4 {
       margin: 0;
-      font-size: 0.95rem;
+      font-size: var(--fs-base);
       color: var(--text-main);
     }
     .btn-mark-read {
       background: none;
       border: none;
       color: var(--accent-color);
-      font-size: 0.8rem;
+      font-size: var(--fs-sm);
       cursor: pointer;
       font-weight: 500;
     }
@@ -139,7 +139,7 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
       padding: 1.5rem;
       text-align: center;
       color: var(--text-muted);
-      font-size: 0.9rem;
+      font-size: var(--fs-sm);
     }
     .notification-item {
       padding: 0.65rem 1rem;
@@ -186,7 +186,7 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1rem;
+      font-size: var(--fs-base);
       font-weight: 700;
     }
     .item-content {
@@ -194,7 +194,7 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
       padding-right: 0.5rem;
     }
     .item-type {
-      font-size: 0.7rem;
+      font-size: var(--fs-xs);
       font-weight: 600;
       color: var(--accent-color);
       text-transform: uppercase;
@@ -202,12 +202,12 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
     }
     .item-message {
       margin: 0.2rem 0;
-      font-size: 0.88rem;
+      font-size: var(--fs-sm);
       color: var(--text-main);
       line-height: 1.3;
     }
     .item-time {
-      font-size: 0.75rem;
+      font-size: var(--fs-xs);
       color: var(--text-muted);
     }
     .btn-mark-single-read {

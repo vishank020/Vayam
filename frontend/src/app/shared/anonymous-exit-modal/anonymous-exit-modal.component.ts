@@ -61,13 +61,13 @@ import { Subscription } from 'rxjs';
     }
     .modal-header h3 {
       margin: 0;
-      font-size: 1.25rem;
+      font-size: var(--fs-lg);
       color: var(--text-main);
     }
     .close-btn {
       background: transparent;
       border: none;
-      font-size: 1.5rem;
+      font-size: var(--fs-xl);
       line-height: 1;
       color: var(--text-muted);
       cursor: pointer;
@@ -81,11 +81,11 @@ import { Subscription } from 'rxjs';
     }
     .modal-body p {
       margin: 0 0 0.5rem;
-      font-size: 1rem;
+      font-size: var(--fs-base);
     }
     .text-muted {
       color: var(--text-muted);
-      font-size: 0.9rem !important;
+      font-size: var(--fs-sm) !important;
     }
     .modal-footer {
       padding: 1rem 1.5rem;

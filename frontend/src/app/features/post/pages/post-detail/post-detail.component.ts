@@ -159,19 +159,19 @@ import { SeoService } from '../../../../core/seo.service';
   styles: [`
     .post-detail-page { max-width: 680px; margin: 0 auto; padding: 2rem 1rem 4rem; }
     
-    .back-link { color: var(--text-main); text-decoration: none; font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; display: inline-block; margin-bottom: 2rem; border-bottom: 1px solid var(--text-main); padding-bottom: 2px; }
+    .back-link { color: var(--text-main); text-decoration: none; font-size: var(--fs-sm); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; display: inline-block; margin-bottom: 2rem; border-bottom: 1px solid var(--text-main); padding-bottom: 2px; }
     .back-link:hover { opacity: 0.7; }
     
-    .loading, .error { text-align: center; padding: 3rem 0; font-size: 1rem; color: var(--text-muted); }
+    .loading, .error { text-align: center; padding: 3rem 0; font-size: var(--fs-base); color: var(--text-muted); }
     .error { color: var(--danger); }
     
     .post-article { padding: 0; }
     
-    .post-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.02em; }
+    .post-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; font-size: var(--fs-sm); color: var(--text-muted); margin-bottom: 1rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.02em; }
     
     .avatar { display: inline-flex; flex-shrink: 0; }
     .avatar-img, .avatar-initials { height: 40px; width: 40px; border-radius: 50%; object-fit: cover; }
-    .avatar-initials { background: var(--text-main); color: var(--bg-main); display: inline-flex; align-items: center; justify-content: center; font-size: 1rem; font-weight: 700; }
+    .avatar-initials { background: var(--text-main); color: var(--bg-main); display: inline-flex; align-items: center; justify-content: center; font-size: var(--fs-base); font-weight: 700; }
     .avatar-anon { background: var(--border-color); color: var(--text-muted); }
     
     .post-author { font-weight: 700; color: var(--text-main); text-decoration: none; }
@@ -180,11 +180,11 @@ import { SeoService } from '../../../../core/seo.service';
     .post-community:hover { text-decoration: underline; }
     .separator { opacity: 0.3; }
     
-    .post-detail-context { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9rem; font-weight: 600; text-transform: uppercase; margin-bottom: 0.5rem; }
+    .post-detail-context { display: flex; align-items: center; gap: 0.4rem; font-size: var(--fs-sm); font-weight: 600; text-transform: uppercase; margin-bottom: 0.5rem; }
     .context-community { color: var(--accent-color); text-decoration: none; }
     .context-community:hover { text-decoration: underline; }
     .context-separator { color: var(--text-muted); opacity: 0.5; }
-    .context-tag { font-size: 0.8rem; padding: 0.1rem 0.5rem; border: 1px solid; border-radius: 4px; font-weight: 700; text-transform: uppercase; }
+    .context-tag { font-size: var(--fs-sm); padding: 0.1rem 0.5rem; border: 1px solid; border-radius: 4px; font-weight: 700; text-transform: uppercase; }
 
     .post-title {
       margin: 0 0 1rem;
@@ -192,14 +192,14 @@ import { SeoService } from '../../../../core/seo.service';
       color: var(--text-main);
       line-height: 1.1;
       letter-spacing: -0.03em;
-      font-size: 2.2rem;
+      font-size: var(--fs-3xl);
 
       @media (max-width: 767px) {
-        font-size: 1.75rem;
+        font-size: var(--fs-2xl);
       }
 
       @media (max-width: 479px) {
-        font-size: 1.4rem;
+        font-size: var(--fs-xl);
       }
     }
     
@@ -209,24 +209,24 @@ import { SeoService } from '../../../../core/seo.service';
       border-radius: 4px;
       background-color: rgba(234, 179, 8, 0.15);
       color: #b45309;
-      font-size: 0.75rem;
+      font-size: var(--fs-xs);
       font-weight: 500;
     }
     
-    .flair { display: inline-flex; align-items: center; gap: 4px; border: none; font-size: 0.75rem; font-weight: 600; padding: 0.2rem 0.6rem; border-radius: 9999px; text-transform: capitalize; letter-spacing: 0; background-color: var(--bg-elevated); color: var(--text-main); margin-bottom: 2rem; }
-    .flair-icon { font-size: 0.8rem; line-height: 1; }
+    .flair { display: inline-flex; align-items: center; gap: 4px; border: none; font-size: var(--fs-xs); font-weight: 600; padding: 0.2rem 0.6rem; border-radius: 9999px; text-transform: capitalize; letter-spacing: 0; background-color: var(--bg-elevated); color: var(--text-main); margin-bottom: 2rem; }
+    .flair-icon { font-size: var(--fs-sm); line-height: 1; }
     .flair--job { background-color: #dcfce7; color: #166534; }
     .flair--achievement { background-color: #fef08a; color: #854d0e; }
     .flair--project { background-color: #e0e7ff; color: #3730a3; }
     .flair--general { background-color: #e2e8f0; color: #475569; }
     
-    .post-content { color: var(--text-main); font-size: 1.15rem; line-height: 1.7; font-weight: 400; margin-bottom: 3rem; }
+    .post-content { color: var(--text-main); font-size: var(--fs-lg); line-height: 1.7; font-weight: 400; margin-bottom: 3rem; }
     .post-content p { margin: 0 0 1.2rem; }
     .post-content h1, .post-content h2, .post-content h3 { margin: 2rem 0 1rem; font-weight: 800; letter-spacing: -0.02em; }
-    .post-content h1 { font-size: 2rem; }
-    .post-content h2 { font-size: 1.5rem; }
+    .post-content h1 { font-size: var(--fs-2xl); }
+    .post-content h2 { font-size: var(--fs-xl); }
     .post-content ul, .post-content ol { margin: 0 0 1.2rem; padding-left: 1.5rem; }
-    .post-content code { background: var(--bg-hover); padding: 0.2rem 0.4rem; border-radius: 12px; font-size: 0.9em; font-family: monospace; border: 1px solid var(--border-color); }
+    .post-content code { background: var(--bg-hover); padding: 0.2rem 0.4rem; border-radius: 12px; font-size: var(--fs-base); font-family: monospace; border: 1px solid var(--border-color); }
     .post-content pre { background: var(--bg-hover); padding: 1rem; border-radius: 12px; overflow-x: auto; margin: 0 0 1.2rem; border: 1px solid var(--border-color); }
     .post-content pre code { border: none; background: transparent; padding: 0; }
     .post-content blockquote { border-left: 4px solid var(--text-main); margin: 0 0 1.2rem; padding: 0.5rem 1rem; color: var(--text-muted); font-style: italic; }
@@ -243,7 +243,7 @@ import { SeoService } from '../../../../core/seo.service';
       display: block;
     }
     .post-media-iframe { width: 100%; height: 400px; border: 1px solid var(--border-color); }
-    .post-media-link { color: var(--accent-color); font-size: 0.9rem; word-break: break-all; text-decoration: underline; font-weight: 500; }
+    .post-media-link { color: var(--accent-color); font-size: var(--fs-sm); word-break: break-all; text-decoration: underline; font-weight: 500; }
 
     .comments-divider { height: 4px; background-color: var(--text-main); margin: 4rem 0 2rem; width: 40px; }
 
@@ -266,7 +266,7 @@ import { SeoService } from '../../../../core/seo.service';
       background: transparent;
       border: 1px solid transparent;
       color: var(--text-muted);
-      font-size: 0.85rem;
+      font-size: var(--fs-sm);
       font-weight: 600;
       cursor: pointer;
       text-decoration: none;
@@ -309,15 +309,15 @@ import { SeoService } from '../../../../core/seo.service';
 
     @media (max-width: 767px) {
       .post-detail-page { padding: 1.25rem 0.75rem calc(3rem + 56px); }
-      .post-content { font-size: 1rem; }
-      .post-content h1 { font-size: 1.5rem; }
-      .post-content h2 { font-size: 1.3rem; }
-      .post-content pre { font-size: 0.85rem; }
+      .post-content { font-size: var(--fs-base); }
+      .post-content h1 { font-size: var(--fs-xl); }
+      .post-content h2 { font-size: var(--fs-lg); }
+      .post-content pre { font-size: var(--fs-sm); }
       .post-media-iframe { aspect-ratio: 16/9; height: auto; }
       .desktop-text { display: none; }
 
-      .avatar-img, .avatar-initials { height: 28px; width: 28px; font-size: 0.75rem; }
-      .post-meta { font-size: 0.75rem; gap: 0.3rem; }
+      .avatar-img, .avatar-initials { height: 28px; width: 28px; font-size: var(--fs-xs); }
+      .post-meta { font-size: var(--fs-xs); gap: 0.3rem; }
 
       .post-media {
         flex-direction: row;
@@ -353,7 +353,7 @@ import { SeoService } from '../../../../core/seo.service';
         padding: 0.35rem 0.4rem;
         min-width: 44px;
         min-height: 44px;
-        font-size: 0.8rem;
+        font-size: var(--fs-sm);
       }
     }
   `]

@@ -50,7 +50,7 @@ import { AuthService } from '../../../../core/auth.service';
     }
     h1 {
       margin: 0 0 1.5rem;
-      font-size: 1.75rem;
+      font-size: var(--fs-2xl);
       color: var(--text-main);
     }
     .loading-state {
@@ -77,7 +77,7 @@ import { AuthService } from '../../../../core/auth.service';
       padding: 1.5rem;
       border-radius: 8px;
       margin-bottom: 1rem;
-      font-size: 1.1rem;
+      font-size: var(--fs-lg);
       font-weight: 600;
       display: flex;
       flex-direction: column;
@@ -87,7 +87,7 @@ import { AuthService } from '../../../../core/auth.service';
       color: var(--accent-color);
       text-decoration: none;
       font-weight: 500;
-      font-size: 0.95rem;
+      font-size: var(--fs-base);
     }
     .success-link:hover {
       text-decoration: underline;
@@ -98,7 +98,7 @@ import { AuthService } from '../../../../core/auth.service';
       padding: 1rem;
       border-radius: 8px;
       margin-bottom: 1rem;
-      font-size: 0.95rem;
+      font-size: var(--fs-base);
     }
     .footer-text {
       text-align: center;
@@ -116,7 +116,7 @@ import { AuthService } from '../../../../core/auth.service';
 
     @media (max-width: 767px) {
       .verify-card { padding: 1.5rem; }
-      h1 { font-size: 1.4rem; }
+      h1 { font-size: var(--fs-xl); }
     }
   `]
 })

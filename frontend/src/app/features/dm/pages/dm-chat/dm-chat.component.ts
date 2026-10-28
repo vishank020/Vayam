@@ -95,7 +95,7 @@ import { SeoService } from '../../../../core/seo.service';
     .back-link {
       color: var(--accent-color);
       text-decoration: none;
-      font-size: 0.9rem;
+      font-size: var(--fs-sm);
       font-weight: 500;
       margin-bottom: 0.75rem;
     }
@@ -135,7 +135,7 @@ import { SeoService } from '../../../../core/seo.service';
       max-width: 75%;
       padding: 0.5rem 0.75rem;
       border-radius: 12px;
-      font-size: 0.95rem;
+      font-size: var(--fs-base);
       line-height: 1.4;
       background: var(--bg-elevated);
       position: relative;
@@ -183,7 +183,7 @@ import { SeoService } from '../../../../core/seo.service';
       color: var(--danger);
     }
     .edited-label {
-      font-size: 0.75rem;
+      font-size: var(--fs-xs);
       opacity: 0.6;
       margin-left: 0.25rem;
     }
@@ -197,7 +197,7 @@ import { SeoService } from '../../../../core/seo.service';
       padding: 4px 8px;
       border-radius: 4px;
       border: 1px solid var(--border-color);
-      font-size: 0.9rem;
+      font-size: var(--fs-sm);
       width: 100%;
       box-sizing: border-box;
       background: var(--bg-main);
@@ -210,7 +210,7 @@ import { SeoService } from '../../../../core/seo.service';
     }
     .edit-actions button {
       padding: 2px 8px;
-      font-size: 0.75rem;
+      font-size: var(--fs-xs);
       cursor: pointer;
       border: 1px solid var(--border-color);
       border-radius: 4px;
@@ -224,7 +224,7 @@ import { SeoService } from '../../../../core/seo.service';
     }
     .message-body { word-wrap: break-word; }
     .message-time {
-      font-size: 0.7rem;
+      font-size: var(--fs-xs);
       opacity: 0.7;
       margin-top: 0.2rem;
       text-align: right;
@@ -241,7 +241,7 @@ import { SeoService } from '../../../../core/seo.service';
       padding: 0.6rem 0.75rem;
       border: 1px solid var(--border-color);
       border-radius: 20px;
-      font-size: 0.9rem;
+      font-size: var(--fs-sm);
     }
     .message-form input:focus {
       border-color: var(--accent-color);
@@ -264,11 +264,11 @@ import { SeoService } from '../../../../core/seo.service';
 
     @media (max-width: 767px) {
       .chat-page { padding: 0; max-width: 100%; height: calc(100vh - var(--header-height, 56px) - 56px); }
-      .back-link { position: sticky; top: 0; z-index: 10; background: var(--bg-main); padding: 0.75rem; margin: 0; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; gap: 0.5rem; width: 100%; font-size: 1rem; box-sizing: border-box; }
+      .back-link { position: sticky; top: 0; z-index: 10; background: var(--bg-main); padding: 0.75rem; margin: 0; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; gap: 0.5rem; width: 100%; font-size: var(--fs-base); box-sizing: border-box; }
       .message-list { padding: 0.5rem 0.75rem; padding-bottom: 70px; }
-      .message { max-width: 75%; font-size: 0.9rem; }
+      .message { max-width: 75%; font-size: var(--fs-sm); }
       .message-form { position: fixed; bottom: 56px; left: 0; right: 0; z-index: 100; background: var(--bg-main); padding: 0.6rem 0.75rem; border-top: 1px solid var(--border-color); gap: 0.5rem; box-sizing: border-box; }
-      .message-form input { flex: 1; padding: 0.6rem 0.75rem; border: 1px solid var(--border-color); border-radius: 20px; font-size: 0.9rem; font-family: inherit; background: var(--bg-main); color: var(--text-main); box-sizing: border-box; height: 44px; }
+      .message-form input { flex: 1; padding: 0.6rem 0.75rem; border: 1px solid var(--border-color); border-radius: 20px; font-size: var(--fs-sm); font-family: inherit; background: var(--bg-main); color: var(--text-main); box-sizing: border-box; height: 44px; }
       .message-form input:focus { border-color: var(--accent-color); }
       .send-btn { width: 44px; height: 44px; padding: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: var(--accent-color); color: white; border: none; cursor: pointer; }
       .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }

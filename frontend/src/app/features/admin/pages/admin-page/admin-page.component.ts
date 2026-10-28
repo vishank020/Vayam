@@ -113,40 +113,40 @@ import { AdminSkeletonComponent } from '../../../../shared/components/admin-skel
   styles: [`
     .admin-container { max-width: 1000px; margin: 2rem auto; padding: 0 1rem; }
     .admin-header { margin-bottom: 2rem; }
-    .admin-header h1 { margin: 0 0 1rem; font-size: 1.5rem; font-weight: 800; color: var(--text-main); }
+    .admin-header h1 { margin: 0 0 1rem; font-size: var(--fs-xl); font-weight: 800; color: var(--text-main); }
     .admin-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border-color); }
-    .admin-tabs button { background: none; border: none; padding: 0.75rem 1.5rem; font-size: 0.95rem; font-weight: 700; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.15s; }
+    .admin-tabs button { background: none; border: none; padding: 0.75rem 1.5rem; font-size: var(--fs-base); font-weight: 700; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.15s; }
     .admin-tabs button:hover { color: var(--text-main); }
     .admin-tabs button.active { color: var(--text-main); border-bottom-color: var(--text-main); }
 
     .filter-bar { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
-    .filter-btn { padding: 0.4rem 1rem; border-radius: 9999px; border: 1px solid var(--border-color); background: transparent; color: var(--text-muted); font-weight: 600; font-size: 0.85rem; cursor: pointer; transition: all 0.15s; }
+    .filter-btn { padding: 0.4rem 1rem; border-radius: 9999px; border: 1px solid var(--border-color); background: transparent; color: var(--text-muted); font-weight: 600; font-size: var(--fs-sm); cursor: pointer; transition: all 0.15s; }
     .filter-btn.active { background: var(--text-main); color: var(--bg-main); border-color: var(--text-main); }
 
     .table-wrapper { background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: 12px; overflow: hidden; }
-    .admin-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    .admin-table th { text-align: left; padding: 0.75rem 1rem; background: var(--bg-hover); color: var(--text-muted); font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border-color); }
+    .admin-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+    .admin-table th { text-align: left; padding: 0.75rem 1rem; background: var(--bg-hover); color: var(--text-muted); font-weight: 700; font-size: var(--fs-sm); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border-color); }
     .admin-table td { padding: 0.75rem 1rem; color: var(--text-main); border-bottom: 1px solid var(--border-color); }
     .admin-table tr:last-child td { border-bottom: none; }
     .reason-cell { max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .date-cell { white-space: nowrap; font-size: 0.85rem; color: var(--text-muted); }
+    .date-cell { white-space: nowrap; font-size: var(--fs-sm); color: var(--text-muted); }
 
-    .btn-resolve { padding: 0.35rem 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: transparent; color: var(--text-main); font-weight: 600; font-size: 0.8rem; cursor: pointer; transition: all 0.15s; }
+    .btn-resolve { padding: 0.35rem 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: transparent; color: var(--text-main); font-weight: 600; font-size: var(--fs-sm); cursor: pointer; transition: all 0.15s; }
     .btn-resolve:hover:not(:disabled) { background: var(--text-main); color: var(--bg-main); }
     .btn-resolve:disabled { opacity: 0.5; cursor: not-allowed; }
-    .resolved-badge { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; }
+    .resolved-badge { font-size: var(--fs-sm); color: var(--text-muted); font-weight: 600; }
 
-    .btn-action { padding: 0.35rem 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: transparent; color: var(--text-main); font-weight: 600; font-size: 0.8rem; cursor: pointer; margin-right: 0.5rem; transition: all 0.15s; }
+    .btn-action { padding: 0.35rem 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: transparent; color: var(--text-main); font-weight: 600; font-size: var(--fs-sm); cursor: pointer; margin-right: 0.5rem; transition: all 0.15s; }
     .btn-action:hover:not(:disabled) { background: var(--bg-hover); }
     .btn-action:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-action.muted { background: var(--danger); color: white; border-color: var(--danger); }
     .btn-action.muted:hover { opacity: 0.9; }
 
-    .role-tag { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 700; background: var(--bg-hover); color: var(--text-muted); text-transform: uppercase; }
+    .role-tag { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 9999px; font-size: var(--fs-xs); font-weight: 700; background: var(--bg-hover); color: var(--text-muted); text-transform: uppercase; }
     .role-tag.admin { background: var(--text-main); color: var(--bg-main); }
 
     .search-bar { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
-    .search-input { flex: 1; padding: 0.75rem 1rem; border: 1px solid var(--border-color); border-radius: 8px; font-size: 0.95rem; font-family: inherit; background: var(--bg-elevated); color: var(--text-main); }
+    .search-input { flex: 1; padding: 0.75rem 1rem; border: 1px solid var(--border-color); border-radius: 8px; font-size: var(--fs-base); font-family: inherit; background: var(--bg-elevated); color: var(--text-main); }
     .search-input:focus { border-color: var(--text-main); }
     .btn-search { padding: 0.75rem 1.5rem; border-radius: 8px; border: none; background: var(--text-main); color: var(--bg-main); font-weight: 700; cursor: pointer; }
     .btn-search:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -158,7 +158,7 @@ import { AdminSkeletonComponent } from '../../../../shared/components/admin-skel
     .empty-state { text-align: center; padding: 4rem; color: var(--text-muted); border: 1px dashed var(--border-color); border-radius: 12px; margin-top: 1rem; }
 
     @media (max-width: 767px) {
-      .admin-table { font-size: 0.8rem; }
+      .admin-table { font-size: var(--fs-sm); }
       .admin-table th, .admin-table td { padding: 0.5rem 0.6rem; }
       .reason-cell { max-width: 120px; }
     }

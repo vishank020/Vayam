@@ -62,8 +62,8 @@ import { marked } from 'marked';
     }
     @media (max-width: 767px) {
       .md-toolbar { gap: 1px; padding: 2px 4px; }
-      .md-toolbar-btn { width: 36px; height: 36px; font-size: 0.8rem; }
-      .md-textarea { font-size: 0.9rem; }
+      .md-toolbar-btn { width: 36px; height: 36px; font-size: var(--fs-sm); }
+      .md-textarea { font-size: var(--fs-sm); }
     }
     .md-toolbar-btn {
       width: 30px;
@@ -75,7 +75,7 @@ import { marked } from 'marked';
       background: transparent;
       border-radius: 4px;
       cursor: pointer;
-      font-size: 0.85rem;
+      font-size: var(--fs-sm);
       color: var(--text-muted);
     }
     .md-toolbar-btn:hover {
@@ -91,7 +91,7 @@ import { marked } from 'marked';
       background: transparent;
       border-radius: 4px;
       cursor: pointer;
-      font-size: 0.8rem;
+      font-size: var(--fs-sm);
       color: var(--text-muted);
       font-weight: 500;
     }
@@ -111,7 +111,7 @@ import { marked } from 'marked';
       border: none;
       resize: vertical;
       padding: 0.6rem 0.75rem;
-      font-size: 0.95rem;
+      font-size: var(--fs-base);
       font-family: inherit;
       line-height: 1.5;
       box-sizing: border-box;
@@ -130,10 +130,10 @@ import { marked } from 'marked';
     .md-preview-empty {
       color: var(--text-muted);
       font-style: italic;
-      font-size: 0.9rem;
+      font-size: var(--fs-sm);
     }
     .md-preview-content {
-      font-size: 0.95rem;
+      font-size: var(--fs-base);
       line-height: 1.6;
       color: var(--text-main);
     }
@@ -147,9 +147,9 @@ import { marked } from 'marked';
       margin: 1rem 0 0.5rem;
       font-weight: 600;
     }
-    .md-preview-content h1 { font-size: 1.3rem; }
-    .md-preview-content h2 { font-size: 1.15rem; }
-    .md-preview-content h3 { font-size: 1.05rem; }
+    .md-preview-content h1 { font-size: var(--fs-lg); }
+    .md-preview-content h2 { font-size: var(--fs-lg); }
+    .md-preview-content h3 { font-size: var(--fs-lg); }
     .md-preview-content ul, .md-preview-content ol {
       margin: 0 0 0.75rem;
       padding-left: 1.5rem;
@@ -161,7 +161,7 @@ import { marked } from 'marked';
       background: var(--bg-hover);
       padding: 0.15rem 0.4rem;
       border-radius: 3px;
-      font-size: 0.875rem;
+      font-size: var(--fs-sm);
     }
     .md-preview-content pre {
       background: var(--bg-hover);

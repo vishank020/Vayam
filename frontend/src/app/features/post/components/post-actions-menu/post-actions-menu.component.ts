@@ -104,33 +104,33 @@ import { FollowService } from '../../../../core/follow.service';
     
     .dropdown-menu { position: absolute; top: 100%; right: 0; margin-top: 0.5rem; background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 240px; z-index: 1000; overflow: hidden; display: flex; flex-direction: column; padding: 0.5rem 0; }
     
-    .menu-item { display: flex; align-items: center; gap: 0.75rem; width: 100%; padding: 0.75rem 1.25rem; background: transparent; border: none; color: var(--text-main); font-size: 0.95rem; font-weight: 500; text-align: left; cursor: pointer; text-decoration: none; transition: background-color 0.1s; }
+    .menu-item { display: flex; align-items: center; gap: 0.75rem; width: 100%; padding: 0.75rem 1.25rem; background: transparent; border: none; color: var(--text-main); font-size: var(--fs-base); font-weight: 500; text-align: left; cursor: pointer; text-decoration: none; transition: background-color 0.1s; }
     .menu-item:hover:not(.disabled) { background-color: var(--bg-hover); }
     .menu-item.disabled { opacity: 0.5; cursor: not-allowed; }
     
     .text-danger { color: var(--danger); }
     .text-danger:hover { background-color: rgba(239, 68, 68, 0.1); }
     
-    .icon { font-size: 1.1rem; width: 20px; text-align: center; }
-    .badge { margin-left: auto; font-size: 0.65rem; background: var(--border-color); color: var(--text-muted); padding: 0.1rem 0.4rem; border-radius: 9999px; font-weight: 700; text-transform: uppercase; }
+    .icon { font-size: var(--fs-lg); width: 20px; text-align: center; }
+    .badge { margin-left: auto; font-size: var(--fs-xs); background: var(--border-color); color: var(--text-muted); padding: 0.1rem 0.4rem; border-radius: 9999px; font-weight: 700; text-transform: uppercase; }
     
     .menu-divider { height: 1px; background-color: var(--border-color); margin: 0.5rem 0; }
 
     /* Modal Styles */
     .modal-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 2000; padding: 1rem; }
     .modal-content { background: var(--bg-elevated); border-radius: 16px; padding: 2rem; width: 100%; max-width: 400px; border: 1px solid var(--border-color); }
-    .modal-content h3 { margin: 0 0 0.25rem; font-size: 1.25rem; font-weight: 800; color: var(--text-main); }
-    .modal-subtitle { margin: 0 0 1.5rem; color: var(--text-muted); font-size: 0.9rem; }
+    .modal-content h3 { margin: 0 0 0.25rem; font-size: var(--fs-lg); font-weight: 800; color: var(--text-main); }
+    .modal-subtitle { margin: 0 0 1.5rem; color: var(--text-muted); font-size: var(--fs-sm); }
     
     .report-options { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.5rem; }
-    .radio-label { display: flex; align-items: center; gap: 0.75rem; cursor: pointer; font-size: 0.95rem; color: var(--text-main); font-weight: 500; }
+    .radio-label { display: flex; align-items: center; gap: 0.75rem; cursor: pointer; font-size: var(--fs-base); color: var(--text-main); font-weight: 500; }
     .radio-label input[type="radio"] { accent-color: var(--text-main); width: 1.1rem; height: 1.1rem; }
     
-    .custom-reason textarea { width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-main); color: var(--text-main); font-family: inherit; font-size: 0.9rem; resize: vertical; margin-bottom: 1.5rem; box-sizing: border-box; }
+    .custom-reason textarea { width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-main); color: var(--text-main); font-family: inherit; font-size: var(--fs-sm); resize: vertical; margin-bottom: 1.5rem; box-sizing: border-box; }
     .custom-reason textarea:focus { border-color: var(--text-main); }
     
     .modal-actions { display: flex; justify-content: flex-end; gap: 0.75rem; }
-    .btn-cancel, .btn-submit { padding: 0.6rem 1.25rem; border-radius: 8px; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: opacity 0.15s; }
+    .btn-cancel, .btn-submit { padding: 0.6rem 1.25rem; border-radius: 8px; font-weight: 700; font-size: var(--fs-sm); cursor: pointer; transition: opacity 0.15s; }
     .btn-cancel { background: transparent; border: 1px solid var(--border-color); color: var(--text-main); }
     .btn-cancel:hover { background: var(--bg-hover); }
     .btn-submit { background: var(--danger); border: 1px solid var(--danger); color: white; }
@@ -139,7 +139,7 @@ import { FollowService } from '../../../../core/follow.service';
     
     @media (max-width: 600px) {
       .dropdown-menu { position: fixed; top: auto; bottom: 0; left: 0; right: 0; width: 100%; border-radius: 20px 20px 0 0; padding: 1rem 0 2rem; border-bottom: none; box-shadow: 0 -5px 20px rgba(0,0,0,0.2); max-height: 85vh; overflow-y: auto; }
-      .menu-item { padding: 1rem 1.5rem; font-size: 1.05rem; }
+      .menu-item { padding: 1rem 1.5rem; font-size: var(--fs-lg); }
     }
   `]
 })

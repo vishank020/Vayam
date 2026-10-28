@@ -2,7 +2,7 @@
 
 A platform for college students and developers to connect, create communities, share projects, post anonymously, and message securely.
 
-**Status (2026-10-28):** Waves 1 and 2 complete; Wave 3 (design-system token adoption) is in progress with **W3-01 token layer** landed. **52 backend tests** and **34 frontend specs** run in CI. The schema is **V1–V51 (32 tables)**. See [`TRACKER.md`](TRACKER.md) for the authoritative story status.
+**Status (2026-10-28):** Waves 1 and 2 complete; Wave 3 (design-system token adoption) is in progress with **W3-01 token layer** and **W3-02 type scale** landed. **52 backend tests** and **34 frontend specs** run in CI. The schema is **V1–V51 (32 tables)**. See [`TRACKER.md`](TRACKER.md) for the authoritative story status.
 
 ---
 

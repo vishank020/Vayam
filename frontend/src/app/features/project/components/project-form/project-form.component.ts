@@ -70,11 +70,11 @@ import { ProjectService, ProjectRequest, ProjectResponse } from '../../../../cor
       max-height: 90vh;
       overflow-y: auto;
     }
-    .project-form h3 { margin: 0 0 1rem; font-size: 1.15rem; }
+    .project-form h3 { margin: 0 0 1rem; font-size: var(--fs-lg); }
     .form-group { margin-bottom: 0.75rem; }
     .form-group label {
       display: block;
-      font-size: 0.8rem;
+      font-size: var(--fs-sm);
       font-weight: 600;
       color: var(--text-muted);
       margin-bottom: 0.25rem;
@@ -84,7 +84,7 @@ import { ProjectService, ProjectRequest, ProjectResponse } from '../../../../cor
       padding: 0.5rem;
       border: 1px solid var(--border-color);
       border-radius: 6px;
-      font-size: 0.9rem;
+      font-size: var(--fs-sm);
       box-sizing: border-box;
     }
     .form-group textarea { resize: vertical; }
@@ -108,7 +108,7 @@ import { ProjectService, ProjectRequest, ProjectResponse } from '../../../../cor
       cursor: pointer;
     }
     .btn-save:disabled { opacity: 0.5; cursor: not-allowed; }
-    .error { color: #e74c3c; font-size: 0.85rem; margin-top: 0.5rem; }
+    .error { color: #e74c3c; font-size: var(--fs-sm); margin-top: 0.5rem; }
   `]
 })
 export class ProjectFormComponent implements OnInit {

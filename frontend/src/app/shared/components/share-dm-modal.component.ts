@@ -81,7 +81,7 @@ import { ToastService } from '../../core/toast.service';
     }
     .modal-header h3 {
       margin: 0;
-      font-size: 1.2rem;
+      font-size: var(--fs-lg);
       font-weight: 800;
       color: var(--text-main);
     }
@@ -116,7 +116,7 @@ import { ToastService } from '../../core/toast.service';
       padding: 0.75rem;
       border-radius: 10px;
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: var(--fs-base);
       cursor: pointer;
       box-sizing: border-box;
       transition: all 0.15s;
@@ -131,7 +131,7 @@ import { ToastService } from '../../core/toast.service';
     }
     .divider-text {
       text-align: center;
-      font-size: 0.8rem;
+      font-size: var(--fs-sm);
       color: var(--text-muted);
       font-weight: 600;
       text-transform: uppercase;
@@ -142,7 +142,7 @@ import { ToastService } from '../../core/toast.service';
       text-align: center;
       color: var(--text-muted);
       padding: 1.5rem 0;
-      font-size: 0.9rem;
+      font-size: var(--fs-sm);
     }
     .chats-list {
       display: flex;
@@ -176,11 +176,11 @@ import { ToastService } from '../../core/toast.service';
       align-items: center;
       justify-content: center;
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: var(--fs-base);
       flex-shrink: 0;
     }
     .chat-name {
-      font-size: 0.95rem;
+      font-size: var(--fs-base);
       font-weight: 600;
       color: var(--text-main);
       white-space: nowrap;
@@ -190,7 +190,7 @@ import { ToastService } from '../../core/toast.service';
     .send-btn {
       padding: 0.4rem 1rem;
       border-radius: 20px;
-      font-size: 0.85rem;
+      font-size: var(--fs-sm);
       font-weight: 700;
       background: var(--accent-color);
       color: white;

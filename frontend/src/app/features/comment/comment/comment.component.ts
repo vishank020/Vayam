@@ -36,7 +36,7 @@ import { AnonymousBrowsingService } from '../../../core/anonymous-browsing.servi
         <span *ngIf="comment.authorId && postAuthorId && comment.authorId === postAuthorId" class="author-tag">OP</span>
 
         <span class="comment-time"> • {{ commentTime }}</span>
-        <span *ngIf="isCommentEdited()" style="color: var(--text-muted); font-size: 0.75rem; font-weight: 600; text-transform: uppercase;">Edited</span>
+        <span *ngIf="isCommentEdited()" style="color: var(--text-muted); font-size: var(--fs-xs); font-weight: 600; text-transform: uppercase;">Edited</span>
         
         <div style="margin-left: auto;">
           <app-comment-actions-menu
@@ -132,7 +132,7 @@ import { AnonymousBrowsingService } from '../../../core/anonymous-browsing.servi
     .author-tag {
       background: var(--primary);
       color: white;
-      font-size: 0.65rem;
+      font-size: var(--fs-xs);
       font-weight: 700;
       padding: 0.1rem 0.35rem;
       border-radius: 4px;
@@ -174,24 +174,24 @@ import { AnonymousBrowsingService } from '../../../core/anonymous-browsing.servi
     .comment-avatar-link:hover { opacity: 0.8; }
     .avatar-img, .avatar-initials { border-radius: 50%; object-fit: cover; }
     
-    .comment-depth-0 .avatar-img, .comment-depth-0 .avatar-initials { width: 36px; height: 36px; font-size: 1rem; }
-    .comment-depth-1 .avatar-img, .comment-depth-1 .avatar-initials { width: 32px; height: 32px; font-size: 0.9rem; }
+    .comment-depth-0 .avatar-img, .comment-depth-0 .avatar-initials { width: 36px; height: 36px; font-size: var(--fs-base); }
+    .comment-depth-1 .avatar-img, .comment-depth-1 .avatar-initials { width: 32px; height: 32px; font-size: var(--fs-sm); }
 
     .avatar-initials { background: var(--text-main); color: var(--bg-main); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; text-transform: uppercase; }
     .avatar-anon { background: var(--border-color); color: var(--text-muted); }
     
     .comment-author-name { color: var(--text-main); text-decoration: none; }
     .comment-author-name:hover { text-decoration: underline; }
-    .comment-author-name strong { font-weight: 700; font-size: 0.95rem; }
-    .comment-depth-1 .comment-author-name strong { font-weight: 600; font-size: 0.9rem; }
+    .comment-author-name strong { font-weight: 700; font-size: var(--fs-base); }
+    .comment-depth-1 .comment-author-name strong { font-weight: 600; font-size: var(--fs-sm); }
     
-    .comment-time { color: var(--text-muted); font-size: 0.8rem; font-family: monospace; letter-spacing: 0.05em; }
+    .comment-time { color: var(--text-muted); font-size: var(--fs-sm); font-family: monospace; letter-spacing: 0.05em; }
     
-    .comment-body { margin: 0 0 1rem 0; color: var(--text-main); font-size: 1rem; line-height: 1.6; word-break: break-word; font-weight: 400; padding-left: 0.5rem; }
+    .comment-body { margin: 0 0 1rem 0; color: var(--text-main); font-size: var(--fs-base); line-height: 1.6; word-break: break-word; font-weight: 400; padding-left: 0.5rem; }
     .comment-body p { margin: 0 0 0.5rem; }
     .comment-body p:last-child { margin-bottom: 0; }
     .comment-body img { max-width: 100%; max-height: 400px; border: 1px solid var(--border-color); display: block; margin: 0.5rem 0; }
-    .comment-body code { background: var(--bg-hover); padding: 0.1rem 0.35rem; font-size: 0.9em; font-family: monospace; border: 1px solid var(--border-color); }
+    .comment-body code { background: var(--bg-hover); padding: 0.1rem 0.35rem; font-size: var(--fs-sm); font-family: monospace; border: 1px solid var(--border-color); }
     .comment-body a { color: var(--accent-color); text-decoration: underline; }
     
     .btn-delete:hover { opacity: 0.7; }
@@ -200,45 +200,45 @@ import { AnonymousBrowsingService } from '../../../core/anonymous-browsing.servi
     .edit-actions { display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 0.5rem; }
     
     .comment-actions { display: flex; align-items: center; gap: 1rem; }
-    .btn-vote { display: inline-flex; align-items: center; gap: 0.4rem; background: transparent; border: none; color: var(--text-muted); font-size: 0.85rem; font-weight: 600; padding: 0; cursor: pointer; transition: color 0.1s ease; }
+    .btn-vote { display: inline-flex; align-items: center; gap: 0.4rem; background: transparent; border: none; color: var(--text-muted); font-size: var(--fs-sm); font-weight: 600; padding: 0; cursor: pointer; transition: color 0.1s ease; }
     .btn-vote:hover { color: var(--text-main); }
     .btn-vote.active-like { color: var(--success); }
     .btn-vote.active-dislike { color: var(--danger); }
-    .btn-reply { background: transparent; border: none; color: var(--text-main); font-size: 0.85rem; font-weight: 700; cursor: pointer; text-transform: uppercase; letter-spacing: 0.05em; padding: 0; }
+    .btn-reply { background: transparent; border: none; color: var(--text-main); font-size: var(--fs-sm); font-weight: 700; cursor: pointer; text-transform: uppercase; letter-spacing: 0.05em; padding: 0; }
     .btn-reply:hover { opacity: 0.7; }
     
     .reply-form { margin-top: 1rem; position: relative; border-left: 1px solid var(--text-main); padding-left: 1rem; margin-left: 0.5rem; }
     .textarea-container { position: relative; margin-bottom: 0.5rem; }
     
     .mention-dropdown { position: absolute; bottom: 100%; left: 0; background: var(--bg-main); border: 1px solid var(--border-color); width: 250px; max-height: 200px; overflow-y: auto; z-index: 1000; margin-bottom: 4px; }
-    .mention-item { padding: 0.5rem 1rem; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; color: var(--text-main); font-weight: 500; font-size: 0.9rem; }
+    .mention-item { padding: 0.5rem 1rem; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; color: var(--text-main); font-weight: 500; font-size: var(--fs-sm); }
     .mention-item:hover, .mention-item.active { background: var(--border-color); }
     .mention-avatar { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
-    .mention-loading { padding: 0.5rem 1rem; color: var(--text-muted); font-style: italic; font-size: 0.9rem; }
+    .mention-loading { padding: 0.5rem 1rem; color: var(--text-muted); font-style: italic; font-size: var(--fs-sm); }
     
     .reply-actions { display: flex; justify-content: space-between; align-items: center; }
     .action-right { display: flex; align-items: center; gap: 1rem; }
-    .btn-submit { padding: 0.4rem 1rem; background: var(--text-main); color: var(--bg-main); border: none; font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; cursor: pointer; transition: opacity 0.2s ease; }
+    .btn-submit { padding: 0.4rem 1rem; background: var(--text-main); color: var(--bg-main); border: none; font-size: var(--fs-sm); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; cursor: pointer; transition: opacity 0.2s ease; }
     .btn-submit:disabled { opacity: 0.3; }
     .btn-submit:hover:not(:disabled) { opacity: 0.8; }
-    .btn-sm { padding: 0.3rem 0.6rem; font-size: 0.8rem; }
+    .btn-sm { padding: 0.3rem 0.6rem; font-size: var(--fs-sm); }
     .btn-cancel { background: transparent; border: none; color: var(--text-muted); font-weight: 600; text-transform: uppercase; cursor: pointer; }
 
     @media (max-width: 767px) {
       .comment-depth-1 { margin-left: 0.75rem; padding-left: 0.75rem; }
-      .comment-depth-0 .avatar-img, .comment-depth-0 .avatar-initials { width: 28px; height: 28px; font-size: 0.8rem; }
-      .comment-depth-1 .avatar-img, .comment-depth-1 .avatar-initials { width: 24px; height: 24px; font-size: 0.75rem; }
-      .comment-author-name strong { font-size: 0.85rem; }
-      .comment-time { font-size: 0.7rem; }
-      .comment-body { font-size: 0.9rem; padding-left: 0; }
+      .comment-depth-0 .avatar-img, .comment-depth-0 .avatar-initials { width: 28px; height: 28px; font-size: var(--fs-sm); }
+      .comment-depth-1 .avatar-img, .comment-depth-1 .avatar-initials { width: 24px; height: 24px; font-size: var(--fs-xs); }
+      .comment-author-name strong { font-size: var(--fs-sm); }
+      .comment-time { font-size: var(--fs-xs); }
+      .comment-body { font-size: var(--fs-sm); padding-left: 0; }
       .comment-actions { gap: 0.6rem; }
-      .btn-vote { font-size: 0.8rem; }
-      .btn-reply { font-size: 0.8rem; }
+      .btn-vote { font-size: var(--fs-sm); }
+      .btn-reply { font-size: var(--fs-sm); }
       .reply-form { margin-left: 0; padding-left: 0.75rem; }
       .mention-dropdown { width: 220px; }
     }
     .btn-cancel:hover { color: var(--text-main); }
-    .btn-gif { background: transparent; border: 1px solid var(--text-main); color: var(--text-main); cursor: pointer; padding: 0.3rem 0.6rem; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; }
+    .btn-gif { background: transparent; border: 1px solid var(--text-main); color: var(--text-main); cursor: pointer; padding: 0.3rem 0.6rem; font-size: var(--fs-sm); font-weight: 700; text-transform: uppercase; }
     .btn-gif:hover { background: var(--text-main); color: var(--bg-main); }
     
     .replies { display: flex; flex-direction: column; margin-top: 1rem; }

@@ -41,7 +41,7 @@ import { ToastService, Toast } from '../../core/toast.service';
       box-shadow: 0 10px 25px rgba(0,0,0,0.2);
       pointer-events: auto;
       font-weight: 500;
-      font-size: 0.95rem;
+      font-size: var(--fs-base);
       animation: slideUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
     }
 
@@ -57,7 +57,7 @@ import { ToastService, Toast } from '../../core/toast.service';
       color: var(--accent-color);
       border: none;
       font-weight: 800;
-      font-size: 0.9rem;
+      font-size: var(--fs-sm);
       text-transform: uppercase;
       letter-spacing: 0.05em;
       cursor: pointer;

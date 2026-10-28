@@ -156,10 +156,10 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
   styles: [`
     .feed-page { max-width: 850px; margin: 0 auto; padding: 1.5rem 1rem; }
     
-    .loading, .empty { color: var(--text-muted); font-size: 1rem; padding: 3rem 0; text-align: center; }
+    .loading, .empty { color: var(--text-muted); font-size: var(--fs-base); padding: 3rem 0; text-align: center; }
     .empty a { color: var(--text-main); text-decoration: underline; font-weight: 500; }
     .feed-error { text-align: center; padding: 48px 16px; color: var(--text-muted); }
-    .feed-error button { margin-top: 12px; padding: 8px 20px; border-radius: 6px; background: var(--accent-color); color: var(--bg-main); border: none; cursor: pointer; font-size: 14px; font-weight: 600; }
+    .feed-error button { margin-top: 12px; padding: 8px 20px; border-radius: 6px; background: var(--accent-color); color: var(--bg-main); border: none; cursor: pointer; font-size: var(--fs-sm); font-weight: 600; }
     
     .post-list { display: flex; flex-direction: column; }
     
@@ -171,17 +171,17 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
     
     .avatar { display: inline-flex; flex-shrink: 0; }
     .avatar-img, .avatar-initials { height: 40px; width: 40px; border-radius: 50%; object-fit: cover; }
-    .avatar-initials { background: var(--text-main); color: var(--bg-main); display: inline-flex; align-items: center; justify-content: center; font-size: 1rem; font-weight: 700; }
+    .avatar-initials { background: var(--text-main); color: var(--bg-main); display: inline-flex; align-items: center; justify-content: center; font-size: var(--fs-base); font-weight: 700; }
     .avatar-anon { background: var(--border-color); color: var(--text-muted); }
     
     .meta-text { display: flex; flex-direction: column; gap: 0.1rem; }
 
     .meta-community { line-height: 1.3; }
 
-    .community-link { color: var(--text-main); font-weight: 700; font-size: 1rem; text-decoration: none; letter-spacing: -0.01em; }
+    .community-link { color: var(--text-main); font-weight: 700; font-size: var(--fs-base); text-decoration: none; letter-spacing: -0.01em; }
     .community-link:hover { text-decoration: underline; }
     
-    .meta-secondary { display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; font-size: 0.82rem; color: var(--text-muted); }
+    .meta-secondary { display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; font-size: var(--fs-sm); color: var(--text-muted); }
     .meta-secondary .user-link { color: var(--text-muted); font-weight: 500; text-decoration: none; }
     .meta-secondary .user-link:hover { text-decoration: underline; }
     
@@ -189,19 +189,19 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
 
     .timestamp { color: var(--text-muted); }
 
-    .flair { display: inline-flex; align-items: center; gap: 4px; border: none; font-size: 0.68rem; font-weight: 600; padding: 0.1rem 0.45rem; border-radius: 9999px; text-transform: capitalize; letter-spacing: 0; background-color: var(--bg-elevated); color: var(--text-main); }
-    .flair-icon { font-size: 0.8rem; line-height: 1; }
+    .flair { display: inline-flex; align-items: center; gap: 4px; border: none; font-size: var(--fs-xs); font-weight: 600; padding: 0.1rem 0.45rem; border-radius: 9999px; text-transform: capitalize; letter-spacing: 0; background-color: var(--bg-elevated); color: var(--text-main); }
+    .flair-icon { font-size: var(--fs-sm); line-height: 1; }
     .flair--job { background-color: #dcfce7; color: #166534; }
     .flair--achievement { background-color: #fef08a; color: #854d0e; }
     .flair--project { background-color: #e0e7ff; color: #3730a3; }
     .flair--general { background-color: #e2e8f0; color: #475569; }
 
-    .title { color: var(--text-main); display: block; font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 0.5rem; text-decoration: none; line-height: 1.2; }
+    .title { color: var(--text-main); display: block; font-size: var(--fs-xl); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 0.5rem; text-decoration: none; line-height: 1.2; }
     .title:hover { color: var(--accent-color); }
 
     .body-preview {
       color: var(--text-muted);
-      font-size: 0.9rem;
+      font-size: var(--fs-sm);
       line-height: 1.5;
       margin: 0 0 0.75rem;
       display: -webkit-box;
@@ -214,7 +214,7 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
     .body-preview img { display: none; }
     .body-preview pre,
     .body-preview code {
-      font-size: 0.85em;
+      font-size: var(--fs-xs);
       max-height: 2.4em;
       overflow: hidden;
       white-space: pre-wrap;
@@ -225,7 +225,7 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
     .body-preview h2,
     .body-preview h3,
     .body-preview h4 {
-      font-size: 1em;
+      font-size: var(--fs-sm);
       font-weight: 600;
       margin: 0.2em 0;
     }
@@ -263,7 +263,7 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
       background: transparent;
       border: 1px solid transparent;
       color: var(--text-muted);
-      font-size: 0.85rem;
+      font-size: var(--fs-sm);
       font-weight: 600;
       cursor: pointer;
       text-decoration: none;
@@ -323,14 +323,14 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
         margin-right: 0;
       }
       .title {
-        font-size: 1rem;
+        font-size: var(--fs-base);
         line-height: 1.4;
         margin-bottom: 0.35rem;
       }
       .avatar-img, .avatar-initials {
         height: 32px;
         width: 32px;
-        font-size: 0.85rem;
+        font-size: var(--fs-sm);
       }
       .post-meta {
         gap: 0.35rem;
@@ -338,11 +338,9 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
       }
       .body-preview {
         margin: 0 0 0.5rem;
-        font-size: 0.85rem;
         -webkit-line-clamp: 2;
       }
       .flair {
-        font-size: 0.7rem;
         padding: 0.05rem 0.3rem;
       }
       .feed-media-preview {
@@ -357,7 +355,7 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
         padding: 0.4rem 0.6rem;
         min-width: 44px;
         min-height: 44px;
-        font-size: 0.8rem;
+        font-size: var(--fs-sm);
         gap: 0.3rem;
       }
       .action-pill:nth-child(3) {
@@ -370,10 +368,10 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
       }
     }
     .pagination { display: flex; align-items: center; gap: 1rem; justify-content: center; margin-top: 1.5rem; border-top: 1px solid var(--border-color); padding-top: 1.25rem; }
-    .pagination button { background: transparent; border: 1px solid var(--border-color); color: var(--text-main); font-size: 0.85rem; font-weight: 600; padding: 0.5rem 1rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .pagination button { background: transparent; border: 1px solid var(--border-color); color: var(--text-main); font-size: var(--fs-sm); font-weight: 600; padding: 0.5rem 1rem; text-transform: uppercase; letter-spacing: 0.05em; }
     .pagination button:disabled { opacity: 0.3; border-color: transparent; }
     .pagination button:hover:not(:disabled) { border-color: var(--text-main); }
-    .page-info { color: var(--text-muted); font-size: 0.85rem; font-weight: 500; }
+    .page-info { color: var(--text-muted); font-size: var(--fs-sm); font-weight: 500; }
   `]
 })
 export class FeedPageComponent implements OnInit {

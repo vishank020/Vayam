@@ -98,7 +98,7 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
   `,
   styles: [`
     .comments-section { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border-color); }
-    h3 { margin: 0 0 1rem; font-size: 1.1rem; color: var(--text-main); font-weight: 600; }
+    h3 { margin: 0 0 1rem; font-size: var(--fs-lg); color: var(--text-main); font-weight: 600; }
     
     .comment-form { margin-bottom: 1.25rem; position: relative; }
     .textarea-container { position: relative; }
@@ -108,25 +108,25 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
     .mention-item:last-child { border-bottom: none; }
     .mention-item:hover, .mention-item.active { background: var(--bg-hover); }
     .mention-item img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
-    .mention-item span { font-size: 0.85rem; color: var(--text-main); font-weight: 500; }
-    .mention-loading { padding: 0.5rem; text-align: center; color: var(--text-muted); font-size: 0.8rem; }
+    .mention-item span { font-size: var(--fs-sm); color: var(--text-main); font-weight: 500; }
+    .mention-loading { padding: 0.5rem; text-align: center; color: var(--text-muted); font-size: var(--fs-sm); }
     
     .form-actions { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem; position: relative; }
-    .btn-submit { padding: 0.5rem 1rem; background: var(--accent-color); color: white; border: none; border-radius: 6px; font-size: 0.9rem; font-weight: 500; cursor: pointer; transition: background-color 0.2s ease; }
+    .btn-submit { padding: 0.5rem 1rem; background: var(--accent-color); color: white; border: none; border-radius: 6px; font-size: var(--fs-sm); font-weight: 500; cursor: pointer; transition: background-color 0.2s ease; }
     .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-submit:hover:not(:disabled) { background: #3a5ce5; }
-    .btn-gif { background: transparent; border: 1px dashed var(--border-color); color: var(--text-main); border-radius: 6px; cursor: pointer; padding: 0.4rem 0.8rem; font-size: 0.85rem; font-weight: 600; }
+    .btn-gif { background: transparent; border: 1px dashed var(--border-color); color: var(--text-main); border-radius: 6px; cursor: pointer; padding: 0.4rem 0.8rem; font-size: var(--fs-sm); font-weight: 600; }
     .btn-gif:hover { background: var(--bg-hover); border-color: var(--text-muted); }
     
-    .loading, .empty { color: var(--text-muted); font-size: 0.9rem; padding: 0.5rem 0; text-align: center; }
+    .loading, .empty { color: var(--text-muted); font-size: var(--fs-sm); padding: 0.5rem 0; text-align: center; }
     .comment-list { display: flex; flex-direction: column; }
     
-    .login-prompt { color: var(--text-muted); font-size: 0.9rem; padding: 0.5rem 0; }
+    .login-prompt { color: var(--text-muted); font-size: var(--fs-sm); padding: 0.5rem 0; }
     .login-prompt a { color: var(--accent-color); font-weight: 500; text-decoration: none; }
     .login-prompt a:hover { text-decoration: underline; }
     .comment-editor-row { display: flex; gap: 10px; align-items: flex-start; }
     .comment-avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; flex-shrink: 0; margin-top: 6px; }
-    .comment-avatar--placeholder { background: var(--bg-elevated, #e5e7eb); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: var(--text-muted); }
+    .comment-avatar--placeholder { background: var(--bg-elevated, #e5e7eb); display: flex; align-items: center; justify-content: center; font-size: var(--fs-sm); font-weight: 600; color: var(--text-muted); }
   `]
 })
 export class CommentListComponent implements OnInit, OnDestroy {

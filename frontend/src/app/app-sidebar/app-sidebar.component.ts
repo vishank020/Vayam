@@ -81,7 +81,7 @@ import { Subscription } from 'rxjs';
       padding: 0.75rem 1.5rem;
       color: var(--text-main);
       text-decoration: none;
-      font-size: 1rem;
+      font-size: var(--fs-base);
       font-weight: 500;
       border-left: 4px solid transparent;
       transition: background-color 0.1s ease, border-color 0.1s ease, color 0.1s ease;
@@ -110,7 +110,7 @@ import { Subscription } from 'rxjs';
     .dm-badge {
       background: #e74c3c;
       color: white;
-      font-size: 0.72rem;
+      font-size: var(--fs-xs);
       font-weight: 700;
       padding: 0.15rem 0.4rem;
       border-radius: 9999px;
@@ -137,7 +137,7 @@ import { Subscription } from 'rxjs';
     }
 
     .legal-link {
-      font-size: 0.82rem;
+      font-size: var(--fs-sm);
       color: var(--text-muted);
       text-decoration: none;
     }
@@ -148,7 +148,7 @@ import { Subscription } from 'rxjs';
     }
 
     .version {
-      font-size: 0.72rem;
+      font-size: var(--fs-xs);
       color: var(--text-muted);
       opacity: 0.6;
       margin-top: 0.15rem;

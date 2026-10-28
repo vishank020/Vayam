@@ -159,7 +159,7 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
     .back-link {
       color: var(--accent-color);
       text-decoration: none;
-      font-size: 0.9rem;
+      font-size: var(--fs-sm);
       font-weight: 500;
       display: inline-block;
       margin-bottom: 1rem;
@@ -169,7 +169,7 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
       text-align: center;
       padding: 3rem 0;
       color: var(--text-muted);
-      font-size: 1rem;
+      font-size: var(--fs-base);
     }
     .login-prompt a { color: var(--accent-color); }
     .form-card {
@@ -180,7 +180,7 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
     }
     .form-card h1 {
       margin: 0 0 1.25rem;
-      font-size: 1.3rem;
+      font-size: var(--fs-lg);
       color: var(--text-main);
     }
     .form-group {
@@ -188,7 +188,7 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
     }
     .form-group label {
       display: block;
-      font-size: 0.85rem;
+      font-size: var(--fs-sm);
       font-weight: 600;
       color: var(--text-muted);
       margin-bottom: 0.3rem;
@@ -198,7 +198,7 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
       padding: 0.6rem 0.75rem;
       border: 1px solid var(--border-color);
       border-radius: 8px;
-      font-size: 0.95rem;
+      font-size: var(--fs-base);
       font-family: inherit;
       box-sizing: border-box;
       background: var(--bg-main);
@@ -229,7 +229,7 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
     }
     .error-hint {
       color: var(--danger);
-      font-size: 0.8rem;
+      font-size: var(--fs-sm);
       margin-top: 0.25rem;
     }
     .media-upload-area {
@@ -245,7 +245,7 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
       border: 1px dashed var(--border-color);
       border-radius: 8px;
       padding: 0.5rem 1rem;
-      font-size: 0.9rem;
+      font-size: var(--fs-sm);
       cursor: pointer;
       color: var(--text-muted);
     }
@@ -258,7 +258,7 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
       cursor: not-allowed;
     }
     .media-hint {
-      font-size: 0.8rem;
+      font-size: var(--fs-sm);
       color: var(--text-muted);
     }
     .media-previews {
@@ -287,7 +287,7 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
       align-items: center;
       justify-content: center;
       height: 100%;
-      font-size: 0.7rem;
+      font-size: var(--fs-xs);
       color: var(--text-muted);
       text-align: center;
       padding: 0.25rem;
@@ -303,7 +303,7 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
       border: none;
       background: rgba(0,0,0,0.5);
       color: white;
-      font-size: 1rem;
+      font-size: var(--fs-base);
       line-height: 1;
       cursor: pointer;
       display: flex;
@@ -315,7 +315,7 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
     }
     .media-error {
       color: var(--danger);
-      font-size: 0.8rem;
+      font-size: var(--fs-sm);
       margin-top: 0.35rem;
     }
     .btn-submit {
@@ -324,7 +324,7 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
       border: none;
       padding: 0.6rem 1.25rem;
       border-radius: 8px;
-      font-size: 0.95rem;
+      font-size: var(--fs-base);
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
@@ -359,7 +359,7 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
       background: transparent;
       color: var(--text-secondary, #666);
       cursor: pointer;
-      font-size: 0.95rem;
+      font-size: var(--fs-base);
     }
     .btn-draft:hover { background: var(--hover-bg, #f5f5f5); }
     .drafts-section {
@@ -367,7 +367,7 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
       border-top: 1px solid var(--border-color, #eee);
       padding-top: 1rem;
     }
-    .drafts-section h3 { font-size: 1rem; margin-bottom: 0.5rem; }
+    .drafts-section h3 { font-size: var(--fs-base); margin-bottom: 0.5rem; }
     .draft-item {
       display: flex;
       justify-content: space-between;
@@ -375,15 +375,15 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
       padding: 0.5rem 0.75rem;
       border-radius: 6px;
       cursor: pointer;
-      font-size: 0.9rem;
+      font-size: var(--fs-sm);
     }
     .draft-item:hover { background: var(--hover-bg, #f5f5f5); }
     .draft-title { font-weight: 500; }
-    .draft-date { color: var(--text-secondary, #888); font-size: 0.8rem; }
+    .draft-date { color: var(--text-secondary, #888); font-size: var(--fs-sm); }
     .error-message {
       color: var(--danger);
       margin-top: 0.75rem;
-      font-size: 0.9rem;
+      font-size: var(--fs-sm);
     }
     .locked-community-display {
       background: var(--bg-hover);
@@ -393,11 +393,11 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.95rem;
+      font-size: var(--fs-base);
       font-weight: 500;
     }
     .community-name { color: var(--text-main); }
-    .community-slug { color: var(--text-muted); font-size: 0.85rem; }
+    .community-slug { color: var(--text-muted); font-size: var(--fs-sm); }
 
     @media (max-width: 767px) {
       .create-post-page { padding: 1rem 0.75rem; }

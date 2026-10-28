@@ -102,13 +102,13 @@ import { CommunityService } from '../../../../core/community.service';
       background: var(--bg-main); padding: 2.5rem; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);
       width: 100%; max-width: 480px;
     }
-    h1 { margin: 0 0 0.25rem; font-size: 1.75rem; color: var(--text-main); }
+    h1 { margin: 0 0 0.25rem; font-size: var(--fs-2xl); color: var(--text-main); }
     .subtitle { color: var(--text-muted); margin-bottom: 1.5rem; }
     .form-group { margin-bottom: 1.25rem; }
     label { display: block; margin-bottom: 0.4rem; font-weight: 500; color: var(--text-main); }
     input, textarea {
       width: 100%; padding: 0.7rem 0.75rem; border: 1px solid var(--border-color); border-radius: 8px;
-      font-size: 0.95rem; box-sizing: border-box;
+      font-size: var(--fs-base); box-sizing: border-box;
     }
     input:focus, textarea:focus {
       border-color: var(--primary);
@@ -118,10 +118,10 @@ import { CommunityService } from '../../../../core/community.service';
       display: flex; align-items: center; gap: 0.5rem;
     }
     .slug-prefix {
-      font-size: 1.1rem; color: var(--text-muted); font-weight: 700;
+      font-size: var(--fs-lg); color: var(--text-muted); font-weight: 700;
     }
     .slug-preview {
-      display: block; margin-top: 0.3rem; font-size: 0.8rem; color: var(--text-muted);
+      display: block; margin-top: 0.3rem; font-size: var(--fs-sm); color: var(--text-muted);
     }
     .radio-group { display: flex; flex-direction: column; gap: 0.6rem; }
     .radio {
@@ -130,16 +130,16 @@ import { CommunityService } from '../../../../core/community.service';
     }
     .radio:hover { border-color: var(--primary); }
     .radio input[type="radio"] { margin-top: 0.2rem; width: auto; }
-    .radio strong { display: block; font-size: 0.9rem; }
-    .radio small { color: var(--text-muted); font-size: 0.8rem; }
-    .error { color: #e74c3c; font-size: 0.8rem; margin-top: 0.25rem; display: block; }
+    .radio strong { display: block; font-size: var(--fs-sm); }
+    .radio small { color: var(--text-muted); font-size: var(--fs-sm); }
+    .error { color: #e74c3c; font-size: var(--fs-sm); margin-top: 0.25rem; display: block; }
     .error-message {
       background: #fde8e8; color: #c0392b; padding: 0.6rem; border-radius: 8px;
-      margin-bottom: 1rem; font-size: 0.9rem;
+      margin-bottom: 1rem; font-size: var(--fs-sm);
     }
     .btn-primary {
       width: 100%; padding: 0.75rem; background: var(--primary); color: white; border: none;
-      border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer;
+      border-radius: 8px; font-size: var(--fs-base); font-weight: 600; cursor: pointer;
     }
     .btn-primary:hover:not(:disabled) { background: #3a5ce5; }
     .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }

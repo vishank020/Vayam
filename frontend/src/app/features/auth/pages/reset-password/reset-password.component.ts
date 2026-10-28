@@ -114,7 +114,7 @@ import { AuthService } from '../../../../core/auth.service';
     }
     h1 {
       margin: 0 0 0.25rem;
-      font-size: 1.75rem;
+      font-size: var(--fs-2xl);
       color: var(--text-main);
     }
     .subtitle {
@@ -135,7 +135,7 @@ import { AuthService } from '../../../../core/auth.service';
       padding: 0.7rem 0.75rem;
       border: 1px solid var(--border-color);
       border-radius: 8px;
-      font-size: 0.95rem;
+      font-size: var(--fs-base);
       box-sizing: border-box;
     }
     input:focus {
@@ -143,7 +143,7 @@ import { AuthService } from '../../../../core/auth.service';
     }
     .error {
       color: #e74c3c;
-      font-size: 0.8rem;
+      font-size: var(--fs-sm);
       margin-top: 0.25rem;
       display: block;
     }
@@ -153,7 +153,7 @@ import { AuthService } from '../../../../core/auth.service';
       padding: 0.6rem;
       border-radius: 8px;
       margin-bottom: 1rem;
-      font-size: 0.9rem;
+      font-size: var(--fs-sm);
     }
     .success-message {
       background: #e8fde8;
@@ -161,7 +161,7 @@ import { AuthService } from '../../../../core/auth.service';
       padding: 1.5rem;
       border-radius: 8px;
       margin-bottom: 1rem;
-      font-size: 0.95rem;
+      font-size: var(--fs-base);
       text-align: center;
       display: flex;
       flex-direction: column;
@@ -182,7 +182,7 @@ import { AuthService } from '../../../../core/auth.service';
       color: white;
       border: none;
       border-radius: 8px;
-      font-size: 1rem;
+      font-size: var(--fs-base);
       font-weight: 600;
       cursor: pointer;
       transition: background 0.2s;
@@ -210,8 +210,8 @@ import { AuthService } from '../../../../core/auth.service';
 
     @media (max-width: 767px) {
       .reset-card { padding: 1.5rem; }
-      h1 { font-size: 1.4rem; }
-      .subtitle { font-size: 0.9rem; }
+      h1 { font-size: var(--fs-xl); }
+      .subtitle { font-size: var(--fs-sm); }
     }
   `]
 })

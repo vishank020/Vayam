@@ -102,17 +102,17 @@ import { RouterLink } from '@angular/router';
     }
     .legal-header h1 {
       margin: 0 0 0.5rem;
-      font-size: 2rem;
+      font-size: var(--fs-2xl);
       font-weight: 800;
       letter-spacing: -0.02em;
     }
     .legal-meta {
       color: var(--text-muted);
-      font-size: 0.9rem;
+      font-size: var(--fs-sm);
       margin: 0;
     }
     h2 {
-      font-size: 1.35rem;
+      font-size: var(--fs-xl);
       font-weight: 700;
       margin: 2rem 0 1rem;
       color: var(--text-main);
@@ -141,7 +141,7 @@ import { RouterLink } from '@angular/router';
       color: var(--accent-color);
       text-decoration: none;
       font-weight: 600;
-      font-size: 0.95rem;
+      font-size: var(--fs-base);
     }
     .back-link:hover {
       text-decoration: underline;

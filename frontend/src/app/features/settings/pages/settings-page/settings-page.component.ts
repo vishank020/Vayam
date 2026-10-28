@@ -255,13 +255,13 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
                 <p style="margin: 0;">Current: <strong>{{ currentUser?.email || 'Not set' }}</strong></p>
                 <span *ngIf="currentUser?.email" 
                       [ngClass]="currentUser?.emailVerified ? 'badge-success' : 'badge-danger'" 
-                      style="font-size: 0.75rem; padding: 0.15rem 0.45rem; border-radius: 4px; font-weight: 700; text-transform: uppercase;">
+                      style="font-size: var(--fs-xs); padding: 0.15rem 0.45rem; border-radius: 4px; font-weight: 700; text-transform: uppercase;">
                   {{ currentUser?.emailVerified ? 'Verified' : 'Unverified' }}
                 </span>
               </div>
               <p>Current email is used for account-related notifications.</p>
               <div *ngIf="currentUser && currentUser.email && !currentUser.emailVerified" style="margin-top: 0.75rem;">
-                <button class="btn-secondary" style="font-size: 0.8rem; padding: 0.35rem 0.75rem; text-transform: none; letter-spacing: normal;" 
+                <button class="btn-secondary" style="font-size: var(--fs-sm); padding: 0.35rem 0.75rem; text-transform: none; letter-spacing: normal;"
                         [disabled]="resendLoading" (click)="resendVerificationEmail()">
                   {{ resendLoading ? 'Sending link...' : 'Verify Email' }}
                 </button>
@@ -328,7 +328,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
                   </svg>
                 </button>
               </div>
-              <small *ngIf="newPassword && !PASSWORD_PATTERN.test(newPassword)" style="color: var(--danger); font-size: 0.8rem; display: block; margin-top: -0.25rem;">
+              <small *ngIf="newPassword && !PASSWORD_PATTERN.test(newPassword)" style="color: var(--danger); font-size: var(--fs-sm); display: block; margin-top: -0.25rem;">
                 Password must be 8-100 characters and contain at least one uppercase, lowercase, digit, and special character (&#64;$!%*?&._#-).
               </small>
 
@@ -346,7 +346,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
                   </svg>
                 </button>
               </div>
-              <small *ngIf="confirmPassword && newPassword !== confirmPassword" style="color: var(--danger); font-size: 0.8rem; display: block; margin-top: -0.25rem;">
+              <small *ngIf="confirmPassword && newPassword !== confirmPassword" style="color: var(--danger); font-size: var(--fs-sm); display: block; margin-top: -0.25rem;">
                 Passwords do not match.
               </small>
 
@@ -367,9 +367,9 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
               </div>
 
               <div *ngIf="is2faSetup && !currentUser?.isTotpEnabled" style="display: flex; flex-direction: column; gap: 1rem; background: var(--bg-main); padding: 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
-                <p style="margin: 0; font-size: 0.9rem;">Scan this QR code with your authenticator app (e.g. Google Authenticator, Authy).</p>
+                <p style="margin: 0; font-size: var(--fs-sm);">Scan this QR code with your authenticator app (e.g. Google Authenticator, Authy).</p>
                 <img *ngIf="qrCodeImage" [src]="qrCodeImage" alt="QR Code" style="width: 200px; height: 200px; align-self: center;" />
-                <p style="margin: 0; font-size: 0.8rem; color: var(--text-muted); text-align: center;">Secret: {{ totpSecret }}</p>
+                <p style="margin: 0; font-size: var(--fs-sm); color: var(--text-muted); text-align: center;">Secret: {{ totpSecret }}</p>
                 <div style="display: flex; flex-direction: column; gap: 0.5rem;">
                   <input type="text" [(ngModel)]="totpCode" placeholder="Enter 6-digit code" class="settings-input" maxlength="6" />
                   <button class="btn-primary" [disabled]="totpCode.length !== 6" (click)="enable2fa()">Verify & Enable</button>
@@ -379,7 +379,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
               </div>
 
               <div *ngIf="currentUser?.isTotpEnabled" style="display: flex; flex-direction: column; gap: 1rem;">
-                <p style="margin: 0; font-size: 0.9rem; color: var(--success-strong); font-weight: 600;">2FA is currently enabled.</p>
+                <p style="margin: 0; font-size: var(--fs-sm); color: var(--success-strong); font-weight: 600;">2FA is currently enabled.</p>
                 <div style="display: flex; gap: 0.5rem;">
                   <input type="text" [(ngModel)]="totpCode" placeholder="Enter 6-digit code to disable" class="settings-input" maxlength="6" style="flex: 1;" />
                   <button class="btn-danger" [disabled]="totpCode.length !== 6" (click)="disable2fa()">Disable</button>
@@ -502,7 +502,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
 
     .settings-sidebar h2 {
       margin: 0 0 1.5rem;
-      font-size: 1.5rem;
+      font-size: var(--fs-xl);
       color: var(--text-main);
       font-weight: 800;
       letter-spacing: -0.02em;
@@ -519,7 +519,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
       border: none;
       text-align: left;
       padding: 0.75rem 1rem;
-      font-size: 0.95rem;
+      font-size: var(--fs-base);
       font-weight: 600;
       color: var(--text-muted);
       border-radius: 8px;
@@ -537,7 +537,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
       color: var(--bg-main);
     }
 
-    .settings-loading { text-align: center; color: var(--text-muted); padding: 3rem 1rem; font-size: 1rem; }
+    .settings-loading { text-align: center; color: var(--text-muted); padding: 3rem 1rem; font-size: var(--fs-base); }
     .settings-content {
       flex: 1;
       background: var(--bg-elevated);
@@ -549,14 +549,14 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
 
     .settings-section h3 {
       margin: 0 0 0.5rem;
-      font-size: 1.25rem;
+      font-size: var(--fs-lg);
       color: var(--text-main);
       font-weight: 800;
     }
 
     .section-description {
       color: var(--text-muted);
-      font-size: 0.95rem;
+      font-size: var(--fs-base);
       margin: 0 0 2rem;
       padding-bottom: 1rem;
       border-bottom: 1px solid var(--border-color);
@@ -579,13 +579,13 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
       font-weight: 700;
       color: var(--text-main);
       margin-bottom: 0.25rem;
-      font-size: 0.95rem;
+      font-size: var(--fs-base);
     }
 
     .setting-info p {
       margin: 0;
       color: var(--text-muted);
-      font-size: 0.85rem;
+      font-size: var(--fs-sm);
     }
 
     .setting-control select {
@@ -606,14 +606,14 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
     .version-label {
       font-weight: 600;
       color: var(--text-muted);
-      font-size: 0.9rem;
+      font-size: var(--fs-sm);
     }
 
     .legal-link {
       color: var(--accent-color);
       text-decoration: none;
       font-weight: 600;
-      font-size: 0.9rem;
+      font-size: var(--fs-sm);
     }
 
     .legal-link:hover {
@@ -624,7 +624,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
       padding: 0.75rem 1rem;
       border: 1px solid var(--border-color);
       border-radius: 8px;
-      font-size: 0.95rem;
+      font-size: var(--fs-base);
       font-family: inherit;
       background: var(--bg-main);
       color: var(--text-main);
@@ -685,13 +685,13 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
     .danger-zone h4 {
       margin: 0;
       color: var(--danger-strong);
-      font-size: 1.05rem;
+      font-size: var(--fs-lg);
     }
 
     .danger-zone p {
       margin: 0;
       color: var(--text-muted);
-      font-size: 0.9rem;
+      font-size: var(--fs-sm);
       line-height: 1.5;
     }
 
@@ -703,13 +703,13 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
 
     .danger-field label {
       color: var(--text-main);
-      font-size: 0.85rem;
+      font-size: var(--fs-sm);
       font-weight: 600;
     }
 
     .error-msg {
       color: var(--danger);
-      font-size: 0.85rem;
+      font-size: var(--fs-sm);
       font-weight: 600;
     }
 
@@ -771,7 +771,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
       color: var(--success-strong);
       border-radius: 8px;
       font-weight: 600;
-      font-size: 0.9rem;
+      font-size: var(--fs-sm);
       text-align: center;
       animation: fadeOut 3s forwards;
     }
@@ -788,11 +788,11 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
     @media (max-width: 767px) {
       .settings-container { flex-direction: column; gap: 1.5rem; margin: 1rem auto; }
       .settings-sidebar { flex: none; width: 100%; }
-      .settings-sidebar h2 { margin-bottom: 1rem; font-size: 1.25rem; }
+      .settings-sidebar h2 { margin-bottom: 1rem; font-size: var(--fs-lg); }
       .settings-nav { flex-direction: row; flex-wrap: wrap; gap: 0.35rem; }
-      .settings-nav button { flex: 1; min-width: 100px; text-align: center; font-size: 0.85rem; padding: 0.6rem 0.5rem; }
+      .settings-nav button { flex: 1; min-width: 100px; text-align: center; font-size: var(--fs-sm); padding: 0.6rem 0.5rem; }
       .settings-content { padding: 1.25rem; min-height: auto; }
-      .settings-section h3 { font-size: 1.1rem; }
+      .settings-section h3 { font-size: var(--fs-base); }
       .setting-item { flex-direction: column; align-items: flex-start; gap: 0.5rem; padding: 1rem 0; }
       .setting-control { width: 100%; }
       .setting-control select { width: 100%; }

@@ -56,7 +56,7 @@ import { AnonymousBrowsingService } from '../../../../core/anonymous-browsing.se
     
     .dropdown-menu { position: absolute; top: 100%; right: 0; margin-top: 0.2rem; background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 220px; z-index: 1000; overflow: hidden; display: flex; flex-direction: column; padding: 0.5rem 0; }
     
-    .menu-item { display: flex; align-items: center; gap: 0.75rem; width: 100%; padding: 0.75rem 1.25rem; background: transparent; border: none; color: var(--text-main); font-size: 0.95rem; font-weight: 500; text-align: left; cursor: pointer; text-decoration: none; transition: background-color 0.1s; }
+    .menu-item { display: flex; align-items: center; gap: 0.75rem; width: 100%; padding: 0.75rem 1.25rem; background: transparent; border: none; color: var(--text-main); font-size: var(--fs-base); font-weight: 500; text-align: left; cursor: pointer; text-decoration: none; transition: background-color 0.1s; }
     .menu-item:hover:not(.disabled) { background-color: var(--bg-hover); }
     .menu-item.disabled { opacity: 0.5; cursor: not-allowed; }
     
@@ -65,7 +65,7 @@ import { AnonymousBrowsingService } from '../../../../core/anonymous-browsing.se
     
     @media (max-width: 600px) {
       .dropdown-menu { position: fixed; top: auto; bottom: 0; left: 0; right: 0; width: 100%; border-radius: 20px 20px 0 0; padding: 1rem 0 2rem; border-bottom: none; box-shadow: 0 -5px 20px rgba(0,0,0,0.2); max-height: 85vh; overflow-y: auto; }
-      .menu-item { padding: 1rem 1.5rem; font-size: 1.05rem; }
+      .menu-item { padding: 1rem 1.5rem; font-size: var(--fs-lg); }
     }
   `]
 })

@@ -52,14 +52,14 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
       justify-content: space-between;
       gap: 0.5rem;
     }
-    .project-title { margin: 0; font-size: 1.1rem; color: var(--text-main); }
-    .project-dates { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.2rem; }
+    .project-title { margin: 0; font-size: var(--fs-lg); color: var(--text-main); }
+    .project-dates { font-size: var(--fs-sm); color: var(--text-muted); margin-top: 0.2rem; }
     .project-actions { display: flex; gap: 0.35rem; flex-shrink: 0; }
     .btn-sm {
       padding: 0.25rem 0.5rem;
       border-radius: 4px;
       border: 1px solid var(--border-color);
-      font-size: 0.75rem;
+      font-size: var(--fs-xs);
       font-weight: 600;
       cursor: pointer;
       background: var(--bg-main);
@@ -69,7 +69,7 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
     .btn-sm:hover { background: var(--bg-main); }
     .project-description {
       color: var(--text-muted);
-      font-size: 0.9rem;
+      font-size: var(--fs-sm);
       margin: 0.5rem 0;
       line-height: 1.4;
     }
@@ -77,19 +77,19 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
     .tech-tag {
       background: #eef2ff;
       color: var(--accent-color);
-      font-size: 0.75rem;
+      font-size: var(--fs-xs);
       padding: 0.15rem 0.45rem;
       border-radius: 4px;
     }
     .project-links { display: flex; gap: 0.75rem; }
     .project-link {
       color: var(--accent-color);
-      font-size: 0.85rem;
+      font-size: var(--fs-sm);
       font-weight: 600;
       text-decoration: none;
     }
     .project-link:hover { text-decoration: underline; }
-    .empty, .loading { color: var(--text-muted); padding: 1rem 0; font-size: 0.9rem; }
+    .empty, .loading { color: var(--text-muted); padding: 1rem 0; font-size: var(--fs-sm); }
   `]
 })
 export class ProjectListComponent implements OnInit {

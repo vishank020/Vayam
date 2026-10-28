@@ -6,8 +6,8 @@
 | | |
 |---|---|
 | Last updated | 2026-10-27 |
-| Current phase | **Wave 1 — test foundation** — W1-01…W1-05 done; Wave 2 documentation truth next |
-| Next milestone | Wave 1 exit met (48 backend tests, 21 frontend specs, CI wired); Wave 2 exit: docs truth and settings quality |
+| Current phase | **Wave 2 — documentation truth and settings quality** — W2-01 done; W2-02 settings audit next |
+| Next milestone | Wave 1 exit met (48 backend tests, 21 frontend specs, CI wired); Wave 2 exit: docs match the code and the settings audit is dispositioned |
 | Plan | [`docs/PLAN.md`](docs/PLAN.md) · **Backlog: [`docs/plan/waves.md`](docs/plan/waves.md)** · API: [`docs/plan/api-catalogue.md`](docs/plan/api-catalogue.md) · Data: [`docs/plan/schema-usage.md`](docs/plan/schema-usage.md) |
 | Repo | https://github.com/vishank020/Vayam.git · snapshot `75406ea` (2026-06-19) |
 
@@ -51,7 +51,7 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started
 - [x] P0-07 Breakpoint floor: collapse `767/768` and `479/480` to one boundary each
 - [x] P0-08 Touch floor: scope 44px targets to controls, exclude inline `p a` links
 
-> **P0-02 verification — 2026-10-27.** Re-counted §2, §3 and §7.4 against snapshot `75406ea`; report at `docs/analysis/P0-02_plan_verification.md`. Nine of eleven findings stand. F1's "README says 15 tables" was a misattribution (`docs/database-schema.md` is the 15-table source). F11's 402 spacing count is not reproducible: measured **780** lines / **845** declarations (417 single-value); `--accent-color` is **89** not 79, `--primary-rgb` **29** not 28, shadows **54** not 55, radius **12 numeric values** not 11. §7.4's `--surface` is **1.08:1** on paper (a 1.4:1 step is impossible; pure white is 1.12:1) and `--rule` is **1.53 / 1.66**, not 1.8. Corrections applied to `docs/PLAN.md`, the audit errata, `docs/source/MANIFEST.md`, `docs/plan/waves.md` and this tracker. Owner decision (2026-10-27): keep `--surface #FBFBF8` (1.08:1, rule-led separation) and `--rule #C7C6BC` (1.53/1.66); the white-surface and darker-rule alternatives were declined. A-09 is a target, not current state: Testcontainers is not in `pom.xml` yet.
+> **P0-02 verification — 2026-10-27.** Re-counted §2, §3 and §7.4 against snapshot `75406ea`; report at `docs/analysis/P0-02_plan_verification.md`. Nine of eleven findings stand. F1's "README says 15 tables" was a misattribution (`docs/database-schema.md` is the 15-table source). F11's 402 spacing count is not reproducible: measured **780** lines / **845** declarations (417 single-value); `--accent-color` is **89** not 79, `--primary-rgb` **29** not 28, shadows **54** not 55, radius **12 numeric values** not 11. §7.4's `--surface` is **1.08:1** on paper (a 1.4:1 step is impossible; pure white is 1.12:1) and `--rule` is **1.53 / 1.66**, not 1.8. Corrections applied to `docs/PLAN.md`, the audit errata, `docs/source/MANIFEST.md`, `docs/plan/waves.md` and this tracker. Owner decision (2026-10-27): keep `--surface #FBFBF8` (1.08:1, rule-led separation) and `--rule #C7C6BC` (1.53/1.66); the white-surface and darker-rule alternatives were declined. A-09 is a target, not current state: Testcontainers is not in `pom.xml` at the time of P0-02 (superseded by W1-01, which adds it).
 
 > **P0-04 auth analysis — 2026-10-27.** The reference analysis is [`docs/analysis/A_auth.md`](docs/analysis/A_auth.md): **19 findings** (1 critical, 4 high, 10 medium, 4 low), **14 open questions** (Q-01…Q-14) and **18 Wave 1 test targets**. Headline findings: the `TEMP_2FA` token is a normal access token, so a password-only login can reach every non-admin authenticated endpoint and can re-enroll 2FA with an attacker-controlled secret — a full account takeover (AUTH-01); the frontend never calls `/api/auth/refresh`, so a 15-minute access token ends the session despite a 7-day refresh cookie (AUTH-02); logout/password change/reset do not revoke tokens (AUTH-04); `GET /api/auth/token` hands the access token to JavaScript for STOMP (AUTH-06). The two documentation contradictions a reviewer would rely on are `SameSite=Strict` (actually `None`/`Lax`) and "emails stored as hash only" (V49 stores the raw address).
 
@@ -81,11 +81,13 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started
 > **W1-05 permission/isolation suite — 2026-10-27.** **14 new tests**, total suite **48 green**, `mvnw verify` clean. `support/ApiTestSupport` now holds the shared HTTP fixtures (registration, cookies, verified users, email tokens); `isolation/IsolationTestSupport` adds posts, comments and conversations. `PostIsolationContractTest` (8): non-author edit/delete is 403, anonymous posts hide author fields in feed/detail/profile while the author still sees them, anonymous comments hide the commenter from strangers but not from the commenter/post author, block and mute filter the blocker's/muter's feed only (idempotent, one-directional; anonymous feed unaffected), self-block/self-mute are 400. `ConversationIsolationContractTest` (3): non-participants cannot read/send/mark read (and the list stays scoped), only the sender edits/deletes, soft delete keeps one row with `isDeleted=true` and `[Message deleted]` and blocks later edits. `WriteGuardContractTest` (3): unauthenticated writes under the public prefixes return **401**, corrupt cookies do not 500, public GETs stay open. Production fixes: `/api/communities/**`, `/api/questions/**`, `/api/posts/**` are now **GET-only permitAll** with an `AuthenticationEntryPoint` (AUTH-11; previously `POST` produced 400/500), cross-user writes throw `AccessDeniedException` → **403**, and `notifyParticipants` now reads usernames by query instead of touching a detached lazy `participant.user` (HTTP message send used to 500 with `LazyInitializationException`). Red-check: removing the participant guard, anonymous masking, block/mute filters and GET-only matchers fails 5 + 2 tests; the lazy-load failure was observed before the fix.
 
 ### Wave 2 — Documentation truth and settings quality
-- [ ] W2-01 Documentation truth pass: reconcile README, AGENTS, DATABASE, database-schema and API with the actual V1–V51 schema and routes
+- [x] W2-01 Documentation truth pass: reconcile README, AGENTS, DATABASE, database-schema and API with the actual V1–V51 schema and routes (2026-10-27; README, AGENTS, API, AUTH, DATABASE, database-schema, ARCHITECTURE, api-catalogue updated)
 - [ ] W2-02 Re-run the settings audit and write `docs/analysis/F_settings.md`
 - [ ] W2-03 Tokenize remaining hardcoded light colors in settings
 - [ ] W2-04 Debounce settings toggles with a short trailing delay
 - [ ] W2-05 Account deletion: backend endpoint + settings UI with current-password confirmation
+
+> **W2-01 documentation truth pass — 2026-10-27.** Reconciled every count and path against the code. `AGENTS.md` now says **51 migrations / 32 tables**, documents `post_type` as VARCHAR(50), lists the full `notification_type` enum, the GET-only public prefixes, the 401/403 split, the real frontend routes and the V37–V51 migration rows; it no longer claims deploy scripts or a settings-audit file that do not exist. `README.md` was rebuilt with the current feature/route tables, test commands (48 backend / 21 frontend) and known issues. `docs/API.md` was rebuilt from the 21 controllers (auth, users, settings, communities, posts, comments, notifications, Q&A, DMs, projects, search, storage, anonymous, GIF, admin, WebSocket, errors) and now includes 2FA, email verification/change, password reset, admin, drafts and DM edit/soft delete. `docs/AUTH.md` documents the actual cookie attributes (`SameSite=None` in prod / `Lax` in dev, `Secure=COOKIE_SECURE`, 900 s / 604800 s), the `TEMP_2FA` challenge (no cookies until verify), raw email + SHA-256 hash, and 401/403 semantics; the `SameSite=Strict` and "hash only" claims are gone. `docs/DATABASE.md` and `docs/database-schema.md` now cover all **32 tables** (including the `muter_id`/`muted_id` columns), the `post_type` → VARCHAR change and the full migration history V1–V51. `docs/ARCHITECTURE.md` and `docs/plan/api-catalogue.md` were updated for the current modules, contract coverage and the corrected `/api/users/me/projects`, `/api/posts/{postId}/comments` and storage paths. PLAN §2 **F1, F2, F3, F4 and F5 are closed**; F7 (missing deploy files) stays with H-03. No production code changed in this story.
 
 > IDs **W2-06…W2-09 were retired before execution** and moved to **P0-05…P0-08** (Phase 0), so the audit's quality floor lands before Wave 1. Do not reuse those IDs.
 
@@ -114,7 +116,7 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started
 
 | Date | Wave | Suites run | Result | Notes (regressions found, fixes, deferred items) |
 |---|---|---|---|---|
-| — | — | — | — | No wave gate has run yet |
+| 2026-10-27 | 1 | `mvnw verify` (48 backend), `ng test --watch=false --browsers=ChromeHeadless` (21), `ng build` | green | W1-01…W1-05 complete; tag `wave-1-done` at `bca21cb`. Branch protection on `main` still requires the owner to mark `Backend` and `Frontend` as required checks. Deferred by design: AUTH-04 (refresh replay), AUTH-12 (`/admin` reload), AUTH-13 (`check-auth` removal). |
 
 **Commit convention:** `<story ID>: <story title>` (for example `P0-05: focus floor`) — one story per commit. Wave done: commit `Wave <n> complete`, tag `wave-<n>-done`.
 
@@ -122,8 +124,9 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started
 
 ## 3. Next up (in order)
 
-1. **Wave 2 — documentation truth** (`docs/plan/waves.md`): W2-01 reconciles `API.md`, `AUTH.md`, README/AGENTS counts with the V1–V51 schema and routes; W2-02 recreates the settings audit.
-2. **Wave 3 — make the design system real** (`docs/plan/waves.md`): W3-01 token layer, W3-02 type adoption, W3-03 spacing adoption, W3-04 radius/elevation, W3-05 inline styles, W3-06 shared stylesheet, W3-07 one accent.
+1. **W2-02 — settings audit** (`docs/plan/waves.md`): re-run the audit against `settings-page.component.ts` and write `docs/analysis/F_settings.md` with a disposition per issue.
+2. **W2-03…W2-05** — tokenize the remaining settings colors, debounce toggles, and add account deletion (`DELETE /api/users/me` + settings UI).
+3. **Wave 3 — make the design system real** (`docs/plan/waves.md`): W3-01 token layer, W3-02 type adoption, W3-03 spacing adoption, W3-04 radius/elevation, W3-05 inline styles, W3-06 shared stylesheet, W3-07 one accent.
 
 ---
 
@@ -140,25 +143,23 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started
 
 ## 5. Rules for anyone working here
 
-- **`TRACKER.md` wins over any stale count or claim elsewhere.** README/AGENTS/DATABASE contain known drift (see §6) until W2-01.
+- **`TRACKER.md` wins over any stale count or claim elsewhere.** If another document disagrees, fix the document or record the deviation here first.
 - **The schema baseline is V1–V51.** Migrations are forward-only; never edit an applied migration.
 - **Anonymous data is isolated.** `post_anonymous_map` is never joined in public queries.
 - **Authorization is central.** All access rules live in `SecurityConfig`; no `@PreAuthorize`.
 - **Assumptions A-01… in `docs/PLAN.md` §3 settle the open questions.** Change one only by updating PLAN §3 and adding a deviation row here.
-- **No test suite exists yet.** Do not report "all tests pass"; report exactly what was run.
+- **Report exactly what was run.** The backend suite is **48 tests** (`mvnw verify`, Testcontainers PostgreSQL 16) and the frontend is **21 specs** (`ng test --browsers=ChromeHeadless`). Never weaken or delete a test to get green.
 - **Wave gate before the next wave.** Full suite over Phase 0 + all earlier waves; record the row above; tag only when green.
 
 ---
 
 ## 6. Known issues / notes
 
+- **Settings audit issues (F8):** the settings page still contains hardcoded light colors, its toggles send one request per change (no debounce), and there is no account-deletion section. W2-02 re-audits the page, W2-03 tokenizes the colors, W2-04 adds a 300 ms trailing debounce, and W2-05 adds `DELETE /api/users/me` plus the Danger Zone.
 - **Frontend design audit (F11):** `frontend-audit.md` (2026-10-27) scores the UI **40/100**. Two blockers: the token system is declared but unused (`--fs-*` 0 consumers, `--sp-*` 1) and keyboard focus is invisible (23 `outline: none`, 0 `:focus-visible`). Baselines: 492 hardcoded font sizes, 780 lines / 845 declarations with hardcoded spacing (417 single-value), 293 radius declarations, 243 static inline styles, 54 decorative shadows, 43 uppercase labels. The **P0-05…P0-08** quality floor is now green (visible focus, AA contrast, one breakpoint pair, scoped touch targets); W3-01…W3-07 (token system) and W4-01…W4-05 (identity) remain under the “Margin” direction (PLAN §7.4). Do not patch one-off colors outside those stories.
 - **Contrast residual:** the default solid `--primary` button is white on `#4a6cf7` = **4.39:1**, just under AA. The audit’s four failures are fixed; W3-07 retires `--primary` and must choose the solid fill from the measured pair. Until then a custom accent colour can produce an arbitrary ratio.
-- **Documentation drift (F1):** README says 36 migrations; the repo has **51 migrations (V1–V51)** and **32 tables**. `docs/database-schema.md` lists **15** tables. AGENTS.md repeats V1–V36 and stops at V49.
-- **Broken doc links (F3):** README links `PROGRESS.md` (does not exist); AGENTS.md points at `frontend/audit/SETTINGS_AUDIT_REPORT.md` (does not exist).
-- **Missing deployment files (F8):** AGENTS.md lists `scripts/deploy-oci.sh`, `scripts/nginx-ssl.conf` and `.github/workflows/deploy.yml`; only `scripts/db-backup.sh` and `.github/workflows/build.yml` exist.
-- **No automated tests (F2):** zero `*.spec.ts` and zero `*Test.java` files; CI runs `./mvnw verify -DskipTests` and `ng build` only.
+- **Documentation drift (F1–F4): closed by W2-01.** README/AGENTS/DATABASE/API/AUTH/ARCHITECTURE now match V1–V51 and the 21 controllers; the broken `PROGRESS.md` and `frontend/audit/SETTINGS_AUDIT_REPORT.md` links are gone, and the test suites exist (48 backend / 21 frontend).
+- **Missing deployment files (F7):** AGENTS.md lists `scripts/deploy-oci.sh`, `scripts/nginx-ssl.conf` and `.github/workflows/deploy.yml`; only `scripts/db-backup.sh` and `.github/workflows/build.yml` exist. H-03 reconciles or removes the references. `docker-compose.prod.yml` and both Dockerfiles are present.
 - **DM encryption wording (F6):** `backend/.../dm/README.md` states messages are stored as plaintext and E2EE is planned. Do not describe DMs as encrypted.
-- **API docs lag (F4):** `docs/API.md` predates email verification, password reset, username/email change, admin, drafts, QnA votes/edits and DM deletion.
 - **Port conflict:** native PostgreSQL often occupies 5432; Docker PostgreSQL is mapped to **5434** for this reason.
 - **Working tree note:** the documentation baseline (`CLAUDE.md`, `TRACKER.md`, `docs/PLAN.md`, `docs/plan/`, `docs/analysis/`, `docs/source/`, `frontend-audit.md`, `AGENTS.md`) was committed on 2026-10-27. `.gitignore` remains a pre-existing modification; `.opencode/` and `docs/INTERVIEW.md` are intentionally untracked.

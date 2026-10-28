@@ -1,22 +1,23 @@
 # Vayam — API catalogue
 
-**Version:** v1.0 · 2026-10-27 · contract status as of Phase 0
+**Version:** v1.1 · 2026-10-27 · contract status after W1-04/W1-05; documentation refreshed in W2-01.
 
-Companion to [`../PLAN.md`](../PLAN.md) §6.2 and §10. **Canonical detail lives in [`../API.md`](../API.md)**; this file owns conventions, status and contract-test tracking so the same endpoint is not documented twice.
+Companion to [`../PLAN.md`](../PLAN.md) §6.2 and §10. **Canonical paths and payloads live in [`../API.md`](../API.md)**; this file owns conventions, status and contract-test tracking so the same endpoint is not documented twice.
 
 ## Conventions
 
-- Base path `/api`; JSON request/response bodies; UTF-8.
+- Base path `/api`; JSON bodies; UTF-8.
 - **Errors:** `ErrorResponse` `{status, error, message, timestamp}` from `GlobalExceptionHandler`. Validation errors add `errors` (field → message). No stack traces.
-- **Auth:** HttpOnly `access_token` (15m) + `refresh_token` (7d) cookies. `Authorization: Bearer <access_token>` is also accepted. `GET /api/auth/me` is the auth probe.
-- **Permissions:** guests may read public feeds, posts, communities, profiles, Q&A and search. Writes require a principal. Community roles (OWNER/MOD/MEMBER) and admin are checked in services/guards. There is no `@PreAuthorize`.
-- **Pagination:** page/size on feeds, comments and messages. No cursor API in this phase.
-- **Idempotency:** block/unblock, mute/unmute, follow/unfollow and save/unsave are idempotent; repeating a call returns the same state.
-- **Status codes:** `200` read/update, `201` create, `204` delete/no-content, `400` validation, `401` unauthenticated, `403` authenticated but not allowed, `404` missing **or foreign-owned** resource, `409` duplicate/conflict, `429` rate-limited where applicable.
+- **Auth:** HttpOnly `access_token` (15 min) + `refresh_token` (7 days, path `/api/auth`) cookies. `Authorization: Bearer <access_token>` is accepted for API clients. `GET /api/auth/me` is the auth probe.
+- **Permissions:** guests may **GET** public feeds, posts, communities, profiles, Q&A, search and storage downloads. Public prefixes are GET-only, so writes always require a principal (AUTH-11). Community roles (OWNER/ADMIN/MOD/MEMBER) and the global `ADMIN` role are checked in services/guards. There is no `@PreAuthorize`.
+- **Missing session → 401** through the `AuthenticationEntryPoint`; **authenticated but not the owner/participant → 403** through `AccessDeniedException`. Foreign-owned or missing resources may also surface as 404.
+- **Pagination:** Spring `Page` JSON (`content`, `number`, `size`, `totalElements`, `totalPages`) on feeds, comments, messages and lists. No cursor API.
+- **Idempotency:** block/unblock, mute/unmute, follow/unfollow and save/unsave are idempotent.
+- **Status codes:** `200` read/update, `201` create, `204` delete/no content, `400` validation or invalid state, `401` unauthenticated, `403` forbidden, `404` missing, `409` duplicate/conflict.
 
-**Status legend:** `Docs` = present in `docs/API.md` · `Code` = implemented in a controller · `Contract` = covered by a contract test (`—` until W1-04).
+**Status legend:** `Docs` = present in `docs/API.md` · `Code` = implemented in a controller · `Contract` = ✅ covered by a contract test, ◐ partially pinned (one branch or guard only), — not yet covered.
 
-**Known drift:** `docs/API.md` predates email verification, password reset, username/email change, admin, drafts, QnA votes/edits and DM deletion (PLAN §2 F4). W2-01 closes the gap. Until then, controllers are the source of truth.
+No known documentation drift remains. W2-01 closed PLAN §2 F4; `docs/API.md` was rebuilt from the 21 controllers.
 
 ---
 
@@ -24,57 +25,63 @@ Companion to [`../PLAN.md`](../PLAN.md) §6.2 and §10. **Canonical detail lives
 
 | Method | Path | Perm | Notes | Docs | Code | Contract |
 |---|---|---|---|---|---|---|
-| POST | `/register` | public | Username, raw email, password, display name; sends verification mail asynchronously; hashes email for lookup | ✅ | ✅ | — |
-| POST | `/login` | public | `{username, password}`; returns `{requires2fa, tempToken}` instead of cookies when TOTP is enabled | ✅ | ✅ | — |
-| POST | `/login/verify` | public | `{tempToken, code}` completes a 2FA login and sets cookies | ✅ | ✅ | — |
-| GET | `/2fa/generate` | auth | Returns a TOTP secret/QR payload | ✅ | ✅ | — |
-| POST | `/2fa/enable` | auth | Confirms a code and enables TOTP | ✅ | ✅ | — |
-| POST | `/2fa/disable` | auth | Disables TOTP after re-auth | ✅ | ✅ | — |
-| POST | `/refresh` | cookie | Rotates the access cookie from the refresh cookie | ✅ | ✅ | — |
-| GET | `/me` | auth | Current principal; works with cookie or Bearer | ✅ | ✅ | — |
-| PUT | `/password` | auth | Current + new password; strong-password policy | ✅ | ✅ | — |
-| PUT | `/username` | auth | Current password + new username; uniqueness check | — | ✅ | — |
-| PUT | `/email` | auth | Current password + new email; sends a CHANGE_EMAIL verification link | — | ✅ | — |
-| GET | `/verify-email?token=` | public | Marks a VERIFY_EMAIL or CHANGE_EMAIL token used | — | ✅ | — |
-| POST | `/resend-verification` | auth | Re-sends the verification mail | — | ✅ | — |
-| POST | `/forgot-password` | public | Always `200` (no enumeration); mails a 1-hour single-use link | — | ✅ | — |
-| POST | `/reset-password` | public | `{token, newPassword}`; single use, expires after 1 hour | — | ✅ | — |
-| GET | `/token` | cookie | Returns the access token for the STOMP CONNECT handshake | — | ✅ | — |
-| POST | `/logout` | public | Clears both cookies with `Max-Age=0` | ✅ | ✅ | — |
-
-**W1-04 coverage:** register, login, 2FA verify, refresh, me, logout, verify-email, forgot/reset password. W2-01 updates the docs column.
+| POST | `/register` | public | Username + raw email + password + display name; duplicate/weak-password/terms checks; sets cookies; sends verification mail | ✅ | ✅ | ✅ W1-04 |
+| POST | `/login` | public | `{username, password}`; returns `{requires2fa, tempToken}` and no cookies when TOTP is enabled | ✅ | ✅ | ✅ W1-04 |
+| POST | `/login/verify` | public | `{tempToken, code}` completes 2FA and sets cookies | ✅ | ✅ | ✅ W1-04 |
+| GET | `/2fa/generate` | auth | TOTP secret + QR payload | ✅ | ✅ | ◐ W1-04 |
+| POST | `/2fa/enable` | auth | Confirms a code, enables TOTP; **409** if a factor already exists | ✅ | ✅ | ✅ W1-04 |
+| POST | `/2fa/disable` | auth | Disables TOTP after a valid code | ✅ | ✅ | ✅ W1-04 |
+| POST | `/refresh` | refresh cookie | Rotates both cookies; body fallback `{refreshToken}` | ✅ | ✅ | ✅ W1-04 |
+| GET | `/me` | auth | Current principal; cookie or Bearer | ✅ | ✅ | ✅ W1-04 |
+| PUT | `/password` | auth | `{currentPassword, newPassword}`; strong-password policy | ✅ | ✅ | ◐ W1-04 |
+| PUT | `/username` | auth | `{currentPassword, newUsername}`; uniqueness check | ✅ | ✅ | — |
+| PUT | `/email` | auth | `{currentPassword, newEmail}`; creates a `CHANGE_EMAIL` link, applies on click | ✅ | ✅ | ◐ W1-04 |
+| GET | `/verify-email?token=` | public | Marks `VERIFY_EMAIL`/`CHANGE_EMAIL` used; rejects reset tokens | ✅ | ✅ | ✅ W1-04 |
+| POST | `/resend-verification` | auth | Re-sends the verification mail; **400** when already verified | ✅ | ✅ | ✅ W1-04 |
+| POST | `/forgot-password` | public | Always `200`; mails a 1-hour single-use link | ✅ | ✅ | ✅ W1-04 |
+| POST | `/reset-password` | public | `{token, newPassword}`; single use | ✅ | ✅ | ✅ W1-04 |
+| GET | `/token` | cookie | Access token for the STOMP CONNECT handshake | ✅ | ✅ | — |
+| POST | `/logout` | public | Clears both cookies with `Max-Age=0` | ✅ | ✅ | ✅ W1-04 |
 
 ## 2. Users and safety — `/api/users`
 
-| Method | Path | Perm | Notes |
-|---|---|---|---|
-| GET/PUT | `/me` | auth | Profile read/update; avatar delete endpoint alongside |
-| GET | `/by-username/{username}` | public | `isFollowing` is null for guests |
-| GET | `/{id}` | auth | User lookup |
-| GET | `/{id}/followers`, `/following`, `/follow-counts`, `/is-following` | public | Follow graph |
-| POST/DELETE | `/{id}/follow` | auth | Idempotent follow/unfollow |
-| POST/DELETE | `/{id}/block` | auth | Idempotent, one-directional; filters the global/community feed |
-| POST/DELETE | `/{id}/mute` | auth | One-directional; suppresses notifications and feed posts |
-| POST | `/{id}/report` | auth | `{reason}` max 1000 chars; stores `reported_user_id` |
-| GET | `/blocked` | auth | List blocked users |
-| **DELETE** | **`/me`** | **auth** | **Planned (W2-05):** current-password confirmation, cascade owned rows, clear cookies |
+| Method | Path | Perm | Notes | Contract |
+|---|---|---|---|---|
+| GET/PUT | `/me` | auth | Profile read/update | — |
+| DELETE | `/me/avatar` | auth | Clears the avatar | — |
+| PUT | `/me/public-key` | auth | E2EE public key | — |
+| GET | `/by-username/{username}` | public | `isFollowing` is `null` for guests | — |
+| GET | `/{id}` | auth | Profile by id | — |
+| GET | `/{id}/public-key` | auth | Public key | — |
+| GET | `/{id}/comments` | auth | Comments by user | — |
+| GET | `/check-auth` | auth | Debug route (AUTH-13, removal planned); use `/api/auth/me` | — |
+| GET | `/search?q=` | auth | User search | — |
+| GET | `/{id}/followers`, `/{id}/following` | public | Follow lists | — |
+| GET | `/{id}/follow-counts`, `/{id}/is-following` | public | Counts / relationship | — |
+| POST/DELETE | `/{id}/follow` | auth | Idempotent | — |
+| POST/DELETE | `/{id}/block` | auth | Idempotent, one-directional; filters both feeds | ✅ W1-05 |
+| GET | `/me/blocked` | auth | Blocked UUID list | — |
+| POST/DELETE | `/{id}/mute` | auth | One-directional; filters both feeds and notification generation | ✅ W1-05 |
+| POST | `/{id}/report` | auth | `{reason}` ≤ 1000 chars; stores `reported_user_id` | — |
+| DELETE | `/me` | auth | **Planned W2-05:** current-password confirmation, cascade, clear cookies | — |
 
-## 3. Other areas — endpoint groups
+## 3. Other areas
 
-| Area | Base paths | Perm | Docs | Code | Contract |
-|---|---|---|---|---|---|
-| Communities | `/api/communities/*` — CRUD, members, invites, join requests, rules, bans, moderation | public reads / auth writes / role checks | ✅ partial | ✅ | — |
-| Posts | `/api/posts/*` — feed, community feed, user posts/comments, saved/upvoted, detail, create/update/delete, votes, saves | public reads / auth writes | ✅ partial | ✅ | — |
-| Comments | `/api/posts/{postId}/comments`, `/api/comments/*`, comment votes | public reads / auth writes | ✅ partial | ✅ | — |
-| Notifications | `/api/notifications/*` — list, unread count, mark read/all read | auth | ✅ | ✅ | — |
-| Q&A | `/api/questions/*` — ask, list, detail, answer, edit/delete, accept, votes | public reads / auth writes | ✅ partial | ✅ | — |
-| DMs | `/api/conversations/*` — create, list, history, send, read receipts, soft delete | auth, participant-only | ✅ partial | ✅ | — |
-| Projects | `/api/projects/*`, `/api/users/{id}/projects` | public reads / auth writes | ✅ | ✅ | — |
-| Search | `/api/search?q=&type=` | public | ✅ | ✅ | — |
-| Storage | `/api/storage/upload`, `/download/**`, `/delete` | upload/delete auth; download public | ✅ | ✅ | — |
-| Settings | `/api/settings` GET/PUT | auth | ✅ | ✅ | — |
-| Admin | `/api/admin/*` | admin | — | ✅ | — |
-| GIF | `/api/gifs/*` | auth | — | ✅ | — |
+| Area | Base paths | Perm | Notes | Docs | Code | Contract |
+|---|---|---|---|---|---|---|
+| Communities | `/api/communities/*` — CRUD, members, invites, invite links, join requests, rules, bans, tags, mod log, analytics | public reads / auth writes / role checks | `/my`, `/invites` require auth | ✅ | ✅ | — |
+| Posts | `/api/posts/*` — global/community feed, user posts, drafts, saved/upvoted, detail, create/update/delete, votes, saves, pin/unpin, report | public reads / auth writes | Anonymous author hidden from strangers | ✅ | ✅ | ✅ W1-05 (ownership, anonymity, block/mute) |
+| Comments | `/api/posts/{postId}/comments/*` — list, create, edit, delete, vote | public reads / auth writes | No separate `/api/comments` prefix | ✅ | ✅ | ✅ W1-05 (ownership, anonymity) |
+| Notifications | `/api/notifications/*` — list, unread count, mark one/all read | auth | STOMP push to `/user/queue/notifications` | ✅ | ✅ | — |
+| Q&A | `/api/questions/*` — ask, list/search, detail, edit/delete, answers, drafts, accept, votes | public reads / auth writes | Bodies are `body`, not `content` | ✅ | ✅ | — |
+| DMs | `/api/conversations/*` — create, list, history, send, read receipts, unread count, edit, soft delete | auth, participant-only | `/topic/chat/{id}` + `/user/queue/messages` | ✅ | ✅ | ✅ W1-05 (participant/sender isolation, soft delete) |
+| Projects | `/api/users/me/projects`, `/api/users/{userId}/projects` | own writes / public reads | No `/api/projects` prefix | ✅ | ✅ | — |
+| Search | `/api/search?q=&type=` | public | GIN full-text over posts/communities/users/questions | ✅ | ✅ | — |
+| Storage | `/api/storage/upload`, `/download/**`, `/url/**`, `DELETE /{objectName}` | upload/URL/delete auth; download public | MinIO | ✅ | ✅ | — |
+| Settings | `/api/settings` GET/PUT | auth | Partial update returns the full DTO | ✅ | ✅ | — |
+| Admin | `/api/admin/*` — reports, resolve, remove post/comment, mute/unmute, user search | `ADMIN` | | ✅ | ✅ | — |
+| GIF | `/api/gifs/search?q=` | auth | Empty result without `GIPHY_API_KEY` | ✅ | ✅ | — |
+| Anonymous | `/api/anonymous/*` — session, me, heartbeat | public | Scaffold; not the anonymous-post model | ✅ | ✅ | — |
 
 Detailed paths, payloads and examples: [`../API.md`](../API.md). Feature → table mapping: [`schema-usage.md`](schema-usage.md).
 
@@ -82,11 +89,11 @@ Detailed paths, payloads and examples: [`../API.md`](../API.md). Feature → tab
 
 ## 4. Contract-test roadmap
 
-| Story | Endpoints pinned |
+| Story | Endpoints/behaviour pinned |
 |---|---|
-| W1-04 | `/api/auth/*` rows in §1 |
-| W1-05 | posts/comments/DM permission and anonymity behaviour (not full schemas) |
-| W2-01 | documentation rows for the drifted areas |
-| W2-05 | `DELETE /api/users/me` |
+| W1-04 | Auth rows above: register, login, 2FA challenge/verify/enable/disable, refresh, me, logout, verification, resend, forgot/reset, email-change re-auth |
+| W1-05 | Post/comment ownership (403), anonymous author hiding, block/mute feed filtering, DM participant and sender isolation, soft delete, 401 write guards (AUTH-11) |
+| W2-01 | Documentation rows for all controllers; F4 closed |
+| W2-05 | `DELETE /api/users/me` and cascade |
 
 Add **Built (W#-##)** to a row when its contract test lands; add **Changed (W#-##)** when a payload or status changes.

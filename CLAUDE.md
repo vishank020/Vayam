@@ -18,7 +18,7 @@ Community platform for college students and developers: communities, posts (incl
 4. **All authorization lives in `SecurityConfig`.** No `@PreAuthorize`, no `@EnableMethodSecurity`, no `@CrossOrigin`.
 5. **No secrets in the repo.** All secrets come from environment variables; no stack traces in API responses.
 6. **No Angular Material and no hardcoded CSS values.** Use the `var(--*)` tokens in `frontend/src/styles.css`.
-7. **Do not claim tests passed.** There is no automated test suite yet (PLAN §2 F2). Until Wave 1 lands, say what you actually ran — build, manual check, or nothing.
+7. **Do not claim tests passed.** Report exactly what you ran. The suites exist: **48 backend tests** (`mvnw verify`, Testcontainers PostgreSQL 16) and **21 frontend specs** (`ng test --watch=false --browsers=ChromeHeadless`). Never weaken or delete a test to get green.
 
 ## Commands
 
@@ -27,10 +27,11 @@ Run from the repo root unless noted.
 - `docker compose up -d` — PostgreSQL (:5434) and MinIO (:9000/:9001) for local development.
 - `cd backend; $env:DB_USERNAME="community_user"; $env:DB_PASSWORD="community_pass"; $env:DB_URL="jdbc:postgresql://localhost:5434/community_db"; $env:JWT_SECRET="change-me-at-least-32-chars-long!"; $env:ENCRYPTION_SECRET="change-me-at-least-32-chars-long!"; $env:GIPHY_API_KEY=""; mvnw.cmd spring-boot:run` — backend on :8080.
 - `cd frontend; ng serve` — frontend on :4200.
-- `cd backend; mvnw.cmd package -DskipTests` — backend build (current CI command).
-- `cd frontend; npm ci; npx ng build` — frontend build (current CI command).
-- `cd backend; mvnw.cmd test` — test command after W1-01 exists (currently no tests).
-- `cd frontend; npx ng test --watch=false` — test command after W1-02 exists (currently no specs).
+- `cd backend; mvnw.cmd package -DskipTests` — backend build only (no tests).
+- `cd frontend; npm ci; npx ng build` — frontend production build.
+- `cd backend; mvnw.cmd verify` — backend suite: 48 tests on Testcontainers PostgreSQL 16. Docker must be running.
+- `cd frontend; npx ng test --watch=false --browsers=ChromeHeadless` — frontend suite: 21 specs.
+- CI (`.github/workflows/build.yml`) runs `./mvnw verify --batch-mode`, then the frontend tests and `ng build`, on push/PR to `main`.
 
 ## Workflow (story loop and wave gate)
 
@@ -48,4 +49,4 @@ Run from the repo root unless noted.
 - **New screen/route** → add it to `frontend/src/app/app.routes.ts` with `data.title`/`data.description`; reuse the shell, shared components and design tokens; verify at 375px, 768px, 1024px and 1440px.
 - **New table/column/migration** → next free `V{n}`; update `docs/DATABASE.md`, `docs/database-schema.md` and `docs/plan/schema-usage.md`; add the migration test required by PLAN §10.
 - **New convention** → update `AGENTS.md` (code) or this file (process), not both.
-- **Docs status** → `TRACKER.md` is authoritative for what is done. `README.md`, `AGENTS.md` and `docs/DATABASE.md` contain stale counts until W2-01; do not copy their numbers.
+- **Docs status** → `TRACKER.md` is authoritative for what is done. Live docs were reconciled with V1–V51 and the controllers in W2-01; if a number disagrees with a migration or controller, the code wins and the doc must be fixed.

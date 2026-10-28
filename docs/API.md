@@ -2,720 +2,318 @@
 
 Base URL: `http://localhost:8080/api`
 
-**Auth**: JWT tokens in HttpOnly cookies (`access_token` + `refresh_token`).  
-The frontend never reads tokens — every request includes `credentials: 'include'` / `withCredentials: true`.  
-`Authorization: Bearer <token>` header is also accepted for API clients.
+**Auth:** JWT tokens live in HttpOnly cookies (`access_token` + `refresh_token`). The frontend never reads them and sends `withCredentials: true`. `Authorization: Bearer <access_token>` is also accepted for API clients. `GET /api/auth/me` is the auth probe.
+
+**Permissions (implemented in `SecurityConfig`):**
+
+- Guests may **GET** `/api/auth/**`, `/api/anonymous/**`, `/api/communities/**`, `/api/questions/**`, `/api/posts/**`, `/api/search`, `/api/users/by-username/**`, `/api/users/*/projects`, `/api/users/*/followers|following|follow-counts|is-following` and `/api/storage/download/**`.
+- Every other request needs a session. `/api/admin/**` needs the `ADMIN` role.
+- Missing session → **401** (`{"status":401,"error":"Unauthorized","message":"Authentication required",...}`). Signed in but not the owner/participant → **403**. Foreign-owned or missing resources may also be reported as **404**.
+- Public prefixes are **GET-only**; writes fall through to authentication (AUTH-11).
+
+**Status codes:** `200` read/update, `201` create, `204` delete/no content, `400` validation/bad state, `401` unauthenticated, `403` forbidden, `404` missing, `409` conflict.
+
+**Pagination:** Spring `Page` JSON — `content`, `number`, `size`, `totalElements`, `totalPages`. Use `?page=0&size=20`.
 
 ---
 
-## Authentication
+## Authentication — `/api/auth`
+
+| Method | Path | Access | Notes |
+|---|---|---|---|
+| POST | `/register` | public | `{username, email, password, displayName, acceptedTerms}`; sets both cookies; sends verification mail |
+| POST | `/login` | public | `{username, password}`; returns `requires2fa=false` + cookies, or `requires2fa=true` + `tempToken` (no cookies) |
+| POST | `/login/verify` | public | `{tempToken, code}`; completes 2FA login and sets cookies |
+| GET | `/2fa/generate` | auth | Returns `{qrCodeImage, secret}` |
+| POST | `/2fa/enable` | auth | `{secret, code}`; **409** if a factor is already enrolled |
+| POST | `/2fa/disable` | auth | `{code}`; disables TOTP |
+| POST | `/refresh` | refresh cookie | Reads `refresh_token` cookie (or body `{refreshToken}`); rotates both cookies |
+| GET | `/me` | auth | `UserResponse` for the current principal |
+| PUT | `/password` | auth | `{currentPassword, newPassword}`; strong-password policy |
+| PUT | `/username` | auth | `{currentPassword, newUsername}`; 400 on duplicate/invalid |
+| PUT | `/email` | auth | `{currentPassword, newEmail}`; only sends a `CHANGE_EMAIL` link — the address changes after the link is clicked |
+| GET | `/verify-email?token=` | public | Marks a `VERIFY_EMAIL` / `CHANGE_EMAIL` token used; 400 on invalid/expired |
+| POST | `/resend-verification` | auth | Re-sends the verification mail; 400 if already verified |
+| POST | `/forgot-password` | public | `{email}`; always 200 (no enumeration); mails a 1-hour single-use token |
+| POST | `/reset-password` | public | `{token, newPassword}`; single use |
+| GET | `/token` | cookie | Returns `{token}` for the STOMP CONNECT handshake |
+| POST | `/logout` | public | Clears both cookies with `Max-Age=0` |
 
 ### Register
-```
-POST /api/auth/register
-Content-Type: application/json
 
+```json
 {
   "username": "johndoe",
   "email": "john@example.com",
-  "password": "securePass123",
-  "displayName": "John Doe"
-}
-
-Response 200 (Set-Cookie: access_token, refresh_token):
-{
-  "userId": "550e8400-e29b-41d4-a716-446655440000",
-  "username": "johndoe",
-  "role": "USER"
+  "password": "SecurePass1!",
+  "displayName": "John Doe",
+  "acceptedTerms": true
 }
 ```
+
+`200` + `Set-Cookie: access_token, refresh_token`:
+
+```json
+{ "userId": "550e8400-...", "username": "johndoe", "role": "USER" }
+```
+
+Password policy: 8–100 chars with at least one uppercase, one lowercase, one digit and one of `@$!%*?&._#-`. Usernames are 3–50 chars.
 
 ### Login
-```
-POST /api/auth/login
-Content-Type: application/json
 
-{
-  "username": "johndoe",
-  "password": "securePass123"
-}
-
-Response 200 (Set-Cookie: access_token, refresh_token):
-{
-  "userId": "550e8400-e29b-41d4-a716-446655440000",
-  "username": "johndoe",
-  "role": "USER"
-}
-```
-Note: Login uses `username` (not email).
-
-### Refresh Token
-```
-POST /api/auth/refresh
-Content-Type: application/json
-
-// Reads refresh_token from cookie OR request body:
-{ "refreshToken": "eyJhbGci..." }
-
-Response 200 (Set-Cookie: new access_token, refresh_token):
-{
-  "userId": "...", "username": "...", "role": "USER"
-}
+```json
+{ "username": "johndoe", "password": "SecurePass1!" }
 ```
 
-### Get Current User
-```
-GET /api/auth/me
-Cookie: access_token=...
+Without 2FA: `200` + cookies + `{userId, username, role, requires2fa:false}`.
 
-Response 200:
-{
-  "id": "550e8400-...",
-  "username": "johndoe",
-  "displayName": "John Doe",
-  "bio": "Full-stack developer",
-  "avatarUrl": "https://cdn.example.com/avatar.jpg",
-  "publicKey": "-----BEGIN PUBLIC KEY-----...",
-  "role": "USER",
-  "followerCount": 5,
-  "followingCount": 12,
-  "createdAt": "2026-01-15T10:30:00Z"
-}
+With 2FA: `200` + `{requires2fa:true, tempToken, userId:null, username:null, role:null}` and **no auth cookies**. Submit `{tempToken, code}` to `/login/verify` to get cookies. A `TEMP_2FA` token is not a session (AUTH-01).
 
-Response 401: (no auth)
-```
+### Refresh and logout
 
-### Logout
-```
-POST /api/auth/logout
-Response 200 (Set-Cookie: access_token=; Max-Age=0, refresh_token=; Max-Age=0)
-```
+- `POST /refresh` reads the `refresh_token` cookie; the response rotates both cookies.
+- `POST /logout` clears `access_token` (path `/`) and `refresh_token` (path `/api/auth`) with `Max-Age=0`.
 
-### Change Password
-```
-PUT /api/auth/password
-Content-Type: application/json
-
-{
-  "currentPassword": "oldPassword123",
-  "newPassword": "newSecurePassword123"
-}
-Response 200
-```
-
-### Generate 2FA Secret
-```
-GET /api/auth/2fa/generate
-Response 200:
-{
-  "qrCodeImage": "data:image/png;base64,...",
-  "secret": "JBSWY3DPEHPK3PXP"
-}
-```
-
-### Enable 2FA
-```
-POST /api/auth/2fa/enable
-Content-Type: application/json
-
-{
-  "secret": "JBSWY3DPEHPK3PXP",
-  "code": "123456"
-}
-Response 200
-```
-
-### Disable 2FA
-```
-POST /api/auth/2fa/disable
-Content-Type: application/json
-
-{
-  "code": "123456"
-}
-Response 200
-```
-
-### Verify Login 2FA
-Verify the authenticator code during the login flow to establish a session:
-```
-POST /api/auth/login/verify
-Content-Type: application/json
-
-{
-  "code": "123456",
-  "tempToken": "eyJhbGci..."
-}
-Response 200 (Set-Cookie: access_token, refresh_token): AuthResponse
-```
+Cookie attributes: `HttpOnly`; `Secure` and `SameSite=None` when `COOKIE_SECURE=true` (prod), `SameSite=Lax` in dev; access `Max-Age=900`, refresh `Max-Age=604800`.
 
 ---
 
-## Users
+## Users and safety — `/api/users`
 
-### Get My Profile
-```
-GET /api/users/me
-Response 200: UserResponse (same shape as /api/auth/me)
-```
+| Method | Path | Access | Notes |
+|---|---|---|---|
+| GET | `/me` | auth | Current profile |
+| PUT | `/me` | auth | `{displayName, bio, avatarUrl, coverUrl, website, location}` |
+| DELETE | `/me/avatar` | auth | Clears the avatar, returns the profile |
+| PUT | `/me/public-key` | auth | `{publicKey}` (E2EE scaffolding) |
+| GET | `/{id}` | auth | Profile by id |
+| GET | `/by-username/{username}` | public | Public profile; `isFollowing` is `null` for guests |
+| GET | `/{id}/public-key` | auth | `{publicKey}` |
+| GET | `/check-auth` | auth | Debug route (AUTH-13, removal planned); use `/api/auth/me` instead |
+| GET | `/{id}/comments` | auth | Paginated comments by that user |
+| GET | `/search?q=` | auth | User search |
+| GET | `/{id}/followers`, `/{id}/following` | public | Paginated follow lists |
+| GET | `/{id}/follow-counts` | public | `{followersCount, followingCount}` |
+| GET | `/{id}/is-following` | public | `{isFollowing}` |
+| POST/DELETE | `/{id}/follow` | auth | Idempotent |
+| POST/DELETE | `/{id}/block` | auth | Idempotent, one-directional; filters both feeds |
+| GET | `/me/blocked` | auth | List of blocked UUIDs |
+| POST/DELETE | `/{id}/mute` | auth | One-directional; suppresses notifications and feed posts |
+| POST | `/{id}/report` | auth | `{reason}` (max 1000); cannot report yourself |
 
-### Update My Profile
-```
-PUT /api/users/me
-{
-  "displayName": "John Updated",
-  "bio": "Senior developer",
-  "avatarUrl": "https://cdn.example.com/avatars/new.jpg"
-}
-Response 200: UserResponse
-```
+### Settings — `/api/settings`
 
-### Delete My Avatar
-```
-DELETE /api/users/me/avatar
-Response 200: UserResponse
-```
+| Method | Path | Access | Notes |
+|---|---|---|---|
+| GET | `/api/settings` | auth | `UserSettingsDto` |
+| PUT | `/api/settings` | auth | Partial update; returns the full DTO |
 
-### Get User Settings
-```
-GET /api/settings
-Cookie: access_token=...
-Response 200: UserSettingsResponse (theme, notifications, privacy)
-```
-
-### Update User Settings
-```
-PUT /api/settings
-Cookie: access_token=...
-{
-  "theme": "dark",
-  "notifyComments": true,
-  "showEmail": false
-  // ...
-}
-Response 200: UserSettingsResponse
-```
-
-### Update Public Key (E2EE)
-```
-PUT /api/users/me/public-key
-{ "publicKey": "-----BEGIN PUBLIC KEY-----..." }
-Response 200
-```
-
-### Get User by ID
-```
-GET /api/users/{id}
-Response 200: UserResponse
-```
-
-### Get User by Username
-```
-GET /api/users/by-username/{username}
-Response 200: {
-  "id": "...",
-  "username": "johndoe",
-  "displayName": "John Doe",
-  "bio": "Developer",
-  "avatarUrl": "...",
-  "followerCount": 5,
-  "followingCount": 12,
-  "isFollowing": true    // null if unauthenticated
-}
-```
-
-### Get User Public Key
-```
-GET /api/users/{id}/public-key
-Response 200: { "publicKey": "-----BEGIN PUBLIC KEY-----..." }
-```
-
-### Follow User
-```
-POST /api/users/{userId}/follow
-Response 201 CREATED
-```
-
-### Unfollow User
-```
-DELETE /api/users/{userId}/follow
-Response 204 NO CONTENT
-```
-
-### Get Followers
-```
-GET /api/users/{userId}/followers?page=0&size=20
-Response 200: Page<FollowResponse>
-```
-
-### Get Following
-```
-GET /api/users/{userId}/following?page=0&size=20
-Response 200: Page<FollowResponse>
-```
-
-### Get Follow Counts
-```
-GET /api/users/{userId}/follow-counts
-Response 200: { "followersCount": 5, "followingCount": 12 }
-```
-
-### Check If Following
-```
-GET /api/users/{userId}/is-following
-Response 200: { "isFollowing": true }
-```
-
-### Block User
-```
-POST /api/users/{id}/block
-Cookie: access_token=...
-Response 200
-```
-Idempotent — returns 200 even if already blocked.
-
-### Unblock User
-```
-DELETE /api/users/{id}/block
-Cookie: access_token=...
-Response 200
-```
-Idempotent — returns 200 even if not blocked.
-
-### Mute User
-```
-POST /api/users/{id}/mute
-Cookie: access_token=...
-Response 200
-```
-
-### Unmute User
-```
-DELETE /api/users/{id}/mute
-Cookie: access_token=...
-Response 200
-```
-
-### List Blocked Users
-```
-GET /api/users/me/blocked
-Cookie: access_token=...
-Response 200: ["uuid-1", "uuid-2"]
-```
-
-### Report User
-```
-POST /api/users/{id}/report
-Cookie: access_token=...
-Content-Type: application/json
-
-{
-  "reason": "Spam"
-}
-
-Response 200
-```
-`reason` is `@NotBlank @Size(max=1000)`. Cannot report yourself (400).
+Fields: `theme`, `accentColor`, `notifyComments`, `notifyReplies`, `notifyMentions`, `notifyFollows`, `notifySystem`, `showEmail`, `showWebsite`, `showLocation`, `allowDiscovery`, `allowFollowRequests`, `anonymousBrowsing`.
 
 ---
 
-## Communities
+## Communities — `/api/communities`
 
-All community endpoints are public (`permitAll`). Auth handled optionally via cookie.
+Reads are public unless the row says auth/role. Writes require a session; management calls check community role (OWNER / ADMIN / MOD) or ownership.
 
-### Create Community
-```
-POST /api/communities
-{
-  "name": "My Community",
-  "description": "A cool community",
-  "visibility": "PUBLIC"   // or "PRIVATE"
-}
-Response 201 CREATED: CommunityResponse
-```
-
-### List Communities
-```
-GET /api/communities?page=0&size=20
-Response 200: Page<CommunityResponse>
-```
-
-### Get Community
-```
-GET /api/communities/{id}
-Response 200: CommunityResponse
-```
-
-### Update Community
-```
-PUT /api/communities/{id}
-{ "name": "...", "description": "...", "visibility": "PUBLIC" }
-Response 200: CommunityResponse
-```
-
-### Delete Community
-```
-DELETE /api/communities/{id}
-Response 204 NO CONTENT
-```
-
-### Join Community
-```
-POST /api/communities/{id}/join
-Response 200
-```
-
-### Leave Community
-```
-POST /api/communities/{id}/leave
-Response 200
-```
-
-### Invite User
-```
-POST /api/communities/{id}/invite
-{ "userId": "550e8400-..." }
-Response 201 CREATED: InviteResponse
-```
-
-### Accept Invite
-```
-POST /api/communities/{id}/invites/{inviteId}/accept
-Response 200
-```
-
-### Decline Invite
-```
-POST /api/communities/{id}/invites/{inviteId}/decline
-Response 200
-```
-
-### Get Members
-```
-GET /api/communities/{id}/members
-Response 200: [CommunityMemberResponse]
-```
-
-### Get Invites (for a community)
-```
-GET /api/communities/{id}/invites
-Response 200: [InviteResponse]
-```
-
-### Get My Communities
-```
-GET /api/communities/my
-Response 200: [CommunityResponse]
-```
-
-### Get My Invites
-```
-GET /api/communities/invites
-Response 200: [InviteResponse]
-```
+| Method | Path | Notes |
+|---|---|---|
+| POST | `/` | Create `{name, description, visibility, slug}` |
+| GET | `/` | Public list, paginated |
+| GET | `/{id}`, `/by-slug/{slug}` | Public detail |
+| PUT/DELETE | `/{id}` | Owner/admin |
+| POST | `/{id}/join`, `/{id}/leave` | Membership |
+| POST | `/{id}/invite` | `{userId}` |
+| GET | `/{id}/members` | Public member list |
+| GET | `/{id}/invites` | Auth + role |
+| GET | `/my`, `/invites` | Auth: own communities / pending invites |
+| POST | `/{id}/invites/{inviteId}/accept\|decline` | Invitee |
+| PUT | `/{id}/transfer-ownership/{userId}` | Owner |
+| PUT | `/{id}/members/{userId}/role` | Role change |
+| DELETE | `/{id}/members/{userId}` | Remove member |
+| GET/POST | `/{id}/rules` | List public; create role-checked |
+| PUT/DELETE | `/{id}/rules/{ruleId}` | Role-checked |
+| GET | `/{id}/join-requests`, `/my-join-request` | Role-checked / own request |
+| POST | `/{id}/join-requests/{requestId}/approve\|reject` | Role-checked |
+| GET/POST | `/{id}/invite-links` | Role-checked |
+| DELETE | `/{id}/invite-links/{linkId}` | Role-checked |
+| POST | `/join-by-link/{code}` | Join with an invite code |
+| GET/POST | `/{id}/bans` | Role-checked: list/add bans |
+| POST | `/{id}/unban/{userId}` | Role-checked |
+| GET | `/{id}/mod-log` | Role-checked |
+| GET | `/{id}/analytics` | Role-checked |
+| GET/POST | `/{id}/tags` | List public; create role-checked |
+| DELETE | `/{id}/tags/{tagId}` | Role-checked |
 
 ---
 
-## Posts
+## Posts — `/api/posts`
 
-### Create Post
-```
-POST /api/posts
-{
-  "title": "My Post",
-  "content": "Post content here",
-  "postType": "GENERAL",        // GENERAL | ACHIEVEMENT | PROJECT | JOB
-  "communityId": null,           // or UUID for community-scoped post
-  "isAnonymous": false
-}
-Response 201 CREATED: PostResponse
-```
+| Method | Path | Access | Notes |
+|---|---|---|---|
+| POST | `/` | auth | `CreatePostRequest` |
+| GET | `/` | public | Global feed; `?type=GENERAL\|ACHIEVEMENT\|PROJECT\|JOB` |
+| GET | `/communities/{communityId}/posts` | public | Community feed; `?type=&tagId=` |
+| GET | `/{id}` | public | Detail; anonymous author fields are `null` for non-authors |
+| PUT/DELETE | `/{id}` | auth (author) | Update/delete; toggling `isAnonymous` maintains `post_anonymous_map` |
+| GET | `/user/{userId}` | public | Posts by user |
+| GET | `/user/{userId}/saved`, `/user/{userId}/upvoted` | public | Saved/upvoted lists |
+| GET | `/drafts` | auth | Current user's drafts/scheduled posts |
+| POST/DELETE | `/{id}/save` | auth | Idempotent |
+| POST | `/{id}/vote` | auth | `{direction: 1 \| -1}`; same direction retracts |
+| POST | `/{id}/pin`, `/{id}/unpin` | auth (community role) | Pinning |
+| POST | `/{id}/report` | auth | `{reason}` |
 
-### Get Feed (Global)
-```
-GET /api/posts?page=0&size=20
-Response 200: Page<FeedPostResponse>
-```
-Public endpoint — no auth required.
-
-### Get Community Feed
-```
-GET /api/posts/communities/{communityId}/posts?page=0&size=20
-Response 200: Page<FeedPostResponse>
-```
-
-### Get User Posts
-```
-GET /api/posts/user/{userId}?page=0&size=20
-Response 200: Page<FeedPostResponse>
-```
-
-### Get User Comments (as Feed Posts)
-```
-GET /api/posts/{postId}/comments/user/{userId}?page=0&size=20
-Response 200: Page<FeedPostResponse>
-```
-
-### Get Saved Posts
-```
-GET /api/posts/saved?page=0&size=20
-Cookie: access_token=...
-Response 200: Page<FeedPostResponse>
-```
-
-### Save Post
-```
-POST /api/posts/{id}/save
-Cookie: access_token=...
-Response 200
-```
-
-### Unsave Post
-```
-DELETE /api/posts/{id}/save
-Cookie: access_token=...
-Response 200
-```
-
-### Get Upvoted Posts
-```
-GET /api/posts/upvoted?page=0&size=20
-Cookie: access_token=...
-Response 200: Page<FeedPostResponse>
-```
-
-### Get Post Detail
-```
-GET /api/posts/{id}
-Response 200: PostResponse
-```
-If the post is anonymous and the viewer is not the author, `authorId`, `authorUsername`, `authorDisplayName`, `authorAvatarUrl` are `null`.
-
-### Update Post
-```
-PUT /api/posts/{id}
-{
-  "title": "Updated Title",
-  "content": "Updated content",
-  "postType": "GENERAL",
-  "communityId": null,
-  "isAnonymous": true     // toggle anonymous on/off
-}
-Response 200: PostResponse
-```
-Only the author can update. Anonymous toggle creates/deletes `post_anonymous_map` row.
-
-### Delete Post
-```
-DELETE /api/posts/{id}
-Response 204 NO CONTENT
-```
+`CreatePostRequest`: `{title, content, postType, communityId, isAnonymous, mediaUrls[], scheduledAt, saveAsDraft, tagId}`.
 
 ---
 
-## Comments
+## Comments — `/api/posts/{postId}/comments`
 
-### Create Comment
-```
-POST /api/posts/{postId}/comments
-{ "content": "Great post!" }
-Response 201 CREATED: CommentResponse
-```
-`isAuthor` field indicates if the requesting user authored the comment or the parent post.
+| Method | Path | Access | Notes |
+|---|---|---|---|
+| POST | `/` | auth | `{content}`; anonymous comments supported |
+| GET | `/` | public | Page of `CommentResponse`; anonymous authors hidden from strangers |
+| PUT/DELETE | `/{commentId}` | auth (author) | Non-author → 403 |
+| POST | `/{commentId}/vote` | auth | `{direction: 1 \| -1}` |
 
-### Get Comments
-```
-GET /api/posts/{postId}/comments?page=0&size=20
-Response 200: Page<CommentResponse>
-```
-Public endpoint. Anonymous comments hide author details from non-author viewers.
-
-### Delete Comment
-```
-DELETE /api/posts/{postId}/comments/{commentId}
-Response 204 NO CONTENT
-```
-Only comment author or post author can delete.
+`CommentResponse` includes `isAuthor` (per-request) so the UI can show delete/edit controls.
 
 ---
 
-## Notifications
+## Notifications — `/api/notifications`
 
-All notification endpoints require authentication.
+All require auth.
 
-### List Notifications
-```
-GET /api/notifications?page=0&size=20
-Response 200: Page<NotificationResponse>
-```
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/` | Page of notifications |
+| GET | `/unread-count` | `{count}` |
+| PUT | `/{id}/read` | Mark one read |
+| PUT | `/read-all` | Mark all read |
 
-### Unread Count
-```
-GET /api/notifications/unread-count
-Response 200: { "count": 3 }
-```
-
-### Mark as Read
-```
-PUT /api/notifications/{id}/read
-Response 200
-```
-
-### Mark All as Read
-```
-PUT /api/notifications/read-all
-Response 200
-```
+Real-time push: `/user/queue/notifications`.
 
 ---
 
-## Q&A
+## Q&A — `/api/questions`
 
-### Ask Question
-```
-POST /api/questions
-{ "title": "...", "content": "..." }
-Response 201 CREATED
-```
+| Method | Path | Access | Notes |
+|---|---|---|---|
+| POST | `/` | auth | `{title, body}` |
+| GET | `/` | public | `?q=&filter=newest\|unanswered` |
+| GET | `/{id}` | public | Question + answers |
+| PUT/DELETE | `/{id}` | auth (author) | Edit/delete question |
+| POST | `/{id}/answers` | auth | `{body, saveAsDraft}` |
+| PUT/DELETE | `/{id}/answers/{answerId}` | auth (author) | Edit/delete answer |
+| PUT | `/{id}/answers/{answerId}/accept` | auth (question author) | Accept answer |
+| GET | `/answers/drafts` | auth | Current user's draft answers |
+| POST | `/{id}/vote` | auth | `{direction: 1 \| -1}` |
+| POST | `/{id}/answers/{answerId}/vote` | auth | `{direction: 1 \| -1}` |
 
-### List Questions
-```
-GET /api/questions?page=0&size=20
-Response 200: Page<QuestionResponse>
-```
-
-### Get Question Detail
-```
-GET /api/questions/{id}
-Response 200: QuestionResponse
-```
-
-### Post Answer
-```
-POST /api/questions/{id}/answers
-{ "content": "..." }
-Response 201 CREATED
-```
-
-### Delete Answer
-```
-DELETE /api/questions/{questionId}/answers/{answerId}
-Response 204
-```
+Question/answer bodies are Markdown; `QuestionResponse` and `AnswerResponse` include `voteCount`, `currentUserVote`, `isAuthor`, and `body` (not `content`).
 
 ---
 
-## Storage (MinIO)
+## Direct messages — `/api/conversations`
 
-### Upload File
-```
-POST /api/storage/upload
-Content-Type: multipart/form-data
+All require auth and participant membership.
 
-file: <binary>
-prefix: "feed"          // optional path prefix
+| Method | Path | Notes |
+|---|---|---|
+| POST | `/` | `{participantIds: [uuid]}`; returns `ConversationResponse` |
+| GET | `/` | Current user's conversations; `unreadCount` per row |
+| GET | `/{id}/messages` | Page of `MessageResponse`; non-participant → 403 |
+| POST | `/{id}/messages` | `{body}`; non-participant → 403 |
+| PUT | `/{id}/read` | Marks messages read |
+| GET | `/unread-count` | `{unreadCount}` |
+| PUT | `/{id}/messages/{messageId}` | Sender only; updates body, sets `isEdited` |
+| DELETE | `/{id}/messages/{messageId}` | Sender only; soft delete (`isDeleted=true`, body `[Message deleted]`); editing a deleted message → 400 |
 
-Response 200: { "objectName": "feed/uuid-filename.jpg" }
-```
-
-### Get Presigned URL
-```
-GET /api/storage/url/{objectName}
-Response 200: { "url": "https://minio.example.com/..." }
-```
-
-### Delete File
-```
-DELETE /api/storage/{objectName}
-Response 204
-```
-
----
-
-## WebSocket (STOMP)
-
-### Connection
-```
-Endpoint: /ws
-Protocol: STOMP over WebSocket (native)
-
-Headers: { "Authorization": "Bearer <token>" }
-```
-
-### Subscribe
-```
-/user/queue/notifications    — Real-time notification updates
-```
-
----
-
-## Direct Messaging (DMs)
-
-### List Conversations
-```
-GET /api/conversations
-Response 200: [ConversationResponse]
-```
-
-### Get Messages
-```
-GET /api/conversations/{id}/messages?page=0&size=20
-Response 200: Page<MessageResponse>
-```
-
-### Send Message (REST fallback)
-```
-POST /api/conversations/{id}/messages
-{ "body": "Hello!" }
-Response 201 CREATED
-```
+Real-time: subscribe to `/topic/chat/{conversationId}` and `/user/queue/messages`.
 
 ---
 
 ## Projects
 
-### List My Projects
-```
-GET /api/users/me/projects
-Response 200: [ProjectResponse]
-```
-
-### Create Project
-```
-POST /api/users/me/projects
-{
-  "title": "Vayam",
-  "description": "A social network",
-  "techStack": "Spring Boot, Angular",
-  "repoUrl": "https://github.com/...",
-  "liveUrl": "https://...",
-  "startDate": "2026-01-01",
-  "endDate": "2026-06-01"
-}
-Response 201 CREATED
-```
-
-### List User Projects
-```
-GET /api/users/{userId}/projects
-Response 200: [ProjectResponse]
-```
+| Method | Path | Access | Notes |
+|---|---|---|---|
+| GET | `/api/users/me/projects` | auth | Own projects |
+| POST | `/api/users/me/projects` | auth | `{title, description, techStack, repoUrl, liveUrl, startDate, endDate}` |
+| PUT/DELETE | `/api/users/me/projects/{id}` | auth (owner) | Update/delete |
+| GET | `/api/users/{userId}/projects` | public | Public portfolio |
 
 ---
 
 ## Search
 
-### Global Search
 ```
-GET /api/search?q={query}
-Response 200: SearchResultResponse (contains posts, users, communities)
+GET /api/search?q={query}&type={posts|users|communities|all}
 ```
+
+Public. `all` is the default and unions posts, communities and users; `c/` and `u/` prefixes force communities/users. Backed by the GIN indexes from V18. Questions are **not** part of global search — Q&A filtering uses `GET /api/questions?q=`.
+
+---
+
+## Storage (MinIO)
+
+| Method | Path | Access | Notes |
+|---|---|---|---|
+| POST | `/api/storage/upload` | auth | `multipart/form-data`: `file`, optional `prefix`; returns `{objectName, url}` |
+| GET | `/api/storage/download/{objectName}` | public | Streams bytes with a content type inferred from the extension |
+| GET | `/api/storage/url/{objectName}?expiry=3600` | auth | Presigned URL |
+| DELETE | `/api/storage/{objectName}` | auth | Deletes the object |
+
+---
+
+## Anonymous sessions — `/api/anonymous`
+
+Public scaffold for anonymous identities: `POST /session`, `GET /me`, `POST /heartbeat`.
+
+---
+
+## GIF — `/api/gifs`
+
+`GET /api/gifs/search?q=` — auth; returns GIPHY results; degrades to an empty result when `GIPHY_API_KEY` is empty.
+
+---
+
+## Admin — `/api/admin`
+
+Requires `ADMIN`.
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/reports?status=OPEN` | Report queue |
+| PUT | `/reports/{id}/resolve` | Resolve report |
+| DELETE | `/posts/{postId}` | Remove post |
+| DELETE | `/comments/{commentId}` | Remove comment |
+| POST/DELETE | `/users/{userId}/mute` | Admin mute/unmute |
+| GET | `/users/search?q=` | User search |
+
+---
+
+## WebSocket (STOMP)
+
+```
+Endpoint: /ws (STOMP over WebSocket, SockJS fallback)
+CONNECT header: Authorization: Bearer <access_token>
+```
+
+Subscribe:
+
+- `/user/queue/notifications` — real-time notifications
+- `/user/queue/messages` — DM delivery
+- `/topic/chat/{conversationId}` — conversation room
+
+Obtain the access token for the handshake from `GET /api/auth/token` (server reads the HttpOnly cookie).
 
 ---
 
 ## Error Response
 
-All errors follow this shape:
+All errors follow:
+
 ```json
 {
   "status": 400,
@@ -724,3 +322,5 @@ All errors follow this shape:
   "timestamp": "2026-06-15T10:30:00Z"
 }
 ```
+
+Validation errors add an `errors` object keyed by field. No stack traces are returned.

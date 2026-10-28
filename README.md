@@ -2,123 +2,147 @@
 
 A platform for college students and developers to connect, create communities, share projects, post anonymously, and message securely.
 
+**Status (2026-10-27):** Wave 1 complete — **48 backend tests** and **21 frontend specs** run in CI. The schema is **V1–V51 (32 tables)**. Wave 2 (documentation truth + settings quality) is in progress; see [`TRACKER.md`](TRACKER.md) for the authoritative story status.
+
 ---
 
-## Current State (Phase 9 Complete ✅)
-
-9 build phases complete: Auth → Communities → Posts/Q&A → Social → DMs → Projects → Search → Settings/Profile Experience → Advanced Security & Personalization.
+## Features
 
 ### Backend
 
-| Component | Status | Details |
-|-----------|--------|---------|
-| Auth (register/login/refresh/logout) | ✅ Tested | JWT HttpOnly cookies, BCrypt, SHA-256 email hash |
-| User profiles (CRUD) | ✅ Tested | Display name, bio, avatar, website, location, follow counts |
-| Communities (CRUD, roles, invites) | ✅ Tested | OWNER/MOD/MEMBER roles, public/private, rules, bans, moderation log |
-| Posts + Anonymous model | ✅ Tested | Global/community feed, `post_anonymous_map`, scheduled/pinned posts |
-| Comments (nested replies) | ✅ Tested | Paginated, `isAuthor` reveal, anonymous support |
-| Follow | ✅ Tested | Follow/unfollow, followers/following lists, counts |
-| Block | ✅ Tested | Idempotent, one-directional feed filter |
-| Report | ✅ Tested | VARCHAR(1000) reason, stored with `reported_user_id` |
-| Notifications (STOMP) | ✅ Tested | READ/UNREAD/COMMENT/LIKE/MENTION types, real-time push |
-| Q&A | ✅ Tested | Questions + answers, accept answer |
-| DM (E2EE-ready) | ✅ Tested | Conversations, real-time messaging via STOMP |
-| Projects | ✅ Tested | Per-user project portfolio |
-| Search (GIN indexes) | ✅ Tested | Full-text across posts, communities, users |
-| GIF picker | ✅ Wired | GIPHY API integration, graceful degradation |
-| Storage (MinIO) | ✅ Tested | Upload, download, delete, presigned URLs |
-| Flyway migrations | ✅ Applied | V1–V36 |
-| PostgreSQL 16 (Docker) | ✅ Running | Port 5434 |
-| WebSocket (STOMP) | ✅ Wired | `/ws` endpoint, real-time notifications + chat |
+| Component | Details |
+|-----------|---------|
+| Auth | Register/login/refresh/logout with HttpOnly JWT cookies; BCrypt passwords; email verification + change; password reset; TOTP 2FA |
+| Users & safety | Profiles, avatars/cover, follow, block, mute, report, account settings |
+| Communities | CRUD, OWNER/MOD/ADMIN roles, invites, invite links, join requests, rules, bans, tags, moderation log, analytics |
+| Posts | Global/community feeds, drafts, scheduled/pinned posts, anonymous posts (`post_anonymous_map`), media, votes, saves, reports |
+| Comments | Nested replies, anonymous comments, votes, author-only edit/delete |
+| Q&A | Questions + answers, drafts, edit/delete, accept answer, votes, full-text search/filter |
+| Notifications | Follow/comment/like/mention/invite/answer types, unread count, STOMP push |
+| DMs | Conversations, participant-only messaging, read receipts, unread badge, edit/soft delete, STOMP chat |
+| Projects | Per-user portfolio CRUD |
+| Search | PostgreSQL GIN full-text across posts, communities and users |
+| Storage | MinIO upload/download/presigned URLs/delete |
+| GIF picker | GIPHY API integration with graceful degradation |
+| Admin | Report queue, report resolution, post/comment removal, user mute, user search |
+| Anonymous sessions | `anonymous_identities` scaffold + session/heartbeat endpoints |
 
 ### Frontend
 
-| Component | Route | Details |
-|-----------|-------|---------|
-| Login | `/login` | Username + password form |
-| Register | `/register` | Username + email + password + display name + terms |
-| Feed | `/feed` | Paginated, relative timestamps, edited badge, post types |
-| Post Detail | `/posts/:id` | Full post + comments, edit/delete (author only) |
-| Create Post | `/posts/new` | Title, content, type, community, anonymous, markdown editor |
-| Edit Post | `/posts/:id/edit` | Pre-filled form, anonymous toggle |
-| Profile | `/profile` | Edit bio/avatar, tabs for Posts/Comments/Saved/Upvoted |
-| Profile View | `/profile/:username` | Public with follow/block/report |
-| Settings | `/settings` | Appearance, Notifications, Privacy & Safety |
-| Communities | `/communities/*` | List, detail, create, join/leave, invite management |
-| Q&A | `/questions/*` | Ask, list, detail, accept answer |
-| Notifications | — | Bell icon + dropdown + real-time WebSocket |
-| DM | `/dm*` | Conversation list + real-time chat |
-| Search | `/search` | Global search with type filter |
-| Project | (in profile) | Portfolio showcase |
+| Route | Details |
+|-------|---------|
+| `/login`, `/register` | Username/email/password; password visibility toggles; strong-password validation |
+| `/forgot-password`, `/reset-password` | Email reset link (1-hour single-use token) |
+| `/verify-email` | Marks `VERIFY_EMAIL` / `CHANGE_EMAIL` tokens used |
+| `/feed` | Paginated feed, relative timestamps, edited badge, post types, vote/save |
+| `/posts/new`, `/posts/:id`, `/posts/:id/edit` | Markdown editor, media, community, anonymous toggle, drafts |
+| `/drafts` | Draft and scheduled posts |
+| `/profile`, `/u/:username` | Own profile editing; public profile with follow/block/report; tabs for posts/comments/saved/upvoted |
+| `/settings` | Appearance, notifications, privacy, security (2FA), account (username/email/password) |
+| `/communities`, `/communities/new`, `/communities/join/:code`, `/communities/:id`, `/c/:slug` | List/detail/create/join, invites, rules, moderation |
+| `/questions`, `/questions/new`, `/questions/:id` | Ask/list/detail, Markdown, search/filter, voting, accept answer |
+| `/dm`, `/dm/:id` | Conversation list + real-time chat |
+| `/admin` | `ADMIN`-only report/moderation console |
+| `/search` | Global search with type filter |
+| `/privacy-policy`, `/terms-and-conditions` | Legal pages |
+| `/` | Redirects to `/feed`; unknown routes also redirect to `/feed` |
 
-### Database — 36 Flyway Migrations (V1–V36)
+### Database — 51 Flyway migrations, 32 tables
 
-| Migrations | Tables |
-|------------|--------|
-| V1–V6 | users, pgcrypto, anonymous_identities, user_profiles, communities |
-| V7–V9 | posts (post_type enum), post_anonymous_map, VARCHAR→enum cast |
-| V10–V13 | comments, follows, notifications, notification_type cast |
-| V14–V18 | DMs, blocks, reports, projects, search indexes |
-| V19–V22 | comment_votes, post_votes, media_urls, actor_username |
-| V23–V24 | parent_id on comments, actor_id replaces actor_username |
-| V25–V27 | website/location on profiles, post_saves, user_settings |
-| V28–V36 | community_rules/requests/invite_links, cover_url, community_bans, moderation_log, scheduled/pinned posts, 2FA (TOTP), mutes, accent_color |
+| Migrations | What they add |
+|------------|---------------|
+| V1–V6 | `users`, pgcrypto, `anonymous_identities`, `user_profiles`, `communities`, drop legacy profile columns |
+| V7–V13 | `posts`, `post_anonymous_map`, `comments`, `follows`, `notifications` (native enum + cast) |
+| V14–V18 | DMs, `blocks`, `reports`, `projects`, search indexes |
+| V19–V24 | Comment/post votes, media URLs, notification actor (`actor_id`), nested comments |
+| V25–V31 | Profile website/location, saves, settings, community rules/join requests/invite links, cover, bans, invite notifications |
+| V32–V36 | Moderation log, scheduled/pinned posts, TOTP, mutes, accent color |
+| V37–V44 | Reported post, admin seed, report status, `post_type` → VARCHAR, answer status, community slug, tags |
+| V45–V51 | Feed/search indexes, Q&A votes, anonymous browsing, email verification, Q&A notification types, message edit/delete flags |
 
-### Responsive Design
+Full schema: [`docs/DATABASE.md`](docs/DATABASE.md) and [`docs/database-schema.md`](docs/database-schema.md).
 
-All pages fully responsive across mobile (320–767px), tablet (768–1023px), desktop (1024–1439px), and ultrawide (1440px+).
+---
 
-- **CSS variable design tokens**: Layout, spacing scale, font scale, safe area — no hardcoded values
-- **Mobile nav drawer**: `translateX(-100%)` sidebar with backdrop, hamburger button in header
-- **Touch optimization**: 44px min tap targets via `@media (pointer: coarse)`
-- **Safe area**: notched device support via `env(safe-area-inset-*)`
-- **`flex-wrap: wrap` everywhere**: All headers, meta lines, action bars wrap gracefully
-- **Media overflow**: `img, video, iframe, embed { max-width: 100% }` globally
+## Testing
+
+| Suite | Command | What it covers |
+|-------|---------|----------------|
+| Backend | `cd backend; mvnw.cmd verify` | JUnit 5 + MockMvc + Testcontainers PostgreSQL 16; 48 tests: auth flows/security/2FA, post-comment-DM isolation, 401/403 write guards, migrations |
+| Frontend | `cd frontend; npx ng test --watch=false --browsers=ChromeHeadless` | Karma/Jasmine; 21 specs for `timeAgo()` and the shared vote/save logic |
+| Build | `ng build` | Production Angular build |
+
+Docker must be running for the backend suite (the first run pulls `postgres:16-alpine`). Layout and conventions: [`backend/src/test/README.md`](backend/src/test/README.md) and [`frontend/README.md`](frontend/README.md). CI: [`.github/workflows/build.yml`](.github/workflows/build.yml) runs both suites on push/PR to `main`.
+
+---
+
+## Responsive Design
+
+All pages are responsive across mobile (320–767px), tablet (768–1023px), desktop (1024–1439px) and ultrawide (1440px+).
+
+- **CSS variables**: layout, spacing, font, radius and safe-area tokens in `frontend/src/styles.css`
+- **Mobile nav drawer**: `translateX(-100%)` sidebar with backdrop, hamburger in the header
+- **Touch optimization**: 44px minimum targets for controls via `@media (pointer: coarse)`; prose links keep their line height
+- **Safe area**: notched-device support via `env(safe-area-inset-*)`
+- **`flex-wrap: wrap`**: headers, meta lines and action bars wrap instead of overflowing
+- **Media overflow**: global `max-width: 100%` for `img, video, iframe, embed`
+
+Known gap: the token layer is declared but not yet adopted by components. Wave 3 (`docs/plan/waves.md`) owns that migration; see [`frontend-audit.md`](frontend-audit.md).
 
 ---
 
 ## Quick Start
 
 ### 1. Infrastructure
+
 ```bash
 docker compose up -d
 ```
 
 ### 2. Backend (port 8080)
-```bash
+
+```powershell
 cd backend
 $env:DB_USERNAME="community_user"; $env:DB_PASSWORD="community_pass"; $env:DB_URL="jdbc:postgresql://localhost:5434/community_db"; $env:JWT_SECRET="change-me-at-least-32-chars-long!"; $env:ENCRYPTION_SECRET="change-me-at-least-32-chars-long!"; $env:GIPHY_API_KEY=""; mvnw.cmd spring-boot:run
 ```
 
 ### 3. Frontend (port 4200)
+
 ```bash
 cd frontend
 ng serve
 ```
 
-Open `http://localhost:4200`.
+Open <http://localhost:4200>. Full setup, SMTP configuration and troubleshooting: [`docs/SETUP.md`](docs/SETUP.md).
 
 ---
 
 ## Documentation
 
-| Document | What It Covers |
-|----------|---------------|
-| [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) | 9-phase build roadmap |
-| [PROGRESS.md](PROGRESS.md) | Detailed progress, known gaps, test results |
-| [AGENTS.md](AGENTS.md) | AI assistant instructions, conventions, commands |
-| [docs/SETUP.md](docs/SETUP.md) | Full local environment setup |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | System design, module dependencies |
-| [docs/DATABASE.md](docs/DATABASE.md) | ERD, schema docs, migration details |
-| [docs/API.md](docs/API.md) | All REST + WebSocket endpoints |
-| [docs/AUTH.md](docs/AUTH.md) | JWT cookie flow, register/login/refresh |
-| [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) | PR process, code style |
+| Document | What it covers |
+|----------|----------------|
+| [`TRACKER.md`](TRACKER.md) | Current status, next stories, known issues (read this first) |
+| [`docs/PLAN.md`](docs/PLAN.md) | Scope, findings, assumptions, delivery plan |
+| [`docs/plan/waves.md`](docs/plan/waves.md) | Story backlog and acceptance criteria |
+| [`docs/plan/api-catalogue.md`](docs/plan/api-catalogue.md) | Endpoint conventions and contract-test status |
+| [`docs/plan/schema-usage.md`](docs/plan/schema-usage.md) | Feature → table mapping |
+| [`docs/API.md`](docs/API.md) | All REST + WebSocket endpoints |
+| [`docs/AUTH.md`](docs/AUTH.md) | JWT cookie flow, 2FA, email verification, reset |
+| [`docs/DATABASE.md`](docs/DATABASE.md) | ERD, schema decisions, migration history |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | System design and module dependencies |
+| [`docs/SETUP.md`](docs/SETUP.md) | Full local environment setup |
+| [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) | Branch, commit, PR and docs-update process |
+| [`AGENTS.md`](AGENTS.md) | Code conventions and commands (source of truth for code style) |
+| [`frontend-audit.md`](frontend-audit.md) | 2026-10-27 design audit and remediation direction |
+| [`docs/analysis/A_auth.md`](docs/analysis/A_auth.md) | Auth/identity/security analysis and test targets |
 
 ---
 
 ## Known Issues
 
-- **Port conflict**: Native PostgreSQL 18 on port 5432 → Docker PostgreSQL on 5434
-- **Profile columns**: V3 creates `user_profiles` but `users` table still has legacy profile columns (not dropped)
-- **No tests**: Zero `.spec.ts` or `*Test.java` files. Pipeline runs `skipTests: true`
-- **CSS budget warnings**: Component CSS exceeds Angular budgets (~2.05kB) for several large components. Pre-existing, non-blocking
+- **Design tokens not adopted**: components still hardcode most font sizes, spacing, radii and colors; Wave 3 is the migration.
+- **Contrast residual**: white text on the default solid `--primary` button is 4.39:1; W3-07 retires `--primary`.
+- **Deployment automation absent**: `scripts/deploy-oci.sh`, `scripts/nginx-ssl.conf` and `.github/workflows/deploy.yml` are referenced historically but not in the repo; H-03 reconciles this. `scripts/db-backup.sh`, `docker-compose.prod.yml` and both Dockerfiles exist.
+- **DM bodies are plaintext**: E2EE is planned, not implemented.
+- **Port conflict**: native PostgreSQL often occupies 5432, so Docker PostgreSQL is mapped to **5434**.
+- **CSS budget warnings**: several large component stylesheets exceed the Angular default budget; pre-existing and non-blocking.

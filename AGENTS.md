@@ -13,7 +13,7 @@ Package: `com.community` | Stack: Spring Boot 3.2 (source Java 17, runtime Java 
 - **Date types**: `java.time.Instant` everywhere. Never `LocalDateTime` or `Date`.
 - **FK patterns**: Mixed. Some entities use raw UUID fields (`Post.userId`), others use `@ManyToOne` (Community.owner, UserProfile.user). Match the entity you're editing.
 - **JWT auth**: HttpOnly cookies (`access_token` + `refresh_token`). Both `Authorization: Bearer` header and cookies accepted. Frontend never touches tokens — uses `GET /api/auth/me` for auth state. `auth.interceptor.ts` is a function-based interceptor (not class-based) that calls `next(req.clone({ withCredentials: true }))`.
-- **Migrations**: `V{n}__{description}.sql` — never edit existing ones. `CREATE OR REPLACE FUNCTION update_updated_at_column()` trigger helper in V1. Currently 36 migrations applied (V1–V36, no gaps).
+- **Migrations**: `V{n}__{description}.sql` — never edit existing ones. `CREATE OR REPLACE FUNCTION update_updated_at_column()` trigger helper in V1. Currently **51 migrations applied (V1–V51, no gaps)** and **32 application tables**; the baseline is pinned by `MigrationSmokeTest`.
 - **Error responses**: `ErrorResponse` record `{status, error, message, timestamp}` via `GlobalExceptionHandler`. Validation errors return a `Map` with `ErrorResponse` fields + `errors` key.
 - **Anonymous browsing**: Public feed endpoints don't require auth. Anonymous posts require `is_anonymous=true` + row in `post_anonymous_map`. That table is NEVER joined in public queries.
 - **Anonymous toggle on edit**: `PostService.updatePost()` creates/deletes `post_anonymous_map` accordingly.
@@ -24,12 +24,12 @@ Package: `com.community` | Stack: Spring Boot 3.2 (source Java 17, runtime Java 
 - **Relative timestamps**: `timeAgo()` from `core/time-ago.ts` — returns "just now", "2m ago", "5h ago", "1w ago", "2mo ago", "1y ago". No Angular `Date` pipe for relative display.
 - **Edited post detection**: `updatedAt > createdAt + 1s`. Yellow **Edited** badge with "Edited 2h ago".
 - **Comment `isAuthor`**: `CommentResponse` includes `boolean isAuthor` (per-request). Frontend shows delete button on hover.
-- **Block idempotency**: `BlockService.block()` returns silently if already blocked. One-directional — feed filtering excludes blocked users' posts from `getFeed()` only (not community feed).
+- **Block idempotency**: `BlockService.block()` returns silently if already blocked. One-directional — feed filtering excludes blocked users' posts from **both** the global and community feeds (W1-05). Mutes work the same way.
 - **Report column**: `reports` table uses `reported_user_id` (not `reported_id`). V16 migration.
 - **`by-username` endpoint**: `GET /api/users/by-username/{username}` is `permitAll`. Principal extracted from `SecurityContextHolder` directly (no `@AuthenticationPrincipal` on `permitAll` endpoints).
 - **No Lombok in new code**: New/changed services (BlockService, ReportService, FollowService rewrite, NotificationService) use explicit constructor injection.
 - **Markdown**: `marked@14.1.4` library for rendering. `MarkdownEditorComponent` at `features/shared/markdown-editor/` with Write/Preview tabs, toolbar (B/I/Link/Code/Quote/Lists), exposes `cursorPos`, `insertAtCursorPos()`, `editorKeydown`, `focus()` for mention/GIF integration.
-- **PostgreSQL enum cast issue**: `post_type` and `notification_type` are native enums. `@Enumerated(EnumType.STRING)` sends VARCHAR which PostgreSQL rejects without the implicit cast in V9/V13.
+- **PostgreSQL types**: `notification_type` is a native enum (`FOLLOW`, `COMMENT`, `LIKE`, `MENTION`, `INVITE`, `ANSWER`, `ANSWER_ACCEPT`); V13 adds the implicit VARCHAR cast. `post_type` is **VARCHAR(50)** since V40 dropped the native enum; send the string value, not a `PGobject`.
 - **Responsive design system**: CSS variables in `styles.css` for layout tokens (`--header-height`, `--container-max-width`), spacing scale (`--sp-xs` through `--sp-2xl`), font scale (`--fs-xs` through `--fs-title`), and safe area (`--safe-top/bottom/left/right`). Responsive typography at 767/1023px. Ultrawide cap at 1440px (900px container) and 1920px (1000px container). Touch targets 44px via `@media (pointer: coarse)` — applied to controls (`button`, `[role="button"]`, `select`, `.action-pill`, `.nav-tab`) and standalone links only; links inside prose (`p`, `li`, rendered Markdown bodies) keep their line height. No component CSS duplication — use `var(--*)` everywhere, never hardcoded values. **Target token migration and visual direction: [`docs/PLAN.md`](docs/PLAN.md) §7.4** (the current token layer is declared but largely unused — see `frontend-audit.md`).
 - **Sidebar responsive**: `SidebarService` (core/sidebar.service.ts) with RxJS Subject for global open/close/toggle state. Sidebar uses `translateX(-100%)` overlay + backdrop at ≤1023px. Route-change (NavigationEnd), backdrop click, and Escape key close it. Hamburger button in header shown only ≤1023px.
 - **Responsive breakpoints**: 0–767px mobile (full-width, stacked layout), 768–1023px tablet (partial adjustments), 1024px+ desktop (standard layout), 1440px+ ultrawide (wider container), 1920px+ (max container). All responsive CSS lives inline in component `styles: []` arrays.
@@ -89,10 +89,10 @@ Both jobs are intended as required checks; branch protection is a repository set
 | Variable | Required | Default | Notes |
 |---|---|---|---|
 | `DOMAIN` | Yes | — | `https://your-domain.com` |
-| `DB_PASSWORD` | Yes | — | Auto-generated by deploy script |
-| `JWT_SECRET` | Yes | — | ≥32 bytes, auto-generated |
-| `ENCRYPTION_SECRET` | Yes | — | ≥32 bytes, auto-generated |
-| `MINIO_ROOT_PASSWORD` | Yes | — | Auto-generated |
+| `DB_PASSWORD` | Yes | — | Provided in `.env` (no deploy script in repo) |
+| `JWT_SECRET` | Yes | — | ≥32 bytes; generate per environment |
+| `ENCRYPTION_SECRET` | Yes | — | ≥32 bytes; generate per environment |
+| `MINIO_ROOT_PASSWORD` | Yes | — | Generate per environment |
 | `GIPHY_API_KEY` | No | empty | Degrades gracefully |
 | `MAIL_HOST` | Yes | smtp.gmail.com | SMTP server for email sending |
 | `MAIL_PORT` | Yes | 587 | SMTP port (TLS) |
@@ -124,7 +124,7 @@ Both jobs are intended as required checks; branch protection is a repository set
 ## API Gotchas
 
 - `POST /api/auth/login` expects `username` (not `email`). `LoginRequest` validates `@NotBlank` on `username`.
-- `POST /api/auth/register` hashes email SHA-256 server-side. `email` param is raw, stored as hash.
+- `POST /api/auth/register` accepts raw `email` + `acceptedTerms: true`, stores the raw address (for verification mail) **and** its SHA-256 hash (`email_hash`) for lookup, and sends the verification mail asynchronously.
 - In PowerShell, inline `-d '{"key":"value"}'` mangles JSON. Use `-d "@file.json"`.
 - `GET /api/auth/me` works with cookie OR `Authorization: Bearer`. Returns 401 if no principal.
 - Docker Postgres on port **5434** (not 5432).
@@ -134,13 +134,12 @@ Both jobs are intended as required checks; branch protection is a repository set
 - Block endpoints (`POST/DELETE /{userId}/block`) are idempotent and one-directional.
 - Follow debug endpoint `POST /api/users/follow/{userId}` has been removed (duplicate of `POST /{userId}/follow`).
 - Notification endpoints (`GET /`, `GET /unread-count`, `PUT /{id}/read`, `PUT /read-all`) all require auth.
-- `POST /api/auth/register` hashes email SHA-256 server-side. `email` param is raw, stored as hash.
-- `POST /api/auth/register` now stores raw email + sends async verification. `GET /api/auth/verify-email?token=xxx` marks it verified.
-- `PUT /api/auth/email` creates a CHANGE_EMAIL token and emails a verification link. Email hash is only updated after link click.
+- `GET /api/auth/verify-email?token=xxx` marks a `VERIFY_EMAIL` / `CHANGE_EMAIL` token used; `PUT /api/auth/email` only creates the token and mails the new address.
 - `POST /api/auth/forgot-password` always returns 200 (prevents email enumeration). Sends reset link if email exists.
 - `POST /api/auth/reset-password` accepts `{ token, newPassword }`. Token is single-use, expires after 1 hour.
 - `POST /api/users/{id}/report` stores in `reported_user_id` column. Accepts `@NotBlank @Size(max=1000) String reason`.
 - `PUT /api/auth/username` and `PUT /api/auth/email` require `currentPassword` + new value. Returns 401/403 on wrong password, 400 on validation/uniqueness failure.
+- Authenticated-but-not-owner writes are **403**; missing sessions are **401** with the standard `ErrorResponse` shape.
 
 ---
 
@@ -148,15 +147,18 @@ Both jobs are intended as required checks; branch protection is a repository set
 
 | Pattern | Access |
 |---|---|
-| `/api/auth/**`, `/ws/**` | permitAll |
+| `/api/auth/**`, `/ws/**`, `/api/anonymous/**` | permitAll |
 | `GET /api/users/*/followers`, `*following`, `*follow-counts`, `*is-following` | permitAll |
-| `/api/anonymous/**`, `/api/communities/**`, `/api/questions/**`, `/api/posts/**` | permitAll |
+| `GET /api/communities/**`, `GET /api/questions/**`, `GET /api/posts/**` | permitAll (reads only) |
 | `GET /api/search` | permitAll |
 | `GET /api/users/by-username/**`, `GET /api/users/*/projects` | permitAll |
 | `GET /api/storage/download/**` | permitAll |
+| `/api/admin/**` | hasRole(`ADMIN`) |
 | `/api/notifications/**`, `/api/settings/**` | authenticated |
-| `/api/users/**` | authenticated |
+| `/api/users/**`, `/api/conversations/**`, `/api/gifs/**` | authenticated |
 | All other requests | authenticated |
+
+A missing session returns **401** through the `AuthenticationEntryPoint`; a signed-in user acting on someone else's resource gets **403** from `AccessDeniedException`. Public prefixes are **GET-only** — writes fall through to `authenticated()` (AUTH-11, W1-05).
 
 ---
 
@@ -173,25 +175,28 @@ Both jobs are intended as required checks; branch protection is a repository set
 | `follow/` | Follow/unfollow, lists, counts, block guard |
 | `block/` | Idempotent block/unblock, feed filter |
 | `report/` | Report creation |
-| `community/` | CRUD, members, invites, roles (OWNER/MOD/MEMBER) |
+| `community/` | CRUD, members, invites, roles (OWNER/ADMIN/MOD/MEMBER) |
 | `dm/` | Conversations, messages, STOMP chat |
 | `qna/` | Questions + answers |
 | `project/` | Project CRUD |
 | `search/` | Global GIN index search |
 | `storage/` | MinIO upload/download/delete |
 | `gif/` | GIPHY API integration (GIF picker) |
-| `anon/` | Scaffold only (README) |
+| `anon/` | Standalone anonymous sessions (`/api/anonymous/session`, `/me`, `/heartbeat`); not the anonymous-post model |
 
 | Frontend feature | Route(s) | Auth |
 |---|---|---|
-| `auth/` | `/login`, `/register` | Public |
+| `auth/` | `/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email` | Public |
+| `legal/` | `/privacy-policy`, `/terms-and-conditions` | Public |
 | `feed/` | `/feed` | Public (default redirect) |
 | `post/` | `/posts/new`, `/posts/:id`, `/posts/:id/edit` | Mixed |
-| `profile/` | `/profile`, `/profile/:username` | Mixed |
-| `communities/` | `/communities`, `/communities/new`, `/communities/:id` | Mixed |
+| `drafts/` | `/drafts` | Required |
+| `profile/` | `/profile`, `/u/:username` (`/profile/:username` redirects) | Mixed |
+| `communities/` | `/communities`, `/communities/new`, `/communities/join/:code`, `/communities/:id`, `/c/:slug` | Mixed |
 | `qna/` | `/questions`, `/questions/new`, `/questions/:id` | Mixed |
 | `dm/` | `/dm`, `/dm/:id` | Required |
 | `settings/` | `/settings` | Required |
+| `admin/` | `/admin` | Required, `ADMIN` role |
 | `search/` | `/search` | Public |
 | `notification/` | Bell dropdown in header | Required |
 
@@ -206,14 +211,20 @@ Both jobs are intended as required checks; branch protection is a repository set
 | V25–V27 | website/location on profiles, post_saves, user_settings |
 | V28–V31 | community_rules/requests/invite_links, cover_url, community_bans, invite_notification_type |
 | V32–V36 | moderation_log, scheduled_posts/pinning, totp_to_users, mutes_table, accent_color |
-| V37 | dm_conversations.id → UUID, V36 DM tables |
-| V38–V40 | STOMP auth schema, conversation read receipts |
-| V41–V42 | read_at improvements, trigger function |
-| V43–V45 | DM UI helpers, search indexes, misc fixes |
-| V46 | add_is_deleted_to_messages, create_questions_fts_index |
-| V47 | create_qna_votes |
-| V48 | add_anonymous_browsing_to_settings |
-| V49 | add_email_verification |
+| V37 | `reports.reported_post_id` |
+| V38 | seed the `the_og` user as `ADMIN` (data only) |
+| V39 | `reports.status` (`OPEN` default) |
+| V40 | drop the `post_type` native enum; column becomes `VARCHAR(50)` |
+| V41 | `answers.status` (draft support) |
+| V42 | `communities.slug` (unique, backfilled) |
+| V43–V44 | `community_tags` + `posts.tag_id`, then `community_tags.color` |
+| V45 | feed-performance indexes (`community_members.user_id`, vote/save lookups) |
+| V46 | `questions` full-text GIN index |
+| V47 | `qna_votes` (question/answer, ±1) |
+| V48 | `user_settings.anonymous_browsing` |
+| V49 | `users.email` + `users.email_verified`, `email_verification_tokens` |
+| V50 | `notification_type` gains `ANSWER`, `ANSWER_ACCEPT` |
+| V51 | `messages.is_deleted` + `messages.is_edited` |
 
 ---
 
@@ -260,10 +271,10 @@ Complete mobile-first responsive overhaul, shared vote/save logic, real-time DM 
 - **Bug 1 (ProfileViewComponent)**: Already correct — no change.
 - **Bug 2 (STOMP Auth)**: StompAuthChannelInterceptor + WebSocketConfig registration.
 - **Real-time DM**: /api/auth/token endpoint, WebSocketService.subscribeToConversation() returns Observable, DmChatComponent subscription + dedupe + autoscroll.
-- **Settings Audit**: Complete audit at frontend/audit/SETTINGS_AUDIT_REPORT.md — 3 issues documented.
+- **Settings Audit**: the original report was deleted with `frontend/audit/`; the three open issues are tracked in [`TRACKER.md`](TRACKER.md) §6 and W2-02 recreates the audit at `docs/analysis/F_settings.md` (not created yet).
 - **N+1 Fix (DM)**: getConversations() 81→4 queries. Batch participants, profiles, last messages via DISTINCT ON.
 - **Read Receipts**: Bulk UPDATE messages SET read_at=NOW(). Frontend ✓✓ indicator.
-- **Message Deletion**: V46 migration. DELETE endpoint sets is_deleted=true (sender only). [deleted] placeholder.
+- **Message Deletion**: V51 migration. DELETE endpoint sets is_deleted=true (sender only). `[Message deleted]` placeholder; edited flag in V51 too.
 - **Unread Badge**: ConversationResponse.unreadCount. Batch GROUP BY query. DmListComponent red badge.
 - **Q&A Phase 1 — Delete/Edit Answers**: confirm dialog, inline textarea, single edit mode.
 - **Q&A Phase 2 — Edit Question**: UpdateQuestionRequest, QnaService.updateQuestion(), inline view/edit toggle.
@@ -271,8 +282,8 @@ Complete mobile-first responsive overhaul, shared vote/save logic, real-time DM 
 - **Q&A Phase 4 — Search & Filter**: V46 GIN index, native full-text + unanswered queries, 300ms debounce search input, Newest/Unanswered filter tabs.
 - **Q&A Phase 5 — Voting**: V47 qna_votes table, toggle/retract logic, batch vote loading (2 queries), self-vote 403, read-only count in list.
 - **Fix 1 — Anonymous Browsing persist**: V48 migration, UserSettings.anonymousBrowsing, DTO field, settings toggle wired to PUT /api/settings with optimistic update + revert on error.
-- **Fix 2 — Account section (username/email)**: Backend UpdateUsernameRequest/UpdateEmailRequest DTOs, changeUsername()/changeEmail() in AuthService with current-password reauth + uniqueness checks, PUT /api/auth/username and PUT /api/auth/email endpoints. Frontend "Account" nav tab with forms following changePassword() pattern (validation, error display, success toast). Email applied immediately without verification (noted in code comment).
-- **OCI Production Deployment**: backend/Dockerfile, frontend/Dockerfile, frontend/nginx.conf, docker-compose.prod.yml, application-prod.yml, scripts/deploy-oci.sh, scripts/nginx-ssl.conf, scripts/db-backup.sh, .github/workflows/deploy.yml, COOKIE_SECURE env var support in AuthController, CORS_ALLOWED_ORIGIN env var in CorsConfig.
+- **Fix 2 — Account section (username/email)**: Backend UpdateUsernameRequest/UpdateEmailRequest DTOs, changeUsername()/changeEmail() in AuthService with current-password reauth + uniqueness checks, PUT /api/auth/username and PUT /api/auth/email endpoints. Email changes create a `CHANGE_EMAIL` token and apply only after the link is clicked. Frontend "Account" nav tab with forms following changePassword() pattern (validation, error display, success toast).
+- **OCI Production Deployment (partial)**: backend/Dockerfile, frontend/Dockerfile, frontend/nginx.conf, docker-compose.prod.yml, application-prod.yml, scripts/db-backup.sh, COOKIE_SECURE env var support in AuthController, CORS_ALLOWED_ORIGIN env var in CorsConfig. **Not in the repo:** `scripts/deploy-oci.sh`, `scripts/nginx-ssl.conf`, `.github/workflows/deploy.yml` — H-03 owns reconciling or removing those references.
 - **Password visibility toggles (eye buttons)**: Custom SVGs added to all password inputs across login, register, reset password, and settings pages (both account & security settings).
 - **Strong password validations**: Configured `@Pattern` validation checks on backend DTOs (`RegisterRequest`, `ChangePasswordRequest`, `ResetPasswordRequest`) and template-driven/reactive validations on frontend components using standard strong regex pattern (`^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&._#\-]).{8,100}$`).
 - **Email verification**: V49 migration adds `email`/`email_verified` columns + `email_verification_tokens` table. `EmailService` sends async verification/password-reset emails via SMTP (Gmail-compatible). `AuthService.verifyEmail()` handles VERIFY_EMAIL + CHANGE_EMAIL tokens. `changeEmail()` creates verification token instead of immediate update. `forgotPassword()`/`resetPassword()` flow with 1hr expiry. Frontend `/verify-email`, `/forgot-password`, `/reset-password` pages. `spring.mail` env vars in docker-compose.prod.yml.

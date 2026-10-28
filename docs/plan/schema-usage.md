@@ -43,7 +43,7 @@ No additive schema objects in Phase 0 or Wave 1. Wave 2 may add indexes or const
 
 | Gap | Handling |
 |---|---|
-| `docs/database-schema.md` lists ~15 tables; the schema has 32 | Treat `DATABASE.md` + migrations as canonical until W2-01 corrects the quick reference |
+| `docs/database-schema.md` is the quick reference | It now lists all 32 tables; `DATABASE.md` + migrations remain canonical for columns |
 | No seed/fixture dataset | Tests use Testcontainers + per-test SQL/Java fixtures (A-10); local users register manually |
 | No ordering/cursor pagination | Page/size only; noted as a future API change, not a schema change |
 | DM bodies are plaintext | Accepted for this phase (A-11); E2EE would add ciphertext columns or reuse `body` with a version marker |
@@ -54,7 +54,7 @@ No additive schema objects in Phase 0 or Wave 1. Wave 2 may add indexes or const
 ## 4. Setup and test data
 
 - **Local:** `docker compose up -d` starts PostgreSQL 16 on **5434** and MinIO on 9000/9001. Flyway applies V1–V51 on backend start; `ddl-auto: validate` must pass.
-- **Migrations:** run from `backend/src/main/resources/db/migration/`; never edit an applied file. A clean-database migration test is required by W1-01.
+- **Migrations:** run from `backend/src/main/resources/db/migration/`; never edit an applied file. W1-01's `MigrationSmokeTest` applies all of them to an empty database.
 - **Tests:** Testcontainers PostgreSQL 16, Flyway from empty, fixtures scoped to the test class. The isolation suite (W1-05) owns anonymous, DM-participant and cross-user cases.
 - **Reset:** stop the stack, remove the Postgres volume, `docker compose up -d`, restart the backend. There is no seed reload because there is no seed.
 - **Backup:** `scripts/db-backup.sh` → `pg_dump` to a local file + MinIO; restore is verified in H-03.

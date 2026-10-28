@@ -22,4 +22,4 @@ Everything that feeds the project's documentation lives here **by reference**, f
 
 ## Missing sources (recorded as findings)
 
-The snapshot referenced `PROGRESS.md` and `frontend/audit/SETTINGS_AUDIT_REPORT.md`; both were already absent at `75406ea`. W2-01 removed the live links to them (the settings audit is recreated at `docs/analysis/F_settings.md` in W2-02). Still missing from the repo: `scripts/deploy-oci.sh`, `scripts/nginx-ssl.conf` and `.github/workflows/deploy.yml`; H-03 reconciles or removes those references. Do not invent their content.
+The snapshot referenced `PROGRESS.md` and `frontend/audit/SETTINGS_AUDIT_REPORT.md`; both were already absent at `75406ea`. W2-01 removed the live links to them, and W2-02 recreated the settings audit at `docs/analysis/F_settings.md`. Still missing from the repo: `scripts/deploy-oci.sh`, `scripts/nginx-ssl.conf` and `.github/workflows/deploy.yml`; H-03 reconciles or removes those references. Do not invent their content.

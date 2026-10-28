@@ -271,7 +271,7 @@ Complete mobile-first responsive overhaul, shared vote/save logic, real-time DM 
 - **Bug 1 (ProfileViewComponent)**: Already correct — no change.
 - **Bug 2 (STOMP Auth)**: StompAuthChannelInterceptor + WebSocketConfig registration.
 - **Real-time DM**: /api/auth/token endpoint, WebSocketService.subscribeToConversation() returns Observable, DmChatComponent subscription + dedupe + autoscroll.
-- **Settings Audit**: the original report was deleted with `frontend/audit/`; the three open issues are tracked in [`TRACKER.md`](TRACKER.md) §6 and W2-02 recreates the audit at `docs/analysis/F_settings.md` (not created yet).
+- **Settings Audit**: the original report was deleted with `frontend/audit/`; W2-02 re-ran the audit in [`docs/analysis/F_settings.md`](docs/analysis/F_settings.md) (16 findings, SET-01…SET-16), and the open issues are tracked in [`TRACKER.md`](TRACKER.md) §6.
 - **N+1 Fix (DM)**: getConversations() 81→4 queries. Batch participants, profiles, last messages via DISTINCT ON.
 - **Read Receipts**: Bulk UPDATE messages SET read_at=NOW(). Frontend ✓✓ indicator.
 - **Message Deletion**: V51 migration. DELETE endpoint sets is_deleted=true (sender only). `[Message deleted]` placeholder; edited flag in V51 too.
@@ -295,7 +295,8 @@ Complete mobile-first responsive overhaul, shared vote/save logic, real-time DM 
 (none)
 
 ### Known Issues
-- Hardcoded light colors in theme (Settings Audit #1)
-- No debouncing on toggle (Settings Audit #2)
-- No dedicated Account deletion section (Settings Audit #3)
+- Settings: hardcoded light colours and AA contrast failures (F_settings SET-01/02, W2-03)
+- Settings: no toggle debounce; the optimistic revert is a no-op (F_settings SET-04/05, W2-04)
+- Settings: no account deletion section; `DELETE /api/users/me` absent (F_settings SET-07, W2-05)
+- Settings: 10 of 13 settings are never enforced — notification preferences and privacy switches are inert (F_settings SET-08, unscheduled)
 - `no-elser` lint rule preferred — use early returns

@@ -5,8 +5,8 @@
 
 | | |
 |---|---|
-| Last updated | 2026-10-27 |
-| Current phase | **Wave 2 — documentation truth and settings quality** — W2-01 done; W2-02 settings audit next |
+| Last updated | 2026-10-28 |
+| Current phase | **Wave 2 — documentation truth and settings quality** — W2-01 and W2-02 done; W2-03 settings colour tokens next |
 | Next milestone | Wave 1 exit met (48 backend tests, 21 frontend specs, CI wired); Wave 2 exit: docs match the code and the settings audit is dispositioned |
 | Plan | [`docs/PLAN.md`](docs/PLAN.md) · **Backlog: [`docs/plan/waves.md`](docs/plan/waves.md)** · API: [`docs/plan/api-catalogue.md`](docs/plan/api-catalogue.md) · Data: [`docs/plan/schema-usage.md`](docs/plan/schema-usage.md) |
 | Repo | https://github.com/vishank020/Vayam.git · snapshot `75406ea` (2026-06-19) |
@@ -82,12 +82,14 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started
 
 ### Wave 2 — Documentation truth and settings quality
 - [x] W2-01 Documentation truth pass: reconcile README, AGENTS, DATABASE, database-schema and API with the actual V1–V51 schema and routes (2026-10-27; README, AGENTS, API, AUTH, DATABASE, database-schema, ARCHITECTURE, api-catalogue updated)
-- [ ] W2-02 Re-run the settings audit and write `docs/analysis/F_settings.md`
+- [x] W2-02 Re-run the settings audit and write `docs/analysis/F_settings.md` (2026-10-28; 16 findings, disposition per finding)
 - [ ] W2-03 Tokenize remaining hardcoded light colors in settings
 - [ ] W2-04 Debounce settings toggles with a short trailing delay
 - [ ] W2-05 Account deletion: backend endpoint + settings UI with current-password confirmation
 
 > **W2-01 documentation truth pass — 2026-10-27.** Reconciled every count and path against the code. `AGENTS.md` now says **51 migrations / 32 tables**, documents `post_type` as VARCHAR(50), lists the full `notification_type` enum, the GET-only public prefixes, the 401/403 split, the real frontend routes and the V37–V51 migration rows; it no longer claims deploy scripts or a settings-audit file that do not exist. `README.md` was rebuilt with the current feature/route tables, test commands (48 backend / 21 frontend) and known issues. `docs/API.md` was rebuilt from the 21 controllers (auth, users, settings, communities, posts, comments, notifications, Q&A, DMs, projects, search, storage, anonymous, GIF, admin, WebSocket, errors) and now includes 2FA, email verification/change, password reset, admin, drafts and DM edit/soft delete. `docs/AUTH.md` documents the actual cookie attributes (`SameSite=None` in prod / `Lax` in dev, `Secure=COOKIE_SECURE`, 900 s / 604800 s), the `TEMP_2FA` challenge (no cookies until verify), raw email + SHA-256 hash, and 401/403 semantics; the `SameSite=Strict` and "hash only" claims are gone. `docs/DATABASE.md` and `docs/database-schema.md` now cover all **32 tables** (including the `muter_id`/`muted_id` columns), the `post_type` → VARCHAR change and the full migration history V1–V51. `docs/ARCHITECTURE.md` and `docs/plan/api-catalogue.md` were updated for the current modules, contract coverage and the corrected `/api/users/me/projects`, `/api/posts/{postId}/comments` and storage paths. PLAN §2 **F1, F2, F3, F4 and F5 are closed**; F7 (missing deploy files) stays with H-03. No production code changed in this story.
+
+> **W2-02 settings audit — 2026-10-28.** [`docs/analysis/F_settings.md`](docs/analysis/F_settings.md) re-runs the audit that the deleted `frontend/audit/SETTINGS_AUDIT_REPORT.md` used to hold. **16 findings** (1 high, 6 medium, 9 low) with selectors and measured WCAG ratios. The deleted report's three issues are all confirmed: hardcoded light colours (**SET-01**; five hex values, four `white` keywords, two inline `#e74c3c` hints), no toggle debounce (**SET-04**; 12 of 13 controls send one `PUT` per change, only the accent is debounced at 500 ms), and no account deletion (**SET-07**; `DELETE /api/users/me` does not exist). New findings: **SET-08 (high) — 10 of the 13 persisted settings are never read outside the settings module**, so the five notification preferences and the five privacy switches are inert; turning off "Show Location" still publishes the location, because `UserProfile` returns it unconditionally and `NotificationService` only checks block/mute. Also recorded: the optimistic revert is a no-op because `[(ngModel)]` writes before `previous` is captured (**SET-05**), the switches have no accessible name and their focus ring is invisible on a 0×0 `opacity: 0` input (**SET-09**), badge and destructive-button contrast fails AA (2.87, 3.82, 2.77), and the switch knob disappears in one state per theme (1.27–1.31 against the track). Disposition: **W2-03** owns SET-01/SET-02, **W2-04** owns SET-04/05/06/09/11/12/13/16, **W2-05** owns SET-07; SET-03 and SET-10 move to W3-07, SET-15 to W3-05, SET-14 to H-02, and SET-08 needs a cross-cutting enforcement story (recorded in §6). No application code changed in this story.
 
 > IDs **W2-06…W2-09 were retired before execution** and moved to **P0-05…P0-08** (Phase 0), so the audit's quality floor lands before Wave 1. Do not reuse those IDs.
 
@@ -124,8 +126,8 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started
 
 ## 3. Next up (in order)
 
-1. **W2-02 — settings audit** (`docs/plan/waves.md`): re-run the audit against `settings-page.component.ts` and write `docs/analysis/F_settings.md` with a disposition per issue.
-2. **W2-03…W2-05** — tokenize the remaining settings colors, debounce toggles, and add account deletion (`DELETE /api/users/me` + settings UI).
+1. **W2-03 — settings colour tokens** (`docs/plan/waves.md`): close SET-01/SET-02 from [`docs/analysis/F_settings.md`](docs/analysis/F_settings.md) — replace the five hex values and four `white` keywords with theme-aware tokens, fix the badge/danger/hint contrast, and make the switch state ≥3:1 in both themes. Then **W2-04** (SET-04/05/06/09/11/12/13/16) and **W2-05** (SET-07, `DELETE /api/users/me` + Danger Zone).
+2. **SET-08 — enforce the settings that are stored but never read** (high, not yet scheduled): notification preferences in `NotificationService`, profile/search visibility in `UserService`, and a decision on `allowFollowRequests`. Needs its own story outside Waves 1–4 — see `TRACKER.md` §6.
 3. **Wave 3 — make the design system real** (`docs/plan/waves.md`): W3-01 token layer, W3-02 type adoption, W3-03 spacing adoption, W3-04 radius/elevation, W3-05 inline styles, W3-06 shared stylesheet, W3-07 one accent.
 
 ---
@@ -155,7 +157,7 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started
 
 ## 6. Known issues / notes
 
-- **Settings audit issues (F8):** the settings page still contains hardcoded light colors, its toggles send one request per change (no debounce), and there is no account-deletion section. W2-02 re-audits the page, W2-03 tokenizes the colors, W2-04 adds a 300 ms trailing debounce, and W2-05 adds `DELETE /api/users/me` plus the Danger Zone.
+- **Settings audit (F8):** the audit is written at [`docs/analysis/F_settings.md`](docs/analysis/F_settings.md) (W2-02, 16 findings). The three original issues stand: hardcoded light colours (SET-01/02), no toggle debounce and an ineffective revert (SET-04/05), no account deletion (SET-07). **High, unscheduled: SET-08 — 10 of the 13 settings are stored but never read**, so the notification preferences and the privacy switches (`showEmail`, `showWebsite`, `showLocation`, `allowDiscovery`, `allowFollowRequests`) do not enforce anything; `showLocation` off still publishes the location. W2-03 tokenizes the colours, W2-04 fixes the toggles/a11y/copy, W2-05 adds `DELETE /api/users/me` plus the Danger Zone; SET-08 needs a cross-cutting enforcement story before the page can claim to be private.
 - **Frontend design audit (F11):** `frontend-audit.md` (2026-10-27) scores the UI **40/100**. Two blockers: the token system is declared but unused (`--fs-*` 0 consumers, `--sp-*` 1) and keyboard focus is invisible (23 `outline: none`, 0 `:focus-visible`). Baselines: 492 hardcoded font sizes, 780 lines / 845 declarations with hardcoded spacing (417 single-value), 293 radius declarations, 243 static inline styles, 54 decorative shadows, 43 uppercase labels. The **P0-05…P0-08** quality floor is now green (visible focus, AA contrast, one breakpoint pair, scoped touch targets); W3-01…W3-07 (token system) and W4-01…W4-05 (identity) remain under the “Margin” direction (PLAN §7.4). Do not patch one-off colors outside those stories.
 - **Contrast residual:** the default solid `--primary` button is white on `#4a6cf7` = **4.39:1**, just under AA. The audit’s four failures are fixed; W3-07 retires `--primary` and must choose the solid fill from the measured pair. Until then a custom accent colour can produce an arbitrary ratio.
 - **Documentation drift (F1–F4): closed by W2-01.** README/AGENTS/DATABASE/API/AUTH/ARCHITECTURE now match V1–V51 and the 21 controllers; the broken `PROGRESS.md` and `frontend/audit/SETTINGS_AUDIT_REPORT.md` links are gone, and the test suites exist (48 backend / 21 frontend).

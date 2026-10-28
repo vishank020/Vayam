@@ -1,10 +1,10 @@
 # Analysis index
 
-**Version:** v1.1 · 2026-10-27 · areas confirmed in P0-03
+**Version:** v1.2 · 2026-10-28 · areas confirmed in P0-03; F written in W2-02
 
 One file per area, written against `_TEMPLATE_analysis.md`. Phase **UNDERSTAND**: these files are what `docs/PLAN.md` cites instead of re-reading the code.
 
-**Status:** confirmed in **P0-03** (2026-10-27). **A** is the worked reference, written in **P0-04** (`A_auth.md`); B–H follow in later waves.
+**Status:** confirmed in **P0-03** (2026-10-27). **A** is the worked reference, written in **P0-04** (`A_auth.md`); **F** was re-run in **W2-02** (2026-10-28) after the original report was deleted. B, C, D, E, G and H follow in later waves.
 
 | Area | File | Scope | Primary sources | Status |
 |---|---|---|---|---|
@@ -13,7 +13,7 @@ One file per area, written against `_TEMPLATE_analysis.md`. Phase **UNDERSTAND**
 | C | `C_communities.md` | Community CRUD, roles, invites, join requests, rules, bans, tags, moderation log, reports/admin | `community/`, `admin/`, `report/`, migrations V4, V28, V30–V32, V38–V39, V42–V44 | Not started |
 | D | `D_features.md` | Q&A, DMs, projects, search, storage, GIF | `qna/`, `dm/`, `project/`, `search/`, `storage/`, `gif/`, migrations V5, V14, V17–V18, V41, V46–V47, V50–V51 | Not started |
 | E | `E_frontend.md` | Shell, routes, guards/interceptor, settings, responsive tokens, accessibility, state patterns | `frontend/src/app/app.routes.ts`, `core/`, `features/`, `styles.css`, `AGENTS.md` | Not started |
-| F | `F_settings.md` | Settings/account audit: hardcoded colors, toggle debounce, account deletion, theme behavior | `features/settings/`, `styles.css`, `docs/PLAN.md` §2 F8 | Not started (W2-02) |
+| F | `F_settings.md` | Settings/account audit: what each setting actually does, hardcoded colours and contrast, toggle debounce and revert, accessibility, account deletion, theme behaviour | `features/settings/`, `core/settings.service.ts`, `user/UserSettings*`, `notification/NotificationService`, `user/UserService`, `styles.css` | **Written (W2-02)** — 16 findings (SET-01…SET-16), 5 open questions, disposition per finding |
 | G | `G_operations.md` | Build, CI, Docker, Nginx, MinIO, mail, backup/restore, deployment gaps | `docker-compose*.yml`, `Dockerfile`s, `frontend/nginx.conf`, `.github/workflows/`, `scripts/`, `docs/SETUP.md` | Not started |
 | H | `H_design.md` | Frontend design system: tokens, type, color, radius, spacing, elevation, focus, responsiveness, copy, motion | `frontend-audit.md`, `.claude/skills/frontend-design/SKILL.md`, `frontend/src/styles.css`, component styles, `docs/PLAN.md` §7.4 | Source audit exists; analysis not started |
 

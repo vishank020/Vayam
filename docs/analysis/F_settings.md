@@ -1,0 +1,316 @@
+# F — Analysis: settings and account lifecycle
+
+**Project:** Vayam
+**Phase:** UNDERSTAND (Wave 2, **W2-02**)
+**Scope of this file:** `/settings` (`settings-page.component.ts`), the `user_settings` persistence path (`UserSettingsController` / `UserSettingsService` / `UserSettingsDto`), the consumers that should read those settings (`NotificationService`, `UserService`, profile view), and the settings styles in the component plus the theme tokens in `styles.css`
+**Date of analysis:** 2026-10-28
+**Supersedes:** `frontend/audit/SETTINGS_AUDIT_REPORT.md` (deleted in `136be46`). That report had three findings; this file confirms all three and records **13 further findings** found by reading the current code.
+
+---
+
+## 0. Conventions, sources and coverage
+
+### 0.1 Citation keys
+
+| Key | Source |
+|---|---|
+| `SET §x` | This file |
+| `PLAN §x` | `docs/PLAN.md` section x |
+| `API §x` | `docs/API.md` section x |
+| `AGENTS §x` | `AGENTS.md` section x |
+| `W2-0x` | `docs/plan/waves.md` story |
+| `code <path>` | `frontend/src/app/` or `backend/src/main/java/com/community/` |
+| `V<n>` | `backend/src/main/resources/db/migration/V<n>__*.sql` |
+
+- **derived** marks an inference, not something the source states.
+- Contrast ratios are computed with the WCAG 2.1 sRGB formula (`L = 0.2126R + 0.7152G + 0.0722B` after linearisation), not eyeballed.
+- **Verified-good** behaviour is recorded in §7 so later stories do not "fix" it.
+
+### 0.2 Source coverage
+
+| Source | Coverage |
+|---|---|
+| `frontend/src/app/features/settings/pages/settings-page/settings-page.component.ts` | Read in full — template (lines 19–456), styles (457–724) and class (726–1033) |
+| `frontend/src/app/core/settings.service.ts`, `theme.service.ts`, `anonymous-browsing.service.ts` | Read in full |
+| `frontend/src/app/app.routes.ts`, `core/auth.guard.ts` | `/settings` route and guard checked (lines 65–71) |
+| `frontend/src/app/shared/components/settings-skeleton.component.ts` | Read in full (no colors of its own) |
+| `backend/.../user/UserSettingsController.java`, `UserSettingsService.java`, `dto/UserSettingsDto.java`, `UserSettings.java` | Read in full |
+| `backend/.../user/UserService.java` | `getProfileByUsername` (100–140) and `toResponse` (147–183) read |
+| `backend/.../notification/NotificationService.java` | Read for preference checks — only block/mute is consulted (line 45) |
+| `frontend/src/styles.css` | Token blocks (7–20 dark, 65–78 light), focus ring (105–119), touch rules (173–192) |
+| Migrations | `V27` (table + defaults), `V36` (`accent_color`), `V48` (`anonymous_browsing`) |
+| What does **not** exist | No `DELETE /api/users/me` (only `DELETE /api/users/me/avatar`); no settings tests (`*Test.java`, `*.spec.ts`); no debounce on toggles; no follow-request model; no accessible name or focus ring for the switches; no screenshots — `/settings` is `authGuard`-protected and no authenticated backend session was started for this story, so evidence is **selector-level plus measured contrast** |
+
+### 0.3 Severity
+
+| Level | Meaning |
+|---|---|
+| **High** | A user-visible privacy/correctness failure or a false assurance about data exposure. |
+| **Medium** | Broken behaviour, WCAG AA failure, or request-storm risk that a story must pin. |
+| **Low** | Hygiene, copy, dead code, or a token-level issue already owned by a later wave. |
+
+---
+
+## 1. Surface map
+
+`/settings` is a single standalone component with a left navigation and six sections. All state is in one `settings` object loaded from `GET /api/settings`; every write is a partial `PUT /api/settings` (the service ignores `null` fields, `UserSettingsService` 30–42, so partial payloads are safe).
+
+| # | Field | Column (`V27`/`V36`/`V48`) | Control | Write path | Read by |
+|---|---|---|---|---|---|
+| 1 | `theme` | `theme` | `<select>` (line 48) | `onThemeChange` → immediate PUT | `ThemeService.applyTheme` (client); the server only stores it |
+| 2 | `accentColor` | `accent_color` | `<input type="color">` (62) | `onAccentInput` → `debounceTime(500)` | component writes `--primary` / `--primary-rgb`; text uses `--accent-color` (SET-10) |
+| 3 | `notifyComments` | `notify_comments` | `.switch` (79) | `onToggleChange` → immediate PUT | **nothing** |
+| 4 | `notifyReplies` | `notify_replies` | `.switch` (92) | same | **nothing** |
+| 5 | `notifyMentions` | `notify_mentions` | `.switch` (105) | same | **nothing** |
+| 6 | `notifyFollows` | `notify_follows` | `.switch` (118) | same | **nothing** |
+| 7 | `notifySystem` | `notify_system` | `.switch` (131) | same | **nothing** |
+| 8 | `showEmail` | `show_email` (default `false`) | `.switch` (202) | same | **nothing** — public profile always sends `email: null` (`UserService` 137) |
+| 9 | `showWebsite` | `show_website` (default `true`) | `.switch` (163) | same | **nothing** — profile always renders `website` (78–84 of `profile-view`) |
+| 10 | `showLocation` | `show_location` (default `true`) | `.switch` (150) | same | **nothing** — profile always renders `location` |
+| 11 | `allowDiscovery` | `allow_discovery` (default `true`) | `.switch` (215) | same | **nothing** — `UserService.searchUsers` has no settings filter |
+| 12 | `allowFollowRequests` | `allow_follow_requests` (default `true`) | `.switch` (176) | same | **nothing** — there is no follow-request model; follows are immediate |
+| 13 | `anonymousBrowsing` | `anonymous_browsing` (default `false`) | `.switch` (189) | `toggleAnonymousMode` → immediate PUT | client-side `AnonymousBrowsingService.interceptAction()` only; the server never reads it |
+
+**Counts.** 13 persisted settings, 13 controls (1 select, 1 color input, 11 switches). **12 of 13 controls fire one `PUT` per change**; only the accent colour is debounced, at 500 ms. **10 of 13 settings are never read outside the settings module** (SET-08).
+
+---
+
+## 2. Save path and debounce
+
+### SET-04 — Twelve controls send one request per interaction; only the accent is debounced — **Medium**
+
+`onToggleChange()` → `saveSingleSetting()` (827–837) issues `updateSettings({ [key]: value })` per click; `theme` does the same via `onThemeChange()` (858–862) and anonymous browsing via its own call (872–887). Only the accent colour is coalesced:
+
+```ts
+this.accentColor$.pipe(debounceTime(500), distinctUntilChanged()).subscribe(...)  // 775–780
+```
+
+Impact: a user flipping five notification switches generates five requests; there is no per-key coalescing and no ordering guarantee, so a fast on→off→on ends with whichever response the server processed last, not the last click. The response DTO is ignored, so the client never reconciles with the server.
+
+Disposition: **W2-04** — 300 ms trailing debounce on the shared path, one request per key.
+
+### SET-05 — The optimistic revert is a no-op — **Medium** (partly `derived`)
+
+`saveSingleSetting()` snapshots `const previous = this.settings[key]` **after** the handler starts (827–837). The template uses `[(ngModel)]` plus an explicit `(ngModelChange)`:
+
+```html
+<input type="checkbox" [(ngModel)]="settings.notifyComments"
+       (ngModelChange)="onToggleChange('notifyComments', $event)">   <!-- 79 -->
+```
+
+Angular expands `[(ngModel)]` into `[ngModel]` + `(ngModelChange)="settings.x = $event"`, and the generated listener is registered before the explicit one, so the model already holds the new value when `previous` is read. On failure the code writes the same value back: the checkbox stays where the user put it while the server kept the old value. `theme` has the same defect (the theme is applied before the PUT, and a failure leaves it applied).
+
+`derived` on the listener order: W2-04's spec must pin it by failing the request and asserting the control returns to the server value. The anonymous toggle does it correctly (snapshot at 874, mutate at 875–877), which is the pattern to reuse.
+
+Disposition: **W2-04**.
+
+### SET-06 — Anonymous browsing bypasses the shared save path — **Low**
+
+`toggleAnonymousMode()` (872–887) duplicates snapshot, optimistic update, local-service sync, request and revert instead of using `saveSingleSetting()`. Its copy also overpromises: the setting blocks identity-required actions in the client (`interceptAction()`, `anonymous-browsing.service.ts` 37–48) but the server still receives the authenticated JWT, so it is **not** server-side anonymity.
+
+Disposition: **W2-04** — route through the debounced path and rewrite the description to say what it does. Server enforcement stays out of scope and is recorded in §8.
+
+### SET-12 — 2FA success text is immediately overwritten — **Low**
+
+`enable2fa()` sets `saveStatus = '2FA enabled successfully.'` and then calls `showSavedStatus()` (1014–1015), which overwrites it with `'Settings saved.'`; `disable2fa()` does the same (1027–1028). `showSavedStatus()` also restarts a 3 s timer while the CSS `fadeOut` animation (687–703) is keyed to the element, so repeated identical messages do not restart the animation.
+
+Disposition: **W2-04**.
+
+### SET-14 — A failed load leaves an empty pane — **Low**
+
+`loadSettings()` sets `settingsLoading = false` on error (809–812) while `settings` stays `null`, so the content block (`*ngIf="!settingsLoading && settings"`, line 35) disappears and only a toast remains; there is no retry.
+
+Disposition: **deferred (Low)** — fold into H-02 or a later settings-polish pass; not part of W2-03/04/05.
+
+---
+
+## 3. Colour and contrast
+
+### SET-01 — Five hardcoded hex values, four `white` keywords and two inline colours bypass the token layer — **Medium**
+
+| Where | Value | Line |
+|---|---|---|
+| `.save-status` | `background: #dcfce7; color: #166534` | 690–691 |
+| `.badge-success` | `#27ae60` + `white` | 705 |
+| `.badge-danger` | `#e74c3c` + `white` | 706 |
+| `.btn-danger:hover` | `#dc2626` | 634 |
+| `.slider:before` | `background-color: white` | 673 |
+| `.slider:before` | `box-shadow: 0 2px 4px rgba(0,0,0,0.1)` | 676 |
+| `.btn-danger` | `color: white` | 626 |
+| Password hints (template, ×2) | `style="color: #e74c3c; …"` | 333, 351 |
+
+The save banner is a light-theme green box in both themes; the badges are light-theme chips in both. There are 40 static `style="…"` attributes in the template, two of which carry colour (the rest are layout — see SET-15).
+
+Disposition: **W2-03** — replace with `--success`/`--danger`/surface tokens; W3-07 later removes the `--primary`/`--accent-color` split.
+
+### SET-02 — Four contrast failures (AA) and a switch-state failure — **Medium**
+
+Measured with the current tokens (`styles.css` 7–20 dark, 65–78 light):
+
+| Element | Foreground / background | Ratio | Requirement | Result |
+|---|---|---|---|---|
+| `Verified` badge (`.badge-success`) | `#ffffff` / `#27ae60` | **2.87** | 4.5 (12 px / 700) | fail |
+| `Unverified` badge (`.badge-danger`) | `#ffffff` / `#e74c3c` | **3.82** | 4.5 (12 px / 700) | fail |
+| `.btn-danger` in dark theme (`Log Out`, `Disable`, `Cancel`) | `#ffffff` / `--danger #F87171` | **2.77** | 4.5 (14–16 px / 700) | fail |
+| Password-mismatch hint, dark theme | `#e74c3c` / `--bg-elevated #222426` | **4.08** | 4.5 (12.8 px) | fail |
+| Password-mismatch hint, light theme | `#e74c3c` / `--bg-elevated #FCFBFA` | **3.70** | 4.5 | fail |
+| `.save-status` text | `#166534` / `#dcfce7` | 6.49 | 4.5 | pass (but light-only) |
+| `.btn-danger:hover` | `#ffffff` / `#dc2626` | 4.83 | 4.5 | pass |
+
+The switch is a separate **1.4.11 non-text** failure. `.slider` uses `--border-color` when off and `--text-main` when on, with a hardcoded white knob (657–685):
+
+| State | Knob / track | Ratio | Result |
+|---|---|---|---|
+| Light, off | `#ffffff` / `#E3E1DC` | **1.31** | knob indistinguishable |
+| Dark, on | `#ffffff` / `#E4E4E4` | **1.27** | knob indistinguishable |
+| Light, on | `#ffffff` / `#1F1F1F` | 16.48 | pass |
+| Dark, off | `#ffffff` / `#2D2F31` | 13.44 | pass |
+| Track vs card (both themes) | `--border-color` / `--bg-elevated` | **1.26 / 1.16** | boundary below 3:1 |
+
+Disposition: **W2-03** — pick token pairs that keep the knob ≥3:1 against both track states and the track ≥3:1 against the card, or give the track an outline. Candidate light chip pairs already measured: `#166534` on `#DCFCE7` = **6.49**, `#991B1B` on `#FEE2E2` = **6.80**, `#B91C1C` on `#FEE2E2` = 5.30. For the solid danger button, white on light `#DC2626` = 4.83 passes; dark `#F87171` needs dark text (`--bg-main` = 6.31), so a `--danger-solid` / `--on-danger` pair is required rather than one `color: white`.
+
+### SET-03 — `--success` fails AA as text in the light theme — **Low**
+
+`--success` is `#4ADE80` in dark (8.94 on `#222426`) but `#16A34A` in light (**3.19** on `#FCFBFA`). The settings page uses it for "2FA is currently enabled." at 0.9 rem / 600 (line 384), so that line fails AA in light. The banner's `#166534` (6.49) is the value that works in light.
+
+Disposition: **deferred** — the token is global; W3-07 owns the palette and H-02 re-measures. W2-03 must not introduce a new `#16A34A` text usage.
+
+### SET-10 — The accent picker writes the legacy token, not the text accent — **Low**
+
+`applySettingsToUI()` and `previewAccentColor()` set only `--primary` and `--primary-rgb` (816–825, 845–852). After P0-06, text and links use `--accent-color` (103 references) while `--primary`/`--primary-rgb` still have 43 references (mostly button and surface fills), so choosing an accent changes buttons but not links or prose. One user choice, two token families.
+
+Disposition: **W3-07** — the story already says "point the Settings accent picker at `--signal`". No change in W2-03/04.
+
+---
+
+## 4. Accessibility
+
+### SET-09 — The switches have no accessible name and no visible focus ring — **Medium**
+
+```html
+<label class="switch">
+  <input type="checkbox" [(ngModel)]="settings.notifyComments" …>   <!-- 79 -->
+  <span class="slider"></span>
+</label>
+```
+
+- The wrapping `<label>` contains no text (only the span), and the visible `<label>Comments</label>` in `.setting-info` has no `for`/`id` link, so every switch is announced without a name.
+- `.switch input { opacity: 0; width: 0; height: 0; }` (651–655) makes the global `:focus-visible` outline (`styles.css` 105–119) invisible: opacity applies to the outline too, and the box is 0×0.
+- There is no `role="switch"`/`aria-checked` (a native checkbox is acceptable, but then it needs a name).
+- `.save-status` (451–453) has no `role="status"`/`aria-live`, so "Settings saved." is not announced.
+
+Disposition: **W2-04** — bind `id`/`for` or `[attr.aria-label]` from the setting title, add `.switch input:focus-visible + .slider { outline: … }`, and mark the banner `role="status"`. H-02 re-checks keyboard order.
+
+### SET-16 — Section navigation does not expose its state — **Low**
+
+The six nav buttons (24–29) set `[class.active]` but no `aria-current`/`aria-pressed`, and they omit `type="button"` (harmless today — no `<form>` wraps them — but a future form would submit). The section container also lacks an accessible name that matches the active button.
+
+Disposition: **W2-04**.
+
+### Verified-good (do not change)
+
+- The switch target is 44×24 px inside `.switch`; this is the deliberate P0-08 exception ("the 24 px settings switch track keeps its shape"), not a regression.
+- `.settings-nav button.active` is `--text-main` on `--bg-main` (13.74:1 dark, 15.24:1 light).
+- Focus is visible on nav buttons, the select, the colour input and all text inputs via the global ring.
+- The page collapses to one column at `max-width: 767px` and keeps the card padding at 768–1023 px (708–723).
+
+---
+
+## 5. Account lifecycle
+
+### SET-07 — There is no account deletion — **Medium**
+
+`UserController` exposes `PUT /api/users/me` (38) and `DELETE /api/users/me/avatar` (45) as its only self-service writes; there is no `DELETE /api/users/me`, no cascade design and no Danger Zone in settings. `AUTH-17` in `docs/analysis/A_auth.md` already records the gap.
+
+Disposition: **W2-05** — endpoint with current-password confirmation, cookie clearing, owned-row cascade per the schema, isolation tests and the typed-confirmation UI.
+
+### SET-11 — Email-change success copy is wrong — **Low**
+
+`changeEmail()` shows `'Email updated.'` (962), but the backend only creates a `CHANGE_EMAIL` token and mails the new address; nothing changes until the link is clicked (`docs/AUTH.md` §Email change, 111–113). `currentUser.email` correctly stays old, so the toast contradicts the badge next to it. `resendVerificationEmail()` uses the right wording ("Verification link sent…", 982).
+
+Disposition: **W2-04** — "Verification link sent to <new address>; your current email stays active until you confirm."
+
+### Verified-good
+
+- The change-password form mirrors the backend policy (`PASSWORD_PATTERN`, 756) and maps 401/403 to "Current password is incorrect." (913–920).
+- Username/email changes require the current password and surface backend 400 messages (926–975).
+- The `/settings` route is `authGuard`-protected (app.routes.ts 65–71) and the component re-checks `checkAuth()` (788–797).
+
+---
+
+## 6. Settings that are stored but never enforced
+
+### SET-08 — 10 of 13 settings are inert — **High**
+
+The backend reads `user_settings` only inside `UserSettingsController`/`Service`; no other service injects the repository or the entity (`grep` over `backend/src/main` finds zero consumers outside the module). Concretely:
+
+| Setting | Claimed behaviour | Actual behaviour |
+|---|---|---|
+| `notifyComments` … `notifySystem` (5) | "Get notified when…" | `NotificationService.createNotification` checks **only** block and mute (line 45); every notification is created regardless of preference |
+| `showEmail` | "Your email address will be visible on your public profile." | Public profile always sends `email: null` (`UserService` 137); the profile never renders email — the toggle changes nothing either way |
+| `showWebsite` | "Display your website link…" | `profile-view` always renders `website` when set (78–84); no settings check anywhere |
+| `showLocation` | "Display your location…" | `profile-view` always renders `location`; a user who turns it **off** still publishes it |
+| `allowDiscovery` | "Your profile can appear in search results and suggestions." | `UserService.searchUsers` filters by username substring only; no settings join |
+| `allowFollowRequests` | "Other users can send you follow requests." | No request model exists; `POST /{userId}/follow` is immediate |
+
+The three that are read: `theme` (client), `accentColor` (client, legacy token) and `anonymousBrowsing` (client-side action interceptor; the server stores but never reads it).
+
+Impact: privacy controls are **false assurances** — turning off location or website does not hide them, the email toggle changes nothing, and notification preferences do not reduce notifications. This is the most serious settings finding and it is broader than a UI fix.
+
+Disposition: **deferred (High)** — enforcing these requires a cross-cutting story (notification preferences in `NotificationService`; profile/search filtering in `UserService`; deciding whether follow requests are implemented or the toggle removed). Waves 1–4 do not contain it. Recorded in `TRACKER.md` §6; the owner must schedule it before the settings page is presented as privacy-complete. W2-03/04 must not claim the toggles work.
+
+---
+
+## 7. Findings summary and disposition
+
+| # | Finding | Severity | Selector / source | Disposition |
+|---|---|---|---|---|
+| SET-08 | 10 of 13 settings are never read; privacy toggles are false assurances | **High** | `UserSettingsService`; `NotificationService:45`; `UserService:137` | **Deferred** — cross-cutting story; `TRACKER.md` §6 |
+| SET-01 | Hardcoded light colours in the settings component | Medium | `.save-status`, `.badge-*`, `.btn-danger:hover`, `.slider:before`, template 333/351 | **W2-03** |
+| SET-02 | AA failures: badges 2.87/3.82, `.btn-danger` dark 2.77, hints 3.70–4.08; switch knob 1.27–1.31 | Medium | `.badge-success`, `.badge-danger`, `.btn-danger`, `.slider` | **W2-03** |
+| SET-04 | 12 of 13 controls PUT per change; accent only debounced (500 ms) | Medium | `saveSingleSetting` 827–837; `debounceTime(500)` 776 | **W2-04** |
+| SET-05 | Optimistic revert is a no-op (model written before `previous` is read) | Medium | `saveSingleSetting` 827–837; template 79 | **W2-04** (+ spec) |
+| SET-07 | No account deletion | Medium | `UserController:38,45`; no `DELETE /me` | **W2-05** |
+| SET-09 | Switches unlabeled; focus ring invisible; status not announced | Medium | `.switch input` 651–655; `styles.css` 105–119; `.save-status` 451 | **W2-04** |
+| SET-03 | `--success` light text 3.19:1 | Low | `styles.css:75`; component 384 | Deferred — W3-07 + H-02 |
+| SET-06 | Anonymous browsing bypasses the shared path; copy overpromises | Low | `toggleAnonymousMode` 872–887 | **W2-04** (copy + path) |
+| SET-10 | Accent picker writes `--primary`, text uses `--accent-color` | Low | 816–825, 845–852 | W3-07 |
+| SET-11 | "Email updated." while the change is pending verification | Low | 952–975 | **W2-04** |
+| SET-12 | 2FA success text overwritten by "Settings saved." | Low | 1014–1015, 1027–1028 | **W2-04** |
+| SET-13 | Dead `settings-page.component.html` (placeholder) / `.css` (0 bytes); unused `RouterLink` import | Low | component files; import line 4 | **W2-04** |
+| SET-14 | Failed load leaves a blank pane, no retry | Low | `loadSettings` 799–814 | Deferred — H-02 |
+| SET-15 | 40 static inline `style="…"` attributes (2 with colour) | Low | template 19–456 | W3-05 (colours in W2-03) |
+| SET-16 | Nav state not exposed; buttons lack `type="button"` | Low | 24–29 | **W2-04** |
+
+**Story load:** W2-03 = SET-01, SET-02 (and the two inline colours from SET-15). W2-04 = SET-04, SET-05, SET-06, SET-09, SET-11, SET-12, SET-13, SET-16. W2-05 = SET-07. Deferred = SET-03 (W3-07/H-02), SET-08 (new story, `TRACKER.md` §6), SET-10 (W3-07), SET-14 (H-02), SET-15 (W3-05).
+
+---
+
+## 8. Gaps — what the sources do not provide
+
+| Gap | Consequence |
+|---|---|
+| No server-side enforcement for privacy/notification settings | SET-08 cannot be closed by CSS or the settings component; it needs service-level stories |
+| No settings tests of any kind | W2-04's debounce spec is the first; W2-05 adds isolation tests |
+| No follow-request model | `allowFollowRequests` cannot be honoured without new schema; decide "implement" vs "remove the toggle" |
+| No design decision for switch state colours | W2-03 must choose values and record the measured pairs; the current ones fail 1.4.11 |
+| No runtime screenshots | `/settings` needs an authenticated session; this audit records selectors + computed contrast instead. W2-03 should capture before/after at 375 px and 1440 px in both themes when it runs the app |
+| No server-side anonymity | `anonymousBrowsing` is a client interceptor; the JWT still identifies the user (copy fix in W2-04, enforcement out of scope) |
+
+## 9. Open questions
+
+| # | Question | Needed by |
+|---|---|---|
+| Q-F01 | Do we enforce the five notification preferences, or remove the controls until they work? | Scheduling of SET-08 |
+| Q-F02 | Keep `allowFollowRequests` and build a request model, or delete the toggle? | SET-08 |
+| Q-F03 | Should `showEmail` ever expose the address, given `getProfileByUsername` deliberately returns `null`? | SET-08 |
+| Q-F04 | Account deletion: hard delete or anonymise? Which owned rows cascade (posts, comments, DMs, communities owned by the user)? | W2-05 |
+| Q-F05 | 300 ms trailing debounce for every control, including the theme select and accent (currently 500 ms), or keep 500 ms for the colour picker? | W2-04 |
+
+## 10. Verification hooks for the fixing stories
+
+| Story | Done when |
+|---|---|
+| W2-03 | Zero hex/`white`/`rgb` literals remain in `settings-page.component.ts`; every settings text/background pair measures ≥4.5:1 (≥3:1 for switch state) in both themes at the sizes actually used; before/after screenshots or measured pairs recorded |
+| W2-04 | A spec toggles one switch five times in <300 ms and asserts **one** `PUT`; a failed `PUT` restores the control to the server value (SET-05); each switch has an accessible name; the switch shows a focus ring; the theme and email/2FA copy are correct; dead files and the unused import are gone |
+| W2-05 | `DELETE /api/users/me` requires the current password, cascades per Q-F04, clears both cookies; isolation tests prove a third party cannot delete another account; the Danger Zone requires typed confirmation |

@@ -3,86 +3,18 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 :root {
-  /* Dark Theme (Option A — comfortable long-session reading) */
-  --bg-main: #181A1B;
-  --bg-elevated: #222426;
-  --bg-hover: #2A2D2F;
-  --text-main: #E4E4E4;
-  --text-muted: #BCC5D0;
-  --accent-color: #818CF8;
-  --accent-hover: #A5B4FC;
-  --accent-strong: #4F46E5;
-  --signal: #FF6B8A;
-  --danger: #F87171;
-  --success: #4ADE80;
-  --color-success: #22c55e;
-  --color-error: #ef4444;
-  --border-color: #2D2F31;
-
-  /* Status surfaces (badges, banners) — measured in docs/analysis/F_settings.md §3 */
-  --success-surface: #26382C;
-  --success-strong: #4ADE80;
-  --danger-surface: #3B2A2C;
-  --danger-strong: #F87171;
-  --on-danger: #181A1B;
-
-  /* Skeleton */
-  --skeleton-bg: #3A3C3F;
-  --skeleton-highlight: #4C4E51;
-
-  /* Layout tokens */
-  --header-height: 60px;
-  --container-max-width: 780px;
-  --container-narrow: 420px;
-  --container-feed: 680px;
-  --container-wide: 1000px;
-
-  /* Spacing scale */
-  --sp-xs: 0.25rem;
-  --sp-sm: 0.5rem;
-  --sp-md: 1rem;
-  --sp-lg: 1.5rem;
-  --sp-xl: 2rem;
-  --sp-2xl: 2.5rem;
-
-  /* Font scale */
-  --fs-xs: 0.75rem;
-  --fs-sm: 0.85rem;
-  --fs-base: 0.95rem;
-  --fs-lg: 1.15rem;
-  --fs-xl: 1.5rem;
-  --fs-2xl: 2rem;
-  --fs-title: 2.8rem;
-
-  /* Safe area */
-  --safe-top: env(safe-area-inset-top, 0px);
-  --safe-bottom: env(safe-area-inset-bottom, 0px);
-  --safe-left: env(safe-area-inset-left, 0px);
-  --safe-right: env(safe-area-inset-right, 0px);
-
-  /* Breakpoints (reference only — use these in @media queries) */
-  /*  xs: 0–767px   |   sm: 768–1023px   |   md: 1024–1439px   |   lg: 1440–1919px   |   xl: 1920px+   */
-  --sidebar-width: 240px;
-  --primary: #4a6cf7;
-  --primary-rgb: 74, 108, 247;
-}
-
-body.light-theme {
-  /* Light Theme — Warm off-white, similar to Notion/Linear */
-  --bg-main: #F7F6F2;
-  --bg-elevated: #FCFBFA;
-  --bg-hover: #EFEEE9;
-  --text-main: #1F1F1F;
-  --text-muted: #5F6672;
-  --accent-color: #4F46E5;
-  --accent-hover: #4338CA;
-  --accent-strong: #3730A3;
+  /* Margin palette — light is the source of truth; body.dark-theme inverts it.
+     Measured pairs: docs/PLAN.md §7.4 and docs/analysis/P0-02_plan_verification.md */
+  --ink: #121814;
+  --paper: #F1F2EE;
+  --surface: #FBFBF8;
+  --rule: #C7C6BC;
+  --muted: #5D6660;
   --signal: #B3123C;
+
+  /* One semantic pair for state */
   --danger: #DC2626;
   --success: #16A34A;
-  --color-success: #22c55e;
-  --color-error: #ef4444;
-  --border-color: #E3E1DC;
 
   /* Status surfaces (badges, banners) — measured in docs/analysis/F_settings.md §3 */
   --success-surface: #DCFCE7;
@@ -94,6 +26,100 @@ body.light-theme {
   /* Skeleton */
   --skeleton-bg: #E2E1DC;
   --skeleton-highlight: #F0EFEA;
+
+  /* Layout tokens */
+  --header-height: 60px;
+  --container-max-width: 780px;
+  --container-narrow: 420px;
+  --container-feed: 680px;
+  --container-wide: 1000px;
+
+  /* Spacing scale — 4 / 8 / 16 / 24 / 32 / 40 / 64 */
+  --sp-xs: 0.25rem;
+  --sp-sm: 0.5rem;
+  --sp-md: 1rem;
+  --sp-lg: 1.5rem;
+  --sp-xl: 2rem;
+  --sp-2xl: 2.5rem;
+  --sp-3xl: 4rem;
+
+  /* Type scale — 12 / 14 / 16 / 18 / 24 / 32 / 40 / 56 */
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-base: 1rem;
+  --fs-lg: 1.125rem;
+  --fs-xl: 1.5rem;
+  --fs-2xl: 2rem;
+  --fs-3xl: 2.5rem;
+  --fs-4xl: 3.5rem;
+
+  /* Radius — exactly three */
+  --r-flat: 0;
+  --r-soft: 6px;
+  --r-round: 999px;
+
+  /* Elevation — overlays only (dropdown, modal, toast) */
+  --shadow-overlay: 0 8px 24px rgba(18, 24, 20, 0.12);
+
+  /* Safe area */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+
+  /* Breakpoints (reference only — use these in @media queries) */
+  /*  xs: 0–767px   |   sm: 768–1023px   |   md: 1024–1439px   |   lg: 1440–1919px   |   xl: 1920px+   */
+  --sidebar-width: 240px;
+
+  /* Legacy compatibility layer — deleted in W3-07.
+     Literals, not var() aliases: a var() alias resolves where it is declared,
+     so a :root alias would keep the light value inside body.dark-theme. */
+  --bg-main: #F1F2EE;
+  --bg-elevated: #FBFBF8;
+  --bg-hover: #EFEEE9;
+  --text-main: #121814;
+  --text-muted: #5D6660;
+  --border-color: #C7C6BC;
+  --accent-color: #4F46E5;
+  --accent-hover: #4338CA;
+  --accent-strong: #3730A3;
+  --color-success: #22c55e;
+  --color-error: #ef4444;
+  --primary: #4a6cf7;
+  --primary-rgb: 74, 108, 247;
+}
+
+body.dark-theme {
+  /* Derived dark: ink/paper inverted, signal kept above 4.5:1 */
+  --ink: #F1F2EE;
+  --paper: #121814;
+  --surface: #1B221D;
+  --rule: #343B35;
+  --muted: #A9B2AB;
+  --signal: #FF6B8A;
+
+  --danger: #F87171;
+  --success: #4ADE80;
+
+  --success-surface: #26382C;
+  --success-strong: #4ADE80;
+  --danger-surface: #3B2A2C;
+  --danger-strong: #F87171;
+  --on-danger: #181A1B;
+
+  --skeleton-bg: #2A312C;
+  --skeleton-highlight: #343B35;
+
+  /* Legacy overrides — deleted in W3-07 */
+  --bg-main: #121814;
+  --bg-elevated: #1B221D;
+  --bg-hover: #232A25;
+  --text-main: #F1F2EE;
+  --text-muted: #A9B2AB;
+  --border-color: #343B35;
+  --accent-color: #818CF8;
+  --accent-hover: #A5B4FC;
+  --accent-strong: #4F46E5;
 }
 
 body {
@@ -145,20 +171,10 @@ button {
   color: var(--text-main);
 }
 
-/* Responsive typography scale */
+/* Responsive layout — the type scale stays fixed until W3-02 adopts it */
 @media (max-width: 767px) {
   :root {
-    --fs-title: 1.75rem;
-    --fs-2xl: 1.5rem;
-    --fs-xl: 1.25rem;
     --header-height: 56px;
-  }
-}
-
-@media (min-width: 768px) and (max-width: 1023px) {
-  :root {
-    --fs-title: 2.2rem;
-    --fs-2xl: 1.75rem;
   }
 }
 

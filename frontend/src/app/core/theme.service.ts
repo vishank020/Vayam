@@ -13,20 +13,21 @@ export class ThemeService {
     private settingsService: SettingsService
   ) {}
 
+  /**
+   * Applies the light-first token layer: `:root` is light and `body.dark-theme`
+   * holds the derived dark values. "system" follows the OS preference.
+   */
   applyTheme(theme: string): void {
-    if (theme === 'system') {
-      const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
-      document.body.classList.toggle('light-theme', prefersLight);
-    } else {
-      document.body.classList.toggle('light-theme', theme === 'light');
-    }
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const useDark = theme === 'dark' || (theme === 'system' && prefersDark);
+    document.body.classList.toggle('dark-theme', useDark);
     localStorage.setItem('cc-theme', theme);
     this.themeChanged.next(theme);
   }
 
   toggleTheme(): void {
-    const isLight = document.body.classList.contains('light-theme');
-    const theme = isLight ? 'dark' : 'light';
+    const isDark = document.body.classList.contains('dark-theme');
+    const theme = isDark ? 'light' : 'dark';
     this.applyTheme(theme);
     this.authService.currentUser$.pipe(
       take(1),

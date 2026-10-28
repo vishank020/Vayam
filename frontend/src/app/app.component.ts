@@ -145,7 +145,7 @@ export class AppComponent implements OnInit {
           });
         } else {
           const savedTheme = localStorage.getItem('cc-theme');
-          this.themeService.applyTheme(savedTheme === 'light' ? 'light' : 'dark');
+          this.themeService.applyTheme(savedTheme ?? 'system');
           document.documentElement.style.removeProperty('--primary');
         }
       });

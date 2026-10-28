@@ -2,7 +2,7 @@
 
 A platform for college students and developers to connect, create communities, share projects, post anonymously, and message securely.
 
-**Status (2026-10-28):** Waves 1 and 2 complete — **52 backend tests** and **28 frontend specs** run in CI. The schema is **V1–V51 (32 tables)**. Wave 3 (design-system token adoption) is next; see [`TRACKER.md`](TRACKER.md) for the authoritative story status.
+**Status (2026-10-28):** Waves 1 and 2 complete; Wave 3 (design-system token adoption) is in progress with **W3-01 token layer** landed. **52 backend tests** and **34 frontend specs** run in CI. The schema is **V1–V51 (32 tables)**. See [`TRACKER.md`](TRACKER.md) for the authoritative story status.
 
 ---
 
@@ -69,7 +69,7 @@ Full schema: [`docs/DATABASE.md`](docs/DATABASE.md) and [`docs/database-schema.m
 | Suite | Command | What it covers |
 |-------|---------|----------------|
 | Backend | `cd backend; mvnw.cmd verify` | JUnit 5 + MockMvc + Testcontainers PostgreSQL 16; 52 tests: auth flows/security/2FA, post-comment-DM isolation, account deletion, 401/403 write guards, migrations |
-| Frontend | `cd frontend; npx ng test --watch=false --browsers=ChromeHeadless` | Karma/Jasmine; 28 specs for `timeAgo()`, the shared vote/save logic, the settings save path and account deletion |
+| Frontend | `cd frontend; npx ng test --watch=false --browsers=ChromeHeadless` | Karma/Jasmine; 34 specs for `timeAgo()`, the shared vote/save logic, the settings save path, account deletion and the light-first theme |
 | Build | `ng build` | Production Angular build |
 
 Docker must be running for the backend suite (the first run pulls `postgres:16-alpine`). Layout and conventions: [`backend/src/test/README.md`](backend/src/test/README.md) and [`frontend/README.md`](frontend/README.md). CI: [`.github/workflows/build.yml`](.github/workflows/build.yml) runs both suites on push/PR to `main`.

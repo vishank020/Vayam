@@ -10,5 +10,17 @@
 </head>
 <body>
   <app-root></app-root>
+  <!-- Pre-paint mirror of ThemeService.applyTheme(): the light-first root must
+       not flash before Angular boots. Keep in sync with core/theme.service.ts. -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('cc-theme') || 'system';
+        var dark = saved === 'dark' ||
+          (saved === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (dark) { document.body.classList.add('dark-theme'); }
+      } catch (e) { /* storage unavailable: keep the light-first root */ }
+    })();
+  </script>
 </body>
 </html>

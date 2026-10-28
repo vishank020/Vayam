@@ -28,8 +28,9 @@ the code they cover (`src/app/**/*.spec.ts`). The suites are
 `src/app/core/post-interaction.util.spec.ts` (optimistic vote/save and revert) and
 `src/app/features/settings/pages/settings-page/settings-page.component.spec.ts`
 (settings debounce/revert, the anonymous/theme paths and account-deletion
-confirmation) — **28 specs**. CI runs the same headless command, plus the
-backend `verify` job.
+confirmation) and `src/app/core/theme.service.spec.ts` (light-first root,
+derived `dark-theme`, system preference, toggle persistence) — **34 specs**.
+CI runs the same headless command, plus the backend `verify` job.
 
 ## Running end-to-end tests
 

@@ -106,7 +106,7 @@ import { Subscription } from 'rxjs';
       width: 8px;
       height: 8px;
       background-color: #e74c3c;
-      border-radius: 50%;
+      border-radius: var(--r-round);
       border: 1px solid var(--bg-main);
     }
     .tab-label {

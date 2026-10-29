@@ -48,7 +48,7 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
     .loading { text-align: center; color: var(--text-muted); padding: var(--sp-xl); }
     .draft-section { margin-bottom: var(--sp-xl); }
     .draft-section h2 { font-size: var(--fs-lg); margin-bottom: var(--sp-md); color: var(--text-main); }
-    .draft-item { display: flex; align-items: center; padding: var(--sp-md); border-radius: 8px; background: var(--bg-elevated); border: 1px solid var(--border-color); margin-bottom: var(--sp-sm); }
+    .draft-item { display: flex; align-items: center; padding: var(--sp-md); border-radius: var(--r-soft); background: var(--bg-elevated); border: 1px solid var(--border-color); margin-bottom: var(--sp-sm); }
     .draft-item:hover { border-color: var(--accent-color); }
     .draft-info { flex: 1; min-width: 0; }
     .draft-title { font-weight: 500; color: var(--text-main); text-decoration: none; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -42,10 +42,10 @@ import { Subscription } from 'rxjs';
     .modal-content {
       background: var(--bg-main);
       border: 1px solid var(--border-color);
-      border-radius: 12px;
+      border-radius: var(--r-soft);
       width: 90%;
       max-width: 400px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      box-shadow: var(--shadow-overlay);
       animation: modalSlideIn 0.2s ease-out;
     }
     @keyframes modalSlideIn {
@@ -102,7 +102,7 @@ import { Subscription } from 'rxjs';
       border: 1px solid var(--border-color);
       color: var(--text-main);
       padding: var(--sp-sm) var(--sp-md);
-      border-radius: 6px;
+      border-radius: var(--r-soft);
       font-weight: 600;
       cursor: pointer;
     }
@@ -114,7 +114,7 @@ import { Subscription } from 'rxjs';
       color: var(--bg-main);
       border: none;
       padding: var(--sp-sm) var(--sp-md);
-      border-radius: 6px;
+      border-radius: var(--r-soft);
       font-weight: 600;
       cursor: pointer;
     }

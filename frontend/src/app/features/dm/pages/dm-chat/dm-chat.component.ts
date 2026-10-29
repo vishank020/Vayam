@@ -113,7 +113,7 @@ import { SeoService } from '../../../../core/seo.service';
     }
     .chat-bubble {
       height: 48px;
-      border-radius: 12px;
+      border-radius: var(--r-soft);
     }
     .message-list {
       flex: 1;
@@ -134,7 +134,7 @@ import { SeoService } from '../../../../core/seo.service';
     .message {
       max-width: 75%;
       padding: var(--sp-sm) var(--sp-md);
-      border-radius: 12px;
+      border-radius: var(--r-soft);
       font-size: var(--fs-base);
       line-height: 1.4;
       background: var(--bg-elevated);
@@ -154,10 +154,10 @@ import { SeoService } from '../../../../core/seo.service';
       right: 4px;
       background: var(--bg-elevated);
       border: 1px solid var(--border-color);
-      border-radius: 4px;
+      border-radius: var(--r-soft);
       padding: 2px;
       gap: 2px;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      box-shadow: var(--shadow-overlay);
       z-index: 10;
     }
     .own-bubble .hover-menu {
@@ -170,7 +170,7 @@ import { SeoService } from '../../../../core/seo.service';
       cursor: pointer;
       padding: var(--sp-xs);
       color: var(--text-muted);
-      border-radius: 3px;
+      border-radius: var(--r-soft);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -195,7 +195,7 @@ import { SeoService } from '../../../../core/seo.service';
     }
     .edit-input {
       padding: var(--sp-xs) var(--sp-sm);
-      border-radius: 4px;
+      border-radius: var(--r-soft);
       border: 1px solid var(--border-color);
       font-size: var(--fs-sm);
       width: 100%;
@@ -213,7 +213,7 @@ import { SeoService } from '../../../../core/seo.service';
       font-size: var(--fs-xs);
       cursor: pointer;
       border: 1px solid var(--border-color);
-      border-radius: 4px;
+      border-radius: var(--r-soft);
       background: var(--bg-main);
       color: var(--text-main);
     }
@@ -240,7 +240,7 @@ import { SeoService } from '../../../../core/seo.service';
       flex: 1;
       padding: var(--sp-sm) var(--sp-md);
       border: 1px solid var(--border-color);
-      border-radius: 20px;
+      border-radius: var(--r-round);
       font-size: var(--fs-sm);
     }
     .message-form input:focus {
@@ -251,7 +251,7 @@ import { SeoService } from '../../../../core/seo.service';
       background: var(--accent-color);
       color: white;
       border: none;
-      border-radius: 20px;
+      border-radius: var(--r-round);
       font-weight: 600;
       cursor: pointer;
     }
@@ -268,9 +268,9 @@ import { SeoService } from '../../../../core/seo.service';
       .message-list { padding: var(--sp-sm) var(--sp-md); padding-bottom: 70px; }
       .message { max-width: 75%; font-size: var(--fs-sm); }
       .message-form { position: fixed; bottom: 56px; left: 0; right: 0; z-index: 100; background: var(--bg-main); padding: var(--sp-sm) var(--sp-md); border-top: 1px solid var(--border-color); gap: 0.5rem; box-sizing: border-box; }
-      .message-form input { flex: 1; padding: var(--sp-sm) var(--sp-md); border: 1px solid var(--border-color); border-radius: 20px; font-size: var(--fs-sm); font-family: inherit; background: var(--bg-main); color: var(--text-main); box-sizing: border-box; height: 44px; }
+      .message-form input { flex: 1; padding: var(--sp-sm) var(--sp-md); border: 1px solid var(--border-color); border-radius: var(--r-round); font-size: var(--fs-sm); font-family: inherit; background: var(--bg-main); color: var(--text-main); box-sizing: border-box; height: 44px; }
       .message-form input:focus { border-color: var(--accent-color); }
-      .send-btn { width: 44px; height: 44px; padding: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: var(--accent-color); color: white; border: none; cursor: pointer; }
+      .send-btn { width: 44px; height: 44px; padding: 0; border-radius: var(--r-round); display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: var(--accent-color); color: white; border: none; cursor: pointer; }
       .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
       .send-text { display: none; }
       .send-icon { display: block; }

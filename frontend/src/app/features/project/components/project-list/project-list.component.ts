@@ -42,7 +42,7 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
     .project-card {
       background: var(--bg-main);
       border: 1px solid #e5e7eb;
-      border-radius: 10px;
+      border-radius: var(--r-soft);
       padding: var(--sp-lg);
       text-align: left;
     }
@@ -57,7 +57,7 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
     .project-actions { display: flex; gap: 0.35rem; flex-shrink: 0; }
     .btn-sm {
       padding: var(--sp-xs) var(--sp-sm);
-      border-radius: 4px;
+      border-radius: var(--r-soft);
       border: 1px solid var(--border-color);
       font-size: var(--fs-xs);
       font-weight: 600;
@@ -79,7 +79,7 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
       color: var(--accent-color);
       font-size: var(--fs-xs);
       padding: var(--sp-xs) var(--sp-sm);
-      border-radius: 4px;
+      border-radius: var(--r-soft);
     }
     .project-links { display: flex; gap: 0.75rem; }
     .project-link {

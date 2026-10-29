@@ -296,36 +296,36 @@ import { ShareDmModalComponent } from '../../../shared/components/share-dm-modal
   styles: [`
     .profile-container { max-width: var(--container-wide); margin: 0 auto; padding: var(--sp-xl) var(--sp-md); }
     
-    .profile-header-card { background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: 12px; margin-bottom: var(--sp-xl); overflow: hidden; }
+    .profile-header-card { background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: var(--r-soft); margin-bottom: var(--sp-xl); overflow: hidden; }
     
     .cover-container { position: relative; width: 100%; height: 200px; background: var(--bg-hover); }
     .cover-image { width: 100%; height: 100%; object-fit: cover; }
     .cover-placeholder { width: 100%; height: 100%; background: linear-gradient(135deg, var(--border-color) 0%, var(--bg-hover) 100%); }
-    .btn-edit-cover { position: absolute; bottom: 12px; right: 12px; width: 36px; height: 36px; border-radius: 50%; background: var(--text-main); color: var(--bg-main); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.2s; z-index: 2; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+    .btn-edit-cover { position: absolute; bottom: 12px; right: 12px; width: 36px; height: 36px; border-radius: var(--r-round); background: var(--text-main); color: var(--bg-main); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.2s; z-index: 2; }
     .btn-edit-cover:hover { transform: scale(1.1); }
-    .btn-remove-cover { position: absolute; bottom: 12px; right: 56px; width: 36px; height: 36px; border-radius: 50%; background: var(--danger); color: white; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.2s; z-index: 2; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+    .btn-remove-cover { position: absolute; bottom: 12px; right: 56px; width: 36px; height: 36px; border-radius: var(--r-round); background: var(--danger); color: white; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.2s; z-index: 2; }
     .btn-remove-cover:hover { transform: scale(1.1); }
     
     .profile-header-top { display: flex; justify-content: space-between; align-items: flex-start; padding: 0 var(--sp-xl); margin-top: -70px; margin-bottom: var(--sp-lg); }
     
     .avatar-container { position: relative; width: 140px; height: 140px; }
-    .avatar-image { width: 140px; height: 140px; border-radius: 50%; object-fit: cover; border: 4px solid var(--bg-elevated); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-    .avatar-fallback { width: 140px; height: 140px; border-radius: 50%; background: var(--text-main); color: var(--bg-main); display: flex; align-items: center; justify-content: center; font-size: var(--fs-4xl); font-weight: 800; border: 4px solid var(--bg-elevated); }
-    .btn-edit-avatar { position: absolute; bottom: 4px; right: 4px; width: 36px; height: 36px; border-radius: 50%; background: var(--text-main); color: var(--bg-main); border: 2px solid var(--bg-elevated); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.2s; z-index: 2; }
+    .avatar-image { width: 140px; height: 140px; border-radius: var(--r-round); object-fit: cover; border: 4px solid var(--bg-elevated); }
+    .avatar-fallback { width: 140px; height: 140px; border-radius: var(--r-round); background: var(--text-main); color: var(--bg-main); display: flex; align-items: center; justify-content: center; font-size: var(--fs-4xl); font-weight: 800; border: 4px solid var(--bg-elevated); }
+    .btn-edit-avatar { position: absolute; bottom: 4px; right: 4px; width: 36px; height: 36px; border-radius: var(--r-round); background: var(--text-main); color: var(--bg-main); border: 2px solid var(--bg-elevated); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.2s; z-index: 2; }
     .btn-edit-avatar:hover { transform: scale(1.1); }
     
-    .btn-remove-avatar { position: absolute; bottom: 4px; left: 4px; width: 36px; height: 36px; border-radius: 50%; background: var(--danger); color: white; border: 2px solid var(--bg-elevated); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.2s; z-index: 2; }
+    .btn-remove-avatar { position: absolute; bottom: 4px; left: 4px; width: 36px; height: 36px; border-radius: var(--r-round); background: var(--danger); color: white; border: 2px solid var(--bg-elevated); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.2s; z-index: 2; }
     .btn-remove-avatar:hover { transform: scale(1.1); }
     
     .profile-actions { display: flex; gap: 0.5rem; align-items: center; }
-    .btn-primary { background: var(--text-main); color: var(--bg-main); border: 1px solid var(--text-main); padding: var(--sp-sm) var(--sp-md); border-radius: 12px; font-weight: 700; font-size: var(--fs-sm); cursor: pointer; transition: opacity 0.2s; text-transform: uppercase; letter-spacing: 0.05em; }
+    .btn-primary { background: var(--text-main); color: var(--bg-main); border: 1px solid var(--text-main); padding: var(--sp-sm) var(--sp-md); border-radius: var(--r-soft); font-weight: 700; font-size: var(--fs-sm); cursor: pointer; transition: opacity 0.2s; text-transform: uppercase; letter-spacing: 0.05em; }
     .btn-primary:hover { opacity: 0.8; }
     .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
     
-    .btn-secondary { background: transparent; color: var(--text-main); border: 1px solid var(--border-color); padding: var(--sp-sm) var(--sp-md); border-radius: 12px; font-weight: 700; font-size: var(--fs-sm); cursor: pointer; transition: background 0.2s; text-transform: uppercase; letter-spacing: 0.05em; }
+    .btn-secondary { background: transparent; color: var(--text-main); border: 1px solid var(--border-color); padding: var(--sp-sm) var(--sp-md); border-radius: var(--r-soft); font-weight: 700; font-size: var(--fs-sm); cursor: pointer; transition: background 0.2s; text-transform: uppercase; letter-spacing: 0.05em; }
     .btn-secondary:hover { background: var(--bg-hover); }
     
-    .btn-icon { background: transparent; color: var(--text-muted); border: 1px solid var(--border-color); padding: var(--sp-sm); border-radius: 12px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; }
+    .btn-icon { background: transparent; color: var(--text-muted); border: 1px solid var(--border-color); padding: var(--sp-sm); border-radius: var(--r-soft); cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; }
     .btn-icon:hover { color: var(--text-main); background: var(--bg-hover); }
 
     .profile-info { padding: 0 var(--sp-xl) var(--sp-xl); }
@@ -333,7 +333,7 @@ import { ShareDmModalComponent } from '../../../shared/components/share-dm-modal
     .profile-info .username { margin: 0 0 var(--sp-md); font-size: var(--fs-base); color: var(--text-muted); }
     
     .badges { margin-bottom: var(--sp-md); }
-    .role-badge { display: inline-flex; background: var(--bg-hover); color: var(--text-main); padding: var(--sp-xs) var(--sp-sm); border-radius: 12px; font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; border: 1px solid var(--border-color); }
+    .role-badge { display: inline-flex; background: var(--bg-hover); color: var(--text-main); padding: var(--sp-xs) var(--sp-sm); border-radius: var(--r-soft); font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; border: 1px solid var(--border-color); }
     
     .bio { margin: 0 0 var(--sp-lg); font-size: var(--fs-base); line-height: 1.6; color: var(--text-main); white-space: pre-wrap; }
     
@@ -352,7 +352,7 @@ import { ShareDmModalComponent } from '../../../shared/components/share-dm-modal
     .form-row { display: flex; gap: 1rem; margin-bottom: var(--sp-md); }
     .form-group.half { flex: 1; margin-bottom: 0; }
     .form-group label { display: block; margin-bottom: var(--sp-sm); font-weight: 700; color: var(--text-main); font-size: var(--fs-sm); text-transform: uppercase; letter-spacing: 0.05em; }
-    .form-group input, .form-group textarea { width: 100%; padding: var(--sp-md); border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-main); color: var(--text-main); font-family: inherit; font-size: var(--fs-base); box-sizing: border-box; }
+    .form-group input, .form-group textarea { width: 100%; padding: var(--sp-md); border: 1px solid var(--border-color); border-radius: var(--r-soft); background: var(--bg-main); color: var(--text-main); font-family: inherit; font-size: var(--fs-base); box-sizing: border-box; }
     .form-group input:focus, .form-group textarea:focus { border-color: var(--text-main); }
     .form-group textarea { resize: vertical; min-height: 80px; }
     .upload-error { color: var(--danger); font-size: var(--fs-sm); margin-top: var(--sp-sm); }
@@ -364,21 +364,21 @@ import { ShareDmModalComponent } from '../../../shared/components/share-dm-modal
     .tabs button.active { color: var(--text-main); }
     .tabs button.active::after { content: ''; position: absolute; bottom: -1px; left: 0; width: 100%; height: 2px; background: var(--text-main); }
 
-    .empty-state { text-align: center; padding: var(--sp-3xl) 0; color: var(--text-muted); border: 1px dashed var(--border-color); border-radius: 12px; }
+    .empty-state { text-align: center; padding: var(--sp-3xl) 0; color: var(--text-muted); border: 1px dashed var(--border-color); border-radius: var(--r-soft); }
 
     .comment-list { display: flex; flex-direction: column; gap: 1rem; }
-    .comment-card { background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 8px; padding: var(--sp-lg); }
+    .comment-card { background: var(--bg-main); border: 1px solid var(--border-color); border-radius: var(--r-soft); padding: var(--sp-lg); }
     .comment-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--sp-md); }
     .post-link { font-weight: 600; color: var(--accent-color); text-decoration: none; }
     .post-link:hover { text-decoration: underline; }
     .comment-date { font-size: var(--fs-sm); color: var(--text-muted); }
     .comment-body { color: var(--text-main); font-size: var(--fs-base); line-height: 1.5; }
 
-    .post-item { padding: var(--sp-lg); border: 1px solid var(--border-color); border-radius: 12px; margin-bottom: var(--sp-md); background: var(--bg-elevated); transition: border-color 0.2s; }
+    .post-item { padding: var(--sp-lg); border: 1px solid var(--border-color); border-radius: var(--r-soft); margin-bottom: var(--sp-md); background: var(--bg-elevated); transition: border-color 0.2s; }
     .post-item:hover { border-color: var(--text-muted); }
     .post-meta { display: flex; align-items: flex-start; gap: 0.75rem; margin-bottom: var(--sp-md); }
     .avatar { display: inline-flex; flex-shrink: 0; }
-    .avatar-img, .avatar-initials { height: 36px; width: 36px; border-radius: 50%; object-fit: cover; }
+    .avatar-img, .avatar-initials { height: 36px; width: 36px; border-radius: var(--r-round); object-fit: cover; }
     .avatar-initials { background: var(--text-main); color: var(--bg-main); display: inline-flex; align-items: center; justify-content: center; font-size: var(--fs-sm); font-weight: 700; }
     .avatar-anon { background: var(--border-color); color: var(--text-muted); }
     .meta-text { display: flex; flex-direction: column; justify-content: center; line-height: 1.2; }
@@ -388,15 +388,15 @@ import { ShareDmModalComponent } from '../../../shared/components/share-dm-modal
     .user-link:hover { text-decoration: underline; }
     .community-link { color: var(--text-main); font-weight: 500; text-decoration: underline; }
     .timestamp { color: var(--text-muted); font-size: var(--fs-sm); }
-    .flair { display: inline-flex; align-items: center; border: none; font-size: var(--fs-xs); font-weight: 700; padding: var(--sp-xs) var(--sp-sm); border-radius: 9999px; text-transform: uppercase; letter-spacing: 0.05em; background-color: var(--bg-hover); color: var(--text-main); }
+    .flair { display: inline-flex; align-items: center; border: none; font-size: var(--fs-xs); font-weight: 700; padding: var(--sp-xs) var(--sp-sm); border-radius: var(--r-round); text-transform: uppercase; letter-spacing: 0.05em; background-color: var(--bg-hover); color: var(--text-main); }
     .title { color: var(--text-main); display: block; font-size: var(--fs-lg); font-weight: 800; letter-spacing: -0.01em; margin-bottom: var(--sp-sm); text-decoration: none; line-height: 1.3; }
     .title:hover { text-decoration: underline; }
     .body-preview { color: var(--text-muted); display: -webkit-box; font-size: var(--fs-base); -webkit-line-clamp: 3; line-height: 1.5; margin: 0 0 var(--sp-md); overflow: hidden; -webkit-box-orient: vertical; }
-    .feed-media-preview { width: 100%; max-height: 300px; object-fit: cover; border-radius: 8px; margin-bottom: var(--sp-md); border: 1px solid var(--border-color); }
+    .feed-media-preview { width: 100%; max-height: 300px; object-fit: cover; border-radius: var(--r-soft); margin-bottom: var(--sp-md); border: 1px solid var(--border-color); }
     .action-bar { display: flex; align-items: center; gap: 0.5rem; border-top: 1px solid var(--border-color); padding-top: var(--sp-md); margin-top: var(--sp-md); }
 
     .action-pill {
-      display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; padding: var(--sp-sm) var(--sp-md); border-radius: 9999px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; padding: var(--sp-sm) var(--sp-md); border-radius: var(--r-round);
       background: transparent; border: 1px solid transparent; color: var(--text-muted); font-size: var(--fs-sm); font-weight: 600; cursor: pointer;
       text-decoration: none; transition: background-color 0.15s, color 0.15s, border-color 0.15s; min-width: 44px; min-height: 44px; user-select: none;
     }
@@ -455,15 +455,15 @@ import { ShareDmModalComponent } from '../../../shared/components/share-dm-modal
     }
 
     .pagination { display: flex; align-items: center; gap: 1rem; justify-content: center; margin-top: var(--sp-xl); padding-top: var(--sp-md); }
-    .pagination button { background: transparent; border: 1px solid var(--border-color); color: var(--text-main); font-size: var(--fs-sm); font-weight: 700; padding: var(--sp-sm) var(--sp-md); text-transform: uppercase; letter-spacing: 0.05em; border-radius: 12px; cursor: pointer; }
+    .pagination button { background: transparent; border: 1px solid var(--border-color); color: var(--text-main); font-size: var(--fs-sm); font-weight: 700; padding: var(--sp-sm) var(--sp-md); text-transform: uppercase; letter-spacing: 0.05em; border-radius: var(--r-soft); cursor: pointer; }
     .pagination button:disabled { opacity: 0.3; cursor: not-allowed; }
     .pagination button:hover:not(:disabled) { border-color: var(--text-main); }
     .page-info { color: var(--text-muted); font-size: var(--fs-sm); font-weight: 600; }
 
     .modal-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; z-index: 2000; padding: var(--sp-md); }
-    .modal-content { background: var(--bg-elevated); border-radius: 16px; padding: var(--sp-xl); width: 100%; max-width: 500px; border: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 1.5rem; }
+    .modal-content { background: var(--bg-elevated); border-radius: var(--r-soft); padding: var(--sp-xl); width: 100%; max-width: 500px; border: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 1.5rem; }
     .crop-modal h3 { margin: 0; color: var(--text-main); font-size: var(--fs-lg); font-weight: 800; }
-    .crop-area { width: 100%; height: 350px; background: #000; border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    .crop-area { width: 100%; height: 350px; background: #000; border-radius: var(--r-soft); overflow: hidden; display: flex; align-items: center; justify-content: center; }
     .zoom-control { display: flex; align-items: center; gap: 1rem; }
     .zoom-control label { color: var(--text-main); font-size: var(--fs-sm); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
     .zoom-control input { flex: 1; accent-color: var(--text-main); }

@@ -84,7 +84,7 @@ import { CommonModule } from '@angular/common';
     .skeleton-card {
       background: var(--bg-elevated);
       border: 1px solid var(--border-color);
-      border-radius: 12px;
+      border-radius: var(--r-soft);
       margin-bottom: var(--sp-xl);
       overflow: hidden;
     }
@@ -114,7 +114,7 @@ import { CommonModule } from '@angular/common';
     .post-skeleton-item {
       padding: var(--sp-lg);
       border: 1px solid var(--border-color);
-      border-radius: 12px;
+      border-radius: var(--r-soft);
       margin-bottom: var(--sp-md);
       background: var(--bg-elevated);
     }

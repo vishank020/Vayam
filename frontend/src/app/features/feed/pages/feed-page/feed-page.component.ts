@@ -34,7 +34,7 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
           
           <div class="post-meta">
             <a class="avatar" *ngIf="!post.isAnonymous" [routerLink]="['/u', post.authorUsername]" (click)="stopPropagation($event)" style="position: relative;" [attr.aria-label]="'View profile of ' + post.authorUsername">
-              <div class="skeleton skeleton-overlay" *ngIf="post.authorAvatarUrl && !isImageLoaded(post.authorAvatarUrl)" style="border-radius: 50;"></div>
+              <div class="skeleton skeleton-overlay" *ngIf="post.authorAvatarUrl && !isImageLoaded(post.authorAvatarUrl)" style="border-radius: var(--r-round);"></div>
               <img *ngIf="post.authorAvatarUrl" [src]="post.authorAvatarUrl" (load)="onImageLoaded(post.authorAvatarUrl)" [attr.alt]="post.authorUsername + ' avatar'" class="avatar-img">
               <span *ngIf="!post.authorAvatarUrl" class="avatar-initials">{{ (post.authorDisplayName || '?')[0] }}</span>
             </a>
@@ -75,8 +75,8 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
           <a [routerLink]="['/posts', post.id]" class="title" (click)="stopPropagation($event)">{{ post.title }}</a>
 
           <ng-container *ngIf="firstImage(post) as mediaUrl">
-             <div class="img-wrapper" style="border-radius: 12px; margin-bottom: 1rem; cursor: pointer;">
-              <div class="skeleton skeleton-overlay" *ngIf="!isImageLoaded(mediaUrl)" style="border-radius: 12px;"></div>
+             <div class="img-wrapper" style="border-radius: var(--r-soft); margin-bottom: 1rem; cursor: pointer;">
+              <div class="skeleton skeleton-overlay" *ngIf="!isImageLoaded(mediaUrl)" style="border-radius: var(--r-soft);"></div>
               <img [src]="mediaUrl" (load)="onImageLoaded(mediaUrl)" class="feed-media-preview" alt="Post media" style="display: block; width: 100%;" />
             </div>
           </ng-container>
@@ -159,18 +159,18 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
     .loading, .empty { color: var(--text-muted); font-size: var(--fs-base); padding: var(--sp-2xl) 0; text-align: center; }
     .empty a { color: var(--text-main); text-decoration: underline; font-weight: 500; }
     .feed-error { text-align: center; padding: var(--sp-2xl) var(--sp-md); color: var(--text-muted); }
-    .feed-error button { margin-top: var(--sp-md); padding: var(--sp-sm) var(--sp-lg); border-radius: 6px; background: var(--accent-color); color: var(--bg-main); border: none; cursor: pointer; font-size: var(--fs-sm); font-weight: 600; }
+    .feed-error button { margin-top: var(--sp-md); padding: var(--sp-sm) var(--sp-lg); border-radius: var(--r-soft); background: var(--accent-color); color: var(--bg-main); border: none; cursor: pointer; font-size: var(--fs-sm); font-weight: 600; }
     
     .post-list { display: flex; flex-direction: column; }
     
-    .post-item { padding: var(--sp-lg) 0; border-bottom: 1px solid var(--border-color); transition: all 0.15s; border-radius: 8px; }
+    .post-item { padding: var(--sp-lg) 0; border-bottom: 1px solid var(--border-color); transition: all 0.15s; border-radius: var(--r-soft); }
     .post-item:first-child { padding-top: 0; }
-    .post-item:hover { background-color: var(--bg-hover); padding-left: var(--sp-md); padding-right: var(--sp-md); margin-left: calc(var(--sp-md) * -1); margin-right: calc(var(--sp-md) * -1); border-color: transparent; border-radius: 8px; }
+    .post-item:hover { background-color: var(--bg-hover); padding-left: var(--sp-md); padding-right: var(--sp-md); margin-left: calc(var(--sp-md) * -1); margin-right: calc(var(--sp-md) * -1); border-color: transparent; border-radius: var(--r-soft); }
 
     .post-meta { display: flex; align-items: flex-start; gap: 0.75rem; margin-bottom: var(--sp-md); }
     
     .avatar { display: inline-flex; flex-shrink: 0; }
-    .avatar-img, .avatar-initials { height: 40px; width: 40px; border-radius: 50%; object-fit: cover; }
+    .avatar-img, .avatar-initials { height: 40px; width: 40px; border-radius: var(--r-round); object-fit: cover; }
     .avatar-initials { background: var(--text-main); color: var(--bg-main); display: inline-flex; align-items: center; justify-content: center; font-size: var(--fs-base); font-weight: 700; }
     .avatar-anon { background: var(--border-color); color: var(--text-muted); }
     
@@ -189,7 +189,7 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
 
     .timestamp { color: var(--text-muted); }
 
-    .flair { display: inline-flex; align-items: center; gap: 4px; border: none; font-size: var(--fs-xs); font-weight: 600; padding: var(--sp-xs) var(--sp-sm); border-radius: 9999px; text-transform: capitalize; letter-spacing: 0; background-color: var(--bg-elevated); color: var(--text-main); }
+    .flair { display: inline-flex; align-items: center; gap: 4px; border: none; font-size: var(--fs-xs); font-weight: 600; padding: var(--sp-xs) var(--sp-sm); border-radius: var(--r-round); text-transform: capitalize; letter-spacing: 0; background-color: var(--bg-elevated); color: var(--text-main); }
     .flair-icon { font-size: var(--fs-sm); line-height: 1; }
     .flair--job { background-color: #dcfce7; color: #166534; }
     .flair--achievement { background-color: #fef08a; color: #854d0e; }
@@ -242,7 +242,7 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
       margin: 0 0 0.15em;
     }
 
-    .feed-media-preview { width: 100%; max-height: 500px; object-fit: contain; border-radius: 8px; border: 1px solid var(--border-color); cursor: pointer; background: var(--bg-hover); }
+    .feed-media-preview { width: 100%; max-height: 500px; object-fit: contain; border-radius: var(--r-soft); border: 1px solid var(--border-color); cursor: pointer; background: var(--bg-hover); }
 
     .action-bar {
       display: flex;
@@ -259,7 +259,7 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
       justify-content: center;
       gap: 0.5rem;
       padding: var(--sp-sm) var(--sp-md);
-      border-radius: 9999px;
+      border-radius: var(--r-round);
       background: transparent;
       border: 1px solid transparent;
       color: var(--text-muted);
@@ -281,7 +281,6 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
     .action-pill.active-like {
       color: var(--accent-color);
       background-color: rgba(var(--primary-rgb), 0.1);
-      box-shadow: 0 0 8px rgba(var(--primary-rgb), 0.4);
     }
     .action-pill.active-like:hover {
       background-color: rgba(var(--primary-rgb), 0.2);
@@ -290,7 +289,6 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
     .action-pill.active-dislike {
       color: #e74c3c;
       background-color: rgba(231, 76, 60, 0.1);
-      box-shadow: 0 0 8px rgba(231, 76, 60, 0.4);
     }
     .action-pill.active-dislike:hover {
       background-color: rgba(231, 76, 60, 0.2);
@@ -314,7 +312,7 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
         padding: var(--sp-md) var(--sp-sm);
         margin-left: 0;
         margin-right: 0;
-        border-radius: 0;
+        border-radius: var(--r-flat);
       }
       .post-item:hover {
         padding-left: var(--sp-sm);

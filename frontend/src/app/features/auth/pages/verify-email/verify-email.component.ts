@@ -40,10 +40,10 @@ import { AuthService } from '../../../../core/auth.service';
       background: var(--bg-main);
     }
     .verify-card {
-      background: var(--bg-main);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-color);
       padding: var(--sp-2xl);
-      border-radius: 12px;
-      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      border-radius: var(--r-soft);
       width: 100%;
       max-width: var(--container-narrow);
       text-align: center;
@@ -65,7 +65,7 @@ import { AuthService } from '../../../../core/auth.service';
       height: 32px;
       border: 3px solid var(--border-color);
       border-top-color: var(--primary);
-      border-radius: 50%;
+      border-radius: var(--r-round);
       animation: spin 0.8s linear infinite;
     }
     @keyframes spin {
@@ -75,7 +75,7 @@ import { AuthService } from '../../../../core/auth.service';
       background: #e8fde8;
       color: #27ae60;
       padding: var(--sp-lg);
-      border-radius: 8px;
+      border-radius: var(--r-soft);
       margin-bottom: var(--sp-md);
       font-size: var(--fs-lg);
       font-weight: 600;
@@ -96,7 +96,7 @@ import { AuthService } from '../../../../core/auth.service';
       background: #fde8e8;
       color: #c0392b;
       padding: var(--sp-md);
-      border-radius: 8px;
+      border-radius: var(--r-soft);
       margin-bottom: var(--sp-md);
       font-size: var(--fs-base);
     }

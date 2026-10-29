@@ -23,7 +23,7 @@ import { CommonModule } from '@angular/common';
             <div class="skeleton skeleton-text" style="width: 120px;"></div>
             <div class="skeleton skeleton-text-sm" style="width: 200px;"></div>
           </div>
-          <div class="skeleton" style="width: 48px; height: 24px; border-radius: 12px; flex-shrink: 0;"></div>
+          <div class="skeleton" style="width: 48px; height: 24px; border-radius: var(--r-soft); flex-shrink: 0;"></div>
         </div>
       </div>
     </div>

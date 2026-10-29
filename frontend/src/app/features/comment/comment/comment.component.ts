@@ -135,7 +135,7 @@ import { AnonymousBrowsingService } from '../../../core/anonymous-browsing.servi
       font-size: var(--fs-xs);
       font-weight: 700;
       padding: var(--sp-xs);
-      border-radius: 4px;
+      border-radius: var(--r-soft);
       margin-left: var(--sp-xs);
       text-transform: uppercase;
       letter-spacing: 0.5px;
@@ -172,7 +172,7 @@ import { AnonymousBrowsingService } from '../../../core/anonymous-browsing.servi
     
     .comment-avatar-link { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; transition: opacity 0.2s; flex-shrink: 0; }
     .comment-avatar-link:hover { opacity: 0.8; }
-    .avatar-img, .avatar-initials { border-radius: 50%; object-fit: cover; }
+    .avatar-img, .avatar-initials { border-radius: var(--r-round); object-fit: cover; }
     
     .comment-depth-0 .avatar-img, .comment-depth-0 .avatar-initials { width: 36px; height: 36px; font-size: var(--fs-base); }
     .comment-depth-1 .avatar-img, .comment-depth-1 .avatar-initials { width: 32px; height: 32px; font-size: var(--fs-sm); }
@@ -213,7 +213,7 @@ import { AnonymousBrowsingService } from '../../../core/anonymous-browsing.servi
     .mention-dropdown { position: absolute; bottom: 100%; left: 0; background: var(--bg-main); border: 1px solid var(--border-color); width: 250px; max-height: 200px; overflow-y: auto; z-index: 1000; margin-bottom: var(--sp-xs); }
     .mention-item { padding: var(--sp-sm) var(--sp-md); cursor: pointer; display: flex; align-items: center; gap: 0.5rem; color: var(--text-main); font-weight: 500; font-size: var(--fs-sm); }
     .mention-item:hover, .mention-item.active { background: var(--border-color); }
-    .mention-avatar { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
+    .mention-avatar { width: 24px; height: 24px; border-radius: var(--r-round); object-fit: cover; }
     .mention-loading { padding: var(--sp-sm) var(--sp-md); color: var(--text-muted); font-style: italic; font-size: var(--fs-sm); }
     
     .reply-actions { display: flex; justify-content: space-between; align-items: center; }

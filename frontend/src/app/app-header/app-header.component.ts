@@ -124,7 +124,7 @@ import { SidebarService } from '../core/sidebar.service';
       background: transparent;
       border: 1px solid var(--bg-main);
       color: var(--bg-main);
-      border-radius: 4px;
+      border-radius: var(--r-soft);
       padding: var(--sp-xs) var(--sp-sm);
       font-size: var(--fs-xs);
       font-weight: 700;
@@ -200,7 +200,7 @@ import { SidebarService } from '../core/sidebar.service';
       align-items: center;
       background-color: var(--bg-main);
       border: 1px solid var(--border-color);
-      border-radius: 12px;
+      border-radius: var(--r-soft);
       padding: var(--sp-sm) var(--sp-md);
       width: 100%;
       max-width: 400px;
@@ -287,14 +287,14 @@ import { SidebarService } from '../core/sidebar.service';
       padding: 0;
       border: none;
       background: transparent;
-      border-radius: 50%;
+      border-radius: var(--r-round);
       cursor: pointer;
     }
 
     .avatar-circle {
       width: 36px;
       height: 36px;
-      border-radius: 50%;
+      border-radius: var(--r-round);
       background-color: var(--text-main);
       color: var(--bg-main);
       display: flex;
@@ -308,7 +308,7 @@ import { SidebarService } from '../core/sidebar.service';
     .avatar-img {
       width: 36px;
       height: 36px;
-      border-radius: 50%;
+      border-radius: var(--r-round);
       object-fit: cover;
     }
 
@@ -323,7 +323,7 @@ import { SidebarService } from '../core/sidebar.service';
       right: 0;
       background-color: var(--bg-main);
       border: 1px solid var(--border-color);
-      border-radius: 12px;
+      border-radius: var(--r-soft);
       min-width: 150px;
       display: flex;
       flex-direction: column;
@@ -380,7 +380,7 @@ import { SidebarService } from '../core/sidebar.service';
       .btn-create-post {
         width: 44px;
         height: 44px;
-        border-radius: 50%;
+        border-radius: var(--r-round);
         padding: 0;
         justify-content: center;
         border: none;

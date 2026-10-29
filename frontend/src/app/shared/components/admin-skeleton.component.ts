@@ -9,8 +9,8 @@ import { CommonModule } from '@angular/common';
     <div class="admin-skeleton">
       <div class="skeleton skeleton-text-lg" style="width: 120px; margin-bottom: 1rem;"></div>
       <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
-        <div class="skeleton" style="width: 60px; height: 32px; border-radius: 6px;"></div>
-        <div class="skeleton" style="width: 70px; height: 32px; border-radius: 6px;"></div>
+        <div class="skeleton" style="width: 60px; height: 32px; border-radius: var(--r-soft);"></div>
+        <div class="skeleton" style="width: 70px; height: 32px; border-radius: var(--r-soft);"></div>
       </div>
       <div class="skeleton-table">
         <div class="skeleton-table-header">
@@ -27,7 +27,7 @@ import { CommonModule } from '@angular/common';
           <div class="skeleton skeleton-text-sm" style="width: 100px;"></div>
           <div class="skeleton skeleton-text-sm" style="width: 80px;"></div>
           <div class="skeleton skeleton-text-sm" style="width: 60px;"></div>
-          <div class="skeleton" style="width: 70px; height: 28px; border-radius: 4px;"></div>
+          <div class="skeleton" style="width: 70px; height: 28px; border-radius: var(--r-soft);"></div>
         </div>
       </div>
     </div>
@@ -40,7 +40,7 @@ import { CommonModule } from '@angular/common';
     }
     .skeleton-table {
       border: 1px solid var(--border-color);
-      border-radius: 8px;
+      border-radius: var(--r-soft);
       overflow: hidden;
     }
     .skeleton-table-header {

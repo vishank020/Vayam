@@ -255,7 +255,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
                 <p style="margin: 0;">Current: <strong>{{ currentUser?.email || 'Not set' }}</strong></p>
                 <span *ngIf="currentUser?.email" 
                       [ngClass]="currentUser?.emailVerified ? 'badge-success' : 'badge-danger'" 
-                      style="font-size: var(--fs-xs); padding: 0.15rem 0.45rem; border-radius: 4px; font-weight: 700; text-transform: uppercase;">
+                      style="font-size: var(--fs-xs); padding: 0.15rem 0.45rem; border-radius: var(--r-soft); font-weight: 700; text-transform: uppercase;">
                   {{ currentUser?.emailVerified ? 'Verified' : 'Unverified' }}
                 </span>
               </div>
@@ -366,7 +366,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
                 <button class="btn-primary" (click)="start2faSetup()">Enable 2FA</button>
               </div>
 
-              <div *ngIf="is2faSetup && !currentUser?.isTotpEnabled" style="display: flex; flex-direction: column; gap: 1rem; background: var(--bg-main); padding: 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
+              <div *ngIf="is2faSetup && !currentUser?.isTotpEnabled" style="display: flex; flex-direction: column; gap: 1rem; background: var(--bg-main); padding: 1rem; border-radius: var(--r-soft); border: 1px solid var(--border-color);">
                 <p style="margin: 0; font-size: var(--fs-sm);">Scan this QR code with your authenticator app (e.g. Google Authenticator, Authy).</p>
                 <img *ngIf="qrCodeImage" [src]="qrCodeImage" alt="QR Code" style="width: 200px; height: 200px; align-self: center;" />
                 <p style="margin: 0; font-size: var(--fs-sm); color: var(--text-muted); text-align: center;">Secret: {{ totpSecret }}</p>
@@ -522,7 +522,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
       font-size: var(--fs-base);
       font-weight: 600;
       color: var(--text-muted);
-      border-radius: 8px;
+      border-radius: var(--r-soft);
       cursor: pointer;
       transition: all 0.2s;
     }
@@ -542,7 +542,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
       flex: 1;
       background: var(--bg-elevated);
       border: 1px solid var(--border-color);
-      border-radius: 12px;
+      border-radius: var(--r-soft);
       padding: var(--sp-2xl);
       min-height: 400px;
     }
@@ -591,7 +591,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
     .setting-control select {
       padding: var(--sp-sm) var(--sp-md);
       border: 1px solid var(--border-color);
-      border-radius: 8px;
+      border-radius: var(--r-soft);
       background: var(--bg-main);
       color: var(--text-main);
       font-weight: 600;
@@ -623,7 +623,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
     .settings-input {
       padding: var(--sp-md);
       border: 1px solid var(--border-color);
-      border-radius: 8px;
+      border-radius: var(--r-soft);
       font-size: var(--fs-base);
       font-family: inherit;
       background: var(--bg-main);
@@ -639,7 +639,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
       background: var(--text-main);
       color: var(--bg-main);
       border: none;
-      border-radius: 8px;
+      border-radius: var(--r-soft);
       font-weight: 700;
       cursor: pointer;
       transition: opacity 0.2s;
@@ -657,7 +657,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
       background: var(--danger);
       color: var(--on-danger);
       border: none;
-      border-radius: 8px;
+      border-radius: var(--r-soft);
       font-weight: 700;
       cursor: pointer;
       transition: filter 0.2s;
@@ -678,7 +678,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
       gap: 1rem;
       padding: var(--sp-lg);
       border: 1px solid var(--danger);
-      border-radius: 12px;
+      border-radius: var(--r-soft);
       background: var(--danger-surface);
     }
 
@@ -739,7 +739,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
       background-color: transparent;
       border: 1.5px solid var(--text-muted);
       transition: background-color .2s, border-color .2s;
-      border-radius: 24px;
+      border-radius: var(--r-round);
     }
 
     .slider:before {
@@ -751,7 +751,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
       bottom: 3px;
       background-color: var(--text-muted);
       transition: transform .2s, background-color .2s;
-      border-radius: 50%;
+      border-radius: var(--r-round);
     }
 
     input:checked + .slider {
@@ -769,7 +769,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
       padding: var(--sp-md);
       background: var(--success-surface);
       color: var(--success-strong);
-      border-radius: 8px;
+      border-radius: var(--r-soft);
       font-weight: 600;
       font-size: var(--fs-sm);
       text-align: center;

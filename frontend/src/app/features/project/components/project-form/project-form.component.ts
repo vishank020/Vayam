@@ -63,7 +63,7 @@ import { ProjectService, ProjectRequest, ProjectResponse } from '../../../../cor
     }
     .project-form {
       background: var(--bg-main);
-      border-radius: 12px;
+      border-radius: var(--r-soft);
       padding: var(--sp-lg);
       width: 90%;
       max-width: 520px;
@@ -83,7 +83,7 @@ import { ProjectService, ProjectRequest, ProjectResponse } from '../../../../cor
       width: 100%;
       padding: var(--sp-sm);
       border: 1px solid var(--border-color);
-      border-radius: 6px;
+      border-radius: var(--r-soft);
       font-size: var(--fs-sm);
       box-sizing: border-box;
     }
@@ -94,14 +94,14 @@ import { ProjectService, ProjectRequest, ProjectResponse } from '../../../../cor
     .btn-cancel {
       padding: var(--sp-sm) var(--sp-md);
       border: 1px solid var(--border-color);
-      border-radius: 6px;
+      border-radius: var(--r-soft);
       background: var(--bg-main);
       cursor: pointer;
     }
     .btn-save {
       padding: var(--sp-sm) var(--sp-md);
       border: none;
-      border-radius: 6px;
+      border-radius: var(--r-soft);
       background: var(--primary);
       color: white;
       font-weight: 600;

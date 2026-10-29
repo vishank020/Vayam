@@ -63,10 +63,10 @@ import { ToastService } from '../../core/toast.service';
     .modal-content {
       background: var(--bg-elevated);
       border: 1px solid var(--border-color);
-      border-radius: 16px;
+      border-radius: var(--r-soft);
       width: 100%;
       max-width: 440px;
-      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+      box-shadow: var(--shadow-overlay);
       display: flex;
       flex-direction: column;
       max-height: 80vh;
@@ -91,7 +91,7 @@ import { ToastService } from '../../core/toast.service';
       color: var(--text-muted);
       cursor: pointer;
       padding: var(--sp-xs);
-      border-radius: 50%;
+      border-radius: var(--r-round);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -114,7 +114,7 @@ import { ToastService } from '../../core/toast.service';
       gap: 0.5rem;
       width: 100%;
       padding: var(--sp-md);
-      border-radius: 10px;
+      border-radius: var(--r-soft);
       font-weight: 700;
       font-size: var(--fs-base);
       cursor: pointer;
@@ -154,7 +154,7 @@ import { ToastService } from '../../core/toast.service';
       justify-content: space-between;
       align-items: center;
       padding: var(--sp-sm);
-      border-radius: 8px;
+      border-radius: var(--r-soft);
       transition: background 0.1s;
     }
     .chat-row:hover {
@@ -169,7 +169,7 @@ import { ToastService } from '../../core/toast.service';
     .chat-avatar {
       width: 36px;
       height: 36px;
-      border-radius: 50%;
+      border-radius: var(--r-round);
       background: var(--accent-color);
       color: white;
       display: flex;
@@ -189,7 +189,7 @@ import { ToastService } from '../../core/toast.service';
     }
     .send-btn {
       padding: var(--sp-sm) var(--sp-md);
-      border-radius: 20px;
+      border-radius: var(--r-round);
       font-size: var(--fs-sm);
       font-weight: 700;
       background: var(--accent-color);

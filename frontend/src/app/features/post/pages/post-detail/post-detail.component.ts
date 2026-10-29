@@ -28,7 +28,7 @@ import { SeoService } from '../../../../core/seo.service';
       <div class="post-article" *ngIf="!loading && post">
         <div class="post-meta">
           <a class="avatar" *ngIf="!post.isAnonymous" [routerLink]="['/u', post.authorUsername]" style="position: relative;" [attr.aria-label]="'View profile of ' + post.authorUsername">
-            <div class="skeleton skeleton-overlay" *ngIf="post.authorAvatarUrl && !isImageLoaded(post.authorAvatarUrl)" style="border-radius: 50;"></div>
+            <div class="skeleton skeleton-overlay" *ngIf="post.authorAvatarUrl && !isImageLoaded(post.authorAvatarUrl)" style="border-radius: var(--r-round);"></div>
             <img *ngIf="post.authorAvatarUrl" [src]="post.authorAvatarUrl" (load)="onImageLoaded(post.authorAvatarUrl)" [attr.alt]="post.authorUsername + ' avatar'" class="avatar-img">
             <span *ngIf="!post.authorAvatarUrl" class="avatar-initials">{{ (post.authorDisplayName || '?')[0] | uppercase }}</span>
           </a>
@@ -76,8 +76,8 @@ import { SeoService } from '../../../../core/seo.service';
 
         <div class="post-media" *ngIf="post.mediaUrls?.length">
           <ng-container *ngFor="let url of post.mediaUrls">
-            <div *ngIf="isImage(url)" class="img-wrapper" style="border-radius: 8px; display: inline-block;">
-              <div class="skeleton skeleton-overlay" *ngIf="!isImageLoaded(url)" style="border-radius: 8px;"></div>
+            <div *ngIf="isImage(url)" class="img-wrapper" style="border-radius: var(--r-soft); display: inline-block;">
+              <div class="skeleton skeleton-overlay" *ngIf="!isImageLoaded(url)" style="border-radius: var(--r-soft);"></div>
               <img [src]="url" (load)="onImageLoaded(url)" class="post-media-image" alt="post image" style="display: block;" />
             </div>
             <video *ngIf="isVideo(url)" [src]="url" controls class="post-media-video"></video>
@@ -170,7 +170,7 @@ import { SeoService } from '../../../../core/seo.service';
     .post-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; font-size: var(--fs-sm); color: var(--text-muted); margin-bottom: var(--sp-md); font-weight: 500; text-transform: uppercase; letter-spacing: 0.02em; }
     
     .avatar { display: inline-flex; flex-shrink: 0; }
-    .avatar-img, .avatar-initials { height: 40px; width: 40px; border-radius: 50%; object-fit: cover; }
+    .avatar-img, .avatar-initials { height: 40px; width: 40px; border-radius: var(--r-round); object-fit: cover; }
     .avatar-initials { background: var(--text-main); color: var(--bg-main); display: inline-flex; align-items: center; justify-content: center; font-size: var(--fs-base); font-weight: 700; }
     .avatar-anon { background: var(--border-color); color: var(--text-muted); }
     
@@ -184,7 +184,7 @@ import { SeoService } from '../../../../core/seo.service';
     .context-community { color: var(--accent-color); text-decoration: none; }
     .context-community:hover { text-decoration: underline; }
     .context-separator { color: var(--text-muted); opacity: 0.5; }
-    .context-tag { font-size: var(--fs-sm); padding: var(--sp-xs) var(--sp-sm); border: 1px solid; border-radius: 4px; font-weight: 700; text-transform: uppercase; }
+    .context-tag { font-size: var(--fs-sm); padding: var(--sp-xs) var(--sp-sm); border: 1px solid; border-radius: var(--r-soft); font-weight: 700; text-transform: uppercase; }
 
     .post-title {
       margin: 0 0 var(--sp-md);
@@ -206,14 +206,14 @@ import { SeoService } from '../../../../core/seo.service';
     .edited-badge {
       display: inline-block;
       padding: 2px var(--sp-sm);
-      border-radius: 4px;
+      border-radius: var(--r-soft);
       background-color: rgba(234, 179, 8, 0.15);
       color: #b45309;
       font-size: var(--fs-xs);
       font-weight: 500;
     }
     
-    .flair { display: inline-flex; align-items: center; gap: 4px; border: none; font-size: var(--fs-xs); font-weight: 600; padding: var(--sp-xs) var(--sp-sm); border-radius: 9999px; text-transform: capitalize; letter-spacing: 0; background-color: var(--bg-elevated); color: var(--text-main); margin-bottom: var(--sp-xl); }
+    .flair { display: inline-flex; align-items: center; gap: 4px; border: none; font-size: var(--fs-xs); font-weight: 600; padding: var(--sp-xs) var(--sp-sm); border-radius: var(--r-round); text-transform: capitalize; letter-spacing: 0; background-color: var(--bg-elevated); color: var(--text-main); margin-bottom: var(--sp-xl); }
     .flair-icon { font-size: var(--fs-sm); line-height: 1; }
     .flair--job { background-color: #dcfce7; color: #166534; }
     .flair--achievement { background-color: #fef08a; color: #854d0e; }
@@ -226,8 +226,8 @@ import { SeoService } from '../../../../core/seo.service';
     .post-content h1 { font-size: var(--fs-2xl); }
     .post-content h2 { font-size: var(--fs-xl); }
     .post-content ul, .post-content ol { margin: 0 0 var(--sp-md); padding-left: var(--sp-lg); }
-    .post-content code { background: var(--bg-hover); padding: var(--sp-xs) var(--sp-sm); border-radius: 12px; font-size: var(--fs-base); font-family: monospace; border: 1px solid var(--border-color); }
-    .post-content pre { background: var(--bg-hover); padding: var(--sp-md); border-radius: 12px; overflow-x: auto; margin: 0 0 var(--sp-md); border: 1px solid var(--border-color); }
+    .post-content code { background: var(--bg-hover); padding: var(--sp-xs) var(--sp-sm); border-radius: var(--r-soft); font-size: var(--fs-base); font-family: monospace; border: 1px solid var(--border-color); }
+    .post-content pre { background: var(--bg-hover); padding: var(--sp-md); border-radius: var(--r-soft); overflow-x: auto; margin: 0 0 var(--sp-md); border: 1px solid var(--border-color); }
     .post-content pre code { border: none; background: transparent; padding: 0; }
     .post-content blockquote { border-left: 4px solid var(--text-main); margin: 0 0 var(--sp-md); padding: var(--sp-sm) var(--sp-md); color: var(--text-muted); font-style: italic; }
     .post-content a { color: var(--accent-color); text-decoration: underline; font-weight: 500; }
@@ -262,7 +262,7 @@ import { SeoService } from '../../../../core/seo.service';
       justify-content: center;
       gap: 0.5rem;
       padding: var(--sp-sm) var(--sp-md);
-      border-radius: 9999px;
+      border-radius: var(--r-round);
       background: transparent;
       border: 1px solid transparent;
       color: var(--text-muted);
@@ -284,7 +284,6 @@ import { SeoService } from '../../../../core/seo.service';
     .action-pill.active-like {
       color: var(--accent-color);
       background-color: rgba(var(--primary-rgb), 0.1);
-      box-shadow: 0 0 8px rgba(var(--primary-rgb), 0.4);
     }
     .action-pill.active-like:hover {
       background-color: rgba(var(--primary-rgb), 0.2);
@@ -293,7 +292,6 @@ import { SeoService } from '../../../../core/seo.service';
     .action-pill.active-dislike {
       color: #e74c3c;
       background-color: rgba(231, 76, 60, 0.1);
-      box-shadow: 0 0 8px rgba(231, 76, 60, 0.4);
     }
     .action-pill.active-dislike:hover {
       background-color: rgba(231, 76, 60, 0.2);

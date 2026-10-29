@@ -120,10 +120,10 @@ import { AdminSkeletonComponent } from '../../../../shared/components/admin-skel
     .admin-tabs button.active { color: var(--text-main); border-bottom-color: var(--text-main); }
 
     .filter-bar { display: flex; gap: 0.5rem; margin-bottom: var(--sp-md); }
-    .filter-btn { padding: var(--sp-sm) var(--sp-md); border-radius: 9999px; border: 1px solid var(--border-color); background: transparent; color: var(--text-muted); font-weight: 600; font-size: var(--fs-sm); cursor: pointer; transition: all 0.15s; }
+    .filter-btn { padding: var(--sp-sm) var(--sp-md); border-radius: var(--r-round); border: 1px solid var(--border-color); background: transparent; color: var(--text-muted); font-weight: 600; font-size: var(--fs-sm); cursor: pointer; transition: all 0.15s; }
     .filter-btn.active { background: var(--text-main); color: var(--bg-main); border-color: var(--text-main); }
 
-    .table-wrapper { background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: 12px; overflow: hidden; }
+    .table-wrapper { background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: var(--r-soft); overflow: hidden; }
     .admin-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
     .admin-table th { text-align: left; padding: var(--sp-md); background: var(--bg-hover); color: var(--text-muted); font-weight: 700; font-size: var(--fs-sm); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border-color); }
     .admin-table td { padding: var(--sp-md); color: var(--text-main); border-bottom: 1px solid var(--border-color); }
@@ -131,31 +131,31 @@ import { AdminSkeletonComponent } from '../../../../shared/components/admin-skel
     .reason-cell { max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .date-cell { white-space: nowrap; font-size: var(--fs-sm); color: var(--text-muted); }
 
-    .btn-resolve { padding: var(--sp-xs) var(--sp-md); border-radius: 8px; border: 1px solid var(--border-color); background: transparent; color: var(--text-main); font-weight: 600; font-size: var(--fs-sm); cursor: pointer; transition: all 0.15s; }
+    .btn-resolve { padding: var(--sp-xs) var(--sp-md); border-radius: var(--r-soft); border: 1px solid var(--border-color); background: transparent; color: var(--text-main); font-weight: 600; font-size: var(--fs-sm); cursor: pointer; transition: all 0.15s; }
     .btn-resolve:hover:not(:disabled) { background: var(--text-main); color: var(--bg-main); }
     .btn-resolve:disabled { opacity: 0.5; cursor: not-allowed; }
     .resolved-badge { font-size: var(--fs-sm); color: var(--text-muted); font-weight: 600; }
 
-    .btn-action { padding: var(--sp-xs) var(--sp-md); border-radius: 8px; border: 1px solid var(--border-color); background: transparent; color: var(--text-main); font-weight: 600; font-size: var(--fs-sm); cursor: pointer; margin-right: var(--sp-sm); transition: all 0.15s; }
+    .btn-action { padding: var(--sp-xs) var(--sp-md); border-radius: var(--r-soft); border: 1px solid var(--border-color); background: transparent; color: var(--text-main); font-weight: 600; font-size: var(--fs-sm); cursor: pointer; margin-right: var(--sp-sm); transition: all 0.15s; }
     .btn-action:hover:not(:disabled) { background: var(--bg-hover); }
     .btn-action:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-action.muted { background: var(--danger); color: white; border-color: var(--danger); }
     .btn-action.muted:hover { opacity: 0.9; }
 
-    .role-tag { display: inline-block; padding: var(--sp-xs) var(--sp-sm); border-radius: 9999px; font-size: var(--fs-xs); font-weight: 700; background: var(--bg-hover); color: var(--text-muted); text-transform: uppercase; }
+    .role-tag { display: inline-block; padding: var(--sp-xs) var(--sp-sm); border-radius: var(--r-round); font-size: var(--fs-xs); font-weight: 700; background: var(--bg-hover); color: var(--text-muted); text-transform: uppercase; }
     .role-tag.admin { background: var(--text-main); color: var(--bg-main); }
 
     .search-bar { display: flex; gap: 0.5rem; margin-bottom: var(--sp-md); }
-    .search-input { flex: 1; padding: var(--sp-md); border: 1px solid var(--border-color); border-radius: 8px; font-size: var(--fs-base); font-family: inherit; background: var(--bg-elevated); color: var(--text-main); }
+    .search-input { flex: 1; padding: var(--sp-md); border: 1px solid var(--border-color); border-radius: var(--r-soft); font-size: var(--fs-base); font-family: inherit; background: var(--bg-elevated); color: var(--text-main); }
     .search-input:focus { border-color: var(--text-main); }
-    .btn-search { padding: var(--sp-md) var(--sp-lg); border-radius: 8px; border: none; background: var(--text-main); color: var(--bg-main); font-weight: 700; cursor: pointer; }
+    .btn-search { padding: var(--sp-md) var(--sp-lg); border-radius: var(--r-soft); border: none; background: var(--text-main); color: var(--bg-main); font-weight: 700; cursor: pointer; }
     .btn-search:disabled { opacity: 0.5; cursor: not-allowed; }
 
     .btn-load-more { display: block; width: 100%; padding: var(--sp-md); background: none; border: none; color: var(--text-muted); font-weight: 600; cursor: pointer; border-top: 1px solid var(--border-color); }
     .btn-load-more:hover { background: var(--bg-hover); color: var(--text-main); }
 
     .loading { text-align: center; padding: var(--sp-2xl); color: var(--text-muted); font-weight: 600; }
-    .empty-state { text-align: center; padding: var(--sp-3xl); color: var(--text-muted); border: 1px dashed var(--border-color); border-radius: 12px; margin-top: var(--sp-md); }
+    .empty-state { text-align: center; padding: var(--sp-3xl); color: var(--text-muted); border: 1px dashed var(--border-color); border-radius: var(--r-soft); margin-top: var(--sp-md); }
 
     @media (max-width: 767px) {
       .admin-table { font-size: var(--fs-sm); }

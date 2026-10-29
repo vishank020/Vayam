@@ -43,7 +43,7 @@ import { marked } from 'marked';
   styles: [`
     .md-editor {
       border: 1px solid var(--border-color);
-      border-radius: 8px;
+      border-radius: var(--r-soft);
       overflow: hidden;
       background: var(--bg-elevated);
     }
@@ -73,7 +73,7 @@ import { marked } from 'marked';
       justify-content: center;
       border: none;
       background: transparent;
-      border-radius: 4px;
+      border-radius: var(--r-soft);
       cursor: pointer;
       font-size: var(--fs-sm);
       color: var(--text-muted);
@@ -89,7 +89,7 @@ import { marked } from 'marked';
       padding: 2px 10px;
       border: none;
       background: transparent;
-      border-radius: 4px;
+      border-radius: var(--r-soft);
       cursor: pointer;
       font-size: var(--fs-sm);
       color: var(--text-muted);
@@ -160,13 +160,13 @@ import { marked } from 'marked';
     .md-preview-content code {
       background: var(--bg-hover);
       padding: var(--sp-xs) var(--sp-sm);
-      border-radius: 3px;
+      border-radius: var(--r-soft);
       font-size: var(--fs-sm);
     }
     .md-preview-content pre {
       background: var(--bg-hover);
       padding: var(--sp-md);
-      border-radius: 6px;
+      border-radius: var(--r-soft);
       overflow-x: auto;
       margin: 0 0 var(--sp-md);
     }
@@ -186,7 +186,7 @@ import { marked } from 'marked';
     }
     .md-preview-content img {
       max-width: 100%;
-      border-radius: 6px;
+      border-radius: var(--r-soft);
       margin: var(--sp-sm) 0;
     }
     .md-preview-content hr {

@@ -37,8 +37,8 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
           </ng-template>
         </div>
         <div class="profile-header-top">
-          <div class="avatar-container img-wrapper" style="border-radius: 50%;">
-            <div class="skeleton skeleton-overlay" *ngIf="profile.avatarUrl && !isImageLoaded(profile.avatarUrl)" style="border-radius: 50%;"></div>
+          <div class="avatar-container img-wrapper" style="border-radius: var(--r-round);">
+            <div class="skeleton skeleton-overlay" *ngIf="profile.avatarUrl && !isImageLoaded(profile.avatarUrl)" style="border-radius: var(--r-round);"></div>
             <img *ngIf="profile.avatarUrl; else avatarPlaceholder"
                  [src]="profile.avatarUrl" (load)="onImageLoaded(profile.avatarUrl)" alt="Avatar" class="avatar-image" />
             <ng-template #avatarPlaceholder>
@@ -128,7 +128,7 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
               <div class="post-item" *ngFor="let post of tabPosts">
                 <div class="post-meta">
                   <a class="avatar" *ngIf="!post.isAnonymous" [routerLink]="['/u', post.authorUsername]" style="position: relative;" [attr.aria-label]="'View profile of ' + post.authorUsername">
-                    <div class="skeleton skeleton-overlay" *ngIf="post.authorAvatarUrl && !isImageLoaded(post.authorAvatarUrl)" style="border-radius: 50;"></div>
+                    <div class="skeleton skeleton-overlay" *ngIf="post.authorAvatarUrl && !isImageLoaded(post.authorAvatarUrl)" style="border-radius: var(--r-round);"></div>
                     <img *ngIf="post.authorAvatarUrl" [src]="post.authorAvatarUrl" (load)="onImageLoaded(post.authorAvatarUrl)" [attr.alt]="post.authorUsername + ' avatar'" class="avatar-img">
                     <span *ngIf="!post.authorAvatarUrl" class="avatar-initials">{{ (post.authorDisplayName || '?')[0] }}</span>
                   </a>
@@ -272,7 +272,7 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
   styles: [`
     .profile-container { max-width: var(--container-wide); margin: 0 auto; padding: var(--sp-xl) var(--sp-md); }
     
-    .profile-header-card { background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: 12px; margin-bottom: var(--sp-xl); overflow: hidden; }
+    .profile-header-card { background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: var(--r-soft); margin-bottom: var(--sp-xl); overflow: hidden; }
     
     .cover-container { position: relative; width: 100%; height: 200px; background: var(--bg-hover); }
     .cover-image { width: 100%; height: 100%; object-fit: cover; }
@@ -281,16 +281,16 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
     .profile-header-top { display: flex; justify-content: space-between; align-items: flex-start; padding: 0 var(--sp-xl); margin-top: -70px; margin-bottom: var(--sp-lg); position: relative; z-index: 1; }
     
     .avatar-container { position: relative; width: 140px; height: 140px; }
-    .avatar-image { width: 140px; height: 140px; border-radius: 50%; object-fit: cover; border: 4px solid var(--bg-elevated); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-    .avatar-fallback { width: 140px; height: 140px; border-radius: 50%; background: var(--text-main); color: var(--bg-main); display: flex; align-items: center; justify-content: center; font-size: var(--fs-4xl); font-weight: 800; border: 4px solid var(--bg-elevated); }
+    .avatar-image { width: 140px; height: 140px; border-radius: var(--r-round); object-fit: cover; border: 4px solid var(--bg-elevated); }
+    .avatar-fallback { width: 140px; height: 140px; border-radius: var(--r-round); background: var(--text-main); color: var(--bg-main); display: flex; align-items: center; justify-content: center; font-size: var(--fs-4xl); font-weight: 800; border: 4px solid var(--bg-elevated); }
     
     .profile-actions { display: flex; gap: 0.5rem; align-items: center; }
-    button.btn-primary { background: var(--accent-color) !important; color: #ffffff !important; border: 1px solid var(--accent-color) !important; padding: var(--sp-sm) var(--sp-md); border-radius: 12px; font-weight: 700; font-size: var(--fs-sm); cursor: pointer; transition: opacity 0.2s; text-transform: uppercase; letter-spacing: 0.05em; }
+    button.btn-primary { background: var(--accent-color) !important; color: #ffffff !important; border: 1px solid var(--accent-color) !important; padding: var(--sp-sm) var(--sp-md); border-radius: var(--r-soft); font-weight: 700; font-size: var(--fs-sm); cursor: pointer; transition: opacity 0.2s; text-transform: uppercase; letter-spacing: 0.05em; }
     button.btn-primary:hover { opacity: 0.8; }
     button.btn-primary.danger { background: var(--danger) !important; border-color: var(--danger); }
     
     .btn-secondary,
-    button.btn-secondary { background: transparent !important; color: var(--text-main) !important; border: 1px solid var(--border-color) !important; padding: var(--sp-sm) var(--sp-md); border-radius: 12px; font-weight: 700; font-size: var(--fs-sm); cursor: pointer; transition: background 0.2s; text-transform: uppercase; letter-spacing: 0.05em; }
+    button.btn-secondary { background: transparent !important; color: var(--text-main) !important; border: 1px solid var(--border-color) !important; padding: var(--sp-sm) var(--sp-md); border-radius: var(--r-soft); font-weight: 700; font-size: var(--fs-sm); cursor: pointer; transition: background 0.2s; text-transform: uppercase; letter-spacing: 0.05em; }
     .btn-secondary:hover,
     button.btn-secondary:hover { background: var(--bg-hover); }
     .btn-secondary.unfollow,
@@ -298,11 +298,11 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
     .btn-secondary.unfollow:hover,
     button.btn-secondary.unfollow:hover { background: var(--danger); color: white; }
     
-    .btn-icon { background: transparent; color: var(--text-muted); border: 1px solid var(--border-color); padding: var(--sp-sm); border-radius: 12px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; }
+    .btn-icon { background: transparent; color: var(--text-muted); border: 1px solid var(--border-color); padding: var(--sp-sm); border-radius: var(--r-soft); cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; }
     .btn-icon:hover { color: var(--text-main); background: var(--bg-hover); }
 
     .dropdown-wrapper { position: relative; }
-    .dropdown-menu { position: absolute; right: 0; top: 100%; margin-top: var(--sp-sm); background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 160px; z-index: 100; overflow: hidden; }
+    .dropdown-menu { position: absolute; right: 0; top: 100%; margin-top: var(--sp-sm); background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: var(--r-soft); box-shadow: var(--shadow-overlay); width: 160px; z-index: 100; overflow: hidden; }
     .dropdown-item { width: 100%; text-align: left; background: none; border: none; padding: var(--sp-md); font-size: var(--fs-sm); font-weight: 600; cursor: pointer; transition: background 0.2s; }
     .dropdown-item:hover { background: var(--bg-hover); }
     .dropdown-item.text-danger { color: var(--danger); }
@@ -312,7 +312,7 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
     .profile-info .username { margin: 0 0 var(--sp-md); font-size: var(--fs-base); color: var(--text-muted); }
     
     .badges { margin-bottom: var(--sp-md); }
-    .role-badge { display: inline-flex; background: var(--bg-hover); color: var(--text-main); padding: var(--sp-xs) var(--sp-sm); border-radius: 12px; font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; border: 1px solid var(--border-color); }
+    .role-badge { display: inline-flex; background: var(--bg-hover); color: var(--text-main); padding: var(--sp-xs) var(--sp-sm); border-radius: var(--r-soft); font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; border: 1px solid var(--border-color); }
     
     .bio { margin: 0 0 var(--sp-lg); font-size: var(--fs-base); line-height: 1.6; color: var(--text-main); white-space: pre-wrap; }
     
@@ -333,10 +333,10 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
     .tabs button.active { color: var(--text-main); }
     .tabs button.active::after { content: ''; position: absolute; bottom: -1px; left: 0; width: 100%; height: 2px; background: var(--text-main); }
 
-    .empty-state { text-align: center; padding: var(--sp-3xl) 0; color: var(--text-muted); border: 1px dashed var(--border-color); border-radius: 12px; }
+    .empty-state { text-align: center; padding: var(--sp-3xl) 0; color: var(--text-muted); border: 1px dashed var(--border-color); border-radius: var(--r-soft); }
 
     .comment-list { display: flex; flex-direction: column; gap: 1rem; }
-    .comment-card { background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 8px; padding: var(--sp-lg); }
+    .comment-card { background: var(--bg-main); border: 1px solid var(--border-color); border-radius: var(--r-soft); padding: var(--sp-lg); }
     .comment-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--sp-md); }
     .post-link { font-weight: 600; color: var(--accent-color); text-decoration: none; }
     .post-link:hover { text-decoration: underline; }
@@ -344,12 +344,12 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
     .comment-body { color: var(--text-main); font-size: var(--fs-base); line-height: 1.5; }
 
     .post-list { display: flex; flex-direction: column; }
-    .post-item { padding: var(--sp-lg); border: 1px solid var(--border-color); border-radius: 12px; margin-bottom: var(--sp-md); background: var(--bg-elevated); transition: border-color 0.2s; }
+    .post-item { padding: var(--sp-lg); border: 1px solid var(--border-color); border-radius: var(--r-soft); margin-bottom: var(--sp-md); background: var(--bg-elevated); transition: border-color 0.2s; }
     .post-item:hover { border-color: var(--text-muted); }
     .post-meta { display: flex; align-items: flex-start; gap: 0.75rem; margin-bottom: var(--sp-md); }
     .avatar { display: inline-flex; flex-shrink: 0; }
     .post-meta .avatar { width: 36px; height: 36px; }
-    .avatar-img, .avatar-initials { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+    .avatar-img, .avatar-initials { width: 100%; height: 100%; border-radius: var(--r-round); object-fit: cover; }
     .avatar-initials { background: var(--text-main); color: var(--bg-main); display: inline-flex; align-items: center; justify-content: center; font-size: var(--fs-sm); font-weight: 700; }
     .avatar-anon { background: var(--border-color); color: var(--text-muted); }
     .meta-text { display: flex; flex-direction: column; justify-content: center; line-height: 1.2; }
@@ -358,11 +358,11 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
     .user-link { color: var(--text-main); font-weight: 600; font-size: var(--fs-base); text-decoration: none; }
     .community-link { color: var(--text-main); font-weight: 500; text-decoration: underline; }
     .timestamp { color: var(--text-muted); font-size: var(--fs-sm); }
-    .flair { display: inline-flex; align-items: center; border: none; font-size: var(--fs-xs); font-weight: 700; padding: var(--sp-xs) var(--sp-sm); border-radius: 9999px; text-transform: uppercase; letter-spacing: 0.05em; background-color: var(--bg-hover); color: var(--text-main); }
+    .flair { display: inline-flex; align-items: center; border: none; font-size: var(--fs-xs); font-weight: 700; padding: var(--sp-xs) var(--sp-sm); border-radius: var(--r-round); text-transform: uppercase; letter-spacing: 0.05em; background-color: var(--bg-hover); color: var(--text-main); }
     .title { color: var(--text-main); display: block; font-size: var(--fs-lg); font-weight: 800; letter-spacing: -0.01em; margin-bottom: var(--sp-sm); text-decoration: none; line-height: 1.3; }
     .title:hover { text-decoration: underline; }
     .body-preview { color: var(--text-muted); display: -webkit-box; font-size: var(--fs-base); -webkit-line-clamp: 3; line-height: 1.5; margin: 0 0 var(--sp-md); overflow: hidden; -webkit-box-orient: vertical; }
-    .feed-media-preview { width: 100%; max-height: 300px; object-fit: cover; border-radius: 8px; margin-bottom: var(--sp-md); border: 1px solid var(--border-color); }
+    .feed-media-preview { width: 100%; max-height: 300px; object-fit: cover; border-radius: var(--r-soft); margin-bottom: var(--sp-md); border: 1px solid var(--border-color); }
     .action-bar {
       display: flex;
       align-items: center;
@@ -378,7 +378,7 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
       justify-content: center;
       gap: 0.4rem;
       padding: var(--sp-sm) var(--sp-md);
-      border-radius: 9999px;
+      border-radius: var(--r-round);
       background: transparent;
       border: 1px solid transparent;
       color: var(--text-muted);
@@ -400,7 +400,6 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
     .action-pill.active-like {
       color: var(--accent-color);
       background-color: rgba(var(--primary-rgb), 0.1);
-      box-shadow: 0 0 8px rgba(var(--primary-rgb), 0.4);
     }
     .action-pill.active-like:hover {
       background-color: rgba(var(--primary-rgb), 0.2);
@@ -409,7 +408,6 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
     .action-pill.active-dislike {
       color: #e74c3c;
       background-color: rgba(231, 76, 60, 0.1);
-      box-shadow: 0 0 8px rgba(231, 76, 60, 0.4);
     }
     .action-pill.active-dislike:hover {
       background-color: rgba(231, 76, 60, 0.2);
@@ -471,17 +469,17 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
     }
 
     .pagination { display: flex; align-items: center; gap: 1rem; justify-content: center; margin-top: var(--sp-xl); padding-top: var(--sp-md); }
-    .pagination button { background: transparent; border: 1px solid var(--border-color); color: var(--text-main); font-size: var(--fs-sm); font-weight: 700; padding: var(--sp-sm) var(--sp-md); text-transform: uppercase; letter-spacing: 0.05em; border-radius: 12px; cursor: pointer; }
+    .pagination button { background: transparent; border: 1px solid var(--border-color); color: var(--text-main); font-size: var(--fs-sm); font-weight: 700; padding: var(--sp-sm) var(--sp-md); text-transform: uppercase; letter-spacing: 0.05em; border-radius: var(--r-soft); cursor: pointer; }
     .pagination button:disabled { opacity: 0.3; cursor: not-allowed; }
     .pagination button:hover:not(:disabled) { border-color: var(--text-main); }
     .page-info { color: var(--text-muted); font-size: var(--fs-sm); font-weight: 600; }
 
-    .report-form { background: var(--bg-elevated); padding: var(--sp-lg); border-radius: 12px; border: 1px solid var(--danger); margin-bottom: var(--sp-lg); }
+    .report-form { background: var(--bg-elevated); padding: var(--sp-lg); border-radius: var(--r-soft); border: 1px solid var(--danger); margin-bottom: var(--sp-lg); }
     .report-form h3 { margin: 0 0 var(--sp-md); font-size: var(--fs-lg); color: var(--danger); font-weight: 800; }
-    .report-form textarea { width: 100%; padding: var(--sp-md); border: 1px solid var(--border-color); border-radius: 12px; font-size: var(--fs-base); box-sizing: border-box; resize: vertical; background: var(--bg-main); color: var(--text-main); font-family: inherit; }
+    .report-form textarea { width: 100%; padding: var(--sp-md); border: 1px solid var(--border-color); border-radius: var(--r-soft); font-size: var(--fs-base); box-sizing: border-box; resize: vertical; background: var(--bg-main); color: var(--text-main); font-family: inherit; }
     .report-actions { display: flex; gap: 0.75rem; margin-top: var(--sp-md); justify-content: flex-end; }
     
-    .report-success { background: var(--bg-elevated); color: var(--text-main); padding: var(--sp-md); border-radius: 12px; border: 1px solid var(--border-color); margin-bottom: var(--sp-lg); font-weight: 700; text-align: center; }
+    .report-success { background: var(--bg-elevated); color: var(--text-main); padding: var(--sp-md); border-radius: var(--r-soft); border: 1px solid var(--border-color); margin-bottom: var(--sp-lg); font-weight: 700; text-align: center; }
     
     .text-center { text-align: center; }
     .error-container { max-width: var(--container-max-width); margin: var(--sp-xl) auto; padding: 0 var(--sp-md); }

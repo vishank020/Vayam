@@ -117,10 +117,10 @@ import { AuthService } from '../../../../core/auth.service';
       background: var(--bg-main);
     }
     .login-card {
-      background: var(--bg-main);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-color);
       padding: var(--sp-2xl);
-      border-radius: 12px;
-      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      border-radius: var(--r-soft);
       width: 100%;
       max-width: var(--container-narrow);
     }
@@ -146,7 +146,7 @@ import { AuthService } from '../../../../core/auth.service';
       width: 100%;
       padding: var(--sp-sm) var(--sp-md);
       border: 1px solid var(--border-color);
-      border-radius: 8px;
+      border-radius: var(--r-soft);
       font-size: var(--fs-base);
       box-sizing: border-box;
     }
@@ -163,7 +163,7 @@ import { AuthService } from '../../../../core/auth.service';
       background: #fde8e8;
       color: #c0392b;
       padding: var(--sp-sm);
-      border-radius: 8px;
+      border-radius: var(--r-soft);
       margin-bottom: var(--sp-md);
       font-size: var(--fs-sm);
     }
@@ -173,7 +173,7 @@ import { AuthService } from '../../../../core/auth.service';
       background: var(--primary);
       color: white;
       border: none;
-      border-radius: 8px;
+      border-radius: var(--r-soft);
       font-size: var(--fs-base);
       font-weight: 600;
       cursor: pointer;

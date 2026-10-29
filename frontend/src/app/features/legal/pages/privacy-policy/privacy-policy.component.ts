@@ -129,7 +129,7 @@ import { RouterLink } from '@angular/router';
     .legal-content {
       background: var(--bg-elevated);
       border: 1px solid var(--border-color);
-      border-radius: 12px;
+      border-radius: var(--r-soft);
       padding: var(--sp-2xl);
       line-height: 1.8;
       color: var(--text-main);

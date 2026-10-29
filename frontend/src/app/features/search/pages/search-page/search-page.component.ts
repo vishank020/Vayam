@@ -28,8 +28,8 @@ import { AuthService } from '../../../../core/auth.service';
           </div>
           <div class="result-content-row">
             <div *ngIf="result.type === 'USER'" class="result-avatar">
-              <div *ngIf="result.avatarUrl" class="img-wrapper" style="width: 36px; height: 36px; border-radius: 50%;">
-                <div class="skeleton skeleton-overlay" *ngIf="!isImageLoaded(result.avatarUrl)" style="border-radius: 50%;"></div>
+              <div *ngIf="result.avatarUrl" class="img-wrapper" style="width: 36px; height: 36px; border-radius: var(--r-round);">
+                <div class="skeleton skeleton-overlay" *ngIf="!isImageLoaded(result.avatarUrl)" style="border-radius: var(--r-round);"></div>
                 <img [src]="result.avatarUrl" (load)="onImageLoaded(result.avatarUrl)" class="search-avatar-img" alt="avatar" />
               </div>
               <div *ngIf="!result.avatarUrl" class="search-avatar-initials">
@@ -72,7 +72,7 @@ import { AuthService } from '../../../../core/auth.service';
     .result-card {
       background: var(--bg-main);
       border: 1px solid var(--border-color);
-      border-radius: 12px;
+      border-radius: var(--r-soft);
       padding: var(--sp-md) var(--sp-lg);
     }
     .result-card-header {
@@ -92,7 +92,7 @@ import { AuthService } from '../../../../core/auth.service';
     .search-avatar-img, .search-avatar-initials {
       width: 48px;
       height: 48px;
-      border-radius: 50%;
+      border-radius: var(--r-round);
       object-fit: cover;
     }
     .search-avatar-initials {
@@ -111,7 +111,7 @@ import { AuthService } from '../../../../core/auth.service';
       text-transform: uppercase;
       letter-spacing: 0.05em;
       padding: var(--sp-xs) var(--sp-sm);
-      border-radius: 12px;
+      border-radius: var(--r-soft);
       border: 1px solid var(--border-color);
     }
     .type--post { background: var(--bg-hover); color: var(--text-main); }
@@ -147,7 +147,7 @@ import { AuthService } from '../../../../core/auth.service';
       background: transparent;
       border: 1px solid var(--border-color);
       color: var(--text-main);
-      border-radius: 12px;
+      border-radius: var(--r-soft);
       padding: var(--sp-sm) var(--sp-md);
       cursor: pointer;
       font-size: var(--fs-sm);
@@ -163,7 +163,7 @@ import { AuthService } from '../../../../core/auth.service';
     }
     .follow-btn {
       padding: var(--sp-sm) var(--sp-md);
-      border-radius: 9999px;
+      border-radius: var(--r-round);
       font-size: var(--fs-sm);
       font-weight: 700;
       border: 1px solid var(--text-main);

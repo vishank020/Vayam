@@ -113,7 +113,7 @@ import { Subscription } from 'rxjs';
       font-size: var(--fs-xs);
       font-weight: 700;
       padding: var(--sp-xs) var(--sp-sm);
-      border-radius: 9999px;
+      border-radius: var(--r-round);
       margin-left: auto;
       line-height: 1.1;
     }
@@ -160,7 +160,7 @@ import { Subscription } from 'rxjs';
         transform: translateX(-100%);
         transition: transform 0.25s ease, visibility 0s linear 0.25s;
         z-index: 1100;
-        box-shadow: 4px 0 20px rgba(0,0,0,0.2);
+        box-shadow: var(--shadow-overlay);
       }
       .sidebar--open {
         visibility: visible;

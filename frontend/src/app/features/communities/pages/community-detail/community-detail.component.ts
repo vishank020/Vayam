@@ -28,16 +28,16 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
       <div *ngIf="error" class="error-message">{{ error }}</div>
 
       <div *ngIf="community && !loading">
-        <div class="banner img-wrapper" [class.banner--empty]="!community.bannerUrl" style="border-radius: 12px;">
-          <div class="skeleton skeleton-overlay" *ngIf="community.bannerUrl && !isImageLoaded(community.bannerUrl)" style="border-radius: 12px;"></div>
+        <div class="banner img-wrapper" [class.banner--empty]="!community.bannerUrl" style="border-radius: var(--r-soft);">
+          <div class="skeleton skeleton-overlay" *ngIf="community.bannerUrl && !isImageLoaded(community.bannerUrl)" style="border-radius: var(--r-soft);"></div>
           <img *ngIf="community.bannerUrl" [src]="community.bannerUrl" (load)="onImageLoaded(community.bannerUrl)" alt="banner" class="banner-img">
           <div *ngIf="!community.bannerUrl" class="banner-fallback"></div>
         </div>
 
         <div class="header">
           <div class="header-left">
-            <div class="avatar img-wrapper" *ngIf="community.avatarUrl" style="border-radius: 50%;">
-              <div class="skeleton skeleton-overlay" *ngIf="!isImageLoaded(community.avatarUrl)" style="border-radius: 50%;"></div>
+            <div class="avatar img-wrapper" *ngIf="community.avatarUrl" style="border-radius: var(--r-round);">
+              <div class="skeleton skeleton-overlay" *ngIf="!isImageLoaded(community.avatarUrl)" style="border-radius: var(--r-round);"></div>
               <img [src]="community.avatarUrl" (load)="onImageLoaded(community.avatarUrl)" alt="avatar" class="avatar-img">
             </div>
             <div class="avatar avatar-fallback" *ngIf="!community.avatarUrl">
@@ -113,7 +113,7 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
 
               <div class="post-meta">
                 <a class="avatar" *ngIf="!post.isAnonymous" [routerLink]="['/u', post.authorUsername]" (click)="stopPropagation($event)" style="position: relative;" [attr.aria-label]="'View profile of ' + post.authorUsername">
-                  <div class="skeleton skeleton-overlay" *ngIf="post.authorAvatarUrl && !isImageLoaded(post.authorAvatarUrl)" style="border-radius: 50;"></div>
+                  <div class="skeleton skeleton-overlay" *ngIf="post.authorAvatarUrl && !isImageLoaded(post.authorAvatarUrl)" style="border-radius: var(--r-round);"></div>
                   <img *ngIf="post.authorAvatarUrl" [src]="post.authorAvatarUrl" (load)="onImageLoaded(post.authorAvatarUrl)" [attr.alt]="post.authorUsername + ' avatar'" class="avatar-img">
                   <span *ngIf="!post.authorAvatarUrl" class="avatar-initials">{{ (post.authorDisplayName || '?')[0] }}</span>
                 </a>
@@ -152,7 +152,7 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
                 <span class="post-tag-badge" 
                       [style.color]="post.tagColor || 'var(--text-muted)'" 
                       [style.border-color]="post.tagColor || 'var(--border-color)'" 
-                      style="font-size: var(--fs-xs); padding: 0.1rem 0.45rem; border: 1px solid; border-radius: 4px; font-weight: 600; text-transform: uppercase;">
+                      style="font-size: var(--fs-xs); padding: 0.1rem 0.45rem; border: 1px solid; border-radius: var(--r-soft); font-weight: 600; text-transform: uppercase;">
                   {{ post.tagName }}
                 </span>
               </div>
@@ -436,9 +436,9 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
               <button class="btn-primary btn-sm" (click)="createTag()" [disabled]="creatingTag">Add Tag</button>
             </div>
             <div class="rules-list" *ngIf="communityTags.length > 0" style="margin-top: 1rem;">
-              <div class="rule" *ngFor="let t of communityTags" style="display: flex; align-items: center; justify-content: space-between; padding: 0.5rem 0.75rem; background: var(--bg-elevated); margin-bottom: 0.4rem; border-radius: 6px;">
+              <div class="rule" *ngFor="let t of communityTags" style="display: flex; align-items: center; justify-content: space-between; padding: 0.5rem 0.75rem; background: var(--bg-elevated); margin-bottom: 0.4rem; border-radius: var(--r-soft);">
                 <div style="display: flex; align-items: center; gap: 0.6rem;">
-                  <span [style.background-color]="t.color" style="width: 12px; height: 12px; border-radius: 50%; display: inline-block;"></span>
+                  <span [style.background-color]="t.color" style="width: 12px; height: 12px; border-radius: var(--r-round); display: inline-block;"></span>
                   <strong [style.color]="t.color">{{ t.name }}</strong>
                 </div>
                 <button class="btn-danger btn-sm" (click)="deleteTag(t.id)" style="border: none; background: transparent; color: var(--danger); font-size: var(--fs-lg); padding: 0.2rem 0.5rem; cursor: pointer;">&times;</button>
@@ -626,7 +626,7 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
     .back-link:hover { opacity: 0.8; }
     .loading { text-align: center; color: var(--text-muted); padding: var(--sp-xl); }
     .error-message { background: rgba(248,113,113,0.1); color: var(--danger); padding: var(--sp-sm) var(--sp-md); margin-bottom: var(--sp-md); font-size: var(--fs-sm); }
-    .banner { width: 100%; height: 200px; overflow: hidden; margin-bottom: var(--sp-md); border-radius: 12px; position: relative; }
+    .banner { width: 100%; height: 200px; overflow: hidden; margin-bottom: var(--sp-md); border-radius: var(--r-soft); position: relative; }
     .banner--empty { background: linear-gradient(135deg, var(--primary), #6c5ce7); }
     .banner-fallback { width: 100%; height: 100%; }
     .banner-img { width: 100%; height: 100%; object-fit: cover; }
@@ -634,14 +634,14 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
     .branding-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
     .branding-item { display: flex; flex-direction: column; gap: 0.5rem; }
     .branding-item label { font-size: var(--fs-sm); font-weight: 500; color: var(--text-muted); }
-    .branding-preview { display: flex; align-items: center; justify-content: center; padding: var(--sp-md); background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: 8px; min-height: 120px; }
+    .branding-preview { display: flex; align-items: center; justify-content: center; padding: var(--sp-md); background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: var(--r-soft); min-height: 120px; }
     .branding-preview--banner { min-height: 80px; }
     .branding-actions { display: flex; gap: 0.5rem; }
-    .banner-preview-img { max-width: 100%; max-height: 80px; object-fit: cover; border-radius: 4px; }
-    .banner-preview-fallback { width: 100%; height: 60px; background: linear-gradient(135deg, var(--primary), #6c5ce7); border-radius: 4px; }
-    .avatar-img-lg { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; }
+    .banner-preview-img { max-width: 100%; max-height: 80px; object-fit: cover; border-radius: var(--r-soft); }
+    .banner-preview-fallback { width: 100%; height: 60px; background: linear-gradient(135deg, var(--primary), #6c5ce7); border-radius: var(--r-soft); }
+    .avatar-img-lg { width: 96px; height: 96px; border-radius: var(--r-round); object-fit: cover; }
     .crop-modal { max-width: 520px; }
-    .crop-area { width: 100%; height: 350px; background: #000; border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    .crop-area { width: 100%; height: 350px; background: #000; border-radius: var(--r-soft); overflow: hidden; display: flex; align-items: center; justify-content: center; }
     .crop-area--banner { height: 220px; }
     .zoom-control { display: flex; align-items: center; gap: 1rem; margin-top: var(--sp-sm); }
     .zoom-control label { font-size: var(--fs-sm); color: var(--text-muted); font-weight: 500; min-width: 40px; }
@@ -653,7 +653,7 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
     .stat { font-size: var(--fs-sm); color: var(--text-muted); }
     .meta-text { font-size: var(--fs-sm); color: var(--text-muted); margin: 0 0 var(--sp-md); }
     .actions { display: flex; gap: 0.5rem; flex-shrink: 0; }
-    .avatar { width: 64px; height: 64px; border-radius: 50%; overflow: hidden; flex-shrink: 0; }
+    .avatar { width: 64px; height: 64px; border-radius: var(--r-round); overflow: hidden; flex-shrink: 0; }
     .avatar-img { width: 100%; height: 100%; object-fit: cover; }
     .avatar-fallback { display: flex; align-items: center; justify-content: center; background: var(--accent-color); color: white; font-size: var(--fs-xl); font-weight: 700; }
     .avatar-lg { width: 96px; height: 96px; font-size: var(--fs-2xl); }
@@ -684,7 +684,7 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
     .member { display: flex; justify-content: space-between; align-items: center; padding: var(--sp-sm); background: var(--bg-elevated); }
     .member:hover { background: var(--bg-hover); }
     .member-info { display: flex; align-items: center; gap: 0.6rem; }
-    .member-avatar { width: 32px; height: 32px; border-radius: 50%; overflow: hidden; flex-shrink: 0; }
+    .member-avatar { width: 32px; height: 32px; border-radius: var(--r-round); overflow: hidden; flex-shrink: 0; }
     .member-avatar-img { width: 100%; height: 100%; object-fit: cover; }
     .member-avatar-fallback { display: flex; align-items: center; justify-content: center; background: var(--accent-color); color: white; font-size: var(--fs-sm); font-weight: 600; }
     .member-username { font-weight: 500; font-size: var(--fs-sm); color: var(--text-main); margin-right: var(--sp-sm); }
@@ -757,9 +757,9 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
     .analytics-label { font-size: var(--fs-sm); color: var(--text-muted); margin-top: var(--sp-xs); text-transform: uppercase; letter-spacing: 0.5px; }
 
     .member-menu-container { position: relative; display: inline-block; }
-    .member-menu-trigger { background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: var(--sp-sm); border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: background-color 0.15s, color 0.15s; width: 36px; height: 36px; }
+    .member-menu-trigger { background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: var(--sp-sm); border-radius: var(--r-round); display: flex; align-items: center; justify-content: center; transition: background-color 0.15s, color 0.15s; width: 36px; height: 36px; }
     .member-menu-trigger:hover { background-color: var(--bg-hover); color: var(--text-main); }
-    .member-dropdown { position: absolute; top: 100%; right: 0; margin-top: var(--sp-sm); background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 240px; z-index: 1000; overflow: hidden; display: flex; flex-direction: column; padding: var(--sp-sm) 0; }
+    .member-dropdown { position: absolute; top: 100%; right: 0; margin-top: var(--sp-sm); background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: var(--r-soft); box-shadow: var(--shadow-overlay); width: 240px; z-index: 1000; overflow: hidden; display: flex; flex-direction: column; padding: var(--sp-sm) 0; }
     .member-dropdown .menu-item { display: flex; align-items: center; gap: 0.75rem; width: 100%; padding: var(--sp-md) var(--sp-lg); background: transparent; border: none; color: var(--text-main); font-size: var(--fs-base); font-weight: 500; text-align: left; cursor: pointer; text-decoration: none; transition: background-color 0.1s; }
     .member-dropdown .menu-item:hover:not(.disabled) { background-color: var(--bg-hover); }
     .member-dropdown .menu-item.disabled { opacity: 0.5; cursor: not-allowed; }
@@ -768,7 +768,7 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
     .member-dropdown .menu-divider { height: 1px; background-color: var(--border-color); margin: var(--sp-sm) 0; }
 
     .post-type-filters { display: flex; gap: 0.5rem; margin-bottom: var(--sp-lg); flex-wrap: wrap; }
-    .filter-pill { padding: var(--sp-xs) var(--sp-md); border-radius: 9999px; background: var(--bg-elevated); border: 1px solid var(--border-color); color: var(--text-muted); font-size: var(--fs-sm); font-weight: 600; cursor: pointer; transition: background-color 0.15s, color 0.15s; }
+    .filter-pill { padding: var(--sp-xs) var(--sp-md); border-radius: var(--r-round); background: var(--bg-elevated); border: 1px solid var(--border-color); color: var(--text-muted); font-size: var(--fs-sm); font-weight: 600; cursor: pointer; transition: background-color 0.15s, color 0.15s; }
     .filter-pill:hover { background: var(--bg-hover); color: var(--text-main); }
     .filter-pill.active { background: var(--accent-color); color: white; border-color: var(--accent-color); }
 
@@ -840,7 +840,7 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
     }
 
     .post-list { display: flex; flex-direction: column; }
-    .post-item { padding: var(--sp-xl) 0; border-bottom: 1px solid var(--border-color); transition: all 0.15s; border-radius: 12px; }
+    .post-item { padding: var(--sp-xl) 0; border-bottom: 1px solid var(--border-color); transition: all 0.15s; border-radius: var(--r-soft); }
     .post-item:first-child { padding-top: 0; }
     .post-item:hover { background-color: var(--bg-hover); padding-left: var(--sp-md); padding-right: var(--sp-md); margin-left: calc(var(--sp-md) * -1); margin-right: calc(var(--sp-md) * -1); border-color: transparent; }
     .post-meta { display: flex; align-items: flex-start; gap: 0.75rem; margin-bottom: var(--sp-md); }
@@ -848,25 +848,25 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
     .meta-top { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
     .user-link { color: var(--text-main); font-weight: 600; font-size: var(--fs-base); }
     .timestamp { color: var(--text-muted); font-size: var(--fs-sm); }
-    .flair { display: inline-flex; align-items: center; gap: 4px; border: none; font-size: var(--fs-xs); font-weight: 600; padding: var(--sp-xs) var(--sp-sm); border-radius: 9999px; text-transform: capitalize; letter-spacing: 0; background-color: var(--bg-elevated); color: var(--text-main); }
+    .flair { display: inline-flex; align-items: center; gap: 4px; border: none; font-size: var(--fs-xs); font-weight: 600; padding: var(--sp-xs) var(--sp-sm); border-radius: var(--r-round); text-transform: capitalize; letter-spacing: 0; background-color: var(--bg-elevated); color: var(--text-main); }
     .flair--job { background-color: #dcfce7; color: #166534; }
     .flair--achievement { background-color: #fef08a; color: #854d0e; }
     .flair--project { background-color: #e0e7ff; color: #3730a3; }
     .flair--general { background-color: #e2e8f0; color: #475569; }
     .post-meta .avatar { width: 40px; height: 40px; }
-    .post-meta .avatar-img, .post-meta .avatar-initials { border-radius: 50%; object-fit: cover; }
+    .post-meta .avatar-img, .post-meta .avatar-initials { border-radius: var(--r-round); object-fit: cover; }
     .avatar-initials { background: var(--text-main); color: var(--bg-main); display: inline-flex; align-items: center; justify-content: center; font-size: var(--fs-base); font-weight: 700; }
     .avatar-anon { background: var(--border-color); color: var(--text-muted); }
     .title { color: var(--text-main); display: block; font-size: var(--fs-xl); font-weight: 800; letter-spacing: -0.02em; margin-bottom: var(--sp-sm); text-decoration: none; line-height: 1.2; }
     .title:hover { color: var(--accent-color); }
     .body-preview { color: var(--text-muted); display: -webkit-box; font-size: var(--fs-base); -webkit-line-clamp: 3; line-height: 1.6; margin: 0 0 var(--sp-md); overflow: hidden; -webkit-box-orient: vertical; }
-    .feed-media-preview { width: 100%; max-height: 400px; object-fit: cover; border-radius: 12px; margin-bottom: var(--sp-md); border: 1px solid var(--border-color); }
+    .feed-media-preview { width: 100%; max-height: 400px; object-fit: cover; border-radius: var(--r-soft); margin-bottom: var(--sp-md); border: 1px solid var(--border-color); }
     .action-bar { display: flex; align-items: center; gap: 0.5rem; margin-top: var(--sp-md); }
-    .action-pill { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; padding: var(--sp-sm) var(--sp-md); border-radius: 9999px; background: transparent; border: 1px solid transparent; color: var(--text-muted); font-size: var(--fs-sm); font-weight: 600; cursor: pointer; text-decoration: none; transition: background-color 0.15s, color 0.15s, border-color 0.15s; min-width: 44px; min-height: 44px; user-select: none; }
+    .action-pill { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; padding: var(--sp-sm) var(--sp-md); border-radius: var(--r-round); background: transparent; border: 1px solid transparent; color: var(--text-muted); font-size: var(--fs-sm); font-weight: 600; cursor: pointer; text-decoration: none; transition: background-color 0.15s, color 0.15s, border-color 0.15s; min-width: 44px; min-height: 44px; user-select: none; }
     .action-pill:hover { background-color: var(--bg-hover); color: var(--text-main); }
-    .action-pill.active-like { color: var(--accent-color); background-color: rgba(var(--primary-rgb), 0.1); box-shadow: 0 0 8px rgba(var(--primary-rgb), 0.4); }
+    .action-pill.active-like { color: var(--accent-color); background-color: rgba(var(--primary-rgb), 0.1); }
     .action-pill.active-like:hover { background-color: rgba(var(--primary-rgb), 0.2); }
-    .action-pill.active-dislike { color: #e74c3c; background-color: rgba(231, 76, 60, 0.1); box-shadow: 0 0 8px rgba(231, 76, 60, 0.4); }
+    .action-pill.active-dislike { color: #e74c3c; background-color: rgba(231, 76, 60, 0.1); }
     .action-pill.active-dislike:hover { background-color: rgba(231, 76, 60, 0.2); }
     .action-pill.active-save { color: var(--accent-color); background-color: rgba(var(--primary-rgb), 0.1); }
     .action-pill.active-save:hover { background-color: rgba(var(--primary-rgb), 0.2); }
@@ -876,7 +876,6 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
     .pagination button:hover:not(:disabled) { border-color: var(--text-main); }
     .page-info { color: var(--text-muted); font-size: var(--fs-sm); font-weight: 500; }
     .desktop-text { display: inline; }
-
 
   `]
 })

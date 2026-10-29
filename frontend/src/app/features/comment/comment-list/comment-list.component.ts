@@ -25,8 +25,8 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
 
       <div class="comment-form" *ngIf="isLoggedIn; else loginPrompt">
         <div class="comment-editor-row">
-          <div *ngIf="currentUser?.avatarUrl" class="img-wrapper" style="width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;">
-            <div class="skeleton skeleton-overlay" *ngIf="!isImageLoaded(currentUser.avatarUrl)" style="border-radius: 50%;"></div>
+          <div *ngIf="currentUser?.avatarUrl" class="img-wrapper" style="width: 32px; height: 32px; border-radius: var(--r-round); flex-shrink: 0;">
+            <div class="skeleton skeleton-overlay" *ngIf="!isImageLoaded(currentUser.avatarUrl)" style="border-radius: var(--r-round);"></div>
             <img [src]="currentUser.avatarUrl" (load)="onImageLoaded(currentUser.avatarUrl)" class="comment-avatar" alt="Your avatar" />
           </div>
           <div *ngIf="!currentUser?.avatarUrl" class="comment-avatar comment-avatar--placeholder">{{ (currentUser?.displayName ?? currentUser?.username ?? '?')[0] }}</div>
@@ -44,9 +44,9 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
                 <div class="mention-item" *ngFor="let u of mentionResults; let i = index" 
                      [class.active]="i === mentionSelectedIndex"
                      (click)="selectMention(u.username)">
-                  <div class="img-wrapper" style="width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;">
-                    <div class="skeleton skeleton-overlay" *ngIf="u.avatarUrl && !isImageLoaded(u.avatarUrl)" style="border-radius: 50%;"></div>
-                    <img [src]="u.avatarUrl || 'assets/default-avatar.png'" (load)="u.avatarUrl && onImageLoaded(u.avatarUrl)" alt="avatar" style="width: 24px; height: 24px; object-fit: cover; border-radius: 50%;" />
+                  <div class="img-wrapper" style="width: 24px; height: 24px; border-radius: var(--r-round); flex-shrink: 0;">
+                    <div class="skeleton skeleton-overlay" *ngIf="u.avatarUrl && !isImageLoaded(u.avatarUrl)" style="border-radius: var(--r-round);"></div>
+                    <img [src]="u.avatarUrl || 'assets/default-avatar.png'" (load)="u.avatarUrl && onImageLoaded(u.avatarUrl)" alt="avatar" style="width: 24px; height: 24px; object-fit: cover; border-radius: var(--r-round);" />
                   </div>
                   <span>{{ u.username }}</span>
                 </div>
@@ -103,19 +103,19 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
     .comment-form { margin-bottom: var(--sp-lg); position: relative; }
     .textarea-container { position: relative; }
     
-    .mention-dropdown { position: absolute; bottom: 100%; left: 0; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 250px; max-height: 200px; overflow-y: auto; z-index: 1000; margin-bottom: var(--sp-xs); }
+    .mention-dropdown { position: absolute; bottom: 100%; left: 0; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: var(--r-soft); box-shadow: var(--shadow-overlay); width: 250px; max-height: 200px; overflow-y: auto; z-index: 1000; margin-bottom: var(--sp-xs); }
     .mention-item { display: flex; align-items: center; gap: 0.5rem; padding: var(--sp-sm) var(--sp-md); cursor: pointer; border-bottom: 1px solid var(--border-color); }
     .mention-item:last-child { border-bottom: none; }
     .mention-item:hover, .mention-item.active { background: var(--bg-hover); }
-    .mention-item img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
+    .mention-item img { width: 24px; height: 24px; border-radius: var(--r-round); object-fit: cover; }
     .mention-item span { font-size: var(--fs-sm); color: var(--text-main); font-weight: 500; }
     .mention-loading { padding: var(--sp-sm); text-align: center; color: var(--text-muted); font-size: var(--fs-sm); }
     
     .form-actions { display: flex; align-items: center; gap: 0.5rem; margin-top: var(--sp-sm); position: relative; }
-    .btn-submit { padding: var(--sp-sm) var(--sp-md); background: var(--accent-color); color: white; border: none; border-radius: 6px; font-size: var(--fs-sm); font-weight: 500; cursor: pointer; transition: background-color 0.2s ease; }
+    .btn-submit { padding: var(--sp-sm) var(--sp-md); background: var(--accent-color); color: white; border: none; border-radius: var(--r-soft); font-size: var(--fs-sm); font-weight: 500; cursor: pointer; transition: background-color 0.2s ease; }
     .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-submit:hover:not(:disabled) { background: #3a5ce5; }
-    .btn-gif { background: transparent; border: 1px dashed var(--border-color); color: var(--text-main); border-radius: 6px; cursor: pointer; padding: var(--sp-sm) var(--sp-md); font-size: var(--fs-sm); font-weight: 600; }
+    .btn-gif { background: transparent; border: 1px dashed var(--border-color); color: var(--text-main); border-radius: var(--r-soft); cursor: pointer; padding: var(--sp-sm) var(--sp-md); font-size: var(--fs-sm); font-weight: 600; }
     .btn-gif:hover { background: var(--bg-hover); border-color: var(--text-muted); }
     
     .loading, .empty { color: var(--text-muted); font-size: var(--fs-sm); padding: var(--sp-sm) 0; text-align: center; }
@@ -125,7 +125,7 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
     .login-prompt a { color: var(--accent-color); font-weight: 500; text-decoration: none; }
     .login-prompt a:hover { text-decoration: underline; }
     .comment-editor-row { display: flex; gap: 10px; align-items: flex-start; }
-    .comment-avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; flex-shrink: 0; margin-top: 6px; }
+    .comment-avatar { width: 32px; height: 32px; border-radius: var(--r-round); object-fit: cover; flex-shrink: 0; margin-top: 6px; }
     .comment-avatar--placeholder { background: var(--bg-elevated, #e5e7eb); display: flex; align-items: center; justify-content: center; font-size: var(--fs-sm); font-weight: 600; color: var(--text-muted); }
   `]
 })

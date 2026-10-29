@@ -30,7 +30,7 @@ import { CommonModule } from '@angular/common';
         <div class="skeleton skeleton-action-pill" style="width: 80px;"></div>
       </div>
       <div style="margin: 4rem 0 2rem;">
-        <div class="skeleton" style="width: 40px; height: 4px; border-radius: 0;"></div>
+        <div class="skeleton" style="width: 40px; height: 4px; border-radius: var(--r-flat);"></div>
       </div>
       <div class="comment-skeleton" *ngFor="let _ of [].constructor(3); let i = index" [style.animation-delay]="(i % 3) * 0.1 + 's'">
         <div class="skeleton-meta">

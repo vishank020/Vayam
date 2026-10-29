@@ -84,7 +84,7 @@ import { SeoService } from '../../../../core/seo.service';
     .form-card {
       background: var(--bg-elevated);
       border: 1px solid var(--border-color);
-      border-radius: 10px;
+      border-radius: var(--r-soft);
       padding: var(--sp-lg);
     }
     .form-card h1 {
@@ -106,7 +106,7 @@ import { SeoService } from '../../../../core/seo.service';
       width: 100%;
       padding: var(--sp-sm) var(--sp-md);
       border: 1px solid var(--border-color);
-      border-radius: 8px;
+      border-radius: var(--r-soft);
       font-size: var(--fs-base);
       font-family: inherit;
       box-sizing: border-box;
@@ -136,7 +136,7 @@ import { SeoService } from '../../../../core/seo.service';
       color: white;
       border: none;
       padding: var(--sp-sm) var(--sp-lg);
-      border-radius: 8px;
+      border-radius: var(--r-soft);
       font-size: var(--fs-base);
       font-weight: 600;
       cursor: pointer;

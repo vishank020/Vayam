@@ -37,8 +37,8 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
             (click)="clickNotification(n)"
           >
             <a class="notification-avatar" [routerLink]="['/u', n.actorUsername]" (click)="$event.stopPropagation(); close()">
-              <div *ngIf="n.actorAvatarUrl" class="img-wrapper" style="width: 36px; height: 36px; border-radius: 50%;">
-                <div class="skeleton skeleton-overlay" *ngIf="!isImageLoaded(n.actorAvatarUrl)" style="border-radius: 50%;"></div>
+              <div *ngIf="n.actorAvatarUrl" class="img-wrapper" style="width: 36px; height: 36px; border-radius: var(--r-round);">
+                <div class="skeleton skeleton-overlay" *ngIf="!isImageLoaded(n.actorAvatarUrl)" style="border-radius: var(--r-round);"></div>
                 <img [src]="n.actorAvatarUrl" (load)="onImageLoaded(n.actorAvatarUrl)" class="notif-avatar-img" alt="avatar" />
               </div>
               <div *ngIf="!n.actorAvatarUrl" class="notif-avatar-initials">
@@ -73,7 +73,7 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
       cursor: pointer;
       color: var(--text-muted);
       padding: var(--sp-xs);
-      border-radius: 6px;
+      border-radius: var(--r-soft);
       display: flex;
       align-items: center;
     }
@@ -89,7 +89,7 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
       font-size: var(--fs-xs);
       font-weight: 700;
       padding: var(--sp-xs);
-      border-radius: 8px;
+      border-radius: var(--r-soft);
       min-width: 16px;
       text-align: center;
       line-height: 1.2;
@@ -101,8 +101,8 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
       width: min(340px, calc(100vw - 1rem));
       max-height: 420px;
       background: var(--bg-main);
-      border-radius: 10px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+      border-radius: var(--r-soft);
+      box-shadow: var(--shadow-overlay);
       z-index: 1000;
       display: flex;
       flex-direction: column;
@@ -177,7 +177,7 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
     .notif-avatar-img, .notif-avatar-initials {
       width: 36px;
       height: 36px;
-      border-radius: 50%;
+      border-radius: var(--r-round);
       object-fit: cover;
     }
     .notif-avatar-initials {
@@ -216,7 +216,7 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
       color: var(--accent-color);
       cursor: pointer;
       padding: var(--sp-sm);
-      border-radius: 50%;
+      border-radius: var(--r-round);
       display: flex;
       align-items: center;
       justify-content: center;

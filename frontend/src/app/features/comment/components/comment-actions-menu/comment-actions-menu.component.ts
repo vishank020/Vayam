@@ -51,10 +51,10 @@ import { AnonymousBrowsingService } from '../../../../core/anonymous-browsing.se
   styles: [`
     .menu-container { position: relative; display: inline-block; }
     
-    .trigger-btn { background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: var(--sp-xs); border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: background-color 0.15s, color 0.15s; width: 32px; height: 32px; margin-top: -6px; margin-right: calc(var(--sp-sm) * -1); }
+    .trigger-btn { background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: var(--sp-xs); border-radius: var(--r-round); display: flex; align-items: center; justify-content: center; transition: background-color 0.15s, color 0.15s; width: 32px; height: 32px; margin-top: -6px; margin-right: calc(var(--sp-sm) * -1); }
     .trigger-btn:hover { background-color: var(--bg-hover); color: var(--text-main); }
     
-    .dropdown-menu { position: absolute; top: 100%; right: 0; margin-top: var(--sp-xs); background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 220px; z-index: 1000; overflow: hidden; display: flex; flex-direction: column; padding: var(--sp-sm) 0; }
+    .dropdown-menu { position: absolute; top: 100%; right: 0; margin-top: var(--sp-xs); background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: var(--r-soft); box-shadow: var(--shadow-overlay); width: 220px; z-index: 1000; overflow: hidden; display: flex; flex-direction: column; padding: var(--sp-sm) 0; }
     
     .menu-item { display: flex; align-items: center; gap: 0.75rem; width: 100%; padding: var(--sp-md) var(--sp-lg); background: transparent; border: none; color: var(--text-main); font-size: var(--fs-base); font-weight: 500; text-align: left; cursor: pointer; text-decoration: none; transition: background-color 0.1s; }
     .menu-item:hover:not(.disabled) { background-color: var(--bg-hover); }
@@ -64,7 +64,7 @@ import { AnonymousBrowsingService } from '../../../../core/anonymous-browsing.se
     .text-danger:hover { background-color: rgba(239, 68, 68, 0.1); }
     
     @media (max-width: 600px) {
-      .dropdown-menu { position: fixed; top: auto; bottom: 0; left: 0; right: 0; width: 100%; border-radius: 20px 20px 0 0; padding: var(--sp-md) 0 var(--sp-xl); border-bottom: none; box-shadow: 0 -5px 20px rgba(0,0,0,0.2); max-height: 85vh; overflow-y: auto; }
+      .dropdown-menu { position: fixed; top: auto; bottom: 0; left: 0; right: 0; width: 100%; border-radius: var(--r-soft) var(--r-soft) var(--r-flat) var(--r-flat); padding: var(--sp-md) 0 var(--sp-xl); border-bottom: none; box-shadow: var(--shadow-overlay); max-height: 85vh; overflow-y: auto; }
       .menu-item { padding: var(--sp-md) var(--sp-lg); font-size: var(--fs-lg); }
     }
   `]

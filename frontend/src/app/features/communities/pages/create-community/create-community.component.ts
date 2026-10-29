@@ -99,7 +99,7 @@ import { CommunityService } from '../../../../core/community.service';
       display: flex; justify-content: center; align-items: center; min-height: 100vh; background: var(--bg-main);
     }
     .card {
-      background: var(--bg-main); padding: var(--sp-2xl); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      background: var(--bg-elevated); border: 1px solid var(--border-color); padding: var(--sp-2xl); border-radius: var(--r-soft);
       width: 100%; max-width: 480px;
     }
     h1 { margin: 0 0 var(--sp-xs); font-size: var(--fs-2xl); color: var(--text-main); }
@@ -107,7 +107,7 @@ import { CommunityService } from '../../../../core/community.service';
     .form-group { margin-bottom: var(--sp-lg); }
     label { display: block; margin-bottom: var(--sp-sm); font-weight: 500; color: var(--text-main); }
     input, textarea {
-      width: 100%; padding: var(--sp-sm) var(--sp-md); border: 1px solid var(--border-color); border-radius: 8px;
+      width: 100%; padding: var(--sp-sm) var(--sp-md); border: 1px solid var(--border-color); border-radius: var(--r-soft);
       font-size: var(--fs-base); box-sizing: border-box;
     }
     input:focus, textarea:focus {
@@ -126,7 +126,7 @@ import { CommunityService } from '../../../../core/community.service';
     .radio-group { display: flex; flex-direction: column; gap: 0.6rem; }
     .radio {
       display: flex; align-items: flex-start; gap: 0.6rem; padding: var(--sp-md);
-      border: 1px solid var(--border-color); border-radius: 8px; cursor: pointer; transition: border-color 0.2s;
+      border: 1px solid var(--border-color); border-radius: var(--r-soft); cursor: pointer; transition: border-color 0.2s;
     }
     .radio:hover { border-color: var(--primary); }
     .radio input[type="radio"] { margin-top: var(--sp-xs); width: auto; }
@@ -134,12 +134,12 @@ import { CommunityService } from '../../../../core/community.service';
     .radio small { color: var(--text-muted); font-size: var(--fs-sm); }
     .error { color: #e74c3c; font-size: var(--fs-sm); margin-top: var(--sp-xs); display: block; }
     .error-message {
-      background: #fde8e8; color: #c0392b; padding: var(--sp-sm); border-radius: 8px;
+      background: #fde8e8; color: #c0392b; padding: var(--sp-sm); border-radius: var(--r-soft);
       margin-bottom: var(--sp-md); font-size: var(--fs-sm);
     }
     .btn-primary {
       width: 100%; padding: var(--sp-md); background: var(--primary); color: white; border: none;
-      border-radius: 8px; font-size: var(--fs-base); font-weight: 600; cursor: pointer;
+      border-radius: var(--r-soft); font-size: var(--fs-base); font-weight: 600; cursor: pointer;
     }
     .btn-primary:hover:not(:disabled) { background: #3a5ce5; }
     .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }

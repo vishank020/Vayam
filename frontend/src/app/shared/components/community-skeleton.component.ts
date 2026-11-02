@@ -76,7 +76,7 @@ import { CommonModule } from '@angular/common';
     .skeleton-tabs {
       display: flex;
       gap: 0;
-      border-bottom: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--rule);
       margin: var(--sp-md) 0;
       padding-bottom: var(--sp-sm);
       gap: var(--sp-xl);
@@ -89,7 +89,7 @@ import { CommonModule } from '@angular/common';
     }
     .post-skeleton-item {
       padding: var(--sp-xl) 0;
-      border-bottom: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--rule);
     }
     .skeleton-meta {
       display: flex;

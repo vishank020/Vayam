@@ -65,8 +65,8 @@ import { Subscription } from 'rxjs';
       right: 0;
       height: 56px;
       padding-bottom: env(safe-area-inset-bottom);
-      background: var(--bg-main);
-      border-top: 1px solid var(--border-color);
+      background: var(--paper);
+      border-top: 1px solid var(--rule);
       z-index: 1001;
       display: flex;
       justify-content: space-around;
@@ -81,7 +81,7 @@ import { Subscription } from 'rxjs';
       gap: 2px;
       min-width: 44px;
       min-height: 44px;
-      color: var(--text-muted);
+      color: var(--muted);
       text-decoration: none;
       background: transparent;
       border: none;
@@ -97,10 +97,10 @@ import { Subscription } from 'rxjs';
       justify-content: center;
     }
     .nav-tab.active {
-      color: var(--accent-color);
+      color: var(--signal);
     }
     .nav-tab:hover {
-      color: var(--text-main);
+      color: var(--ink);
     }
     .nav-tab svg {
       display: block;
@@ -111,9 +111,9 @@ import { Subscription } from 'rxjs';
       right: -2px;
       width: 8px;
       height: 8px;
-      background-color: #e74c3c;
+      background-color: var(--signal);
       border-radius: var(--r-round);
-      border: 1px solid var(--bg-main);
+      border: 1px solid var(--paper);
     }
     .tab-label {
       font-size: var(--fs-xs);

@@ -5,7 +5,7 @@ import { SettingsService, UpdateSettingsRequest, UserSettingsResponse } from '..
 import { AnonymousBrowsingService } from '../../../../core/anonymous-browsing.service';
 import { AuthService } from '../../../../core/auth.service';
 import { Router } from '@angular/router';
-import { ThemeService } from '../../../../core/theme.service';
+import { DEFAULT_ACCENT, ThemeService, contrastRatio, isCustomAccent } from '../../../../core/theme.service';
 import { ToastService } from '../../../../core/toast.service';
 import { SettingsSkeletonComponent } from '../../../../shared/components/settings-skeleton.component';
 
@@ -53,11 +53,15 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
 
           <div class="setting-item">
             <div class="setting-info">
-              <label>Accent Color</label>
-              <p>Choose your preferred accent color.</p>
+              <label for="accent-color">Accent Color</label>
+              <p>Colours links, the primary button, active states and the focus ring.</p>
+              <p class="accent-warning" *ngIf="accentContrast !== null && accentContrast < 4.5" role="status">
+                This colour is {{ accentContrast | number:'1.1-1' }}:1 against the page; text in it may be hard to read (4.5:1 recommended).
+              </p>
             </div>
             <div class="setting-control color-picker-control">
-              <input type="color" [ngModel]="settings.accentColor" (ngModelChange)="onAccentInput($event)" class="color-picker" />
+              <input id="accent-color" type="color" [ngModel]="accentPickerValue" (ngModelChange)="onAccentInput($event)" class="color-picker" />
+              <button type="button" class="btn-secondary btn-inline" *ngIf="hasCustomAccent" (click)="resetAccentColor()">Use theme colour</button>
             </div>
           </div>
         </div>
@@ -503,7 +507,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
     .settings-sidebar h2 {
       margin: 0 0 var(--sp-lg);
       font-size: var(--fs-xl);
-      color: var(--text-main);
+      color: var(--ink);
       font-weight: 800;
       letter-spacing: -0.02em;
     }
@@ -521,27 +525,27 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
       padding: var(--sp-md);
       font-size: var(--fs-base);
       font-weight: 600;
-      color: var(--text-muted);
+      color: var(--muted);
       border-radius: var(--r-soft);
       cursor: pointer;
       transition: all 0.2s;
     }
 
     .settings-nav button:hover {
-      background: var(--bg-hover);
-      color: var(--text-main);
+      background: var(--hover);
+      color: var(--ink);
     }
 
     .settings-nav button.active {
-      background: var(--text-main);
-      color: var(--bg-main);
+      background: var(--ink);
+      color: var(--paper);
     }
 
-    .settings-loading { text-align: center; color: var(--text-muted); padding: var(--sp-2xl) var(--sp-md); font-size: var(--fs-base); }
+    .settings-loading { text-align: center; color: var(--muted); padding: var(--sp-2xl) var(--sp-md); font-size: var(--fs-base); }
     .settings-content {
       flex: 1;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-color);
+      background: var(--surface);
+      border: 1px solid var(--rule);
       border-radius: var(--r-soft);
       padding: var(--sp-2xl);
       min-height: 400px;
@@ -550,16 +554,16 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
     .settings-section h3 {
       margin: 0 0 var(--sp-sm);
       font-size: var(--fs-lg);
-      color: var(--text-main);
+      color: var(--ink);
       font-weight: 800;
     }
 
     .section-description {
-      color: var(--text-muted);
+      color: var(--muted);
       font-size: var(--fs-base);
       margin: 0 0 var(--sp-xl);
       padding-bottom: var(--sp-md);
-      border-bottom: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--rule);
     }
 
     .setting-item {
@@ -567,11 +571,22 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
       justify-content: space-between;
       align-items: center;
       padding: var(--sp-lg) 0;
-      border-bottom: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--rule);
     }
 
     .setting-item:last-child {
       border-bottom: none;
+    }
+
+    .color-picker-control {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-sm);
+    }
+
+    .accent-warning {
+      color: var(--danger);
+      margin-top: var(--sp-xs);
     }
 
     .setting-item--stacked {
@@ -638,10 +653,10 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
       display: flex;
       flex-direction: column;
       gap: var(--sp-md);
-      background: var(--bg-main);
+      background: var(--paper);
       padding: var(--sp-md);
       border-radius: var(--r-soft);
-      border: 1px solid var(--border-color);
+      border: 1px solid var(--rule);
     }
 
     .totp-hint {
@@ -658,7 +673,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
     .totp-secret {
       margin: 0;
       font-size: var(--fs-sm);
-      color: var(--text-muted);
+      color: var(--muted);
       text-align: center;
     }
 
@@ -693,40 +708,40 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
     .setting-info label {
       display: block;
       font-weight: 700;
-      color: var(--text-main);
+      color: var(--ink);
       margin-bottom: var(--sp-xs);
       font-size: var(--fs-base);
     }
 
     .setting-info p {
       margin: 0;
-      color: var(--text-muted);
+      color: var(--muted);
       font-size: var(--fs-sm);
     }
 
     .setting-control select {
       padding: var(--sp-sm) var(--sp-md);
-      border: 1px solid var(--border-color);
+      border: 1px solid var(--rule);
       border-radius: var(--r-soft);
-      background: var(--bg-main);
-      color: var(--text-main);
+      background: var(--paper);
+      color: var(--ink);
       font-weight: 600;
       font-family: inherit;
       cursor: pointer;
     }
 
     .setting-control select:focus {
-      border-color: var(--text-main);
+      border-color: var(--ink);
     }
 
     .version-label {
       font-weight: 600;
-      color: var(--text-muted);
+      color: var(--muted);
       font-size: var(--fs-sm);
     }
 
     .legal-link {
-      color: var(--accent-color);
+      color: var(--signal);
       text-decoration: none;
       font-weight: 600;
       font-size: var(--fs-sm);
@@ -738,22 +753,22 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
 
     .settings-input {
       padding: var(--sp-md);
-      border: 1px solid var(--border-color);
+      border: 1px solid var(--rule);
       border-radius: var(--r-soft);
       font-size: var(--fs-base);
       font-family: inherit;
-      background: var(--bg-main);
-      color: var(--text-main);
+      background: var(--paper);
+      color: var(--ink);
     }
     
     .settings-input:focus {
-      border-color: var(--text-main);
+      border-color: var(--ink);
     }
 
     .btn-primary {
       padding: var(--sp-md);
-      background: var(--text-main);
-      color: var(--bg-main);
+      background: var(--ink);
+      color: var(--paper);
       border: none;
       border-radius: var(--r-soft);
       font-weight: 700;
@@ -806,7 +821,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
 
     .danger-zone p {
       margin: 0;
-      color: var(--text-muted);
+      color: var(--muted);
       font-size: var(--fs-sm);
       line-height: 1.5;
     }
@@ -818,7 +833,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
     }
 
     .danger-field label {
-      color: var(--text-main);
+      color: var(--ink);
       font-size: var(--fs-sm);
       font-weight: 600;
     }
@@ -853,7 +868,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
       cursor: pointer;
       top: 0; left: 0; right: 0; bottom: 0;
       background-color: transparent;
-      border: 1.5px solid var(--text-muted);
+      border: 1.5px solid var(--muted);
       transition: background-color .2s, border-color .2s;
       border-radius: var(--r-round);
     }
@@ -865,18 +880,18 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
       width: 18px;
       left: 3px;
       bottom: 3px;
-      background-color: var(--text-muted);
+      background-color: var(--muted);
       transition: transform .2s, background-color .2s;
       border-radius: var(--r-round);
     }
 
     input:checked + .slider {
-      background-color: var(--accent-color);
-      border-color: var(--accent-color);
+      background-color: var(--signal);
+      border-color: var(--signal);
     }
 
     input:checked + .slider:before {
-      background-color: var(--bg-elevated);
+      background-color: var(--surface);
       transform: translateX(20px);
     }
 
@@ -1025,13 +1040,7 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
 
   private applySettingsToUI(s: UserSettingsResponse): void {
     this.themeService.applyTheme(s.theme);
-    if (s.accentColor) {
-      document.documentElement.style.setProperty('--primary', s.accentColor);
-      const r = parseInt(s.accentColor.slice(1, 3), 16);
-      const g = parseInt(s.accentColor.slice(3, 5), 16);
-      const b = parseInt(s.accentColor.slice(5, 7), 16);
-      document.documentElement.style.setProperty('--primary-rgb', `${r}, ${g}, ${b}`);
-    }
+    this.themeService.applyAccent(s.accentColor);
   }
 
   /**
@@ -1107,12 +1116,30 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
   }
 
   previewAccentColor(color: string): void {
-    if (!color) return;
-    document.documentElement.style.setProperty('--primary', color);
-    const r = parseInt(color.slice(1, 3), 16);
-    const g = parseInt(color.slice(3, 5), 16);
-    const b = parseInt(color.slice(5, 7), 16);
-    document.documentElement.style.setProperty('--primary-rgb', `${r}, ${g}, ${b}`);
+    this.themeService.applyAccent(color);
+  }
+
+  resetAccentColor(): void {
+    this.onAccentInput(DEFAULT_ACCENT);
+  }
+
+  get hasCustomAccent(): boolean {
+    return isCustomAccent(this.settings?.accentColor);
+  }
+
+  /** The colour actually in effect, so the picker never shows the unused legacy default. */
+  get accentPickerValue(): string {
+    return this.hasCustomAccent ? this.settings!.accentColor : this.cssColor('--signal');
+  }
+
+  /** Contrast of a custom accent against the current page background (AA needs 4.5). */
+  get accentContrast(): number | null {
+    if (!this.hasCustomAccent) return null;
+    return contrastRatio(this.settings!.accentColor, this.cssColor('--paper'));
+  }
+
+  private cssColor(token: string): string {
+    return getComputedStyle(document.body).getPropertyValue(token).trim();
   }
 
   onToggleChange(key: string, value: boolean): void {

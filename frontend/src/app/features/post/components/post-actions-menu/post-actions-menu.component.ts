@@ -99,41 +99,41 @@ import { FollowService } from '../../../../core/follow.service';
   styles: [`
     .menu-container { position: relative; display: inline-block; }
     
-    .trigger-btn { background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: var(--sp-sm); border-radius: var(--r-round); display: flex; align-items: center; justify-content: center; transition: background-color 0.15s, color 0.15s; width: 36px; height: 36px; }
-    .trigger-btn:hover { background-color: var(--bg-hover); color: var(--text-main); }
+    .trigger-btn { background: transparent; border: none; color: var(--muted); cursor: pointer; padding: var(--sp-sm); border-radius: var(--r-round); display: flex; align-items: center; justify-content: center; transition: background-color 0.15s, color 0.15s; width: 36px; height: 36px; }
+    .trigger-btn:hover { background-color: var(--hover); color: var(--ink); }
     
-    .dropdown-menu { position: absolute; top: 100%; right: 0; margin-top: var(--sp-sm); background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: var(--r-soft); box-shadow: var(--shadow-overlay); width: 240px; z-index: 1000; overflow: hidden; display: flex; flex-direction: column; padding: var(--sp-sm) 0; }
+    .dropdown-menu { position: absolute; top: 100%; right: 0; margin-top: var(--sp-sm); background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r-soft); box-shadow: var(--shadow-overlay); width: 240px; z-index: 1000; overflow: hidden; display: flex; flex-direction: column; padding: var(--sp-sm) 0; }
     
-    .menu-item { display: flex; align-items: center; gap: var(--sp-md); width: 100%; padding: var(--sp-md) var(--sp-lg); background: transparent; border: none; color: var(--text-main); font-size: var(--fs-base); font-weight: 500; text-align: left; cursor: pointer; text-decoration: none; transition: background-color 0.1s; }
-    .menu-item:hover:not(.disabled) { background-color: var(--bg-hover); }
+    .menu-item { display: flex; align-items: center; gap: var(--sp-md); width: 100%; padding: var(--sp-md) var(--sp-lg); background: transparent; border: none; color: var(--ink); font-size: var(--fs-base); font-weight: 500; text-align: left; cursor: pointer; text-decoration: none; transition: background-color 0.1s; }
+    .menu-item:hover:not(.disabled) { background-color: var(--hover); }
     .menu-item.disabled { opacity: 0.5; cursor: not-allowed; }
     
     .text-danger { color: var(--danger); }
-    .text-danger:hover { background-color: rgba(239, 68, 68, 0.1); }
+    .text-danger:hover { background-color: var(--danger-surface); }
     
     .icon { font-size: var(--fs-lg); width: 20px; text-align: center; }
-    .badge { margin-left: auto; font-size: var(--fs-xs); background: var(--border-color); color: var(--text-muted); padding: var(--sp-xs) var(--sp-sm); border-radius: var(--r-round); font-weight: 700; text-transform: uppercase; }
+    .badge { margin-left: auto; font-size: var(--fs-xs); background: var(--rule); color: var(--muted); padding: var(--sp-xs) var(--sp-sm); border-radius: var(--r-round); font-weight: 700; text-transform: uppercase; }
     
-    .menu-divider { height: 1px; background-color: var(--border-color); margin: var(--sp-sm) 0; }
+    .menu-divider { height: 1px; background-color: var(--rule); margin: var(--sp-sm) 0; }
 
     /* Modal Styles */
-    .modal-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 2000; padding: var(--sp-md); }
-    .modal-content { background: var(--bg-elevated); border-radius: var(--r-soft); padding: var(--sp-xl); width: 100%; max-width: 400px; border: 1px solid var(--border-color); }
-    .modal-content h3 { margin: 0 0 var(--sp-xs); font-size: var(--fs-lg); font-weight: 800; color: var(--text-main); }
-    .modal-subtitle { margin: 0 0 var(--sp-lg); color: var(--text-muted); font-size: var(--fs-sm); }
+    .modal-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: var(--scrim); display: flex; align-items: center; justify-content: center; z-index: 2000; padding: var(--sp-md); }
+    .modal-content { background: var(--surface); border-radius: var(--r-soft); padding: var(--sp-xl); width: 100%; max-width: 400px; border: 1px solid var(--rule); }
+    .modal-content h3 { margin: 0 0 var(--sp-xs); font-size: var(--fs-lg); font-weight: 800; color: var(--ink); }
+    .modal-subtitle { margin: 0 0 var(--sp-lg); color: var(--muted); font-size: var(--fs-sm); }
     
     .report-options { display: flex; flex-direction: column; gap: var(--sp-md); margin-bottom: var(--sp-lg); }
-    .radio-label { display: flex; align-items: center; gap: var(--sp-md); cursor: pointer; font-size: var(--fs-base); color: var(--text-main); font-weight: 500; }
-    .radio-label input[type="radio"] { accent-color: var(--text-main); width: 1.1rem; height: 1.1rem; }
+    .radio-label { display: flex; align-items: center; gap: var(--sp-md); cursor: pointer; font-size: var(--fs-base); color: var(--ink); font-weight: 500; }
+    .radio-label input[type="radio"] { accent-color: var(--ink); width: 1.1rem; height: 1.1rem; }
     
-    .custom-reason textarea { width: 100%; padding: var(--sp-md); border-radius: var(--r-soft); border: 1px solid var(--border-color); background: var(--bg-main); color: var(--text-main); font-family: inherit; font-size: var(--fs-sm); resize: vertical; margin-bottom: var(--sp-lg); box-sizing: border-box; }
-    .custom-reason textarea:focus { border-color: var(--text-main); }
+    .custom-reason textarea { width: 100%; padding: var(--sp-md); border-radius: var(--r-soft); border: 1px solid var(--rule); background: var(--paper); color: var(--ink); font-family: inherit; font-size: var(--fs-sm); resize: vertical; margin-bottom: var(--sp-lg); box-sizing: border-box; }
+    .custom-reason textarea:focus { border-color: var(--ink); }
     
     .modal-actions { display: flex; justify-content: flex-end; gap: var(--sp-md); }
     .btn-cancel, .btn-submit { padding: var(--sp-sm) var(--sp-lg); border-radius: var(--r-soft); font-weight: 700; font-size: var(--fs-sm); cursor: pointer; transition: opacity 0.15s; }
-    .btn-cancel { background: transparent; border: 1px solid var(--border-color); color: var(--text-main); }
-    .btn-cancel:hover { background: var(--bg-hover); }
-    .btn-submit { background: var(--danger); border: 1px solid var(--danger); color: white; }
+    .btn-cancel { background: transparent; border: 1px solid var(--rule); color: var(--ink); }
+    .btn-cancel:hover { background: var(--hover); }
+    .btn-submit { background: var(--danger); border: 1px solid var(--danger); color: var(--on-danger); }
     .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-submit:hover:not(:disabled) { opacity: 0.9; }
     

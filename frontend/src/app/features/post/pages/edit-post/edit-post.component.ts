@@ -67,7 +67,7 @@ import { SeoService } from '../../../../core/seo.service';
       padding: var(--sp-lg) var(--sp-md);
     }
     .back-link {
-      color: var(--accent-color);
+      color: var(--signal);
       text-decoration: none;
       font-size: var(--fs-sm);
       font-weight: 500;
@@ -82,15 +82,15 @@ import { SeoService } from '../../../../core/seo.service';
       font-size: var(--fs-base);
     }
     .form-card {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-color);
+      background: var(--surface);
+      border: 1px solid var(--rule);
       border-radius: var(--r-soft);
       padding: var(--sp-lg);
     }
     .form-card h1 {
       margin: 0 0 var(--sp-lg);
       font-size: var(--fs-lg);
-      color: var(--text-main);
+      color: var(--ink);
     }
     .form-group {
       margin-bottom: var(--sp-md);
@@ -99,22 +99,22 @@ import { SeoService } from '../../../../core/seo.service';
       display: block;
       font-size: var(--fs-sm);
       font-weight: 600;
-      color: var(--text-muted);
+      color: var(--muted);
       margin-bottom: var(--sp-xs);
     }
     .form-group input, .form-group textarea, .form-group select {
       width: 100%;
       padding: var(--sp-sm) var(--sp-md);
-      border: 1px solid var(--border-color);
+      border: 1px solid var(--rule);
       border-radius: var(--r-soft);
       font-size: var(--fs-base);
       font-family: inherit;
       box-sizing: border-box;
-      background: var(--bg-main);
-      color: var(--text-main);
+      background: var(--paper);
+      color: var(--ink);
     }
     .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
-      border-color: var(--accent-color);
+      border-color: var(--signal);
     }
     .form-row .form-group { flex: 1; }
     .checkbox-group { margin-top: var(--sp-sm); }
@@ -132,8 +132,8 @@ import { SeoService } from '../../../../core/seo.service';
       margin-top: var(--sp-xs);
     }
     .btn-submit {
-      background: var(--accent-color);
-      color: white;
+      background: var(--signal);
+      color: var(--on-signal);
       border: none;
       padding: var(--sp-sm) var(--sp-lg);
       border-radius: var(--r-soft);
@@ -145,7 +145,7 @@ import { SeoService } from '../../../../core/seo.service';
       opacity: 0.6;
       cursor: not-allowed;
     }
-    .btn-submit:hover:not(:disabled) { background: var(--accent-strong); }
+    .btn-submit:hover:not(:disabled) { background: var(--signal-strong); }
     .error-message {
       color: var(--danger);
       margin-top: var(--sp-md);

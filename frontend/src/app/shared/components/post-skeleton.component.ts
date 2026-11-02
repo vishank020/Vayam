@@ -38,7 +38,7 @@ import { CommonModule } from '@angular/common';
   styles: [`
     .post-skeleton-item {
       padding: var(--sp-xl) 0;
-      border-bottom: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--rule);
     }
     .post-skeleton-item:first-child { padding-top: 0; }
     .skeleton-meta {

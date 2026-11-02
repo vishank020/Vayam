@@ -88,17 +88,17 @@ import { RouterLink } from '@angular/router';
       padding: 0 var(--sp-lg);
     }
     .legal-content {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-color);
+      background: var(--surface);
+      border: 1px solid var(--rule);
       border-radius: var(--r-soft);
       padding: var(--sp-2xl);
       line-height: 1.8;
-      color: var(--text-main);
+      color: var(--ink);
     }
     .legal-header {
       margin-bottom: var(--sp-2xl);
       padding-bottom: var(--sp-lg);
-      border-bottom: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--rule);
     }
     .legal-header h1 {
       margin: 0 0 var(--sp-sm);
@@ -107,7 +107,7 @@ import { RouterLink } from '@angular/router';
       letter-spacing: -0.02em;
     }
     .legal-meta {
-      color: var(--text-muted);
+      color: var(--muted);
       font-size: var(--fs-sm);
       margin: 0;
     }
@@ -115,11 +115,11 @@ import { RouterLink } from '@angular/router';
       font-size: var(--fs-xl);
       font-weight: 700;
       margin: var(--sp-xl) 0 var(--sp-md);
-      color: var(--text-main);
+      color: var(--ink);
     }
     p {
       margin: 0 0 var(--sp-md);
-      color: var(--text-muted);
+      color: var(--muted);
     }
     ul {
       margin: 0 0 var(--sp-md) var(--sp-lg);
@@ -127,10 +127,10 @@ import { RouterLink } from '@angular/router';
     }
     li {
       margin-bottom: var(--sp-sm);
-      color: var(--text-muted);
+      color: var(--muted);
     }
     li strong {
-      color: var(--text-main);
+      color: var(--ink);
     }
     section {
       margin-bottom: var(--sp-sm);
@@ -138,7 +138,7 @@ import { RouterLink } from '@angular/router';
     .back-link {
       display: inline-block;
       margin-top: var(--sp-xl);
-      color: var(--accent-color);
+      color: var(--signal);
       text-decoration: none;
       font-weight: 600;
       font-size: var(--fs-base);

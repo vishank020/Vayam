@@ -53,7 +53,7 @@ import { ToastService } from '../../core/toast.service';
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.5);
+      background: var(--scrim);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -61,8 +61,8 @@ import { ToastService } from '../../core/toast.service';
       padding: var(--sp-md);
     }
     .modal-content {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-color);
+      background: var(--surface);
+      border: 1px solid var(--rule);
       border-radius: var(--r-soft);
       width: 100%;
       max-width: 440px;
@@ -77,18 +77,18 @@ import { ToastService } from '../../core/toast.service';
       justify-content: space-between;
       align-items: center;
       padding: var(--sp-md) var(--sp-lg);
-      border-bottom: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--rule);
     }
     .modal-header h3 {
       margin: 0;
       font-size: var(--fs-lg);
       font-weight: 800;
-      color: var(--text-main);
+      color: var(--ink);
     }
     .btn-close {
       background: none;
       border: none;
-      color: var(--text-muted);
+      color: var(--muted);
       cursor: pointer;
       padding: var(--sp-xs);
       border-radius: var(--r-round);
@@ -97,8 +97,8 @@ import { ToastService } from '../../core/toast.service';
       justify-content: center;
     }
     .btn-close:hover {
-      background: var(--bg-hover);
-      color: var(--text-main);
+      background: var(--hover);
+      color: var(--ink);
     }
     .modal-body {
       padding: var(--sp-lg);
@@ -122,9 +122,9 @@ import { ToastService } from '../../core/toast.service';
       transition: all 0.15s;
     }
     .copy-btn {
-      background: var(--text-main);
-      color: var(--bg-main);
-      border: 1px solid var(--text-main);
+      background: var(--ink);
+      color: var(--paper);
+      border: 1px solid var(--ink);
     }
     .copy-btn:hover {
       opacity: 0.9;
@@ -132,7 +132,7 @@ import { ToastService } from '../../core/toast.service';
     .divider-text {
       text-align: center;
       font-size: var(--fs-sm);
-      color: var(--text-muted);
+      color: var(--muted);
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.05em;
@@ -140,7 +140,7 @@ import { ToastService } from '../../core/toast.service';
     }
     .loading-state, .empty-state {
       text-align: center;
-      color: var(--text-muted);
+      color: var(--muted);
       padding: var(--sp-lg) 0;
       font-size: var(--fs-sm);
     }
@@ -158,7 +158,7 @@ import { ToastService } from '../../core/toast.service';
       transition: background 0.1s;
     }
     .chat-row:hover {
-      background: var(--bg-hover);
+      background: var(--hover);
     }
     .chat-info {
       display: flex;
@@ -170,8 +170,8 @@ import { ToastService } from '../../core/toast.service';
       width: 36px;
       height: 36px;
       border-radius: var(--r-round);
-      background: var(--accent-color);
-      color: white;
+      background: var(--signal);
+      color: var(--on-signal);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -182,7 +182,7 @@ import { ToastService } from '../../core/toast.service';
     .chat-name {
       font-size: var(--fs-base);
       font-weight: 600;
-      color: var(--text-main);
+      color: var(--ink);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -192,14 +192,14 @@ import { ToastService } from '../../core/toast.service';
       border-radius: var(--r-round);
       font-size: var(--fs-sm);
       font-weight: 700;
-      background: var(--accent-color);
-      color: white;
+      background: var(--signal);
+      color: var(--on-signal);
       border: none;
       cursor: pointer;
     }
     .send-btn:disabled {
-      background: var(--border-color);
-      color: var(--text-muted);
+      background: var(--rule);
+      color: var(--muted);
       cursor: not-allowed;
     }
   `]

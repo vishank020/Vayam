@@ -40,7 +40,7 @@ import { SeoService } from './core/seo.service';
       margin-left: var(--sidebar-width);
       min-height: calc(100vh - var(--header-height));
       padding: var(--sp-lg);
-      background-color: var(--bg-main);
+      background-color: var(--paper);
       transition: margin-left 0.2s ease;
     }
     .sidebar-backdrop {
@@ -65,7 +65,7 @@ import { SeoService } from './core/seo.service';
         left: 0;
         width: 100%;
         height: 100%;
-        background: rgba(0, 0, 0, 0.5);
+        background: var(--scrim);
         z-index: 1050;
       }
     }
@@ -134,19 +134,13 @@ export class AppComponent implements OnInit {
           this.settingsService.getSettings().subscribe({
             next: (settings) => {
               this.themeService.applyTheme(settings.theme);
-              if (settings.accentColor) {
-                document.documentElement.style.setProperty('--primary', settings.accentColor);
-                const r = parseInt(settings.accentColor.slice(1, 3), 16);
-                const g = parseInt(settings.accentColor.slice(3, 5), 16);
-                const b = parseInt(settings.accentColor.slice(5, 7), 16);
-                document.documentElement.style.setProperty('--primary-rgb', `${r}, ${g}, ${b}`);
-              }
+              this.themeService.applyAccent(settings.accentColor);
             }
           });
         } else {
           const savedTheme = localStorage.getItem('cc-theme');
           this.themeService.applyTheme(savedTheme ?? 'system');
-          document.documentElement.style.removeProperty('--primary');
+          this.themeService.applyAccent(null);
         }
       });
     }

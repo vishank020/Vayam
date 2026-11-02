@@ -61,8 +61,8 @@ import { Subscription } from 'rxjs';
       position: fixed;
       left: 0;
       top: var(--header-height);
-      background-color: var(--bg-main);
-      border-right: 1px solid var(--border-color);
+      background-color: var(--paper);
+      border-right: 1px solid var(--rule);
       overflow-y: auto;
       z-index: 900;
       transition: transform 0.25s ease;
@@ -79,7 +79,7 @@ import { Subscription } from 'rxjs';
       display: flex;
       align-items: center;
       padding: var(--sp-md) var(--sp-lg);
-      color: var(--text-main);
+      color: var(--ink);
       text-decoration: none;
       font-size: var(--fs-base);
       font-weight: 500;
@@ -89,13 +89,13 @@ import { Subscription } from 'rxjs';
     }
 
     .nav-item:hover {
-      background-color: var(--bg-elevated);
+      background-color: var(--surface);
     }
 
     .nav-item.active {
-      color: var(--accent-color);
-      border-left-color: var(--accent-color);
-      background-color: var(--bg-elevated);
+      color: var(--signal);
+      border-left-color: var(--signal);
+      background-color: var(--surface);
     }
 
     .nav-item svg {
@@ -104,12 +104,12 @@ import { Subscription } from 'rxjs';
 
     .nav-item.active svg {
       opacity: 1;
-      stroke: var(--accent-color);
+      stroke: var(--signal);
     }
 
     .dm-badge {
-      background: #e74c3c;
-      color: white;
+      background: var(--signal);
+      color: var(--on-signal);
       font-size: var(--fs-xs);
       font-weight: 700;
       padding: var(--sp-xs) var(--sp-sm);
@@ -120,7 +120,7 @@ import { Subscription } from 'rxjs';
 
     .nav-divider {
       height: 1px;
-      background-color: var(--border-color);
+      background-color: var(--rule);
       margin: var(--sp-md) var(--sp-lg);
     }
 
@@ -130,7 +130,7 @@ import { Subscription } from 'rxjs';
 
     .legal-section {
       padding: var(--sp-md) var(--sp-lg);
-      border-top: 1px solid var(--border-color);
+      border-top: 1px solid var(--rule);
       display: flex;
       flex-direction: column;
       gap: var(--sp-sm);
@@ -138,19 +138,18 @@ import { Subscription } from 'rxjs';
 
     .legal-link {
       font-size: var(--fs-sm);
-      color: var(--text-muted);
+      color: var(--muted);
       text-decoration: none;
     }
 
     .legal-link:hover {
-      color: var(--accent-color);
+      color: var(--signal);
       text-decoration: underline;
     }
 
     .version {
       font-size: var(--fs-xs);
-      color: var(--text-muted);
-      opacity: 0.6;
+      color: var(--muted);
       margin-top: var(--sp-xs);
     }
 

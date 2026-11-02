@@ -54,22 +54,22 @@ import { MarkdownEditorComponent } from '../../../shared/markdown-editor/markdow
     </div>
   `,
   styles: [`
-    .container { display: flex; justify-content: center; align-items: center; min-height: 100vh; background: var(--bg-main); }
-    .card { background: var(--bg-main); padding: var(--sp-2xl); border-radius: var(--r-soft); width: 100%; max-width: 600px; }
-    h1 { margin: 0 0 var(--sp-xs); font-size: var(--fs-2xl); color: var(--text-main); }
-    .subtitle { color: var(--text-muted); margin-bottom: var(--sp-lg); }
+    .container { display: flex; justify-content: center; align-items: center; min-height: 100vh; background: var(--paper); }
+    .card { background: var(--paper); padding: var(--sp-2xl); border-radius: var(--r-soft); width: 100%; max-width: 600px; }
+    h1 { margin: 0 0 var(--sp-xs); font-size: var(--fs-2xl); color: var(--ink); }
+    .subtitle { color: var(--muted); margin-bottom: var(--sp-lg); }
     .form-group { margin-bottom: var(--sp-lg); }
-    label { display: block; margin-bottom: var(--sp-sm); font-weight: 500; color: var(--text-main); }
-    input, textarea { width: 100%; padding: var(--sp-sm) var(--sp-md); border: 1px solid var(--border-color); border-radius: var(--r-soft); font-size: var(--fs-base); box-sizing: border-box; }
-    input:focus, textarea:focus { border-color: var(--primary); }
+    label { display: block; margin-bottom: var(--sp-sm); font-weight: 500; color: var(--ink); }
+    input, textarea { width: 100%; padding: var(--sp-sm) var(--sp-md); border: 1px solid var(--rule); border-radius: var(--r-soft); font-size: var(--fs-base); box-sizing: border-box; }
+    input:focus, textarea:focus { border-color: var(--signal); }
     textarea { resize: vertical; font-family: inherit; }
-    .error { color: #e74c3c; font-size: var(--fs-sm); margin-top: var(--sp-xs); display: block; }
-    .error-message { background: #fde8e8; color: #c0392b; padding: var(--sp-sm); border-radius: var(--r-soft); margin-bottom: var(--sp-md); font-size: var(--fs-sm); }
-    .btn-primary { width: 100%; padding: var(--sp-md); background: var(--primary); color: white; border: none; border-radius: var(--r-soft); font-size: var(--fs-base); font-weight: 600; cursor: pointer; }
-    .btn-primary:hover:not(:disabled) { background: #3a5ce5; }
+    .error { color: var(--danger); font-size: var(--fs-sm); margin-top: var(--sp-xs); display: block; }
+    .error-message { background: var(--danger-surface); color: var(--danger-strong); padding: var(--sp-sm); border-radius: var(--r-soft); margin-bottom: var(--sp-md); font-size: var(--fs-sm); }
+    .btn-primary { width: 100%; padding: var(--sp-md); background: var(--signal); color: var(--on-signal); border: none; border-radius: var(--r-soft); font-size: var(--fs-base); font-weight: 600; cursor: pointer; }
+    .btn-primary:hover:not(:disabled) { background: var(--signal-strong); }
     .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
     .footer-text { text-align: center; margin-top: var(--sp-lg); }
-    .footer-text a { color: var(--accent-color); text-decoration: none; font-weight: 500; }
+    .footer-text a { color: var(--signal); text-decoration: none; font-weight: 500; }
     .footer-text a:hover { text-decoration: underline; }
 
     @media (max-width: 767px) {

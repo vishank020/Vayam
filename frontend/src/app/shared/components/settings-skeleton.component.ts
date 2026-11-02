@@ -48,7 +48,7 @@ import { CommonModule } from '@angular/common';
       justify-content: space-between;
       align-items: center;
       padding: var(--sp-md) 0;
-      border-bottom: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--rule);
     }
     .skeleton-menu-title {
       width: 80px;

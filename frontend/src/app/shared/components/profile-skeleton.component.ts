@@ -82,8 +82,8 @@ import { CommonModule } from '@angular/common';
       padding: var(--sp-xl) var(--sp-md);
     }
     .skeleton-card {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-color);
+      background: var(--surface);
+      border: 1px solid var(--rule);
       border-radius: var(--r-soft);
       margin-bottom: var(--sp-xl);
       overflow: hidden;
@@ -107,16 +107,16 @@ import { CommonModule } from '@angular/common';
     .skeleton-tabs {
       display: flex;
       gap: var(--sp-xl);
-      border-bottom: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--rule);
       margin-bottom: var(--sp-lg);
       padding-bottom: var(--sp-md);
     }
     .post-skeleton-item {
       padding: var(--sp-lg);
-      border: 1px solid var(--border-color);
+      border: 1px solid var(--rule);
       border-radius: var(--r-soft);
       margin-bottom: var(--sp-md);
-      background: var(--bg-elevated);
+      background: var(--surface);
     }
     .skeleton-meta {
       display: flex;
@@ -128,7 +128,7 @@ import { CommonModule } from '@angular/common';
       display: flex;
       align-items: center;
       gap: var(--sp-sm);
-      border-top: 1px solid var(--border-color);
+      border-top: 1px solid var(--rule);
       padding-top: var(--sp-md);
       margin-top: var(--sp-md);
     }

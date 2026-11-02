@@ -60,7 +60,7 @@ import { CommonModule } from '@angular/common';
     }
     .comment-skeleton {
       padding: var(--sp-md) 0;
-      border-bottom: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--rule);
     }
     .comment-skeleton:last-child { border-bottom: none; }
     .skeleton-back {
@@ -97,7 +97,7 @@ import { CommonModule } from '@angular/common';
       margin-bottom: var(--sp-xl);
     }
     .skeleton-detail-actions {
-      border-top: 1px solid var(--border-color);
+      border-top: 1px solid var(--rule);
       padding-top: var(--sp-lg);
     }
     .skeleton-pill-lg { width: 80px; }

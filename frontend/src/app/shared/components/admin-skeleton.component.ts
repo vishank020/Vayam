@@ -39,7 +39,7 @@ import { CommonModule } from '@angular/common';
       padding: var(--sp-xl) var(--sp-md);
     }
     .skeleton-table {
-      border: 1px solid var(--border-color);
+      border: 1px solid var(--rule);
       border-radius: var(--r-soft);
       overflow: hidden;
     }
@@ -48,15 +48,15 @@ import { CommonModule } from '@angular/common';
       grid-template-columns: 80px 100px 160px 140px 100px 100px;
       gap: var(--sp-sm);
       padding: var(--sp-md);
-      background: var(--bg-elevated);
-      border-bottom: 1px solid var(--border-color);
+      background: var(--surface);
+      border-bottom: 1px solid var(--rule);
     }
     .skeleton-table-row {
       display: grid;
       grid-template-columns: 80px 100px 160px 140px 100px 100px;
       gap: var(--sp-sm);
       padding: var(--sp-md);
-      border-bottom: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--rule);
       align-items: center;
     }
     .skeleton-table-row:last-child { border-bottom: none; }

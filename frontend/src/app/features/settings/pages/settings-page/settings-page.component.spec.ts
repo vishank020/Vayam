@@ -45,7 +45,7 @@ describe('SettingsPageComponent settings saves', () => {
     anonymousBrowsing = jasmine.createSpyObj<AnonymousBrowsingService>('AnonymousBrowsingService', [
       'setAnonymousMode',
     ]);
-    themeService = jasmine.createSpyObj<ThemeService>('ThemeService', ['applyTheme']);
+    themeService = jasmine.createSpyObj<ThemeService>('ThemeService', ['applyTheme', 'applyAccent']);
     toastService = jasmine.createSpyObj<ToastService>('ToastService', ['showError', 'showSuccess']);
     authService = jasmine.createSpyObj<AuthService>('AuthService', ['deleteAccount', 'logout']);
 

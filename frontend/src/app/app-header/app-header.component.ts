@@ -103,8 +103,8 @@ import { SidebarService } from '../core/sidebar.service';
   styles: [`
     .anon-banner {
       width: 100%;
-      background-color: var(--text-main);
-      color: var(--bg-main);
+      background-color: var(--ink);
+      color: var(--paper);
       font-size: var(--fs-sm);
       font-weight: 600;
       display: flex;
@@ -122,8 +122,8 @@ import { SidebarService } from '../core/sidebar.service';
     }
     .btn-disable-anon {
       background: transparent;
-      border: 1px solid var(--bg-main);
-      color: var(--bg-main);
+      border: 1px solid var(--paper);
+      color: var(--paper);
       border-radius: var(--r-soft);
       padding: var(--sp-xs) var(--sp-sm);
       font-size: var(--fs-xs);
@@ -132,8 +132,8 @@ import { SidebarService } from '../core/sidebar.service';
       text-transform: uppercase;
     }
     .btn-disable-anon:hover {
-      background: var(--bg-main);
-      color: var(--text-main);
+      background: var(--paper);
+      color: var(--ink);
     }
     .navbar {
       height: 60px;
@@ -141,8 +141,8 @@ import { SidebarService } from '../core/sidebar.service';
       position: fixed;
       top: 0;
       left: 0;
-      background-color: var(--bg-main);
-      border-bottom: 1px solid var(--border-color);
+      background-color: var(--paper);
+      border-bottom: 1px solid var(--rule);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -175,7 +175,7 @@ import { SidebarService } from '../core/sidebar.service';
       display: none;
       background: none;
       border: none;
-      color: var(--text-main);
+      color: var(--ink);
       cursor: pointer;
       padding: var(--sp-sm);
       margin-right: var(--sp-sm);
@@ -190,7 +190,7 @@ import { SidebarService } from '../core/sidebar.service';
       font-size: var(--fs-lg);
       font-weight: 800;
       letter-spacing: -0.03em;
-      color: var(--text-main);
+      color: var(--ink);
       text-decoration: none;
       text-transform: uppercase;
     }
@@ -198,8 +198,8 @@ import { SidebarService } from '../core/sidebar.service';
     .search-bar {
       display: flex;
       align-items: center;
-      background-color: var(--bg-main);
-      border: 1px solid var(--border-color);
+      background-color: var(--paper);
+      border: 1px solid var(--rule);
       border-radius: var(--r-soft);
       padding: var(--sp-sm) var(--sp-md);
       width: 100%;
@@ -208,25 +208,25 @@ import { SidebarService } from '../core/sidebar.service';
     }
 
     .search-bar:focus-within {
-      border-color: var(--text-main);
+      border-color: var(--ink);
     }
 
     .search-bar svg {
-      color: var(--text-muted);
+      color: var(--muted);
       margin-right: var(--sp-sm);
     }
 
     .search-bar input {
       background: transparent;
       border: none;
-      color: var(--text-main);
+      color: var(--ink);
       width: 100%;
       font-size: var(--fs-sm);
       font-family: inherit;
     }
 
     .search-bar input::placeholder {
-      color: var(--text-muted);
+      color: var(--muted);
     }
 
     .btn-create-post {
@@ -234,8 +234,8 @@ import { SidebarService } from '../core/sidebar.service';
       align-items: center;
       gap: var(--sp-sm);
       background-color: transparent;
-      color: var(--text-main);
-      border: 1px solid var(--border-color);
+      color: var(--ink);
+      border: 1px solid var(--rule);
       padding: var(--sp-sm) var(--sp-md);
       font-size: var(--fs-sm);
       font-weight: 700;
@@ -246,21 +246,21 @@ import { SidebarService } from '../core/sidebar.service';
     }
 
     .btn-create-post:hover {
-      border-color: var(--text-main);
-      background-color: var(--text-main);
-      color: var(--bg-main);
+      border-color: var(--ink);
+      background-color: var(--ink);
+      color: var(--paper);
     }
 
     .btn-primary {
-      background-color: var(--text-main);
-      color: var(--bg-main);
+      background-color: var(--ink);
+      color: var(--paper);
       padding: var(--sp-sm) var(--sp-md);
       font-size: var(--fs-sm);
       font-weight: 700;
       text-decoration: none;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      border: 1px solid var(--text-main);
+      border: 1px solid var(--ink);
       transition: opacity 0.2s;
     }
 
@@ -269,7 +269,7 @@ import { SidebarService } from '../core/sidebar.service';
     }
 
     .nav-link {
-      color: var(--text-main);
+      color: var(--ink);
       font-weight: 600;
       text-decoration: none;
       font-size: var(--fs-sm);
@@ -295,8 +295,8 @@ import { SidebarService } from '../core/sidebar.service';
       width: 36px;
       height: 36px;
       border-radius: var(--r-round);
-      background-color: var(--text-main);
-      color: var(--bg-main);
+      background-color: var(--ink);
+      color: var(--paper);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -311,16 +311,16 @@ import { SidebarService } from '../core/sidebar.service';
     }
 
     .anon-avatar {
-      background-color: var(--text-muted);
-      color: var(--bg-main);
+      background-color: var(--muted);
+      color: var(--paper);
     }
 
     .dropdown-menu {
       position: absolute;
       top: 45px;
       right: 0;
-      background-color: var(--bg-main);
-      border: 1px solid var(--border-color);
+      background-color: var(--paper);
+      border: 1px solid var(--rule);
       border-radius: var(--r-soft);
       min-width: 150px;
       display: flex;
@@ -330,7 +330,7 @@ import { SidebarService } from '../core/sidebar.service';
 
     .dropdown-item {
       padding: var(--sp-md);
-      color: var(--text-main);
+      color: var(--ink);
       font-size: var(--fs-sm);
       font-weight: 600;
       cursor: pointer;
@@ -346,13 +346,13 @@ import { SidebarService } from '../core/sidebar.service';
     }
 
     .dropdown-item:hover {
-      background-color: var(--text-main);
-      color: var(--bg-main);
+      background-color: var(--ink);
+      color: var(--paper);
     }
 
     .dropdown-divider {
       height: 1px;
-      background-color: var(--border-color);
+      background-color: var(--rule);
     }
 
     .text-danger {
@@ -360,7 +360,7 @@ import { SidebarService } from '../core/sidebar.service';
     }
     .text-danger:hover {
       background-color: var(--danger);
-      color: white;
+      color: var(--on-danger);
     }
 
     @media (max-width: 1023px) {

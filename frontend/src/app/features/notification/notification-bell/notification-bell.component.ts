@@ -71,21 +71,21 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
       background: none;
       border: none;
       cursor: pointer;
-      color: var(--text-muted);
+      color: var(--muted);
       padding: var(--sp-xs);
       border-radius: var(--r-soft);
       display: flex;
       align-items: center;
     }
     .bell-button:hover {
-      background: var(--bg-hover);
+      background: var(--hover);
     }
     .badge {
       position: absolute;
       top: -2px;
       right: -4px;
-      background: #e74c3c;
-      color: white;
+      background: var(--signal);
+      color: var(--on-signal);
       font-size: var(--fs-xs);
       font-weight: 700;
       padding: var(--sp-xs);
@@ -100,7 +100,7 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
       right: 0;
       width: min(340px, calc(100vw - 1rem));
       max-height: 420px;
-      background: var(--bg-main);
+      background: var(--paper);
       border-radius: var(--r-soft);
       box-shadow: var(--shadow-overlay);
       z-index: 1000;
@@ -113,17 +113,17 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
       justify-content: space-between;
       align-items: center;
       padding: var(--sp-md);
-      border-bottom: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--rule);
     }
     .dropdown-header h4 {
       margin: 0;
       font-size: var(--fs-base);
-      color: var(--text-main);
+      color: var(--ink);
     }
     .btn-mark-read {
       background: none;
       border: none;
-      color: var(--accent-color);
+      color: var(--signal);
       font-size: var(--fs-sm);
       cursor: pointer;
       font-weight: 500;
@@ -138,36 +138,36 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
     .loading, .empty {
       padding: var(--sp-lg);
       text-align: center;
-      color: var(--text-muted);
+      color: var(--muted);
       font-size: var(--fs-sm);
     }
     .notification-item {
       padding: var(--sp-sm) var(--sp-md);
       cursor: pointer;
-      border-bottom: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--rule);
       transition: background 0.15s;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
     .notification-item:hover {
-      background: var(--bg-hover);
+      background: var(--hover);
     }
     .notification-item.unread {
-      background: var(--bg-elevated);
-      color: var(--text-main);
+      background: var(--surface);
+      color: var(--ink);
     }
     .notification-item.unread:hover {
-      background: var(--bg-hover);
+      background: var(--hover);
     }
     .notification-item.unread .item-message {
-      color: var(--text-main);
+      color: var(--ink);
     }
     .notification-item.unread .item-time {
-      color: var(--text-muted);
+      color: var(--muted);
     }
     .notification-item.unread .item-type {
-      color: var(--accent-color);
+      color: var(--signal);
     }
     .notification-avatar {
       margin-right: var(--sp-md);
@@ -186,8 +186,8 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
       border-radius: var(--r-round);
     }
     .notif-avatar-initials {
-      background: var(--text-main);
-      color: var(--bg-main);
+      background: var(--ink);
+      color: var(--paper);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -201,24 +201,24 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
     .item-type {
       font-size: var(--fs-xs);
       font-weight: 600;
-      color: var(--accent-color);
+      color: var(--signal);
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
     .item-message {
       margin: var(--sp-xs) 0;
       font-size: var(--fs-sm);
-      color: var(--text-main);
+      color: var(--ink);
       line-height: 1.3;
     }
     .item-time {
       font-size: var(--fs-xs);
-      color: var(--text-muted);
+      color: var(--muted);
     }
     .btn-mark-single-read {
       background: none;
       border: none;
-      color: var(--accent-color);
+      color: var(--signal);
       cursor: pointer;
       padding: var(--sp-sm);
       border-radius: var(--r-round);
@@ -228,8 +228,8 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
       transition: background 0.2s, color 0.2s;
     }
     .btn-mark-single-read:hover {
-      background: rgba(var(--primary-rgb), 0.1);
-      color: #3a5ce5;
+      background: var(--signal-wash);
+      color: var(--signal-strong);
     }
     .backdrop {
       position: fixed;

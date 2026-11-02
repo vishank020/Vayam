@@ -61,8 +61,8 @@ import { SeoService } from '../../../../core/seo.service';
           <a [routerLink]="['/c', post.communitySlug || post.communityId]" class="context-community">c/{{ post.communitySlug || post.communityName }}</a>
           <span class="context-separator" *ngIf="post.tagName"> &bull; </span>
           <span class="context-tag" *ngIf="post.tagName" 
-                [style.color]="post.tagColor || 'var(--text-muted)'"
-                [style.border-color]="post.tagColor || 'var(--border-color)'">
+                [style.color]="post.tagColor || 'var(--muted)'"
+                [style.border-color]="post.tagColor || 'var(--rule)'">
             {{ post.tagName }}
           </span>
         </div>
@@ -159,37 +159,37 @@ import { SeoService } from '../../../../core/seo.service';
   styles: [`
     .post-detail-page { max-width: var(--container-feed); margin: 0 auto; padding: var(--sp-xl) var(--sp-md) var(--sp-3xl); }
     
-    .back-link { color: var(--text-main); text-decoration: none; font-size: var(--fs-sm); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; display: inline-block; margin-bottom: var(--sp-xl); border-bottom: 1px solid var(--text-main); padding-bottom: 2px; }
+    .back-link { color: var(--ink); text-decoration: none; font-size: var(--fs-sm); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; display: inline-block; margin-bottom: var(--sp-xl); border-bottom: 1px solid var(--ink); padding-bottom: 2px; }
     .back-link:hover { opacity: 0.7; }
     
-    .loading, .error { text-align: center; padding: var(--sp-2xl) 0; font-size: var(--fs-base); color: var(--text-muted); }
+    .loading, .error { text-align: center; padding: var(--sp-2xl) 0; font-size: var(--fs-base); color: var(--muted); }
     .error { color: var(--danger); }
     
     .post-article { padding: 0; }
     
-    .post-meta { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-sm); font-size: var(--fs-sm); color: var(--text-muted); margin-bottom: var(--sp-md); font-weight: 500; text-transform: uppercase; letter-spacing: 0.02em; }
+    .post-meta { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-sm); font-size: var(--fs-sm); color: var(--muted); margin-bottom: var(--sp-md); font-weight: 500; text-transform: uppercase; letter-spacing: 0.02em; }
     
     .avatar { display: inline-flex; flex-shrink: 0; position: relative; }
     .avatar-img, .avatar-initials { height: 40px; width: 40px; }
     .avatar-initials { font-size: var(--fs-base); }
-    .avatar-anon { background: var(--border-color); color: var(--text-muted); }
+    .avatar-anon { background: var(--rule); color: var(--muted); }
     
-    .post-author { font-weight: 700; color: var(--text-main); text-decoration: none; }
+    .post-author { font-weight: 700; color: var(--ink); text-decoration: none; }
     .post-author:hover { opacity: 0.8; }
-    .post-community { color: var(--text-main); font-weight: 700; text-decoration: none; }
+    .post-community { color: var(--ink); font-weight: 700; text-decoration: none; }
     .post-community:hover { text-decoration: underline; }
     .separator { opacity: 0.3; }
     
     .post-detail-context { display: flex; align-items: center; gap: var(--sp-sm); font-size: var(--fs-sm); font-weight: 600; text-transform: uppercase; margin-bottom: var(--sp-sm); }
-    .context-community { color: var(--accent-color); text-decoration: none; }
+    .context-community { color: var(--signal); text-decoration: none; }
     .context-community:hover { text-decoration: underline; }
-    .context-separator { color: var(--text-muted); opacity: 0.5; }
+    .context-separator { color: var(--muted); opacity: 0.5; }
     .context-tag { font-size: var(--fs-sm); padding: var(--sp-xs) var(--sp-sm); border: 1px solid; border-radius: var(--r-soft); font-weight: 700; text-transform: uppercase; }
 
     .post-title {
       margin: 0 0 var(--sp-md);
       font-weight: 800;
-      color: var(--text-main);
+      color: var(--ink);
       line-height: 1.1;
       letter-spacing: -0.03em;
       font-size: var(--fs-3xl);
@@ -207,27 +207,27 @@ import { SeoService } from '../../../../core/seo.service';
       display: inline-block;
       padding: 2px var(--sp-sm);
       border-radius: var(--r-soft);
-      background-color: rgba(234, 179, 8, 0.15);
-      color: #b45309;
+      background-color: var(--hover);
+      color: var(--muted);
       font-size: var(--fs-xs);
       font-weight: 500;
     }
     
     .flair { margin-bottom: var(--sp-xl); }
     
-    .post-content { color: var(--text-main); font-size: var(--fs-lg); line-height: 1.7; font-weight: 400; margin-bottom: var(--sp-2xl); }
+    .post-content { color: var(--ink); font-size: var(--fs-lg); line-height: 1.7; font-weight: 400; margin-bottom: var(--sp-2xl); }
     .post-content p { margin: 0 0 var(--sp-md); }
     .post-content h1, .post-content h2, .post-content h3 { margin: var(--sp-xl) 0 var(--sp-md); font-weight: 800; letter-spacing: -0.02em; }
     .post-content h1 { font-size: var(--fs-2xl); }
     .post-content h2 { font-size: var(--fs-xl); }
     .post-content ul, .post-content ol { margin: 0 0 var(--sp-md); padding-left: var(--sp-lg); }
-    .post-content code { background: var(--bg-hover); padding: var(--sp-xs) var(--sp-sm); border-radius: var(--r-soft); font-size: var(--fs-base); font-family: monospace; border: 1px solid var(--border-color); }
-    .post-content pre { background: var(--bg-hover); padding: var(--sp-md); border-radius: var(--r-soft); overflow-x: auto; margin: 0 0 var(--sp-md); border: 1px solid var(--border-color); }
+    .post-content code { background: var(--hover); padding: var(--sp-xs) var(--sp-sm); border-radius: var(--r-soft); font-size: var(--fs-base); font-family: monospace; border: 1px solid var(--rule); }
+    .post-content pre { background: var(--hover); padding: var(--sp-md); border-radius: var(--r-soft); overflow-x: auto; margin: 0 0 var(--sp-md); border: 1px solid var(--rule); }
     .post-content pre code { border: none; background: transparent; padding: 0; }
-    .post-content blockquote { border-left: 4px solid var(--text-main); margin: 0 0 var(--sp-md); padding: var(--sp-sm) var(--sp-md); color: var(--text-muted); font-style: italic; }
-    .post-content a { color: var(--accent-color); text-decoration: underline; font-weight: 500; }
-    .post-content img { max-width: 100%; height: auto; border: 1px solid var(--border-color); margin: var(--sp-md) 0; display: block; }
-    .post-content hr { border: none; border-top: 1px solid var(--border-color); margin: var(--sp-xl) 0; }
+    .post-content blockquote { border-left: 4px solid var(--ink); margin: 0 0 var(--sp-md); padding: var(--sp-sm) var(--sp-md); color: var(--muted); font-style: italic; }
+    .post-content a { color: var(--signal); text-decoration: underline; font-weight: 500; }
+    .post-content img { max-width: 100%; height: auto; border: 1px solid var(--rule); margin: var(--sp-md) 0; display: block; }
+    .post-content hr { border: none; border-top: 1px solid var(--rule); margin: var(--sp-xl) 0; }
 
     .post-media { display: flex; flex-direction: column; gap: var(--sp-md); margin-bottom: var(--sp-2xl); }
     .post-media-wrapper {
@@ -242,16 +242,16 @@ import { SeoService } from '../../../../core/seo.service';
       object-fit: cover;
       display: block;
     }
-    .post-media-iframe { width: 100%; height: 400px; border: 1px solid var(--border-color); }
-    .post-media-link { color: var(--accent-color); font-size: var(--fs-sm); word-break: break-all; text-decoration: underline; font-weight: 500; }
+    .post-media-iframe { width: 100%; height: 400px; border: 1px solid var(--rule); }
+    .post-media-link { color: var(--signal); font-size: var(--fs-sm); word-break: break-all; text-decoration: underline; font-weight: 500; }
 
-    .comments-divider { height: 4px; background-color: var(--text-main); margin: var(--sp-3xl) 0 var(--sp-xl); width: 40px; }
+    .comments-divider { height: 4px; background-color: var(--ink); margin: var(--sp-3xl) 0 var(--sp-xl); width: 40px; }
 
     .action-bar {
       display: flex;
       align-items: center;
       gap: var(--sp-md);
-      border-top: 1px solid var(--border-color);
+      border-top: 1px solid var(--rule);
       padding-top: var(--sp-lg);
       flex-wrap: wrap;
     }
@@ -291,8 +291,8 @@ import { SeoService } from '../../../../core/seo.service';
         position: sticky;
         bottom: 56px;
         z-index: 100;
-        background: var(--bg-main);
-        border-top: 1px solid var(--border-color);
+        background: var(--paper);
+        border-top: 1px solid var(--rule);
         padding: var(--sp-sm) var(--sp-md);
         margin: var(--sp-lg) calc(var(--sp-md) * -1) 0;
       }

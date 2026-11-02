@@ -45,16 +45,16 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
   styles: [`
     .drafts-page { max-width: var(--container-feed); margin: var(--sp-xl) auto; padding: 0 var(--sp-md); }
     h1 { margin-bottom: var(--sp-lg); font-size: var(--fs-xl); }
-    .loading { text-align: center; color: var(--text-muted); padding: var(--sp-xl); }
+    .loading { text-align: center; color: var(--muted); padding: var(--sp-xl); }
     .draft-section { margin-bottom: var(--sp-xl); }
-    .draft-section h2 { font-size: var(--fs-lg); margin-bottom: var(--sp-md); color: var(--text-main); }
-    .draft-item { display: flex; align-items: center; padding: var(--sp-md); border-radius: var(--r-soft); background: var(--bg-elevated); border: 1px solid var(--border-color); margin-bottom: var(--sp-sm); }
-    .draft-item:hover { border-color: var(--accent-color); }
+    .draft-section h2 { font-size: var(--fs-lg); margin-bottom: var(--sp-md); color: var(--ink); }
+    .draft-item { display: flex; align-items: center; padding: var(--sp-md); border-radius: var(--r-soft); background: var(--surface); border: 1px solid var(--rule); margin-bottom: var(--sp-sm); }
+    .draft-item:hover { border-color: var(--signal); }
     .draft-info { flex: 1; min-width: 0; }
-    .draft-title { font-weight: 500; color: var(--text-main); text-decoration: none; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .draft-title:hover { color: var(--accent-color); }
-    .draft-meta { font-size: var(--fs-sm); color: var(--text-muted); }
-    .empty { text-align: center; color: var(--text-muted); padding: var(--sp-2xl) var(--sp-md); }
+    .draft-title { font-weight: 500; color: var(--ink); text-decoration: none; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .draft-title:hover { color: var(--signal); }
+    .draft-meta { font-size: var(--fs-sm); color: var(--muted); }
+    .empty { text-align: center; color: var(--muted); padding: var(--sp-2xl) var(--sp-md); }
     @media (max-width: 767px) { .drafts-page { margin: var(--sp-md) auto; } }
   `]
 })

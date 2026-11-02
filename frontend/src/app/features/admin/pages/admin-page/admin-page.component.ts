@@ -113,49 +113,49 @@ import { AdminSkeletonComponent } from '../../../../shared/components/admin-skel
   styles: [`
     .admin-container { max-width: var(--container-wide); margin: var(--sp-xl) auto; padding: 0 var(--sp-md); }
     .admin-header { margin-bottom: var(--sp-xl); }
-    .admin-header h1 { margin: 0 0 var(--sp-md); font-size: var(--fs-xl); font-weight: 800; color: var(--text-main); }
-    .admin-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border-color); }
-    .admin-tabs button { background: none; border: none; padding: var(--sp-md) var(--sp-lg); font-size: var(--fs-base); font-weight: 700; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.15s; }
-    .admin-tabs button:hover { color: var(--text-main); }
-    .admin-tabs button.active { color: var(--text-main); border-bottom-color: var(--text-main); }
+    .admin-header h1 { margin: 0 0 var(--sp-md); font-size: var(--fs-xl); font-weight: 800; color: var(--ink); }
+    .admin-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--rule); }
+    .admin-tabs button { background: none; border: none; padding: var(--sp-md) var(--sp-lg); font-size: var(--fs-base); font-weight: 700; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.15s; }
+    .admin-tabs button:hover { color: var(--ink); }
+    .admin-tabs button.active { color: var(--ink); border-bottom-color: var(--ink); }
 
     .filter-bar { display: flex; gap: var(--sp-sm); margin-bottom: var(--sp-md); }
-    .filter-btn { padding: var(--sp-sm) var(--sp-md); border-radius: var(--r-round); border: 1px solid var(--border-color); background: transparent; color: var(--text-muted); font-weight: 600; font-size: var(--fs-sm); cursor: pointer; transition: all 0.15s; }
-    .filter-btn.active { background: var(--text-main); color: var(--bg-main); border-color: var(--text-main); }
+    .filter-btn { padding: var(--sp-sm) var(--sp-md); border-radius: var(--r-round); border: 1px solid var(--rule); background: transparent; color: var(--muted); font-weight: 600; font-size: var(--fs-sm); cursor: pointer; transition: all 0.15s; }
+    .filter-btn.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 
-    .table-wrapper { background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: var(--r-soft); overflow: hidden; }
+    .table-wrapper { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r-soft); overflow: hidden; }
     .admin-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
-    .admin-table th { text-align: left; padding: var(--sp-md); background: var(--bg-hover); color: var(--text-muted); font-weight: 700; font-size: var(--fs-sm); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border-color); }
-    .admin-table td { padding: var(--sp-md); color: var(--text-main); border-bottom: 1px solid var(--border-color); }
+    .admin-table th { text-align: left; padding: var(--sp-md); background: var(--hover); color: var(--muted); font-weight: 700; font-size: var(--fs-sm); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--rule); }
+    .admin-table td { padding: var(--sp-md); color: var(--ink); border-bottom: 1px solid var(--rule); }
     .admin-table tr:last-child td { border-bottom: none; }
     .reason-cell { max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .date-cell { white-space: nowrap; font-size: var(--fs-sm); color: var(--text-muted); }
+    .date-cell { white-space: nowrap; font-size: var(--fs-sm); color: var(--muted); }
 
-    .btn-resolve { padding: var(--sp-xs) var(--sp-md); border-radius: var(--r-soft); border: 1px solid var(--border-color); background: transparent; color: var(--text-main); font-weight: 600; font-size: var(--fs-sm); cursor: pointer; transition: all 0.15s; }
-    .btn-resolve:hover:not(:disabled) { background: var(--text-main); color: var(--bg-main); }
+    .btn-resolve { padding: var(--sp-xs) var(--sp-md); border-radius: var(--r-soft); border: 1px solid var(--rule); background: transparent; color: var(--ink); font-weight: 600; font-size: var(--fs-sm); cursor: pointer; transition: all 0.15s; }
+    .btn-resolve:hover:not(:disabled) { background: var(--ink); color: var(--paper); }
     .btn-resolve:disabled { opacity: 0.5; cursor: not-allowed; }
-    .resolved-badge { font-size: var(--fs-sm); color: var(--text-muted); font-weight: 600; }
+    .resolved-badge { font-size: var(--fs-sm); color: var(--muted); font-weight: 600; }
 
-    .btn-action { padding: var(--sp-xs) var(--sp-md); border-radius: var(--r-soft); border: 1px solid var(--border-color); background: transparent; color: var(--text-main); font-weight: 600; font-size: var(--fs-sm); cursor: pointer; margin-right: var(--sp-sm); transition: all 0.15s; }
-    .btn-action:hover:not(:disabled) { background: var(--bg-hover); }
+    .btn-action { padding: var(--sp-xs) var(--sp-md); border-radius: var(--r-soft); border: 1px solid var(--rule); background: transparent; color: var(--ink); font-weight: 600; font-size: var(--fs-sm); cursor: pointer; margin-right: var(--sp-sm); transition: all 0.15s; }
+    .btn-action:hover:not(:disabled) { background: var(--hover); }
     .btn-action:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-action.muted { background: var(--danger); color: white; border-color: var(--danger); }
+    .btn-action.muted { background: var(--danger); color: var(--on-danger); border-color: var(--danger); }
     .btn-action.muted:hover { opacity: 0.9; }
 
-    .role-tag { display: inline-block; padding: var(--sp-xs) var(--sp-sm); border-radius: var(--r-round); font-size: var(--fs-xs); font-weight: 700; background: var(--bg-hover); color: var(--text-muted); text-transform: uppercase; }
-    .role-tag.admin { background: var(--text-main); color: var(--bg-main); }
+    .role-tag { display: inline-block; padding: var(--sp-xs) var(--sp-sm); border-radius: var(--r-round); font-size: var(--fs-xs); font-weight: 700; background: var(--hover); color: var(--muted); text-transform: uppercase; }
+    .role-tag.admin { background: var(--ink); color: var(--paper); }
 
     .search-bar { display: flex; gap: var(--sp-sm); margin-bottom: var(--sp-md); }
-    .search-input { flex: 1; padding: var(--sp-md); border: 1px solid var(--border-color); border-radius: var(--r-soft); font-size: var(--fs-base); font-family: inherit; background: var(--bg-elevated); color: var(--text-main); }
-    .search-input:focus { border-color: var(--text-main); }
-    .btn-search { padding: var(--sp-md) var(--sp-lg); border-radius: var(--r-soft); border: none; background: var(--text-main); color: var(--bg-main); font-weight: 700; cursor: pointer; }
+    .search-input { flex: 1; padding: var(--sp-md); border: 1px solid var(--rule); border-radius: var(--r-soft); font-size: var(--fs-base); font-family: inherit; background: var(--surface); color: var(--ink); }
+    .search-input:focus { border-color: var(--ink); }
+    .btn-search { padding: var(--sp-md) var(--sp-lg); border-radius: var(--r-soft); border: none; background: var(--ink); color: var(--paper); font-weight: 700; cursor: pointer; }
     .btn-search:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    .btn-load-more { display: block; width: 100%; padding: var(--sp-md); background: none; border: none; color: var(--text-muted); font-weight: 600; cursor: pointer; border-top: 1px solid var(--border-color); }
-    .btn-load-more:hover { background: var(--bg-hover); color: var(--text-main); }
+    .btn-load-more { display: block; width: 100%; padding: var(--sp-md); background: none; border: none; color: var(--muted); font-weight: 600; cursor: pointer; border-top: 1px solid var(--rule); }
+    .btn-load-more:hover { background: var(--hover); color: var(--ink); }
 
-    .loading { text-align: center; padding: var(--sp-2xl); color: var(--text-muted); font-weight: 600; }
-    .empty-state { text-align: center; padding: var(--sp-3xl); color: var(--text-muted); border: 1px dashed var(--border-color); border-radius: var(--r-soft); margin-top: var(--sp-md); }
+    .loading { text-align: center; padding: var(--sp-2xl); color: var(--muted); font-weight: 600; }
+    .empty-state { text-align: center; padding: var(--sp-3xl); color: var(--muted); border: 1px dashed var(--rule); border-radius: var(--r-soft); margin-top: var(--sp-md); }
 
     @media (max-width: 767px) {
       .admin-table { font-size: var(--fs-sm); }

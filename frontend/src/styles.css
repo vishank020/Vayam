@@ -11,10 +11,16 @@
   --rule: #C7C6BC;
   --muted: #5D6660;
   --signal: #B3123C;
+  --on-signal: #FFFFFF;   /* text on a solid --signal fill: 6.84:1 */
+
+  /* Neutral interaction surfaces */
+  --hover: #EFEEE9;       /* hovered row / pill on paper or surface */
+  --scrim: rgba(18, 24, 20, 0.6);  /* modal and lightbox backdrop; --on-scrim ≥4.8:1 even over white */
+  --on-scrim: #FFFFFF;    /* text and icons over --scrim or photos; same in both themes */
 
   /* One semantic pair for state */
-  --danger: #DC2626;
-  --success: #16A34A;
+  --danger: #B91C1C;   /* 5.75 on paper, 6.24 on surface; --on-danger 6.47 */
+  --success: #137333;  /* 5.29 on paper, 5.74 on surface */
 
   /* Status surfaces (badges, banners) — measured in docs/analysis/F_settings.md §3 */
   --success-surface: #DCFCE7;
@@ -70,23 +76,6 @@
   /* Breakpoints (reference only — use these in @media queries) */
   /*  xs: 0–767px   |   sm: 768–1023px   |   md: 1024–1439px   |   lg: 1440–1919px   |   xl: 1920px+   */
   --sidebar-width: 240px;
-
-  /* Legacy compatibility layer — deleted in W3-07.
-     Literals, not var() aliases: a var() alias resolves where it is declared,
-     so a :root alias would keep the light value inside body.dark-theme. */
-  --bg-main: #F1F2EE;
-  --bg-elevated: #FBFBF8;
-  --bg-hover: #EFEEE9;
-  --text-main: #121814;
-  --text-muted: #5D6660;
-  --border-color: #C7C6BC;
-  --accent-color: #4F46E5;
-  --accent-hover: #4338CA;
-  --accent-strong: #3730A3;
-  --color-success: #22c55e;
-  --color-error: #ef4444;
-  --primary: #4a6cf7;
-  --primary-rgb: 74, 108, 247;
 }
 
 body.dark-theme {
@@ -97,6 +86,9 @@ body.dark-theme {
   --rule: #343B35;
   --muted: #A9B2AB;
   --signal: #FF6B8A;
+  --on-signal: #121814;   /* 6.62:1 */
+
+  --hover: #232A25;
 
   --danger: #F87171;
   --success: #4ADE80;
@@ -109,33 +101,33 @@ body.dark-theme {
 
   --skeleton-bg: #2A312C;
   --skeleton-highlight: #343B35;
-
-  /* Legacy overrides — deleted in W3-07 */
-  --bg-main: #121814;
-  --bg-elevated: #1B221D;
-  --bg-hover: #232A25;
-  --text-main: #F1F2EE;
-  --text-muted: #A9B2AB;
-  --border-color: #343B35;
-  --accent-color: #818CF8;
-  --accent-hover: #A5B4FC;
-  --accent-strong: #4F46E5;
 }
 
 body {
+  /* Derived from whatever --signal is on body (theme default or the Settings accent,
+     which ThemeService writes inline on body). Declared here, not on :root, because a
+     custom property computes where it is declared.
+     --signal-strong moves toward --ink: darker in light, lighter in dark, so hover
+     never lowers contrast. */
+  --signal-strong: color-mix(in srgb, var(--signal) 78%, var(--ink));
+  --signal-wash: color-mix(in srgb, var(--signal) 12%, transparent);
+  --signal-wash-strong: color-mix(in srgb, var(--signal) 22%, transparent);
+
   margin: 0;
   padding-top: var(--safe-top);
   padding-bottom: var(--safe-bottom);
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  background-color: var(--bg-main);
-  color: var(--text-main);
+  background-color: var(--paper);
+  color: var(--ink);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-a { color: var(--accent-color); text-decoration: none; transition: color 0.1s; }
-a:hover { color: var(--accent-hover); text-decoration: underline; text-underline-offset: 2px; }
+a { color: var(--signal); text-decoration: none; transition: color 0.1s; }
+a:hover { color: var(--signal-strong); text-decoration: underline; text-underline-offset: 2px; }
 /* Inline text links keep a hover affordance even inside encapsulated component styles. */
 :is(p, li, .body-preview, .post-content, .comment-body) a[href]:hover {
   text-decoration: underline !important;
@@ -158,8 +150,8 @@ a:hover { color: var(--accent-hover); text-decoration: underline; text-underline
   outline-offset: 2px;
 }
 
-.body-preview a, .post-content a, .comment-body a { color: var(--accent-color); }
-.body-preview a:hover, .post-content a:hover, .comment-body a:hover { color: var(--accent-hover); }
+.body-preview a, .post-content a, .comment-body a { color: var(--signal); }
+.body-preview a:hover, .post-content a:hover, .comment-body a:hover { color: var(--signal-strong); }
 
 /* Global Flat UI Defaults - Sharp edges, no gradients, no shadows */
 button {
@@ -168,7 +160,7 @@ button {
   border-radius: var(--r-flat); /* Sharp corners */
   cursor: pointer;
   background: transparent;
-  color: var(--text-main);
+  color: var(--ink);
 }
 
 /* Responsive layout — the type scale stays fixed until W3-02 adopts it */
@@ -251,7 +243,7 @@ img, video, iframe, embed {
   background: none;
   border: none;
   cursor: pointer;
-  color: var(--text-muted);
+  color: var(--muted);
   display: flex;
   align-items: center;
   padding: 0;
@@ -266,7 +258,7 @@ img, video, iframe, embed {
 .img-wrapper {
   position: relative;
   overflow: hidden;
-  background: var(--bg-hover);
+  background: var(--hover);
 }
 .skeleton-overlay {
   position: absolute;

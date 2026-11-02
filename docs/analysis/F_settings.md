@@ -306,9 +306,9 @@ Disposition: **deferred (High)** — enforcing these requires a cross-cutting st
 | SET-05 | Optimistic revert is a no-op (model written before `previous` is read) | Medium | `confirmedValues`; new spec | **Done (W2-04)** — revert + 4 specs |
 | SET-07 | No account deletion | Medium | `UserController`; no `DELETE /me` before W2-05 | **Done (W2-05)** — endpoint + Danger Zone + 4 tests, §13 |
 | SET-09 | Switches unlabeled; focus ring invisible; status not announced | Medium | `.switch input` 651–655; `styles.css` 105–119; `.save-status` 451 | **Done (W2-04)** — labels, ring, `role="status"` |
-| SET-03 | `--success` light text 3.19:1 | Low | `styles.css:82`; no settings usage now | Deferred — W3-07 + H-02 (settings narrowed in W2-03) |
+| SET-03 | `--success` light text 3.19:1 | Low | `styles.css:82`; no settings usage now | **Done (W3-07)** — light `--success #137333` (5.29 / 5.74); H-02 re-measures |
 | SET-06 | Anonymous browsing bypasses the shared path; copy overpromises | Low | `toggleAnonymousMode` 872–887 | **Done (W2-04)** — shared path + copy |
-| SET-10 | Accent picker writes `--primary`, text uses `--accent-color` | Low | 816–825, 845–852 | W3-07 |
+| SET-10 | Accent picker writes `--primary`, text uses `--accent-color` | Low | 816–825, 845–852 | **Done (W3-07)** — picker drives `--signal` via `ThemeService.applyAccent()` |
 | SET-11 | "Email updated." while the change is pending verification | Low | 952–975 | **Done (W2-04)** |
 | SET-12 | 2FA success text overwritten by "Settings saved." | Low | 1014–1015, 1027–1028 | **Done (W2-04)** |
 | SET-13 | Dead `settings-page.component.html` (placeholder) / `.css` (0 bytes); unused `RouterLink` import | Low | component files; import line 4 | **Done (W2-04)** — files and import removed |
@@ -452,3 +452,12 @@ The settings page gains a seventh section, **Danger Zone**, with two fields: typ
 | `settings-page.component.spec.ts` | 401 | shows the wrong-password message, keeps the session |
 
 **Verification run (2026-10-28):** `mvnw verify` → **52/52** backend tests, BUILD SUCCESS; `npx ng build` green with only the pre-existing style-budget warnings; `npx ng test --watch=false --browsers=ChromeHeadless` → **28/28 SUCCESS**.
+
+## 14. W3-07 accent record
+
+Closed **SET-03** and **SET-10** (2026-11-02).
+
+- **SET-10.** `--primary`, `--primary-rgb` and `--accent-color` no longer exist. `ThemeService.applyAccent(color)` writes `--signal` and `--on-signal` inline on `body` (on `<html>` the `body.dark-theme` rule would override it); `--signal-strong`, `--signal-wash` and `--signal-wash-strong` are `color-mix()` values declared on `body`, so they follow the chosen colour. The picker therefore moves links, primary buttons, active states, unread badges and the focus ring together (A-18). `--on-signal` is white or ink, whichever contrasts more with the chosen colour.
+- **Default.** Every user row stores `#4a6cf7`, the V36 column default, so that value (and empty or non-`#rrggbb` values) means "use the theme signal". The picker shows the colour in effect, offers **Use theme colour** for a custom accent (it saves `#4a6cf7`), and warns when the custom colour is under 4.5:1 against the current page background (for example `#1d4ed8` in dark: 2.7:1). No migration: the backend ignores a `null` accent, and changing the column default would not change existing rows.
+- **SET-03.** Light `--success` is now `#137333` (5.29 on paper, 5.74 on surface) and light `--danger` `#B91C1C` (5.75 / 6.24; white on it 6.47). Dark values are unchanged (danger 6.51, success 10.33).
+- **Specs.** `theme.service.spec.ts` adds four cases: a custom accent sets `--signal` and the readable `--on-signal` (blue → white, yellow → ink); the stored default and `null` clear the override; non-hex input is ignored; `contrastRatio()` reproduces 16.01 and 6.84.

@@ -157,7 +157,7 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
       padding: var(--sp-lg) var(--sp-md);
     }
     .back-link {
-      color: var(--accent-color);
+      color: var(--signal);
       text-decoration: none;
       font-size: var(--fs-sm);
       font-weight: 500;
@@ -168,20 +168,20 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
     .login-prompt {
       text-align: center;
       padding: var(--sp-2xl) 0;
-      color: var(--text-muted);
+      color: var(--muted);
       font-size: var(--fs-base);
     }
-    .login-prompt a { color: var(--accent-color); }
+    .login-prompt a { color: var(--signal); }
     .form-card {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-color);
+      background: var(--surface);
+      border: 1px solid var(--rule);
       border-radius: var(--r-soft);
       padding: var(--sp-lg);
     }
     .form-card h1 {
       margin: 0 0 var(--sp-lg);
       font-size: var(--fs-lg);
-      color: var(--text-main);
+      color: var(--ink);
     }
     .form-group {
       margin-bottom: var(--sp-md);
@@ -190,22 +190,22 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
       display: block;
       font-size: var(--fs-sm);
       font-weight: 600;
-      color: var(--text-muted);
+      color: var(--muted);
       margin-bottom: var(--sp-xs);
     }
     .form-group input, .form-group textarea, .form-group select {
       width: 100%;
       padding: var(--sp-sm) var(--sp-md);
-      border: 1px solid var(--border-color);
+      border: 1px solid var(--rule);
       border-radius: var(--r-soft);
       font-size: var(--fs-base);
       font-family: inherit;
       box-sizing: border-box;
-      background: var(--bg-main);
-      color: var(--text-main);
+      background: var(--paper);
+      color: var(--ink);
     }
     .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
-      border-color: var(--accent-color);
+      border-color: var(--signal);
     }
     .form-row {
       display: flex;
@@ -244,17 +244,17 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
       display: inline-flex;
       align-items: center;
       gap: var(--sp-sm);
-      background: var(--bg-hover);
-      border: 1px dashed var(--border-color);
+      background: var(--hover);
+      border: 1px dashed var(--rule);
       border-radius: var(--r-soft);
       padding: var(--sp-sm) var(--sp-md);
       font-size: var(--fs-sm);
       cursor: pointer;
-      color: var(--text-muted);
+      color: var(--muted);
     }
     .btn-add-media:hover:not(:disabled) {
-      border-color: var(--accent-color);
-      color: var(--accent-color);
+      border-color: var(--signal);
+      color: var(--signal);
     }
     .btn-add-media:disabled {
       opacity: 0.5;
@@ -262,7 +262,7 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
     }
     .media-hint {
       font-size: var(--fs-sm);
-      color: var(--text-muted);
+      color: var(--muted);
     }
     .media-previews {
       display: flex;
@@ -276,8 +276,8 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
       height: 100px;
       border-radius: var(--r-soft);
       overflow: hidden;
-      border: 1px solid var(--border-color);
-      background: var(--bg-hover);
+      border: 1px solid var(--rule);
+      background: var(--hover);
     }
     .preview-thumb {
       width: 100%;
@@ -291,7 +291,7 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
       justify-content: center;
       height: 100%;
       font-size: var(--fs-xs);
-      color: var(--text-muted);
+      color: var(--muted);
       text-align: center;
       padding: var(--sp-xs);
       word-break: break-all;
@@ -304,8 +304,8 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
       height: 22px;
       border-radius: var(--r-round);
       border: none;
-      background: rgba(0,0,0,0.5);
-      color: white;
+      background: var(--scrim);
+      color: var(--on-scrim);
       font-size: var(--fs-base);
       line-height: 1;
       cursor: pointer;
@@ -314,7 +314,7 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
       justify-content: center;
     }
     .btn-remove-media:hover {
-      background: rgba(231,76,60,0.8);
+      background: var(--danger);
     }
     .media-error {
       color: var(--danger);
@@ -322,8 +322,8 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
       margin-top: var(--sp-xs);
     }
     .btn-submit {
-      background: var(--accent-color);
-      color: white;
+      background: var(--signal);
+      color: var(--on-signal);
       border: none;
       padding: var(--sp-sm) var(--sp-lg);
       border-radius: var(--r-soft);
@@ -339,13 +339,13 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
       cursor: not-allowed;
     }
     .btn-submit:hover:not(:disabled) {
-      background: var(--accent-strong);
+      background: var(--signal-strong);
     }
     .spinner {
       width: 16px;
       height: 16px;
-      border: 2px solid rgba(255,255,255,0.3);
-      border-top-color: white;
+      border: 2px solid color-mix(in srgb, var(--on-signal) 30%, transparent);
+      border-top-color: var(--on-signal);
       border-radius: var(--r-round);
       animation: spin 0.6s linear infinite;
     }
@@ -357,17 +357,17 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
     }
     .btn-draft {
       padding: var(--sp-sm) var(--sp-lg);
-      border: 1px solid var(--border-color, #ddd);
+      border: 1px solid var(--rule);
       border-radius: var(--r-soft);
       background: transparent;
-      color: var(--text-secondary, #666);
+      color: var(--muted);
       cursor: pointer;
       font-size: var(--fs-base);
     }
-    .btn-draft:hover { background: var(--hover-bg, #f5f5f5); }
+    .btn-draft:hover { background: var(--hover); }
     .drafts-section {
       margin-top: var(--sp-lg);
-      border-top: 1px solid var(--border-color, #eee);
+      border-top: 1px solid var(--rule);
       padding-top: var(--sp-md);
     }
     .drafts-section h3 { font-size: var(--fs-base); margin-bottom: var(--sp-sm); }
@@ -380,17 +380,17 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
       cursor: pointer;
       font-size: var(--fs-sm);
     }
-    .draft-item:hover { background: var(--hover-bg, #f5f5f5); }
+    .draft-item:hover { background: var(--hover); }
     .draft-title { font-weight: 500; }
-    .draft-date { color: var(--text-secondary, #888); font-size: var(--fs-sm); }
+    .draft-date { color: var(--muted); font-size: var(--fs-sm); }
     .error-message {
       color: var(--danger);
       margin-top: var(--sp-md);
       font-size: var(--fs-sm);
     }
     .locked-community-display {
-      background: var(--bg-hover);
-      border: 1px solid var(--border-color);
+      background: var(--hover);
+      border: 1px solid var(--rule);
       border-radius: var(--r-soft);
       padding: var(--sp-sm) var(--sp-md);
       display: flex;
@@ -399,8 +399,8 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
       font-size: var(--fs-base);
       font-weight: 500;
     }
-    .community-name { color: var(--text-main); }
-    .community-slug { color: var(--text-muted); font-size: var(--fs-sm); }
+    .community-name { color: var(--ink); }
+    .community-slug { color: var(--muted); font-size: var(--fs-sm); }
 
     @media (max-width: 767px) {
       .create-post-page { padding: var(--sp-md); }

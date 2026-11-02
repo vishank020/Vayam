@@ -23,8 +23,8 @@
   object-fit: cover;
 }
 .avatar-initials {
-  background: var(--text-main);
-  color: var(--bg-main);
+  background: var(--ink);
+  color: var(--paper);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -36,22 +36,19 @@
   display: inline-flex;
   align-items: center;
   gap: var(--sp-xs);
-  border: none;
+  border: 1px solid var(--rule);
   font-size: var(--fs-xs);
   font-weight: 600;
   padding: var(--sp-xs) var(--sp-sm);
   border-radius: var(--r-round);
   text-transform: capitalize;
   letter-spacing: 0;
-  background-color: var(--bg-elevated);
-  color: var(--text-main);
+  background-color: var(--hover);
+  color: var(--ink);
 }
 .flair-icon { font-size: var(--fs-sm); line-height: 1; }
-/* Pastel chips are replaced with tokens in W3-07 */
-.flair--job { background-color: #dcfce7; color: #166534; }
-.flair--achievement { background-color: #fef08a; color: #854d0e; }
-.flair--project { background-color: #e0e7ff; color: #3730a3; }
-.flair--general { background-color: #e2e8f0; color: #475569; }
+/* Post types are told apart by their icon and label, not by four pastel colours:
+   one chromatic signal (PLAN §7.4). The flair--{type} classes stay as hooks. */
 
 /* Vote / comment / share / save pills in a post's action bar */
 .action-pill {
@@ -63,7 +60,7 @@
   border-radius: var(--r-round);
   background: transparent;
   border: 1px solid transparent;
-  color: var(--text-muted);
+  color: var(--muted);
   font-size: var(--fs-sm);
   font-weight: 600;
   cursor: pointer;
@@ -74,25 +71,28 @@
   user-select: none;
 }
 .action-pill:hover {
-  background-color: var(--bg-hover);
-  color: var(--text-main);
+  background-color: var(--hover);
+  color: var(--ink);
 }
-/* Active-state colours move onto the single accent in W3-07 */
+/* Like and save are the signal; a downvote is recorded state, not an alarm, so it
+   stays neutral (ink on the hover surface) instead of adding a second chromatic colour. */
 .action-pill.active-like,
 .action-pill.active-save {
-  color: var(--accent-color);
-  background-color: rgba(var(--primary-rgb), 0.1);
+  color: var(--signal);
+  background-color: var(--signal-wash);
 }
 .action-pill.active-like:hover,
 .action-pill.active-save:hover {
-  background-color: rgba(var(--primary-rgb), 0.2);
+  background-color: var(--signal-wash-strong);
 }
 .action-pill.active-dislike {
-  color: #e74c3c;
-  background-color: rgba(231, 76, 60, 0.1);
+  color: var(--ink);
+  background-color: var(--hover);
+  border-color: var(--rule);
 }
 .action-pill.active-dislike:hover {
-  background-color: rgba(231, 76, 60, 0.2);
+  background-color: var(--hover);
+  border-color: var(--muted);
 }
 
 @media (max-width: 767px) {

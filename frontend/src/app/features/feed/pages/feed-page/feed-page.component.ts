@@ -156,43 +156,43 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
   styles: [`
     .feed-page { max-width: var(--container-feed); margin: 0 auto; padding: var(--sp-lg) var(--sp-md); }
     
-    .loading, .empty { color: var(--text-muted); font-size: var(--fs-base); padding: var(--sp-2xl) 0; text-align: center; }
-    .empty a { color: var(--text-main); text-decoration: underline; font-weight: 500; }
-    .feed-error { text-align: center; padding: var(--sp-2xl) var(--sp-md); color: var(--text-muted); }
-    .feed-error button { margin-top: var(--sp-md); padding: var(--sp-sm) var(--sp-lg); border-radius: var(--r-soft); background: var(--accent-color); color: var(--bg-main); border: none; cursor: pointer; font-size: var(--fs-sm); font-weight: 600; }
+    .loading, .empty { color: var(--muted); font-size: var(--fs-base); padding: var(--sp-2xl) 0; text-align: center; }
+    .empty a { color: var(--ink); text-decoration: underline; font-weight: 500; }
+    .feed-error { text-align: center; padding: var(--sp-2xl) var(--sp-md); color: var(--muted); }
+    .feed-error button { margin-top: var(--sp-md); padding: var(--sp-sm) var(--sp-lg); border-radius: var(--r-soft); background: var(--signal); color: var(--paper); border: none; cursor: pointer; font-size: var(--fs-sm); font-weight: 600; }
     
     .post-list { display: flex; flex-direction: column; }
     
-    .post-item { padding: var(--sp-lg) 0; border-bottom: 1px solid var(--border-color); transition: all 0.15s; border-radius: var(--r-soft); }
+    .post-item { padding: var(--sp-lg) 0; border-bottom: 1px solid var(--rule); transition: all 0.15s; border-radius: var(--r-soft); }
     .post-item:first-child { padding-top: 0; }
-    .post-item:hover { background-color: var(--bg-hover); padding-left: var(--sp-md); padding-right: var(--sp-md); margin-left: calc(var(--sp-md) * -1); margin-right: calc(var(--sp-md) * -1); border-color: transparent; border-radius: var(--r-soft); }
+    .post-item:hover { background-color: var(--hover); padding-left: var(--sp-md); padding-right: var(--sp-md); margin-left: calc(var(--sp-md) * -1); margin-right: calc(var(--sp-md) * -1); border-color: transparent; border-radius: var(--r-soft); }
 
     .avatar { display: inline-flex; flex-shrink: 0; position: relative; }
     .feed-media-wrapper { border-radius: var(--r-soft); margin-bottom: var(--sp-md); cursor: pointer; }
     .avatar-img, .avatar-initials { height: 40px; width: 40px; }
     .avatar-initials { font-size: var(--fs-base); }
-    .avatar-anon { background: var(--border-color); color: var(--text-muted); }
+    .avatar-anon { background: var(--rule); color: var(--muted); }
     
     .meta-text { display: flex; flex-direction: column; gap: var(--sp-xs); }
 
     .meta-community { line-height: 1.3; }
 
-    .community-link { color: var(--text-main); font-weight: 700; font-size: var(--fs-base); text-decoration: none; letter-spacing: -0.01em; }
+    .community-link { color: var(--ink); font-weight: 700; font-size: var(--fs-base); text-decoration: none; letter-spacing: -0.01em; }
     .community-link:hover { text-decoration: underline; }
     
-    .meta-secondary { display: flex; align-items: center; gap: var(--sp-xs); flex-wrap: wrap; font-size: var(--fs-sm); color: var(--text-muted); }
-    .meta-secondary .user-link { color: var(--text-muted); font-weight: 500; text-decoration: none; }
+    .meta-secondary { display: flex; align-items: center; gap: var(--sp-xs); flex-wrap: wrap; font-size: var(--fs-sm); color: var(--muted); }
+    .meta-secondary .user-link { color: var(--muted); font-weight: 500; text-decoration: none; }
     .meta-secondary .user-link:hover { text-decoration: underline; }
     
-    .meta-separator { color: var(--text-muted); opacity: 0.4; }
+    .meta-separator { color: var(--muted); opacity: 0.4; }
 
-    .timestamp { color: var(--text-muted); }
+    .timestamp { color: var(--muted); }
 
-    .title { color: var(--text-main); display: block; font-size: var(--fs-xl); font-weight: 800; letter-spacing: -0.02em; margin-bottom: var(--sp-sm); text-decoration: none; line-height: 1.2; }
-    .title:hover { color: var(--accent-color); }
+    .title { color: var(--ink); display: block; font-size: var(--fs-xl); font-weight: 800; letter-spacing: -0.02em; margin-bottom: var(--sp-sm); text-decoration: none; line-height: 1.2; }
+    .title:hover { color: var(--signal); }
 
     .body-preview {
-      color: var(--text-muted);
+      color: var(--muted);
       font-size: var(--fs-sm);
       line-height: 1.5;
       margin: 0 0 var(--sp-md);
@@ -234,13 +234,13 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
       margin: 0 0 0.15em;
     }
 
-    .feed-media-preview { display: block; width: 100%; max-height: 500px; object-fit: contain; border-radius: var(--r-soft); border: 1px solid var(--border-color); cursor: pointer; background: var(--bg-hover); }
+    .feed-media-preview { display: block; width: 100%; max-height: 500px; object-fit: contain; border-radius: var(--r-soft); border: 1px solid var(--rule); cursor: pointer; background: var(--hover); }
 
     .action-bar {
       display: flex;
       align-items: center;
       gap: var(--sp-md);
-      border-top: 1px solid var(--border-color);
+      border-top: 1px solid var(--rule);
       padding-top: var(--sp-md);
       flex-wrap: wrap;
     }
@@ -297,11 +297,11 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
         gap: var(--sp-xs);
       }
     }
-    .pagination { display: flex; align-items: center; gap: var(--sp-md); justify-content: center; margin-top: var(--sp-lg); border-top: 1px solid var(--border-color); padding-top: var(--sp-lg); }
-    .pagination button { background: transparent; border: 1px solid var(--border-color); color: var(--text-main); font-size: var(--fs-sm); font-weight: 600; padding: var(--sp-sm) var(--sp-md); text-transform: uppercase; letter-spacing: 0.05em; }
+    .pagination { display: flex; align-items: center; gap: var(--sp-md); justify-content: center; margin-top: var(--sp-lg); border-top: 1px solid var(--rule); padding-top: var(--sp-lg); }
+    .pagination button { background: transparent; border: 1px solid var(--rule); color: var(--ink); font-size: var(--fs-sm); font-weight: 600; padding: var(--sp-sm) var(--sp-md); text-transform: uppercase; letter-spacing: 0.05em; }
     .pagination button:disabled { opacity: 0.3; border-color: transparent; }
-    .pagination button:hover:not(:disabled) { border-color: var(--text-main); }
-    .page-info { color: var(--text-muted); font-size: var(--fs-sm); font-weight: 500; }
+    .pagination button:hover:not(:disabled) { border-color: var(--ink); }
+    .page-info { color: var(--muted); font-size: var(--fs-sm); font-weight: 500; }
   `]
 })
 export class FeedPageComponent implements OnInit {

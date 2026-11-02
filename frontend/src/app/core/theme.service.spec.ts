@@ -1,7 +1,7 @@
 import { BehaviorSubject, of } from 'rxjs';
 import { AuthService } from './auth.service';
 import { SettingsService, UserSettingsResponse } from './settings.service';
-import { ThemeService } from './theme.service';
+import { DEFAULT_ACCENT, ThemeService, contrastRatio } from './theme.service';
 
 describe('ThemeService', () => {
   let service: ThemeService;
@@ -82,5 +82,45 @@ describe('ThemeService', () => {
     service.toggleTheme();
 
     expect(settings.updateSettings).toHaveBeenCalledOnceWith({ theme: 'light' });
+  });
+
+  describe('accent', () => {
+    afterEach(() => {
+      document.body.style.removeProperty('--signal');
+      document.body.style.removeProperty('--on-signal');
+    });
+
+    it('drives --signal on body and picks the readable text colour for fills', () => {
+      service.applyAccent('#1D4ED8');
+      expect(document.body.style.getPropertyValue('--signal')).toBe('#1D4ED8');
+      expect(document.body.style.getPropertyValue('--on-signal')).toBe('#FFFFFF');
+
+      service.applyAccent('#FACC15');
+      expect(document.body.style.getPropertyValue('--signal')).toBe('#FACC15');
+      expect(document.body.style.getPropertyValue('--on-signal')).toBe('#121814');
+    });
+
+    it('treats the stored column default and empty values as the theme signal', () => {
+      service.applyAccent('#1D4ED8');
+
+      service.applyAccent(DEFAULT_ACCENT);
+      expect(document.body.style.getPropertyValue('--signal')).toBe('');
+      expect(document.body.style.getPropertyValue('--on-signal')).toBe('');
+
+      service.applyAccent('#1D4ED8');
+      service.applyAccent(null);
+      expect(document.body.style.getPropertyValue('--signal')).toBe('');
+    });
+
+    it('ignores values that are not #rrggbb', () => {
+      service.applyAccent('red');
+      expect(document.body.style.getPropertyValue('--signal')).toBe('');
+    });
+
+    it('measures WCAG contrast', () => {
+      expect(contrastRatio('#121814', '#F1F2EE')).toBeCloseTo(16.01, 2);
+      expect(contrastRatio('#FFFFFF', '#B3123C')).toBeCloseTo(6.84, 2);
+      expect(contrastRatio('#B3123C', '#FFFFFF')).toBeCloseTo(6.84, 2);
+    });
   });
 });

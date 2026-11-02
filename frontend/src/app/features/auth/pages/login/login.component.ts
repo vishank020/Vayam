@@ -114,11 +114,11 @@ import { AuthService } from '../../../../core/auth.service';
       justify-content: center;
       align-items: center;
       min-height: 100vh;
-      background: var(--bg-main);
+      background: var(--paper);
     }
     .login-card {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-color);
+      background: var(--surface);
+      border: 1px solid var(--rule);
       padding: var(--sp-2xl);
       border-radius: var(--r-soft);
       width: 100%;
@@ -127,10 +127,10 @@ import { AuthService } from '../../../../core/auth.service';
     h1 {
       margin: 0 0 var(--sp-xs);
       font-size: var(--fs-2xl);
-      color: var(--text-main);
+      color: var(--ink);
     }
     .subtitle {
-      color: var(--text-muted);
+      color: var(--muted);
       margin-bottom: var(--sp-lg);
     }
     .form-group {
@@ -140,28 +140,28 @@ import { AuthService } from '../../../../core/auth.service';
       display: block;
       margin-bottom: var(--sp-sm);
       font-weight: 500;
-      color: var(--text-main);
+      color: var(--ink);
     }
     input {
       width: 100%;
       padding: var(--sp-sm) var(--sp-md);
-      border: 1px solid var(--border-color);
+      border: 1px solid var(--rule);
       border-radius: var(--r-soft);
       font-size: var(--fs-base);
       box-sizing: border-box;
     }
     input:focus {
-      border-color: var(--primary);
+      border-color: var(--signal);
     }
     .error {
-      color: #e74c3c;
+      color: var(--danger);
       font-size: var(--fs-sm);
       margin-top: var(--sp-xs);
       display: block;
     }
     .error-message {
-      background: #fde8e8;
-      color: #c0392b;
+      background: var(--danger-surface);
+      color: var(--danger-strong);
       padding: var(--sp-sm);
       border-radius: var(--r-soft);
       margin-bottom: var(--sp-md);
@@ -170,8 +170,8 @@ import { AuthService } from '../../../../core/auth.service';
     .btn-primary {
       width: 100%;
       padding: var(--sp-md);
-      background: var(--primary);
-      color: white;
+      background: var(--signal);
+      color: var(--on-signal);
       border: none;
       border-radius: var(--r-soft);
       font-size: var(--fs-base);
@@ -180,7 +180,7 @@ import { AuthService } from '../../../../core/auth.service';
       transition: background 0.2s;
     }
     .btn-primary:hover:not(:disabled) {
-      background: #3a5ce5;
+      background: var(--signal-strong);
     }
     .btn-primary:disabled {
       opacity: 0.6;
@@ -189,10 +189,10 @@ import { AuthService } from '../../../../core/auth.service';
     .footer-text {
       text-align: center;
       margin-top: var(--sp-lg);
-      color: var(--text-muted);
+      color: var(--muted);
     }
     .footer-text a {
-      color: var(--accent-color);
+      color: var(--signal);
       text-decoration: none;
       font-weight: 500;
     }
@@ -202,16 +202,16 @@ import { AuthService } from '../../../../core/auth.service';
       font-size: var(--fs-sm);
     }
     .legal-links a {
-      color: var(--text-muted);
+      color: var(--muted);
       text-decoration: none;
     }
     .legal-links a:hover {
-      color: var(--accent-hover);
+      color: var(--signal-strong);
       text-decoration: underline;
     }
     .separator {
       margin: 0 var(--sp-sm);
-      color: var(--text-muted);
+      color: var(--muted);
     }
 
     @media (max-width: 767px) {

@@ -40,8 +40,8 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
   styles: [`
     .project-list { display: flex; flex-direction: column; gap: var(--sp-md); }
     .project-card {
-      background: var(--bg-main);
-      border: 1px solid #e5e7eb;
+      background: var(--paper);
+      border: 1px solid var(--rule);
       border-radius: var(--r-soft);
       padding: var(--sp-lg);
       text-align: left;
@@ -52,44 +52,44 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
       justify-content: space-between;
       gap: var(--sp-sm);
     }
-    .project-title { margin: 0; font-size: var(--fs-lg); color: var(--text-main); }
-    .project-dates { font-size: var(--fs-sm); color: var(--text-muted); margin-top: var(--sp-xs); }
+    .project-title { margin: 0; font-size: var(--fs-lg); color: var(--ink); }
+    .project-dates { font-size: var(--fs-sm); color: var(--muted); margin-top: var(--sp-xs); }
     .project-actions { display: flex; gap: var(--sp-xs); flex-shrink: 0; }
     .btn-sm {
       padding: var(--sp-xs) var(--sp-sm);
       border-radius: var(--r-soft);
-      border: 1px solid var(--border-color);
+      border: 1px solid var(--rule);
       font-size: var(--fs-xs);
       font-weight: 600;
       cursor: pointer;
-      background: var(--bg-main);
+      background: var(--paper);
     }
-    .btn-edit { color: var(--accent-color); }
-    .btn-delete { color: #e74c3c; }
-    .btn-sm:hover { background: var(--bg-main); }
+    .btn-edit { color: var(--signal); }
+    .btn-delete { color: var(--danger); }
+    .btn-sm:hover { background: var(--paper); }
     .project-description {
-      color: var(--text-muted);
+      color: var(--muted);
       font-size: var(--fs-sm);
       margin: var(--sp-sm) 0;
       line-height: 1.4;
     }
     .project-tech { display: flex; flex-wrap: wrap; gap: var(--sp-xs); margin: var(--sp-sm) 0; }
     .tech-tag {
-      background: #eef2ff;
-      color: var(--accent-color);
+      background: var(--hover);
+      color: var(--signal);
       font-size: var(--fs-xs);
       padding: var(--sp-xs) var(--sp-sm);
       border-radius: var(--r-soft);
     }
     .project-links { display: flex; gap: var(--sp-md); }
     .project-link {
-      color: var(--accent-color);
+      color: var(--signal);
       font-size: var(--fs-sm);
       font-weight: 600;
       text-decoration: none;
     }
     .project-link:hover { text-decoration: underline; }
-    .empty, .loading { color: var(--text-muted); padding: var(--sp-md) 0; font-size: var(--fs-sm); }
+    .empty, .loading { color: var(--muted); padding: var(--sp-md) 0; font-size: var(--fs-sm); }
   `]
 })
 export class ProjectListComponent implements OnInit {

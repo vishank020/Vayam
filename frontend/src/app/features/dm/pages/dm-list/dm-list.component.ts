@@ -68,7 +68,7 @@ import { CommentSkeletonComponent } from '../../../../shared/components/comment-
     .dm-header h1 {
       margin: 0 0 var(--sp-md);
       font-size: var(--fs-xl);
-      color: var(--text-main);
+      color: var(--ink);
     }
     .new-conversation {
       display: flex;
@@ -78,17 +78,17 @@ import { CommentSkeletonComponent } from '../../../../shared/components/comment-
     .new-conversation input {
       flex: 1;
       padding: var(--sp-sm) var(--sp-md);
-      border: 1px solid var(--border-color);
+      border: 1px solid var(--rule);
       border-radius: var(--r-soft);
       font-size: var(--fs-sm);
     }
     .new-conversation input:focus {
-      border-color: var(--accent-color);
+      border-color: var(--signal);
     }
     .new-conversation button {
       padding: var(--sp-sm) var(--sp-md);
-      background: var(--accent-color);
-      color: white;
+      background: var(--signal);
+      color: var(--on-signal);
       border: none;
       border-radius: var(--r-soft);
       font-weight: 600;
@@ -100,7 +100,7 @@ import { CommentSkeletonComponent } from '../../../../shared/components/comment-
     }
     .loading, .empty {
       text-align: center;
-      color: var(--text-muted);
+      color: var(--muted);
       padding: var(--sp-xl) 0;
     }
     .conversation-list {
@@ -113,42 +113,42 @@ import { CommentSkeletonComponent } from '../../../../shared/components/comment-
       align-items: center;
       gap: var(--sp-md);
       padding: var(--sp-md);
-      border: 1px solid var(--border-color);
+      border: 1px solid var(--rule);
       border-radius: var(--r-soft);
       text-decoration: none;
       color: inherit;
       transition: background 0.1s;
     }
     .conversation-card:hover {
-      background: var(--bg-elevated);
+      background: var(--surface);
     }
 
     .fab { display: none; }
 
     @media (max-width: 767px) {
       .dm-page { padding: 0; }
-      .dm-header { position: sticky; top: 0; z-index: 10; background: var(--bg-main); padding: var(--sp-md) var(--sp-md) 0; }
+      .dm-header { position: sticky; top: 0; z-index: 10; background: var(--paper); padding: var(--sp-md) var(--sp-md) 0; }
       .dm-header h1 { font-size: var(--fs-lg); margin-bottom: var(--sp-md); }
-      .new-conversation { position: sticky; top: 56px; z-index: 10; background: var(--bg-main); padding: 0 var(--sp-md) var(--sp-md); margin: 0; flex-direction: row; }
+      .new-conversation { position: sticky; top: 56px; z-index: 10; background: var(--paper); padding: 0 var(--sp-md) var(--sp-md); margin: 0; flex-direction: row; }
       .new-conversation input { height: 44px; }
       .new-conversation button { display: none; }
 
       .conversation-list { gap: 0; }
-      .conversation-card { padding: var(--sp-md); border: none; border-radius: var(--r-flat); border-bottom: 1px solid var(--border-color); gap: var(--sp-md); }
-      .conversation-card:hover { background: var(--bg-hover); }
+      .conversation-card { padding: var(--sp-md); border: none; border-radius: var(--r-flat); border-bottom: 1px solid var(--rule); gap: var(--sp-md); }
+      .conversation-card:hover { background: var(--hover); }
       .conversation-info { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; gap: var(--sp-xs) var(--sp-sm); }
       .conversation-name { grid-row: 1; grid-column: 1; }
       .conversation-time { grid-row: 1; grid-column: 2; text-align: right; margin-top: 0; }
       .conversation-preview { grid-row: 2; grid-column: 1 / -1; white-space: normal; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
 
-      .fab { display: flex; position: fixed; bottom: 72px; right: 16px; z-index: 100; width: 56px; height: 56px; border-radius: var(--r-round); background: var(--accent-color); color: white; border: none; font-size: var(--fs-2xl); font-weight: 300; align-items: center; justify-content: center; cursor: pointer; }
+      .fab { display: flex; position: fixed; bottom: 72px; right: 16px; z-index: 100; width: 56px; height: 56px; border-radius: var(--r-round); background: var(--signal); color: var(--on-signal); border: none; font-size: var(--fs-2xl); font-weight: 300; align-items: center; justify-content: center; cursor: pointer; }
     }
     .conversation-avatar {
       width: 44px;
       height: 44px;
       border-radius: var(--r-round);
-      background: var(--accent-color);
-      color: white;
+      background: var(--signal);
+      color: var(--on-signal);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -168,24 +168,24 @@ import { CommentSkeletonComponent } from '../../../../shared/components/comment-
     }
     .conversation-name {
       font-weight: 600;
-      color: var(--text-main);
+      color: var(--ink);
       font-size: var(--fs-base);
     }
     .conversation-preview {
-      color: var(--text-muted);
+      color: var(--muted);
       font-size: var(--fs-sm);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .conversation-time {
-      color: var(--text-muted);
+      color: var(--muted);
       font-size: var(--fs-xs);
       margin-top: var(--sp-xs);
     }
     .unread-badge {
-      background: #e74c3c;
-      color: white;
+      background: var(--signal);
+      color: var(--on-signal);
       font-size: var(--fs-xs);
       font-weight: 700;
       padding: var(--sp-xs) var(--sp-sm);

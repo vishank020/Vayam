@@ -37,11 +37,11 @@ import { AuthService } from '../../../../core/auth.service';
       justify-content: center;
       align-items: center;
       min-height: 100vh;
-      background: var(--bg-main);
+      background: var(--paper);
     }
     .verify-card {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-color);
+      background: var(--surface);
+      border: 1px solid var(--rule);
       padding: var(--sp-2xl);
       border-radius: var(--r-soft);
       width: 100%;
@@ -51,20 +51,20 @@ import { AuthService } from '../../../../core/auth.service';
     h1 {
       margin: 0 0 var(--sp-lg);
       font-size: var(--fs-2xl);
-      color: var(--text-main);
+      color: var(--ink);
     }
     .loading-state {
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: var(--sp-md);
-      color: var(--text-muted);
+      color: var(--muted);
     }
     .spinner {
       width: 32px;
       height: 32px;
-      border: 3px solid var(--border-color);
-      border-top-color: var(--primary);
+      border: 3px solid var(--rule);
+      border-top-color: var(--signal);
       border-radius: var(--r-round);
       animation: spin 0.8s linear infinite;
     }
@@ -72,8 +72,8 @@ import { AuthService } from '../../../../core/auth.service';
       to { transform: rotate(360deg); }
     }
     .success-message {
-      background: #e8fde8;
-      color: #27ae60;
+      background: var(--success-surface);
+      color: var(--success-strong);
       padding: var(--sp-lg);
       border-radius: var(--r-soft);
       margin-bottom: var(--sp-md);
@@ -84,7 +84,7 @@ import { AuthService } from '../../../../core/auth.service';
       gap: var(--sp-md);
     }
     .success-link {
-      color: var(--accent-color);
+      color: var(--signal);
       text-decoration: none;
       font-weight: 500;
       font-size: var(--fs-base);
@@ -93,8 +93,8 @@ import { AuthService } from '../../../../core/auth.service';
       text-decoration: underline;
     }
     .error-message {
-      background: #fde8e8;
-      color: #c0392b;
+      background: var(--danger-surface);
+      color: var(--danger-strong);
       padding: var(--sp-md);
       border-radius: var(--r-soft);
       margin-bottom: var(--sp-md);
@@ -103,10 +103,10 @@ import { AuthService } from '../../../../core/auth.service';
     .footer-text {
       text-align: center;
       margin-top: var(--sp-lg);
-      color: var(--text-muted);
+      color: var(--muted);
     }
     .footer-text a {
-      color: var(--accent-color);
+      color: var(--signal);
       text-decoration: none;
       font-weight: 500;
     }

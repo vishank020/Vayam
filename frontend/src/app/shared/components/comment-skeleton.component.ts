@@ -22,7 +22,7 @@ import { CommonModule } from '@angular/common';
   styles: [`
     .comment-skeleton-item {
       padding: var(--sp-md) 0;
-      border-bottom: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--rule);
     }
     .comment-skeleton-item:last-child {
       border-bottom: none;

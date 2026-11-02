@@ -55,14 +55,14 @@ import { ProjectService, ProjectRequest, ProjectResponse } from '../../../../cor
     .project-form-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.4);
+      background: var(--scrim);
       display: flex;
       align-items: center;
       justify-content: center;
       z-index: 1000;
     }
     .project-form {
-      background: var(--bg-main);
+      background: var(--paper);
       border-radius: var(--r-soft);
       padding: var(--sp-lg);
       width: 90%;
@@ -76,13 +76,13 @@ import { ProjectService, ProjectRequest, ProjectResponse } from '../../../../cor
       display: block;
       font-size: var(--fs-sm);
       font-weight: 600;
-      color: var(--text-muted);
+      color: var(--muted);
       margin-bottom: var(--sp-xs);
     }
     .form-group input, .form-group textarea {
       width: 100%;
       padding: var(--sp-sm);
-      border: 1px solid var(--border-color);
+      border: 1px solid var(--rule);
       border-radius: var(--r-soft);
       font-size: var(--fs-sm);
       box-sizing: border-box;
@@ -93,22 +93,22 @@ import { ProjectService, ProjectRequest, ProjectResponse } from '../../../../cor
     .form-actions { display: flex; gap: var(--sp-sm); justify-content: flex-end; margin-top: var(--sp-md); }
     .btn-cancel {
       padding: var(--sp-sm) var(--sp-md);
-      border: 1px solid var(--border-color);
+      border: 1px solid var(--rule);
       border-radius: var(--r-soft);
-      background: var(--bg-main);
+      background: var(--paper);
       cursor: pointer;
     }
     .btn-save {
       padding: var(--sp-sm) var(--sp-md);
       border: none;
       border-radius: var(--r-soft);
-      background: var(--primary);
-      color: white;
+      background: var(--signal);
+      color: var(--on-signal);
       font-weight: 600;
       cursor: pointer;
     }
     .btn-save:disabled { opacity: 0.5; cursor: not-allowed; }
-    .error { color: #e74c3c; font-size: var(--fs-sm); margin-top: var(--sp-sm); }
+    .error { color: var(--danger); font-size: var(--fs-sm); margin-top: var(--sp-sm); }
   `]
 })
 export class ProjectFormComponent implements OnInit {

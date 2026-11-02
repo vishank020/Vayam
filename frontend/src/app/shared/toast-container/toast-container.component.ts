@@ -31,8 +31,8 @@ import { ToastService, Toast } from '../../core/toast.service';
     }
     
     .toast {
-      background-color: var(--text-main);
-      color: var(--bg-main);
+      background-color: var(--ink);
+      color: var(--paper);
       padding: var(--sp-md);
       border-radius: var(--r-soft);
       display: flex;
@@ -54,7 +54,7 @@ import { ToastService, Toast } from '../../core/toast.service';
 
     .btn-undo {
       background: transparent;
-      color: var(--accent-color);
+      color: var(--signal);
       border: none;
       font-weight: 800;
       font-size: var(--fs-sm);
@@ -69,7 +69,7 @@ import { ToastService, Toast } from '../../core/toast.service';
     .btn-close {
       background: transparent;
       border: none;
-      color: var(--bg-main);
+      color: var(--paper);
       opacity: 0.7;
       cursor: pointer;
       padding: 0;
@@ -79,9 +79,9 @@ import { ToastService, Toast } from '../../core/toast.service';
     }
     .btn-close:hover { opacity: 1; }
 
-    .toast--success { border-left: 4px solid var(--color-success, #22c55e); }
-    .toast--error { border-left: 4px solid var(--color-error, #ef4444); }
-    .toast--undo { border-left: 4px solid var(--accent-color); }
+    .toast--success { border-left: 4px solid var(--success); }
+    .toast--error { border-left: 4px solid var(--danger); }
+    .toast--undo { border-left: 4px solid var(--signal); }
   `]
 })
 export class ToastContainerComponent {

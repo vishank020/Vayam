@@ -32,7 +32,7 @@ import { Subscription } from 'rxjs';
       left: 0;
       width: 100vw;
       height: 100vh;
-      background: rgba(0,0,0,0.5);
+      background: var(--scrim);
       backdrop-filter: blur(2px);
       display: flex;
       align-items: center;
@@ -40,8 +40,8 @@ import { Subscription } from 'rxjs';
       z-index: 9999;
     }
     .modal-content {
-      background: var(--bg-main);
-      border: 1px solid var(--border-color);
+      background: var(--paper);
+      border: 1px solid var(--rule);
       border-radius: var(--r-soft);
       width: 90%;
       max-width: 400px;
@@ -54,7 +54,7 @@ import { Subscription } from 'rxjs';
     }
     .modal-header {
       padding: var(--sp-lg);
-      border-bottom: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--rule);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -62,56 +62,56 @@ import { Subscription } from 'rxjs';
     .modal-header h3 {
       margin: 0;
       font-size: var(--fs-lg);
-      color: var(--text-main);
+      color: var(--ink);
     }
     .close-btn {
       background: transparent;
       border: none;
       font-size: var(--fs-xl);
       line-height: 1;
-      color: var(--text-muted);
+      color: var(--muted);
       cursor: pointer;
     }
     .close-btn:hover {
-      color: var(--text-main);
+      color: var(--ink);
     }
     .modal-body {
       padding: var(--sp-lg);
-      color: var(--text-main);
+      color: var(--ink);
     }
     .modal-body p {
       margin: 0 0 var(--sp-sm);
       font-size: var(--fs-base);
     }
     .text-muted {
-      color: var(--text-muted);
+      color: var(--muted);
       font-size: var(--fs-sm) !important;
     }
     .modal-footer {
       padding: var(--sp-md) var(--sp-lg);
-      border-top: 1px solid var(--border-color);
+      border-top: 1px solid var(--rule);
       display: flex;
       justify-content: flex-end;
       gap: var(--sp-md);
-      background: var(--bg-hover);
+      background: var(--hover);
       border-bottom-left-radius: 12px;
       border-bottom-right-radius: 12px;
     }
     .btn-secondary {
       background: transparent;
-      border: 1px solid var(--border-color);
-      color: var(--text-main);
+      border: 1px solid var(--rule);
+      color: var(--ink);
       padding: var(--sp-sm) var(--sp-md);
       border-radius: var(--r-soft);
       font-weight: 600;
       cursor: pointer;
     }
     .btn-secondary:hover {
-      background: var(--bg-main);
+      background: var(--paper);
     }
     .btn-primary {
-      background: var(--text-main);
-      color: var(--bg-main);
+      background: var(--ink);
+      color: var(--paper);
       border: none;
       padding: var(--sp-sm) var(--sp-md);
       border-radius: var(--r-soft);

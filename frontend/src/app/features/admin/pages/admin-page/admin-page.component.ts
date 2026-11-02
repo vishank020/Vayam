@@ -116,12 +116,12 @@ import { AdminSkeletonComponent } from '../../../../shared/components/admin-skel
     .admin-header { margin-bottom: var(--sp-xl); }
     .admin-header h1 { margin: 0 0 var(--sp-md); font-size: var(--fs-xl); font-weight: 800; color: var(--ink); }
     .admin-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--rule); }
-    .admin-tabs button { background: none; border: none; padding: var(--sp-md) var(--sp-lg); font-size: var(--fs-base); font-weight: 700; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.15s; }
+    .admin-tabs button { background: none; border: none; padding: var(--sp-md) var(--sp-lg); font-size: var(--fs-base); font-weight: 700; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: background-color 0.15s, color 0.15s, border-color 0.15s, opacity 0.15s; }
     .admin-tabs button:hover { color: var(--ink); }
     .admin-tabs button.active { color: var(--ink); border-bottom-color: var(--ink); }
 
     .filter-bar { display: flex; gap: var(--sp-sm); margin-bottom: var(--sp-md); }
-    .filter-btn { padding: var(--sp-sm) var(--sp-md); border-radius: var(--r-round); border: 1px solid var(--rule); background: transparent; color: var(--muted); font-weight: 600; font-size: var(--fs-sm); cursor: pointer; transition: all 0.15s; }
+    .filter-btn { padding: var(--sp-sm) var(--sp-md); border-radius: var(--r-round); border: 1px solid var(--rule); background: transparent; color: var(--muted); font-weight: 600; font-size: var(--fs-sm); cursor: pointer; transition: background-color 0.15s, color 0.15s, border-color 0.15s, opacity 0.15s; }
     .filter-btn.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 
     .table-wrapper { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r-soft); overflow: hidden; }
@@ -132,12 +132,12 @@ import { AdminSkeletonComponent } from '../../../../shared/components/admin-skel
     .reason-cell { max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .date-cell { white-space: nowrap; font-size: var(--fs-sm); color: var(--muted); }
 
-    .btn-resolve { padding: var(--sp-xs) var(--sp-md); border-radius: var(--r-soft); border: 1px solid var(--rule); background: transparent; color: var(--ink); font-weight: 600; font-size: var(--fs-sm); cursor: pointer; transition: all 0.15s; }
+    .btn-resolve { padding: var(--sp-xs) var(--sp-md); border-radius: var(--r-soft); border: 1px solid var(--rule); background: transparent; color: var(--ink); font-weight: 600; font-size: var(--fs-sm); cursor: pointer; transition: background-color 0.15s, color 0.15s, border-color 0.15s, opacity 0.15s; }
     .btn-resolve:hover:not(:disabled) { background: var(--ink); color: var(--paper); }
     .btn-resolve:disabled { opacity: 0.5; cursor: not-allowed; }
     .resolved-badge { font-size: var(--fs-sm); color: var(--muted); font-weight: 600; }
 
-    .btn-action { padding: var(--sp-xs) var(--sp-md); border-radius: var(--r-soft); border: 1px solid var(--rule); background: transparent; color: var(--ink); font-weight: 600; font-size: var(--fs-sm); cursor: pointer; margin-right: var(--sp-sm); transition: all 0.15s; }
+    .btn-action { padding: var(--sp-xs) var(--sp-md); border-radius: var(--r-soft); border: 1px solid var(--rule); background: transparent; color: var(--ink); font-weight: 600; font-size: var(--fs-sm); cursor: pointer; margin-right: var(--sp-sm); transition: background-color 0.15s, color 0.15s, border-color 0.15s, opacity 0.15s; }
     .btn-action:hover:not(:disabled) { background: var(--hover); }
     .btn-action:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-action.muted { background: var(--danger); color: var(--on-danger); border-color: var(--danger); }

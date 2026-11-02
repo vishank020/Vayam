@@ -277,7 +277,7 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
     
     .cover-container { position: relative; width: 100%; height: 200px; background: var(--hover); }
     .cover-image { width: 100%; height: 100%; object-fit: cover; }
-    .cover-placeholder { width: 100%; height: 100%; background: linear-gradient(135deg, var(--rule) 0%, var(--hover) 100%); }
+    .cover-placeholder { width: 100%; height: 100%; background: var(--hover); }
     
     .profile-header-top { display: flex; justify-content: space-between; align-items: flex-start; padding: 0 var(--sp-xl); margin-top: -70px; margin-bottom: var(--sp-lg); position: relative; z-index: 1; }
     
@@ -299,7 +299,7 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
     .btn-secondary.unfollow:hover,
     button.btn-secondary.unfollow:hover { background: var(--danger); color: var(--on-danger); }
     
-    .btn-icon { background: transparent; color: var(--muted); border: 1px solid var(--rule); padding: var(--sp-sm); border-radius: var(--r-soft); cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; }
+    .btn-icon { background: transparent; color: var(--muted); border: 1px solid var(--rule); padding: var(--sp-sm); border-radius: var(--r-soft); cursor: pointer; transition: background-color 0.2s, color 0.2s, border-color 0.2s, opacity 0.2s; display: flex; align-items: center; justify-content: center; }
     .btn-icon:hover { color: var(--ink); background: var(--hover); }
 
     .dropdown-wrapper { position: relative; }

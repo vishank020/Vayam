@@ -119,7 +119,7 @@ import { ToastService } from '../../core/toast.service';
       font-size: var(--fs-base);
       cursor: pointer;
       box-sizing: border-box;
-      transition: all 0.15s;
+      transition: background-color 0.15s, color 0.15s, border-color 0.15s, opacity 0.15s;
     }
     .copy-btn {
       background: var(--ink);

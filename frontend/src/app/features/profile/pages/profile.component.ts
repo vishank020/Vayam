@@ -301,7 +301,7 @@ import { ShareDmModalComponent } from '../../../shared/components/share-dm-modal
     
     .cover-container { position: relative; width: 100%; height: 200px; background: var(--hover); }
     .cover-image { width: 100%; height: 100%; object-fit: cover; }
-    .cover-placeholder { width: 100%; height: 100%; background: linear-gradient(135deg, var(--rule) 0%, var(--hover) 100%); }
+    .cover-placeholder { width: 100%; height: 100%; background: var(--hover); }
     .btn-edit-cover { position: absolute; bottom: 12px; right: 12px; width: 36px; height: 36px; border-radius: var(--r-round); background: var(--ink); color: var(--paper); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.2s; z-index: 2; }
     .btn-edit-cover:hover { transform: scale(1.1); }
     .btn-remove-cover { position: absolute; bottom: 12px; right: 56px; width: 36px; height: 36px; border-radius: var(--r-round); background: var(--danger); color: var(--on-danger); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.2s; z-index: 2; }
@@ -326,7 +326,7 @@ import { ShareDmModalComponent } from '../../../shared/components/share-dm-modal
     .btn-secondary { background: transparent; color: var(--ink); border: 1px solid var(--rule); padding: var(--sp-sm) var(--sp-md); border-radius: var(--r-soft); font-weight: 600; font-size: var(--fs-label); cursor: pointer; transition: background 0.2s; }
     .btn-secondary:hover { background: var(--hover); }
     
-    .btn-icon { background: transparent; color: var(--muted); border: 1px solid var(--rule); padding: var(--sp-sm); border-radius: var(--r-soft); cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; }
+    .btn-icon { background: transparent; color: var(--muted); border: 1px solid var(--rule); padding: var(--sp-sm); border-radius: var(--r-soft); cursor: pointer; transition: background-color 0.2s, color 0.2s, border-color 0.2s, opacity 0.2s; display: flex; align-items: center; justify-content: center; }
     .btn-icon:hover { color: var(--ink); background: var(--hover); }
 
     .profile-info { padding: 0 var(--sp-xl) var(--sp-xl); }

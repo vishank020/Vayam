@@ -164,9 +164,9 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
     
     .post-list { display: flex; flex-direction: column; }
     
-    .post-item { padding: var(--sp-lg) 0; border-bottom: 1px solid var(--rule); transition: all 0.15s; border-radius: var(--r-soft); }
+    .post-item { padding: var(--sp-lg) var(--sp-md); margin: 0 calc(var(--sp-md) * -1); border-bottom: 1px solid var(--rule); transition: background-color 0.15s; }
     .post-item:first-child { padding-top: 0; }
-    .post-item:hover { background-color: var(--hover); padding-left: var(--sp-md); padding-right: var(--sp-md); margin-left: calc(var(--sp-md) * -1); margin-right: calc(var(--sp-md) * -1); border-color: transparent; border-radius: var(--r-soft); }
+    .post-item:hover { background-color: var(--hover); }
 
     .avatar { display: inline-flex; flex-shrink: 0; position: relative; }
     .feed-media-wrapper { border-radius: var(--r-soft); margin-bottom: var(--sp-md); cursor: pointer; }
@@ -228,12 +228,6 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
         margin-left: 0;
         margin-right: 0;
         border-radius: var(--r-flat);
-      }
-      .post-item:hover {
-        padding-left: var(--sp-sm);
-        padding-right: var(--sp-sm);
-        margin-left: 0;
-        margin-right: 0;
       }
       .title {
         font-size: var(--fs-base);

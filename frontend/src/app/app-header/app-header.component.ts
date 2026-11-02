@@ -15,7 +15,7 @@ import { SidebarService } from '../core/sidebar.service';
   template: `
     <div class="anon-banner" *ngIf="isAnonymousMode">
       <div class="anon-banner-content">
-        <span>👤 Anonymous Browsing Active</span>
+        <span>👤 Anonymous browsing is on</span>
         <button class="btn-disable-anon" (click)="toggleAnonymousMode()">Disable</button>
       </div>
     </div>
@@ -55,12 +55,12 @@ import { SidebarService } from '../core/sidebar.service';
 
       <div class="navbar-right">
         <ng-container *ngIf="authService.currentUser$ | async as user; else unauth">
-          <button class="btn-create-post" (click)="onCreatePostClick()" aria-label="Create Post">
+          <button class="btn-create-post" (click)="onCreatePostClick()" aria-label="Create post">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <line x1="12" y1="5" x2="12" y2="19"></line>
               <line x1="5" y1="12" x2="19" y2="12"></line>
             </svg>
-            <span>Create Post</span>
+            <span>Create post</span>
           </button>
 
           <app-notification-bell></app-notification-bell>
@@ -80,7 +80,7 @@ import { SidebarService } from '../core/sidebar.service';
                 </span>
               </ng-container>
               <ng-template #normalAvatar>
-                <img *ngIf="user.avatarUrl" [src]="user.avatarUrl" class="avatar-img" alt="User Avatar" />
+                <img *ngIf="user.avatarUrl" [src]="user.avatarUrl" class="avatar-img" alt="User avatar" />
                 <span *ngIf="!user.avatarUrl" class="avatar-circle">
                   {{ getInitials(user.displayName || user.username) }}
                 </span>
@@ -92,17 +92,17 @@ import { SidebarService } from '../core/sidebar.service';
               <a routerLink="/settings" class="dropdown-item" role="menuitem">Settings</a>
               <a routerLink="/drafts" class="dropdown-item" role="menuitem">Drafts</a>
               <button type="button" class="dropdown-item" role="menuitem" (click)="toggleAnonymousMode()">
-                {{ isAnonymousMode ? 'Disable Anonymous' : 'Enable Anonymous' }}
+                {{ isAnonymousMode ? 'Turn off anonymous' : 'Turn on anonymous' }}
               </button>
               <div class="dropdown-divider"></div>
-              <button type="button" class="dropdown-item text-danger" role="menuitem" (click)="logout()">Logout</button>
+              <button type="button" class="dropdown-item text-danger" role="menuitem" (click)="logout()">Sign out</button>
             </div>
           </div>
         </ng-container>
 
         <ng-template #unauth>
-          <a routerLink="/login" class="nav-link">Sign In</a>
-          <a routerLink="/register" class="btn-primary">Sign Up</a>
+          <a routerLink="/login" class="nav-link">Sign in</a>
+          <a routerLink="/register" class="btn-primary">Sign up</a>
         </ng-template>
       </div>
     </header>

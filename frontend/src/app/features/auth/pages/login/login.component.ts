@@ -11,10 +11,10 @@ import { AuthService } from '../../../../core/auth.service';
   template: `
     <div class="login-container">
       <div class="login-card">
-        <h1 *ngIf="step === 'login'">Welcome Back</h1>
-        <p class="subtitle" *ngIf="step === 'login'">Sign in to your account</p>
+        <h1 *ngIf="step === 'login'">Sign in</h1>
+        <p class="subtitle" *ngIf="step === 'login'">Welcome back.</p>
         
-        <h1 *ngIf="step === '2fa'">Two-Factor Authentication</h1>
+        <h1 *ngIf="step === '2fa'">Two-factor authentication</h1>
         <p class="subtitle" *ngIf="step === '2fa'">Enter the 6-digit code from your authenticator app</p>
 
         <form *ngIf="step === 'login'" (ngSubmit)="onSubmit()" #loginForm="ngForm">
@@ -66,13 +66,13 @@ import { AuthService } from '../../../../core/auth.service';
           <div *ngIf="error" class="error-message">{{ error }}</div>
 
           <button type="submit" [disabled]="loginForm.invalid || loading" class="btn-primary">
-            {{ loading ? 'Signing in...' : 'Sign In' }}
+            {{ loading ? 'Signing in...' : 'Sign in' }}
           </button>
         </form>
 
         <form *ngIf="step === '2fa'" (ngSubmit)="onVerify()" #totpForm="ngForm">
           <div class="form-group">
-            <label for="totpCode">Authenticator Code</label>
+            <label for="totpCode">Authenticator code</label>
             <input
               id="totpCode"
               name="totpCode"
@@ -97,13 +97,13 @@ import { AuthService } from '../../../../core/auth.service';
         </form>
 
         <p class="footer-text" *ngIf="step === 'login'">
-          Don't have an account? <a routerLink="/register">Create one</a>
+          Don't have an account? <a routerLink="/register">Sign up</a>
         </p>
 
         <div class="legal-links">
-          <a href="/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
+          <a href="/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy policy</a>
           <span class="separator">&middot;</span>
-          <a href="/terms-and-conditions" target="_blank" rel="noopener noreferrer">Terms &amp; Conditions</a>
+          <a href="/terms-and-conditions" target="_blank" rel="noopener noreferrer">Terms and conditions</a>
         </div>
       </div>
     </div>

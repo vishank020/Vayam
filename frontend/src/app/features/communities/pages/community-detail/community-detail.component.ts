@@ -63,11 +63,11 @@ import { textOn } from '../../../../core/theme.service';
           </div>
           <div class="actions">
             <button *ngIf="!community.isMember && (community.visibility === 'PUBLIC' || community.visibility === 'RESTRICTED')" class="btn-primary" (click)="joinCommunity()">Join</button>
-            <button *ngIf="!community.isMember && community.visibility === 'PRIVATE' && !myJoinRequest" class="btn-primary" (click)="joinCommunity()">Request to Join</button>
-            <button *ngIf="!community.isMember && community.visibility === 'PRIVATE' && myJoinRequest?.status === 'PENDING'" class="btn-secondary" disabled>Request Pending</button>
+            <button *ngIf="!community.isMember && community.visibility === 'PRIVATE' && !myJoinRequest" class="btn-primary" (click)="joinCommunity()">Request to join</button>
+            <button *ngIf="!community.isMember && community.visibility === 'PRIVATE' && myJoinRequest?.status === 'PENDING'" class="btn-secondary" disabled>Request pending</button>
             
-            <button *ngIf="canCreatePost()" class="btn-primary" (click)="navigateToCreatePost()">Create Post</button>
-            <button *ngIf="canCreatePost()" class="btn-secondary" disabled>Create Poll (Coming Soon)</button>
+            <button *ngIf="canCreatePost()" class="btn-primary" (click)="navigateToCreatePost()">Create post</button>
+            <button *ngIf="canCreatePost()" class="btn-secondary" disabled>Create poll (coming soon)</button>
             
             <button *ngIf="community.isMember && community.role !== 'OWNER'" class="btn-danger-outline" (click)="leaveCommunity()">Leave</button>
           </div>
@@ -95,7 +95,7 @@ import { textOn } from '../../../../core/theme.service';
 
           <div class="post-type-filters tag-filters" *ngIf="communityTags && communityTags.length > 0">
             <button class="filter-pill" [class.active]="selectedTagIdFilter === null" (click)="setTagIdFilter(null)">
-              All Tags
+              All tags
             </button>
             <button class="filter-pill" *ngFor="let tag of communityTags" 
                     [class.active]="selectedTagIdFilter === tag.id" 
@@ -241,7 +241,7 @@ import { textOn } from '../../../../core/theme.service';
             <div class="member-toolbar">
               <input type="text" placeholder="Search members..." [(ngModel)]="memberSearch" (input)="searchMembers()" class="search-input">
               <select [(ngModel)]="memberRoleFilter" (change)="searchMembers()" class="filter-select">
-                <option value="">All Roles</option>
+                <option value="">All roles</option>
                 <option value="OWNER">Owner</option>
                 <option value="ADMIN">Admins</option>
                 <option value="MOD">Moderators</option>
@@ -275,13 +275,13 @@ import { textOn } from '../../../../core/theme.service';
 
                     <div class="member-dropdown" *ngIf="openMemberMenuId === m.userId" (click)="stopPropagation($event)">
                       <button *ngIf="canPromoteMember(m, 'ADMIN')" class="menu-item" (click)="demoteOrPromoteMember(m, 'ADMIN'); closeMemberMenu()">
-                        Promote to Admin
+                        Promote to admin
                       </button>
                       <button *ngIf="canPromoteMember(m, 'MOD')" class="menu-item" (click)="demoteOrPromoteMember(m, 'MOD'); closeMemberMenu()">
-                        {{ getRoleRank(m.role) > getRoleRank('MOD') ? 'Demote to Moderator' : 'Promote to Moderator' }}
+                        {{ getRoleRank(m.role) > getRoleRank('MOD') ? 'Demote to moderator' : 'Promote to moderator' }}
                       </button>
                       <button *ngIf="canPromoteMember(m, 'MEMBER')" class="menu-item" (click)="demoteOrPromoteMember(m, 'MEMBER'); closeMemberMenu()">
-                        Demote to Member
+                        Demote to member
                       </button>
 
                       <div class="menu-divider" *ngIf="(canPromoteMember(m, 'ADMIN') || canPromoteMember(m, 'MOD') || canPromoteMember(m, 'MEMBER')) && (canRemoveMember(m) || canBanMember(m))"></div>
@@ -300,7 +300,7 @@ import { textOn } from '../../../../core/theme.service';
           </div>
 
           <div class="section" *ngIf="canManage()">
-            <h3>Pending Join Requests ({{ joinRequests.length }})</h3>
+            <h3>Pending join requests ({{ joinRequests.length }})</h3>
             <div *ngIf="joinRequests.length === 0" class="empty-section">No pending requests.</div>
             <div class="request-list" *ngIf="joinRequests.length > 0">
               <div class="request" *ngFor="let req of joinRequests">
@@ -314,7 +314,7 @@ import { textOn } from '../../../../core/theme.service';
           </div>
 
           <div class="section" *ngIf="canInvite()">
-            <h3>Pending Invites</h3>
+            <h3>Pending invites</h3>
             <div *ngIf="invites.length === 0" class="empty-section">No pending invites.</div>
             <div class="invite-list" *ngIf="invites.length > 0">
               <div class="invite" *ngFor="let inv of invites">
@@ -341,7 +341,7 @@ import { textOn } from '../../../../core/theme.service';
             </div>
             <div class="analytics-card">
               <span class="analytics-value">{{ analytics.activeAuthors }}</span>
-              <span class="analytics-label">Active Authors</span>
+              <span class="analytics-label">Active authors</span>
             </div>
           </div>
         </div>
@@ -351,7 +351,7 @@ import { textOn } from '../../../../core/theme.service';
             <h3>Branding</h3>
             <div class="branding-grid">
               <div class="branding-item">
-                <label>Community Avatar</label>
+                <label>Community avatar</label>
                 <div class="branding-preview">
                   <div class="avatar avatar-lg" *ngIf="editAvatarUrl">
                     <img [src]="editAvatarUrl" alt="" class="avatar-img-lg">
@@ -361,19 +361,19 @@ import { textOn } from '../../../../core/theme.service';
                   </div>
                 </div>
                 <div class="branding-actions">
-                  <button class="btn-primary btn-sm" type="button" (click)="avatarInput.click()">Change Avatar</button>
+                  <button class="btn-primary btn-sm" type="button" (click)="avatarInput.click()">Change avatar</button>
                   <button class="btn-danger-outline btn-sm" type="button" *ngIf="editAvatarUrl" (click)="removeAvatar()">Remove</button>
                 </div>
                 <input #avatarInput type="file" accept="image/jpeg,image/png,image/gif,image/webp" (change)="onAvatarSelected($event)" hidden>
               </div>
               <div class="branding-item">
-                <label>Community Banner</label>
+                <label>Community banner</label>
                 <div class="branding-preview branding-preview--banner">
                   <img *ngIf="editBannerUrl" [src]="editBannerUrl" alt="" class="banner-preview-img">
                   <div *ngIf="!editBannerUrl" class="banner-preview-fallback"></div>
                 </div>
                 <div class="branding-actions">
-                  <button class="btn-primary btn-sm" type="button" (click)="bannerInput.click()">Change Banner</button>
+                  <button class="btn-primary btn-sm" type="button" (click)="bannerInput.click()">Change banner</button>
                   <button class="btn-danger-outline btn-sm" type="button" *ngIf="editBannerUrl" (click)="removeBanner()">Remove</button>
                 </div>
                 <input #bannerInput type="file" accept="image/jpeg,image/png,image/webp" (change)="onBannerSelected($event)" hidden>
@@ -382,7 +382,7 @@ import { textOn } from '../../../../core/theme.service';
           </div>
 
           <div class="section">
-            <h3>Community Settings</h3>
+            <h3>Community settings</h3>
             <div class="form-group">
               <label for="editName">Name</label>
               <input id="editName" [(ngModel)]="editName" class="form-input">
@@ -399,7 +399,7 @@ import { textOn } from '../../../../core/theme.service';
                 <option value="PRIVATE">Private</option>
               </select>
             </div>
-            <button class="btn-primary" (click)="saveSettings()" [disabled]="saving">{{ saving ? 'Saving...' : 'Save Settings' }}</button>
+            <button class="btn-primary" (click)="saveSettings()" [disabled]="saving">{{ saving ? 'Saving...' : 'Save settings' }}</button>
           </div>
 
           <div class="section" *ngIf="canManage()">
@@ -407,7 +407,7 @@ import { textOn } from '../../../../core/theme.service';
             <div class="rule-form">
               <input [(ngModel)]="newRuleTitle" placeholder="Rule title" class="form-input">
               <input [(ngModel)]="newRuleDesc" placeholder="Description (optional)" class="form-input">
-              <button class="btn-primary btn-sm" (click)="addRule()">Add Rule</button>
+              <button class="btn-primary btn-sm" (click)="addRule()">Add rule</button>
             </div>
             <div class="rules-list" *ngIf="rules.length > 0">
               <div class="rule" *ngFor="let r of rules; let i = index">
@@ -434,7 +434,7 @@ import { textOn } from '../../../../core/theme.service';
                 <option value="#EC4899">Pink</option>
                 <option value="#64748B">Grey</option>
               </select>
-              <button class="btn-primary btn-sm" (click)="createTag()" [disabled]="creatingTag">Add Tag</button>
+              <button class="btn-primary btn-sm" (click)="createTag()" [disabled]="creatingTag">Add tag</button>
             </div>
             <div class="rules-list rules-list--spaced" *ngIf="communityTags.length > 0">
               <div class="rule rule--tag" *ngFor="let t of communityTags">
@@ -448,7 +448,7 @@ import { textOn } from '../../../../core/theme.service';
           </div>
 
           <div class="section" *ngIf="canInvite()">
-            <h3>Invite Links</h3>
+            <h3>Invite links</h3>
             <div class="form-group">
               <label>Expires in (optional)</label>
               <select [(ngModel)]="newLinkExpires" class="form-input">
@@ -463,7 +463,7 @@ import { textOn } from '../../../../core/theme.service';
               <label>Max uses (optional)</label>
               <input type="number" [(ngModel)]="newLinkMaxUses" placeholder="Unlimited" class="form-input">
             </div>
-            <button class="btn-primary btn-sm" (click)="createInviteLink()" [disabled]="creatingLink">Generate Link</button>
+            <button class="btn-primary btn-sm" (click)="createInviteLink()" [disabled]="creatingLink">Generate link</button>
 
             <div class="invite-links" *ngIf="inviteLinks.length > 0">
               <div class="invite-link" *ngFor="let l of inviteLinks">
@@ -476,7 +476,7 @@ import { textOn } from '../../../../core/theme.service';
           </div>
 
           <div class="section" *ngIf="community.role === 'OWNER'">
-            <h3>Transfer Ownership</h3>
+            <h3>Transfer ownership</h3>
             <div class="form-group">
               <label>Select new owner</label>
               <select [(ngModel)]="transferTargetId" class="form-input">
@@ -484,11 +484,11 @@ import { textOn } from '../../../../core/theme.service';
                 <option *ngFor="let m of members" [value]="m.userId" [disabled]="m.role === 'OWNER'">&#64;{{ m.username }} ({{ m.role | sentenceCase }})</option>
               </select>
             </div>
-            <button class="btn-danger" (click)="transferOwnership()" [disabled]="!transferTargetId">Transfer Ownership</button>
+            <button class="btn-danger" (click)="transferOwnership()" [disabled]="!transferTargetId">Transfer ownership</button>
           </div>
 
           <div class="section" *ngIf="canManage()">
-            <h3>Banned Users</h3>
+            <h3>Banned users</h3>
             <div *ngIf="bans.length === 0" class="empty-section">No banned users.</div>
             <div class="ban-list" *ngIf="bans.length > 0">
               <div class="ban-item" *ngFor="let b of bans">
@@ -504,7 +504,7 @@ import { textOn } from '../../../../core/theme.service';
           </div>
 
           <div class="section" *ngIf="canManage()">
-            <h3>Moderation Log</h3>
+            <h3>Moderation log</h3>
             <div *ngIf="modLog.length === 0" class="empty-section">No moderation events.</div>
             <div class="mod-log-list" *ngIf="modLog.length > 0">
               <div class="mod-log-item" *ngFor="let l of modLog">
@@ -517,9 +517,9 @@ import { textOn } from '../../../../core/theme.service';
           </div>
 
           <div class="section" *ngIf="community.role === 'OWNER'">
-            <h3 class="danger-zone">Danger Zone</h3>
+            <h3 class="danger-zone">Danger zone</h3>
             <p class="text-muted">Delete this community permanently. This cannot be undone.</p>
-            <button class="btn-danger" (click)="deleteCommunity()">Delete Community</button>
+            <button class="btn-danger" (click)="deleteCommunity()">Delete community</button>
           </div>
         </div>
       </div>
@@ -550,7 +550,7 @@ import { textOn } from '../../../../core/theme.service';
 
     <div class="modal-backdrop" *ngIf="showInviteModal" (click)="showInviteModal = false">
       <div class="modal" (click)="$event.stopPropagation()">
-        <h3>Invite User</h3>
+        <h3>Invite user</h3>
         <div class="form-group">
           <input [(ngModel)]="inviteUsername" placeholder="Enter username" class="form-input" (input)="searchUserForInvite()">
           <div class="user-search-results" *ngIf="userSearchResults.length > 0">
@@ -564,7 +564,7 @@ import { textOn } from '../../../../core/theme.service';
         </div>
         <div class="modal-actions">
           <button class="btn-secondary" (click)="showInviteModal = false">Cancel</button>
-          <button class="btn-primary" (click)="sendInvite()" [disabled]="!selectedInviteUser">Send Invite</button>
+          <button class="btn-primary" (click)="sendInvite()" [disabled]="!selectedInviteUser">Send invite</button>
         </div>
       </div>
     </div>
@@ -572,7 +572,7 @@ import { textOn } from '../../../../core/theme.service';
     <!-- Avatar Crop Modal -->
     <div class="modal-backdrop" *ngIf="showAvatarCrop">
       <div class="modal crop-modal" (click)="$event.stopPropagation()">
-        <h3>Adjust Community Avatar</h3>
+        <h3>Adjust community avatar</h3>
         <div class="crop-area">
           <image-cropper
             [imageChangedEvent]="avatarChangedEvent"
@@ -598,7 +598,7 @@ import { textOn } from '../../../../core/theme.service';
     <!-- Banner Crop Modal -->
     <div class="modal-backdrop" *ngIf="showBannerCrop">
       <div class="modal crop-modal" (click)="$event.stopPropagation()">
-        <h3>Adjust Community Banner</h3>
+        <h3>Adjust community banner</h3>
         <div class="crop-area crop-area--banner">
           <image-cropper
             [imageChangedEvent]="bannerChangedEvent"
@@ -1089,7 +1089,7 @@ export class CommunityDetailComponent implements OnInit {
         this.onCommunityLoaded();
       },
       error: () => {
-        this.error = 'Failed to load community.';
+        this.error = 'Could not load community.';
         this.loading = false;
       }
     });
@@ -1112,7 +1112,7 @@ export class CommunityDetailComponent implements OnInit {
         this.onCommunityLoaded();
       },
       error: () => {
-        this.error = 'Failed to load community.';
+        this.error = 'Could not load community.';
         this.loading = false;
       }
     });
@@ -1267,14 +1267,14 @@ export class CommunityDetailComponent implements OnInit {
       color: this.newTagColor
     }).subscribe({
       next: (tag) => {
-        this.toastService.showSuccess('Tag created successfully');
+        this.toastService.showSuccess('Tag created.');
         this.newTagName = '';
         this.newTagColor = '#3B82F6';
         this.creatingTag = false;
         this.loadCommunityTags();
       },
       error: (err) => {
-        this.toastService.showError(err.error?.message || 'Failed to create tag');
+        this.toastService.showError(err.error?.message || 'Could not create tag.');
         this.creatingTag = false;
       }
     });
@@ -1286,7 +1286,7 @@ export class CommunityDetailComponent implements OnInit {
     }
     this.communityService.deleteTag(this.communityId, tagId).subscribe({
       next: () => {
-        this.toastService.showSuccess('Tag deleted successfully');
+        this.toastService.showSuccess('Tag deleted.');
         this.loadCommunityTags();
         if (this.selectedTagIdFilter === tagId) {
           this.setTagIdFilter(null);
@@ -1295,7 +1295,7 @@ export class CommunityDetailComponent implements OnInit {
         }
       },
       error: (err) => {
-        this.toastService.showError(err.error?.message || 'Failed to delete tag');
+        this.toastService.showError(err.error?.message || 'Could not delete tag.');
       }
     });
   }
@@ -1335,7 +1335,7 @@ export class CommunityDetailComponent implements OnInit {
     if (idx === -1) return;
     this.posts.splice(idx, 1);
 
-    this.toastService.showUndo('Post deleted', () => {
+    this.toastService.showUndo('Post deleted.', () => {
       this.posts.splice(idx, 0, post);
     }, () => {
       this.postService.deletePost(post.id).subscribe({
@@ -1352,7 +1352,7 @@ export class CommunityDetailComponent implements OnInit {
     if (idx === -1) return;
     this.posts.splice(idx, 1);
 
-    this.toastService.showUndo('Post hidden from feed', () => {
+    this.toastService.showUndo('Post hidden from feed.', () => {
       this.posts.splice(idx, 0, post);
     });
   }
@@ -1391,7 +1391,7 @@ export class CommunityDetailComponent implements OnInit {
       }).catch(console.error);
     } else {
       navigator.clipboard.writeText(url).then(() => {
-        this.toastService.showSuccess('Link copied to clipboard');
+        this.toastService.showSuccess('Link copied.');
       });
     }
   }
@@ -1426,14 +1426,14 @@ export class CommunityDetailComponent implements OnInit {
   joinCommunity(): void {
     this.communityService.join(this.communityId).subscribe({
       next: () => this.loadCommunity(),
-      error: (err) => this.error = err.error?.error || 'Failed to join.'
+      error: (err) => this.error = err.error?.error || 'Could not join.'
     });
   }
 
   leaveCommunity(): void {
     this.communityService.leave(this.communityId).subscribe({
       next: () => this.router.navigate(['/communities']),
-      error: (err) => this.error = err.error?.error || 'Failed to leave.'
+      error: (err) => this.error = err.error?.error || 'Could not leave.'
     });
   }
 
@@ -1441,7 +1441,7 @@ export class CommunityDetailComponent implements OnInit {
     if (!confirm('Delete this community? This cannot be undone.')) return;
     this.communityService.delete(this.communityId).subscribe({
       next: () => this.router.navigate(['/communities']),
-      error: (err) => this.error = err.error?.error || 'Failed to delete.'
+      error: (err) => this.error = err.error?.error || 'Could not delete.'
     });
   }
 
@@ -1460,7 +1460,7 @@ export class CommunityDetailComponent implements OnInit {
         this.saving = false;
       },
       error: (err) => {
-        this.error = err.error?.error || 'Failed to save settings.';
+        this.error = err.error?.error || 'Could not save settings.';
         this.saving = false;
       }
     });
@@ -1485,7 +1485,7 @@ export class CommunityDetailComponent implements OnInit {
   }
 
   avatarLoadFailed(): void {
-    this.error = 'Failed to load image for cropping.';
+    this.error = 'Could not load image for cropping.';
     this.cancelAvatarCrop();
   }
 
@@ -1512,7 +1512,7 @@ export class CommunityDetailComponent implements OnInit {
         this.editAvatarUrl = res.url;
       }
     } catch {
-      this.error = 'Failed to upload avatar.';
+      this.error = 'Could not upload avatar.';
     }
     this.saving = false;
     this.cancelAvatarCrop();
@@ -1525,7 +1525,7 @@ export class CommunityDetailComponent implements OnInit {
         this.community = c;
         this.editAvatarUrl = c.avatarUrl || '';
       },
-      error: (err) => this.error = err.error?.error || 'Failed to remove avatar.'
+      error: (err) => this.error = err.error?.error || 'Could not remove avatar.'
     });
   }
 
@@ -1548,7 +1548,7 @@ export class CommunityDetailComponent implements OnInit {
   }
 
   bannerLoadFailed(): void {
-    this.error = 'Failed to load image for cropping.';
+    this.error = 'Could not load image for cropping.';
     this.cancelBannerCrop();
   }
 
@@ -1575,7 +1575,7 @@ export class CommunityDetailComponent implements OnInit {
         this.editBannerUrl = res.url;
       }
     } catch {
-      this.error = 'Failed to upload banner.';
+      this.error = 'Could not upload banner.';
     }
     this.saving = false;
     this.cancelBannerCrop();
@@ -1588,7 +1588,7 @@ export class CommunityDetailComponent implements OnInit {
         this.community = c;
         this.editBannerUrl = c.bannerUrl || '';
       },
-      error: (err) => this.error = err.error?.error || 'Failed to remove banner.'
+      error: (err) => this.error = err.error?.error || 'Could not remove banner.'
     });
   }
 
@@ -1604,7 +1604,7 @@ export class CommunityDetailComponent implements OnInit {
         this.newRuleDesc = '';
         this.loadRules();
       },
-      error: (err) => this.error = err.error?.error || 'Failed to add rule.'
+      error: (err) => this.error = err.error?.error || 'Could not add rule.'
     });
   }
 
@@ -1646,7 +1646,7 @@ export class CommunityDetailComponent implements OnInit {
         this.loadInviteLinks();
       },
       error: (err) => {
-        this.error = err.error?.error || 'Failed to create link.';
+        this.error = err.error?.error || 'Could not create link.';
         this.creatingLink = false;
       }
     });
@@ -1689,7 +1689,7 @@ export class CommunityDetailComponent implements OnInit {
         this.inviteUsername = '';
         this.loadInvites();
       },
-      error: (err) => this.error = err.error?.error || 'Failed to send invite.'
+      error: (err) => this.error = err.error?.error || 'Could not send invite.'
     });
   }
 
@@ -1708,11 +1708,11 @@ export class CommunityDetailComponent implements OnInit {
     this.communityService.updateMemberRole(this.communityId, member.userId, { role: newRole }).subscribe({
       next: () => {
         this.loadMembers();
-        this.toastService.showSuccess('Member role updated');
+        this.toastService.showSuccess('Member role updated.');
       },
       error: (err) => {
-        this.error = err.error?.error || 'Failed to update role.';
-        this.toastService.showError('Failed to update role');
+        this.error = err.error?.error || 'Could not update role.';
+        this.toastService.showError('Could not update role.');
       }
     });
   }
@@ -1732,7 +1732,7 @@ export class CommunityDetailComponent implements OnInit {
         this.loadMembers();
       },
       error: (err) => {
-        this.error = err.error?.error || 'Failed to update role.';
+        this.error = err.error?.error || 'Could not update role.';
         select.value = '';
       }
     });
@@ -1746,7 +1746,7 @@ export class CommunityDetailComponent implements OnInit {
         this.transferTargetId = '';
         this.loadCommunity();
       },
-      error: (err) => this.error = err.error?.error || 'Failed to transfer ownership.'
+      error: (err) => this.error = err.error?.error || 'Could not transfer ownership.'
     });
   }
 
@@ -1756,11 +1756,11 @@ export class CommunityDetailComponent implements OnInit {
       next: () => {
         this.loadMembers();
         this.loadModLog();
-        this.toastService.showSuccess('Member removed successfully');
+        this.toastService.showSuccess('Member removed.');
       },
       error: (err) => {
-        this.error = err.error?.error || 'Failed to remove member.';
-        this.toastService.showError('Failed to remove member');
+        this.error = err.error?.error || 'Could not remove member.';
+        this.toastService.showError('Could not remove member.');
       }
     });
   }
@@ -1786,7 +1786,7 @@ export class CommunityDetailComponent implements OnInit {
     }).subscribe({
       next: () => {
         this.banning = false;
-        this.toastService.showSuccess('Member banned successfully');
+        this.toastService.showSuccess('Member banned.');
         this.closeBanModal();
         this.loadMembers();
         this.loadBans();
@@ -1794,8 +1794,8 @@ export class CommunityDetailComponent implements OnInit {
       },
       error: (err) => {
         this.banning = false;
-        this.error = err.error?.error || 'Failed to ban user.';
-        this.toastService.showError('Failed to ban user');
+        this.error = err.error?.error || 'Could not ban user.';
+        this.toastService.showError('Could not ban user.');
       }
     });
   }
@@ -1807,7 +1807,7 @@ export class CommunityDetailComponent implements OnInit {
         this.loadBans();
         this.loadModLog();
       },
-      error: (err) => this.error = err.error?.error || 'Failed to unban user.'
+      error: (err) => this.error = err.error?.error || 'Could not unban user.'
     });
   }
 }

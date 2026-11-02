@@ -56,10 +56,10 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
               <div class="dropdown" *ngIf="currentUser && currentUser.id !== profile.id" #dropdown>
                 <button class="btn-secondary" (click)="toggleDropdown()">&#x22EE;</button>
                 <div class="dropdown-menu" *ngIf="showDropdown">
-                  <button class="dropdown-item" (click)="copyLink()">Copy Profile Link</button>
-                  <button class="dropdown-item" (click)="toggleMute()">{{ profile.isMuted ? 'Unmute User' : 'Mute User' }}</button>
-                  <button class="dropdown-item text-danger" (click)="block()">Block User</button>
-                  <button class="dropdown-item text-danger" (click)="openReport()">Report User</button>
+                  <button class="dropdown-item" (click)="copyLink()">Copy link</button>
+                  <button class="dropdown-item" (click)="toggleMute()">{{ profile.isMuted ? 'Unmute user' : 'Mute user' }}</button>
+                  <button class="dropdown-item text-danger" (click)="block()">Block user</button>
+                  <button class="dropdown-item text-danger" (click)="openReport()">Report user</button>
                 </div>
               </div>
             </div>
@@ -104,7 +104,7 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
         <textarea [(ngModel)]="reportReason" placeholder="Why are you reporting this user?" rows="3"></textarea>
         <div class="report-actions">
           <button class="btn-secondary" (click)="showReport = false; reportReason = ''">Cancel</button>
-          <button class="btn-primary danger" (click)="report()" [disabled]="!reportReason.trim()">Submit Report</button>
+          <button class="btn-primary danger" (click)="report()" [disabled]="!reportReason.trim()">Send report</button>
         </div>
       </div>
 
@@ -251,16 +251,16 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
 
     <div class="blocked-overlay" *ngIf="profile && isBlocked">
       <div class="profile-header-card text-center blocked-card">
-        <h3>User Blocked</h3>
+        <h3>User blocked</h3>
         <p>You cannot view this user's profile.</p>
-        <button class="btn-primary danger" (click)="unblock()">Unblock User</button>
+        <button class="btn-primary danger" (click)="unblock()">Unblock user</button>
       </div>
     </div>
 
     <div class="error-container" *ngIf="error">
       <div class="profile-header-card text-center">
         <h3>{{ error }}</h3>
-        <a routerLink="/feed" class="btn-secondary btn-back">Back to Feed</a>
+        <a routerLink="/feed" class="btn-secondary btn-back">Back to feed</a>
       </div>
     </div>
     <app-share-dm-modal
@@ -570,7 +570,7 @@ export class ProfileViewComponent implements OnInit {
         this.router.navigate(['/dm', conv.id]);
       },
       error: () => {
-        this.toastService.showError('Failed to start conversation.');
+        this.toastService.showError('Could not start conversation.');
         this.messageLoading = false;
       }
     });
@@ -649,7 +649,7 @@ export class ProfileViewComponent implements OnInit {
       }).catch(console.error);
     } else {
       navigator.clipboard.writeText(url).then(() => {
-        this.toastService.showSuccess('Profile link copied');
+        this.toastService.showSuccess('Link copied.');
       });
     }
   }
@@ -716,7 +716,7 @@ export class ProfileViewComponent implements OnInit {
     if (idx === -1) return;
     this.tabPosts.splice(idx, 1);
 
-    this.toastService.showUndo('Post deleted', () => {
+    this.toastService.showUndo('Post deleted.', () => {
       this.tabPosts.splice(idx, 0, post);
     }, () => {
       this.postService.deletePost(post.id).subscribe({
@@ -733,7 +733,7 @@ export class ProfileViewComponent implements OnInit {
     if (idx === -1) return;
     this.tabPosts.splice(idx, 1);
 
-    this.toastService.showUndo('Post hidden from profile', () => {
+    this.toastService.showUndo('Post hidden from profile.', () => {
       this.tabPosts.splice(idx, 0, post);
     });
   }

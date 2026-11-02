@@ -10,7 +10,7 @@ import { AuthService } from '../../../../core/auth.service';
   template: `
     <div class="verify-container">
       <div class="verify-card">
-        <h1>Email Verification</h1>
+        <h1>Verify email</h1>
 
         <div *ngIf="loading" class="loading-state">
           <div class="spinner"></div>
@@ -19,14 +19,14 @@ import { AuthService } from '../../../../core/auth.service';
 
         <div *ngIf="!loading && verified" class="success-message">
           Email verified!
-          <a routerLink="/login" class="success-link">Sign in to your account</a>
+          <a routerLink="/login" class="success-link">Welcome back.</a>
           <a routerLink="/feed" class="success-link">Browse the community</a>
         </div>
 
         <div *ngIf="!loading && error" class="error-message">{{ error }}</div>
 
         <p class="footer-text" *ngIf="!loading">
-          <a routerLink="/login">&larr; Return to login</a>
+          <a routerLink="/login">&larr; Back to sign in</a>
         </p>
       </div>
     </div>

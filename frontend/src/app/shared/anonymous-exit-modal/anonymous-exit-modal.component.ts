@@ -11,7 +11,7 @@ import { Subscription } from 'rxjs';
     <div class="modal-overlay" *ngIf="isOpen" (click)="close()">
       <div class="modal-content" (click)="$event.stopPropagation()">
         <div class="modal-header">
-          <h3>Action Disabled</h3>
+          <h3>Action unavailable</h3>
           <button class="close-btn" (click)="close()">&times;</button>
         </div>
         <div class="modal-body">
@@ -20,7 +20,7 @@ import { Subscription } from 'rxjs';
         </div>
         <div class="modal-footer">
           <button class="btn-secondary" (click)="close()">Cancel</button>
-          <button class="btn-primary" (click)="disableAnonymousMode()">Disable Anonymous Browsing</button>
+          <button class="btn-primary" (click)="disableAnonymousMode()">Turn off anonymous browsing</button>
         </div>
       </div>
     </div>

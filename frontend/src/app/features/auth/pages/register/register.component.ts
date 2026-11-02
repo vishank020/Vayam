@@ -11,8 +11,8 @@ import { AuthService } from '../../../../core/auth.service';
   template: `
     <div class="register-container">
       <div class="register-card">
-        <h1>Create Account</h1>
-        <p class="subtitle">Join the community platform</p>
+        <h1>Sign up</h1>
+        <p class="subtitle">Write as yourself, or as no one in particular.</p>
 
         <form (ngSubmit)="onSubmit()" #registerForm="ngForm">
           <div class="form-group">
@@ -80,7 +80,7 @@ import { AuthService } from '../../../../core/auth.service';
           </div>
 
           <div class="form-group">
-            <label for="displayName">Display Name (optional)</label>
+            <label for="displayName">Display name (optional)</label>
             <input
               id="displayName"
               name="displayName"
@@ -100,27 +100,27 @@ import { AuthService } from '../../../../core/auth.service';
               />
               <span>
                 I have read and agree to the
-                <a href="/terms-and-conditions" target="_blank" rel="noopener noreferrer" (click)="$event.stopPropagation()">Terms &amp; Conditions</a>
+                <a href="/terms-and-conditions" target="_blank" rel="noopener noreferrer" (click)="$event.stopPropagation()">Terms and conditions</a>
                 and
-                <a href="/privacy-policy" target="_blank" rel="noopener noreferrer" (click)="$event.stopPropagation()">Privacy Policy</a>
+                <a href="/privacy-policy" target="_blank" rel="noopener noreferrer" (click)="$event.stopPropagation()">Privacy policy</a>
               </span>
             </label>
             <small *ngIf="showConsentError" class="error">
-              Please accept the Terms &amp; Conditions and Privacy Policy to continue.
+              Please accept the terms and conditions and the privacy policy to continue.
             </small>
           </div>
 
           <p class="legal-disclaimer">
-            By creating an account, you agree to our
-            <a href="/terms-and-conditions" target="_blank" rel="noopener noreferrer">Terms &amp; Conditions</a>
+            By signing up, you agree to our
+            <a href="/terms-and-conditions" target="_blank" rel="noopener noreferrer">terms and conditions</a>
             and acknowledge that you have read our
-            <a href="/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.
+            <a href="/privacy-policy" target="_blank" rel="noopener noreferrer">privacy policy</a>.
           </p>
 
           <div *ngIf="error" class="error-message">{{ error }}</div>
 
           <button type="submit" [disabled]="registerForm.invalid || loading || !acceptedTerms" class="btn-primary">
-            {{ loading ? 'Creating account...' : 'Create Account' }}
+            {{ loading ? 'Signing up…' : 'Sign up' }}
           </button>
         </form>
 

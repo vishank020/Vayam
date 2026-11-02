@@ -13,14 +13,14 @@ import { AdminSkeletonComponent } from '../../../../shared/components/admin-skel
   template: `
     <div class="admin-container">
       <div class="admin-header">
-        <h1>Admin Panel</h1>
+        <h1>Admin</h1>
         <nav class="admin-tabs">
-          <button [class.active]="activeTab === 'reports'" (click)="activeTab = 'reports'; loadReports()">Reports Queue</button>
-          <button [class.active]="activeTab === 'users'" (click)="activeTab = 'users'">User Lookup</button>
+          <button [class.active]="activeTab === 'reports'" (click)="activeTab = 'reports'; loadReports()">Reports queue</button>
+          <button [class.active]="activeTab === 'users'" (click)="activeTab = 'users'">User lookup</button>
         </nav>
       </div>
 
-      <!-- Reports Queue Tab -->
+      <!-- Reports queue Tab -->
       <div class="tab-content" *ngIf="activeTab === 'reports'">
         <div class="filter-bar">
           <button class="filter-btn" [class.active]="reportFilter === 'OPEN'" (click)="reportFilter = 'OPEN'; loadReports()">Open</button>
@@ -34,7 +34,7 @@ import { AdminSkeletonComponent } from '../../../../shared/components/admin-skel
             <thead>
               <tr>
                 <th>Reporter</th>
-                <th>Reported User</th>
+                <th>Reported user</th>
                 <th>Reason</th>
                 <th>Post</th>
                 <th>Date</th>
@@ -57,7 +57,7 @@ import { AdminSkeletonComponent } from '../../../../shared/components/admin-skel
               </tr>
             </tbody>
           </table>
-          <button class="btn-load-more" *ngIf="reports.length < reportsTotal" (click)="loadMoreReports()">Load More</button>
+          <button class="btn-load-more" *ngIf="reports.length < reportsTotal" (click)="loadMoreReports()">Load more</button>
         </div>
 
         <div *ngIf="!reportsLoading && reports.length === 0" class="empty-state">
@@ -65,7 +65,7 @@ import { AdminSkeletonComponent } from '../../../../shared/components/admin-skel
         </div>
       </div>
 
-      <!-- User Lookup Tab -->
+      <!-- User lookup Tab -->
       <div class="tab-content" *ngIf="activeTab === 'users'">
         <div class="search-bar">
           <input type="text" [(ngModel)]="userQuery" placeholder="Search by username..." class="search-input" (keydown.enter)="searchUsers()" />
@@ -79,9 +79,9 @@ import { AdminSkeletonComponent } from '../../../../shared/components/admin-skel
             <thead>
               <tr>
                 <th>Username</th>
-                <th>Display Name</th>
+                <th>Display name</th>
                 <th>Role</th>
-                <th>Open Reports</th>
+                <th>Open reports</th>
                 <th>Actions</th>
               </tr>
             </thead>
@@ -93,7 +93,7 @@ import { AdminSkeletonComponent } from '../../../../shared/components/admin-skel
                 <td>{{ user.openReportCount }}</td>
                 <td>
                   <button class="btn-action" (click)="viewUserReports(user)">
-                    View Reports
+                    View reports
                   </button>
                   <button class="btn-action" [class.muted]="user._muted" (click)="toggleMuteUser(user)" [disabled]="mutingId === user.id">
                     {{ mutingId === user.id ? '...' : (user._muted ? 'Unmute' : 'Mute') }}
@@ -102,7 +102,7 @@ import { AdminSkeletonComponent } from '../../../../shared/components/admin-skel
               </tr>
             </tbody>
           </table>
-          <button class="btn-load-more" *ngIf="users.length < usersTotal" (click)="loadMoreUsers()">Load More</button>
+          <button class="btn-load-more" *ngIf="users.length < usersTotal" (click)="loadMoreUsers()">Load more</button>
         </div>
 
         <div *ngIf="!usersLoading && users.length === 0 && searched" class="empty-state">
@@ -203,7 +203,7 @@ export class AdminPageComponent implements OnInit {
       },
       error: () => {
         this.reportsLoading = false;
-        this.toastService.showError('Failed to load reports');
+        this.toastService.showError('Could not load reports.');
       }
     });
   }
@@ -215,7 +215,7 @@ export class AdminPageComponent implements OnInit {
         this.reports = [...this.reports, ...(res.content || [])];
         this.reportsTotal = res.totalElements || 0;
       },
-      error: () => this.toastService.showError('Failed to load reports')
+      error: () => this.toastService.showError('Could not load reports.')
     });
   }
 
@@ -226,11 +226,11 @@ export class AdminPageComponent implements OnInit {
         this.reports = this.reports.filter(r => r.id !== report.id);
         this.reportsTotal--;
         this.resolvingId = null;
-        this.toastService.showSuccess('Report resolved');
+        this.toastService.showSuccess('Report resolved.');
       },
       error: () => {
         this.resolvingId = null;
-        this.toastService.showError('Failed to resolve report');
+        this.toastService.showError('Could not resolve report.');
       }
     });
   }
@@ -248,7 +248,7 @@ export class AdminPageComponent implements OnInit {
       },
       error: () => {
         this.usersLoading = false;
-        this.toastService.showError('Search failed');
+        this.toastService.showError('Could not run the search.');
       }
     });
   }
@@ -261,7 +261,7 @@ export class AdminPageComponent implements OnInit {
         this.users = [...this.users, ...newUsers];
         this.usersTotal = res.totalElements || 0;
       },
-      error: () => this.toastService.showError('Failed to load more users')
+      error: () => this.toastService.showError('Could not load more users.')
     });
   }
 
@@ -278,7 +278,7 @@ export class AdminPageComponent implements OnInit {
       },
       error: () => {
         this.mutingId = null;
-        this.toastService.showError('Failed to update mute status');
+        this.toastService.showError('Could not update mute status.');
       }
     });
   }

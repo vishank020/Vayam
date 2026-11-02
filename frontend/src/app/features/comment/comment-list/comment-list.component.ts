@@ -56,7 +56,7 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
 
             <div class="form-actions">
               <button class="btn-submit" [disabled]="!newComment.trim() || submitting" (click)="addComment()">
-                {{ submitting ? 'Posting...' : 'Post Comment' }}
+                {{ submitting ? 'Posting...' : 'Post comment' }}
               </button>
               <button class="btn-gif" (click)="showGifPicker = !showGifPicker">GIF</button>
               
@@ -79,7 +79,7 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
 
       <app-comment-skeleton *ngIf="loading"></app-comment-skeleton>
       <div *ngIf="!loading && comments.length === 0" class="empty">
-        No comments yet. Be the first to comment!
+        No comments yet. Be the first to comment.
       </div>
 
       <div class="comment-list" *ngIf="!loading">
@@ -226,7 +226,7 @@ export class CommentListComponent implements OnInit, OnDestroy {
       },
       error: () => {
         this.submitting = false;
-        this.toastService.showError('Could not post comment. Please try again.');
+        this.toastService.showError('Could not post comment. Try again.');
       }
     });
   }
@@ -294,7 +294,7 @@ export class CommentListComponent implements OnInit, OnDestroy {
     const idx = this.comments.indexOf(comment);
     if (idx > -1) {
       this.comments.splice(idx, 1);
-      this.toastService.showUndo('Comment deleted', () => {
+      this.toastService.showUndo('Comment deleted.', () => {
         this.comments.splice(idx, 0, comment);
       }, () => {
         this.commentService.deleteComment(this.postId, comment.id).subscribe();

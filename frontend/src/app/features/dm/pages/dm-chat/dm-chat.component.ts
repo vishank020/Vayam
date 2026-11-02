@@ -14,7 +14,7 @@ import { SeoService } from '../../../../core/seo.service';
   imports: [CommonModule, RouterLink, FormsModule],
   template: `
     <div class="chat-page">
-      <a routerLink="/dm" class="back-link">&larr; Back to Messages</a>
+      <a routerLink="/dm" class="back-link">&larr; Back to messages</a>
 
       <div *ngIf="loading" class="chat-skeleton">
         <div class="skeleton skeleton-text-sm chat-skeleton-title"></div>
@@ -65,7 +65,7 @@ import { SeoService } from '../../../../core/seo.service';
           </div>
         </div>
         <div *ngIf="messages.length === 0" class="empty">
-          No messages yet. Send one below!
+          No messages yet. Send the first one below.
         </div>
       </div>
 

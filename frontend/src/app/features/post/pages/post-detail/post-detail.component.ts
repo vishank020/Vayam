@@ -362,7 +362,7 @@ export class PostDetailComponent implements OnInit {
         },
         error: (err) => {
           this.loading = false;
-          this.error = err.status === 404 ? 'Post not found.' : 'Failed to load post.';
+          this.error = err.status === 404 ? 'Post not found.' : 'Could not load post.';
         }
       });
   }
@@ -442,7 +442,7 @@ export class PostDetailComponent implements OnInit {
     if (this.postId) {
       const idToDelete = this.postId;
       this.router.navigate(['/feed']);
-      this.toastService.showUndo('Post removed', () => {}, () => {
+      this.toastService.showUndo('Post removed.', () => {}, () => {
         this.postService.deletePost(idToDelete).subscribe();
       });
     }

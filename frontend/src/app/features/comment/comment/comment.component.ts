@@ -99,7 +99,7 @@ import { AnonymousBrowsingService } from '../../../core/anonymous-browsing.servi
         </div>
         
         <div class="reply-actions">
-          <button class="btn-submit btn-sm" [disabled]="!replyContent.trim() || submitting" (click)="submitReply()">Post Reply</button>
+          <button class="btn-submit btn-sm" [disabled]="!replyContent.trim() || submitting" (click)="submitReply()">Post reply</button>
           <div class="action-right">
             <button class="btn-gif" (click)="showGifPicker = !showGifPicker">GIF</button>
             <button class="btn-cancel btn-sm" (click)="replying = false; replyContent = ''">Cancel</button>
@@ -461,7 +461,7 @@ export class CommentComponent implements OnDestroy {
       const idx = this.comment.replies.indexOf(child);
       if (idx > -1) {
         this.comment.replies.splice(idx, 1);
-        this.toastService.showUndo('Reply deleted', () => {
+        this.toastService.showUndo('Reply deleted.', () => {
           this.comment.replies!.splice(idx, 0, child);
         }, () => {
           this.commentService.deleteComment(this.postId, child.id).subscribe();

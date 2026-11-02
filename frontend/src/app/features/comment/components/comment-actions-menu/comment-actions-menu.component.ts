@@ -25,23 +25,23 @@ import { AnonymousBrowsingService } from '../../../../core/anonymous-browsing.se
         <!-- OWNER MENU -->
         <ng-container *ngIf="isOwner">
           <button class="menu-item" (click)="editComment()">
-            Edit Comment
+            Edit comment
           </button>
           <button class="menu-item text-danger" (click)="deleteComment()">
-            Delete Comment
+            Delete comment
           </button>
           <button class="menu-item" (click)="copyLink()">
-            Copy Link
+            Copy link
           </button>
         </ng-container>
 
         <!-- VIEWER MENU -->
         <ng-container *ngIf="!isOwner">
           <button class="menu-item" (click)="copyLink()">
-            Copy Link
+            Copy link
           </button>
           <a *ngIf="authorUsername" [routerLink]="['/u', authorUsername]" class="menu-item" (click)="closeMenu()">
-            View Profile
+            View profile
           </a>
         </ng-container>
 
@@ -141,7 +141,7 @@ export class CommentActionsMenuComponent implements OnInit {
     this.closeMenu();
     const url = `${window.location.origin}/posts/${this.postId}#comment-${this.commentId}`;
     navigator.clipboard.writeText(url).then(
-      () => this.toastService.showSuccess('Link copied to clipboard'),
+      () => this.toastService.showSuccess('Link copied.'),
       () => this.toastService.showError('Could not copy link.')
     );
   }

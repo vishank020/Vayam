@@ -10,17 +10,17 @@ import { ProjectService, ProjectRequest, ProjectResponse } from '../../../../cor
   template: `
     <div class="project-form-overlay" (click)="cancel()">
       <div class="project-form" (click)="$event.stopPropagation()">
-        <h3>{{ project ? 'Edit Project' : 'Add Project' }}</h3>
+        <h3>{{ project ? 'Edit project' : 'Add project' }}</h3>
         <div class="form-group">
           <label>Title *</label>
-          <input [(ngModel)]="form.title" required placeholder="My Awesome Project" />
+          <input [(ngModel)]="form.title" required placeholder="My project" />
         </div>
         <div class="form-group">
           <label>Description</label>
           <textarea [(ngModel)]="form.description" rows="3" placeholder="What did you build?"></textarea>
         </div>
         <div class="form-group">
-          <label>Tech Stack (comma-separated)</label>
+          <label>Tech stack (comma-separated)</label>
           <input [(ngModel)]="form.techStack" placeholder="React, Node.js, PostgreSQL" />
         </div>
         <div class="form-row">
@@ -35,11 +35,11 @@ import { ProjectService, ProjectRequest, ProjectResponse } from '../../../../cor
         </div>
         <div class="form-row">
           <div class="form-group">
-            <label>Start Date</label>
+            <label>Start date</label>
             <input type="date" [(ngModel)]="form.startDate" />
           </div>
           <div class="form-group">
-            <label>End Date</label>
+            <label>End date</label>
             <input type="date" [(ngModel)]="form.endDate" />
           </div>
         </div>
@@ -142,7 +142,7 @@ export class ProjectFormComponent implements OnInit {
       : this.projectService.createProject(this.form);
     obs.subscribe({
       next: () => this.saved.emit(),
-      error: () => this.error = 'Failed to save project'
+      error: () => this.error = 'Could not save project.'
     });
   }
 

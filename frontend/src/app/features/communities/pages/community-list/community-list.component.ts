@@ -12,14 +12,14 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
     <div class="container">
       <div class="header">
         <h1>Communities</h1>
-        <button class="btn-primary" routerLink="/communities/new">Create Community</button>
+        <button class="btn-primary" routerLink="/communities/new">Create community</button>
       </div>
 
       <app-post-skeleton *ngIf="loading" [count]="5"></app-post-skeleton>
       <div *ngIf="error" class="error-message">{{ error }}</div>
 
       <div *ngIf="!loading && communities.length === 0" class="empty">
-        <p>No communities yet. Be the first to create one!</p>
+        <p>No communities yet. Create the first one.</p>
       </div>
 
       <div class="community-list" *ngIf="!loading">
@@ -137,7 +137,7 @@ export class CommunityListComponent implements OnInit {
         this.loading = false;
       },
       error: () => {
-        this.error = 'Failed to load communities.';
+        this.error = 'Could not load communities.';
         this.loading = false;
       }
     });

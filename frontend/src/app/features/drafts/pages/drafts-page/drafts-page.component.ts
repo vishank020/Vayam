@@ -17,7 +17,7 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
 
       <ng-container *ngIf="!loading">
         <section class="draft-section" *ngIf="postDrafts.length > 0">
-          <h2>Post Drafts</h2>
+          <h2>Post drafts</h2>
           <div class="draft-item" *ngFor="let d of postDrafts">
             <div class="draft-info">
               <a [routerLink]="['/posts', d.id, 'edit']" class="draft-title">{{ d.title || 'Untitled' }}</a>
@@ -27,7 +27,7 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
         </section>
 
         <section class="draft-section" *ngIf="answerDrafts.length > 0">
-          <h2>Answer Drafts</h2>
+          <h2>Answer drafts</h2>
           <div class="draft-item" *ngFor="let d of answerDrafts">
             <div class="draft-info">
               <a [routerLink]="['/questions', d.questionId]" class="draft-title">{{ d.body | slice:0:80 }}{{ d.body.length > 80 ? '...' : '' }}</a>

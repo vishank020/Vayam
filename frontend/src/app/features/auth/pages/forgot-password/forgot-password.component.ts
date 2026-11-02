@@ -11,7 +11,7 @@ import { AuthService } from '../../../../core/auth.service';
   template: `
     <div class="forgot-container">
       <div class="forgot-card">
-        <h1>Forgot Password</h1>
+        <h1>Forgot password</h1>
         <p class="subtitle">Enter your email and we'll send you a reset link</p>
 
         <div *ngIf="!submitted">
@@ -36,7 +36,7 @@ import { AuthService } from '../../../../core/auth.service';
             <div *ngIf="error" class="error-message">{{ error }}</div>
 
             <button type="submit" [disabled]="forgotForm.invalid || loading" class="btn-primary">
-              {{ loading ? 'Sending...' : 'Send Reset Link' }}
+              {{ loading ? 'Sending...' : 'Send reset link' }}
             </button>
           </form>
         </div>
@@ -46,7 +46,7 @@ import { AuthService } from '../../../../core/auth.service';
         </div>
 
         <p class="footer-text">
-          <a routerLink="/login">&larr; Return to login</a>
+          <a routerLink="/login">&larr; Back to sign in</a>
         </p>
       </div>
     </div>

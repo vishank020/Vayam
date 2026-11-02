@@ -47,8 +47,8 @@ import { Subscription } from 'rxjs';
         <div class="nav-spacer"></div>
 
         <div class="legal-section">
-          <a routerLink="/privacy-policy" class="legal-link">Privacy Policy</a>
-          <a routerLink="/terms-and-conditions" class="legal-link">Terms &amp; Conditions</a>
+          <a routerLink="/privacy-policy" class="legal-link">Privacy policy</a>
+          <a routerLink="/terms-and-conditions" class="legal-link">Terms and conditions</a>
           <span class="version">v1.0.0</span>
         </div>
       </nav>

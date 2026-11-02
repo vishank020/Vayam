@@ -28,44 +28,44 @@ import { FollowService } from '../../../../core/follow.service';
         <!-- OWNER MENU -->
         <ng-container *ngIf="isOwner">
           <a [routerLink]="['/posts', postId, 'edit']" class="menu-item" (click)="closeMenu()">
-            Edit Post
+            Edit post
           </a>
           <button class="menu-item text-danger" (click)="deletePost()">
-            Delete Post
+            Delete post
           </button>
           <button class="menu-item" (click)="copyLink()">
-            Copy Link
+            Copy link
           </button>
           <button class="menu-item disabled" disabled>
-            Pin Post <span class="badge">Soon</span>
+            Pin post <span class="badge">Soon</span>
           </button>
           <button class="menu-item disabled" disabled>
-            View Insights <span class="badge">Soon</span>
+            View insights <span class="badge">Soon</span>
           </button>
         </ng-container>
 
         <!-- VIEWER MENU -->
         <ng-container *ngIf="!isOwner">
           <button class="menu-item" (click)="followPost()">
-            Follow Post
+            Follow post
           </button>
           <button class="menu-item" *ngIf="authorId" (click)="toggleFollowAuthor()">
-            {{ isFollowingAuthor ? 'Unfollow Author' : 'Follow Author' }}
+            {{ isFollowingAuthor ? 'Unfollow author' : 'Follow author' }}
           </button>
           <button class="menu-item" (click)="notInterested()">
-            Not Interested
+            Not interested
           </button>
           <button class="menu-item" (click)="savePost()">
-            {{ isSaved ? 'Unsave Post' : 'Save Post' }}
+            {{ isSaved ? 'Unsave post' : 'Save post' }}
           </button>
           <button class="menu-item" (click)="openReportModal()">
-            Report Post
+            Report post
           </button>
           
           <div class="menu-divider"></div>
 
           <button class="menu-item disabled" disabled>
-            Add To Collection <span class="badge">Soon</span>
+            Add to collection <span class="badge">Soon</span>
           </button>
         </ng-container>
 
@@ -75,7 +75,7 @@ import { FollowService } from '../../../../core/follow.service';
     <!-- Report Modal -->
     <div class="modal-overlay" *ngIf="showReportModal" (click)="closeReportModal()">
       <div class="modal-content" (click)="$event.stopPropagation()">
-        <h3>Report Post</h3>
+        <h3>Report post</h3>
         <p class="modal-subtitle">Help us understand what's happening.</p>
         
         <div class="report-options">
@@ -240,7 +240,7 @@ export class PostActionsMenuComponent implements OnInit {
     this.closeMenu();
     const url = `${window.location.origin}/posts/${this.postId}`;
       navigator.clipboard.writeText(url).then(() => {
-      this.toastService.showSuccess('Link copied to clipboard');
+      this.toastService.showSuccess('Link copied.');
     });
   }
 
@@ -264,7 +264,7 @@ export class PostActionsMenuComponent implements OnInit {
         this.toastService.showSuccess(currentlySaved ? 'Post unsaved' : 'Post saved');
       },
       error: () => {
-        this.toastService.showError('Failed to save post');
+        this.toastService.showError('Could not save post.');
       }
     });
   }
@@ -278,7 +278,7 @@ export class PostActionsMenuComponent implements OnInit {
     this.closeMenu();
     if (!this.anonymousBrowsingService.interceptAction()) return;
     // TODO: simulated — backend endpoint not yet implemented
-    this.toastService.show('Follow feature coming soon (missing backend support).');
+    this.toastService.show('Following posts is not available yet.');
   }
 
   toggleFollowAuthor(): void {
@@ -301,7 +301,7 @@ export class PostActionsMenuComponent implements OnInit {
         this.toastService.showSuccess(this.isFollowingAuthor ? 'Followed user' : 'Unfollowed user');
       },
       error: () => {
-        this.toastService.showError('Failed to update follow status');
+        this.toastService.showError('Could not update follow status.');
       }
     });
   }
@@ -352,10 +352,10 @@ export class PostActionsMenuComponent implements OnInit {
     this.postService.reportPost(this.postId, reason).subscribe({
       next: () => {
         this.closeReportModal();
-        this.toastService.showSuccess('Post reported');
+        this.toastService.showSuccess('Post reported.');
       },
       error: () => {
-        this.toastService.showError('Failed to report post');
+        this.toastService.showError('Could not report post.');
       }
     });
   }

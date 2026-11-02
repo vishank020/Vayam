@@ -20,10 +20,10 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
         <nav class="settings-nav">
           <button type="button" [class.active]="activeSection === 'appearance'" [attr.aria-current]="activeSection === 'appearance' ? 'page' : null" (click)="activeSection = 'appearance'">Appearance</button>
           <button type="button" [class.active]="activeSection === 'notifications'" [attr.aria-current]="activeSection === 'notifications' ? 'page' : null" (click)="activeSection = 'notifications'">Notifications</button>
-          <button type="button" [class.active]="activeSection === 'privacy'" [attr.aria-current]="activeSection === 'privacy' ? 'page' : null" (click)="activeSection = 'privacy'">Privacy &amp; Safety</button>
+          <button type="button" [class.active]="activeSection === 'privacy'" [attr.aria-current]="activeSection === 'privacy' ? 'page' : null" (click)="activeSection = 'privacy'">Privacy and safety</button>
           <button type="button" [class.active]="activeSection === 'account'" [attr.aria-current]="activeSection === 'account' ? 'page' : null" (click)="activeSection = 'account'">Account</button>
           <button type="button" [class.active]="activeSection === 'security'" [attr.aria-current]="activeSection === 'security' ? 'page' : null" (click)="activeSection = 'security'">Security</button>
-          <button type="button" [class.active]="activeSection === 'danger'" [attr.aria-current]="activeSection === 'danger' ? 'page' : null" (click)="activeSection = 'danger'">Danger Zone</button>
+          <button type="button" [class.active]="activeSection === 'danger'" [attr.aria-current]="activeSection === 'danger' ? 'page' : null" (click)="activeSection = 'danger'">Danger zone</button>
           <button type="button" [class.active]="activeSection === 'about'" [attr.aria-current]="activeSection === 'about' ? 'page' : null" (click)="activeSection = 'about'">About</button>
         </nav>
       </div>
@@ -44,7 +44,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
             </div>
             <div class="setting-control">
               <select [(ngModel)]="settings.theme" (ngModelChange)="onThemeChange()">
-                <option value="system">System Default</option>
+                <option value="system">System default</option>
                 <option value="light">Light</option>
                 <option value="dark">Dark</option>
               </select>
@@ -53,7 +53,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
 
           <div class="setting-item">
             <div class="setting-info">
-              <label for="accent-color">Accent Color</label>
+              <label for="accent-color">Accent color</label>
               <p>Colours links, the primary button, active states and the focus ring.</p>
               <p class="accent-warning" *ngIf="accentContrast !== null && accentContrast < 4.5" role="status">
                 This colour is {{ accentContrast | number:'1.1-1' }}:1 against the page; text in it may be hard to read (4.5:1 recommended).
@@ -61,7 +61,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
             </div>
             <div class="setting-control color-picker-control">
               <input id="accent-color" type="color" [ngModel]="accentPickerValue" (ngModelChange)="onAccentInput($event)" class="color-picker" />
-              <button type="button" class="btn-secondary btn-inline" *ngIf="hasCustomAccent" (click)="resetAccentColor()">Use theme colour</button>
+              <button type="button" class="btn-secondary btn-inline" *ngIf="hasCustomAccent" (click)="resetAccentColor()">Use theme color</button>
             </div>
           </div>
         </div>
@@ -112,12 +112,12 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
 
           <div class="setting-item">
             <div class="setting-info">
-              <label>New Followers</label>
+              <label>New followers</label>
               <p>Get notified when someone follows you.</p>
             </div>
             <div class="setting-control">
               <label class="switch">
-                <input type="checkbox" aria-label="New Followers" [(ngModel)]="settings.notifyFollows" (ngModelChange)="onToggleChange('notifyFollows', $event)">
+                <input type="checkbox" aria-label="New followers" [(ngModel)]="settings.notifyFollows" (ngModelChange)="onToggleChange('notifyFollows', $event)">
                 <span class="slider"></span>
               </label>
             </div>
@@ -137,19 +137,19 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
           </div>
         </div>
 
-        <!-- Privacy & Safety -->
+        <!-- Privacy and safety -->
         <div class="settings-section" *ngIf="activeSection === 'privacy'">
-          <h3>Privacy & Safety</h3>
+          <h3>Privacy and safety</h3>
           <p class="section-description">Control what information is visible on your profile.</p>
 
           <div class="setting-item">
             <div class="setting-info">
-              <label>Show Location</label>
+              <label>Show location</label>
               <p>Display your location on your public profile.</p>
             </div>
             <div class="setting-control">
               <label class="switch">
-                <input type="checkbox" aria-label="Show Location" [(ngModel)]="settings.showLocation" (ngModelChange)="onToggleChange('showLocation', $event)">
+                <input type="checkbox" aria-label="Show location" [(ngModel)]="settings.showLocation" (ngModelChange)="onToggleChange('showLocation', $event)">
                 <span class="slider"></span>
               </label>
             </div>
@@ -157,12 +157,12 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
 
           <div class="setting-item">
             <div class="setting-info">
-              <label>Show Website</label>
+              <label>Show website</label>
               <p>Display your website link on your public profile.</p>
             </div>
             <div class="setting-control">
               <label class="switch">
-                <input type="checkbox" aria-label="Show Website" [(ngModel)]="settings.showWebsite" (ngModelChange)="onToggleChange('showWebsite', $event)">
+                <input type="checkbox" aria-label="Show website" [(ngModel)]="settings.showWebsite" (ngModelChange)="onToggleChange('showWebsite', $event)">
                 <span class="slider"></span>
               </label>
             </div>
@@ -183,12 +183,12 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
 
           <div class="setting-item">
             <div class="setting-info">
-              <label>Anonymous Browsing</label>
+              <label>Anonymous browsing</label>
               <p>Browse without creating new activity in this browser. Posting, commenting and other identity-required actions are paused while this is on.</p>
             </div>
             <div class="setting-control">
               <label class="switch">
-                <input type="checkbox" aria-label="Anonymous Browsing" [ngModel]="isAnonymousMode" (ngModelChange)="toggleAnonymousMode($event)">
+                <input type="checkbox" aria-label="Anonymous browsing" [ngModel]="isAnonymousMode" (ngModelChange)="toggleAnonymousMode($event)">
                 <span class="slider"></span>
               </label>
             </div>
@@ -247,7 +247,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
                   </svg>
                 </button>
               </div>
-              <button class="btn-primary" [disabled]="!newUsername || newUsername.length < 3 || !usernamePassword || usernameLoading" (click)="changeUsername()">{{ usernameLoading ? 'Updating...' : 'Update Username' }}</button>
+              <button class="btn-primary" [disabled]="!newUsername || newUsername.length < 3 || !usernamePassword || usernameLoading" (click)="changeUsername()">{{ usernameLoading ? 'Updating...' : 'Update username' }}</button>
               <div *ngIf="usernameError" class="error-msg">{{ usernameError }}</div>
             </div>
           </div>
@@ -267,7 +267,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
               <div *ngIf="currentUser && currentUser.email && !currentUser.emailVerified" class="verify-email-row">
                 <button class="btn-secondary btn-inline"
                         [disabled]="resendLoading" (click)="resendVerificationEmail()">
-                  {{ resendLoading ? 'Sending link...' : 'Verify Email' }}
+                  {{ resendLoading ? 'Sending link...' : 'Verify email' }}
                 </button>
               </div>
             </div>
@@ -287,7 +287,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
                   </svg>
                 </button>
               </div>
-              <button class="btn-primary" [disabled]="!newEmail || !emailPassword || emailLoading" (click)="changeEmail()">{{ emailLoading ? 'Updating...' : 'Update Email' }}</button>
+              <button class="btn-primary" [disabled]="!newEmail || !emailPassword || emailLoading" (click)="changeEmail()">{{ emailLoading ? 'Updating...' : 'Update email' }}</button>
               <div *ngIf="emailError" class="error-msg">{{ emailError }}</div>
             </div>
           </div>
@@ -300,11 +300,11 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
 
           <div class="setting-item setting-item--stacked">
             <div class="setting-info">
-              <label>Change Password</label>
+              <label>Change password</label>
             </div>
             <div class="setting-control setting-control--wide">
               <div class="password-field">
-                <input [type]="showCurrentPassword ? 'text' : 'password'" [(ngModel)]="currentPassword" placeholder="Current Password" class="settings-input password-input" />
+                <input [type]="showCurrentPassword ? 'text' : 'password'" [(ngModel)]="currentPassword" placeholder="Current password" class="settings-input password-input" />
                 <button type="button" (click)="showCurrentPassword = !showCurrentPassword"
                         class="password-toggle">
                   <svg *ngIf="showCurrentPassword" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -319,7 +319,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
               </div>
 
               <div class="password-field">
-                <input [type]="showNewPassword ? 'text' : 'password'" [(ngModel)]="newPassword" placeholder="New Password" class="settings-input password-input" />
+                <input [type]="showNewPassword ? 'text' : 'password'" [(ngModel)]="newPassword" placeholder="New password" class="settings-input password-input" />
                 <button type="button" (click)="showNewPassword = !showNewPassword"
                         class="password-toggle">
                   <svg *ngIf="showNewPassword" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -337,7 +337,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
               </small>
 
               <div class="password-field">
-                <input [type]="showConfirmPassword ? 'text' : 'password'" [(ngModel)]="confirmPassword" placeholder="Confirm New Password" class="settings-input password-input" />
+                <input [type]="showConfirmPassword ? 'text' : 'password'" [(ngModel)]="confirmPassword" placeholder="Confirm new password" class="settings-input password-input" />
                 <button type="button" (click)="showConfirmPassword = !showConfirmPassword"
                         class="password-toggle">
                   <svg *ngIf="showConfirmPassword" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -354,29 +354,29 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
                 Passwords do not match.
               </small>
 
-              <button class="btn-primary" [disabled]="!canChangePassword() || passwordLoading" (click)="changePassword()">{{ passwordLoading ? 'Updating...' : 'Update Password' }}</button>
+              <button class="btn-primary" [disabled]="!canChangePassword() || passwordLoading" (click)="changePassword()">{{ passwordLoading ? 'Updating...' : 'Update password' }}</button>
               <div *ngIf="passwordError" class="error-msg">{{ passwordError }}</div>
             </div>
           </div>
 
           <div class="setting-item setting-item--stacked">
             <div class="setting-info">
-              <label>Two-Factor Authentication (2FA)</label>
+              <label>Two-factor authentication (2FA)</label>
               <p>Protect your account with an extra layer of security using an authenticator app.</p>
             </div>
             
             <div class="setting-control setting-control--full">
               <div *ngIf="!currentUser?.isTotpEnabled && !is2faSetup">
-                <button class="btn-primary" (click)="start2faSetup()">Enable 2FA</button>
+                <button class="btn-primary" (click)="start2faSetup()">Turn on 2FA</button>
               </div>
 
               <div *ngIf="is2faSetup && !currentUser?.isTotpEnabled" class="totp-setup">
                 <p class="totp-hint">Scan this QR code with your authenticator app (e.g. Google Authenticator, Authy).</p>
-                <img *ngIf="qrCodeImage" [src]="qrCodeImage" alt="QR Code" class="totp-qr" />
+                <img *ngIf="qrCodeImage" [src]="qrCodeImage" alt="QR code" class="totp-qr" />
                 <p class="totp-secret">Secret: {{ totpSecret }}</p>
                 <div class="totp-code-form">
                   <input type="text" [(ngModel)]="totpCode" placeholder="Enter 6-digit code" class="settings-input" maxlength="6" />
-                  <button class="btn-primary" [disabled]="totpCode.length !== 6" (click)="enable2fa()">Verify & Enable</button>
+                  <button class="btn-primary" [disabled]="totpCode.length !== 6" (click)="enable2fa()">Verify and enable</button>
                   <button class="btn-danger" (click)="is2faSetup = false">Cancel</button>
                   <div *ngIf="twoFactorError" class="error-msg">{{ twoFactorError }}</div>
                 </div>
@@ -395,18 +395,18 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
 
           <div class="setting-item">
             <div class="setting-info">
-              <label>Log Out</label>
+              <label>Sign out</label>
               <p>Sign out of your account on this device.</p>
             </div>
             <div class="setting-control">
-              <button class="btn-danger" (click)="logout()">Log Out</button>
+              <button class="btn-danger" (click)="logout()">Sign out</button>
             </div>
           </div>
         </div>
 
-        <!-- Danger Zone -->
+        <!-- Danger zone -->
         <div class="settings-section" *ngIf="activeSection === 'danger'">
-          <h3>Danger Zone</h3>
+          <h3>Danger zone</h3>
           <p class="section-description">Permanently delete your account and everything you own.</p>
 
           <div class="danger-zone">
@@ -463,7 +463,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
 
           <div class="setting-item">
             <div class="setting-info">
-              <label>Privacy Policy</label>
+              <label>Privacy policy</label>
               <p>How we handle your data.</p>
             </div>
             <div class="setting-control">
@@ -473,7 +473,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
 
           <div class="setting-item">
             <div class="setting-info">
-              <label>Terms &amp; Conditions</label>
+              <label>Terms and conditions</label>
               <p>Rules for using the platform.</p>
             </div>
             <div class="setting-control">
@@ -1032,7 +1032,7 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
       },
       error: () => {
         this.settingsLoading = false;
-        this.toastService.showError('Failed to load settings. Please try again.');
+        this.toastService.showError('Could not load settings. Try again.');
       }
     });
   }
@@ -1088,7 +1088,7 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
         this.pendingValues.delete(key);
         if (this.destroyed) return;
         this.revertSetting(key);
-        this.toastService.showError('That change could not be saved. Please try again.');
+        this.toastService.showError('Could not save that change. Try again.');
       }
     });
   }
@@ -1269,7 +1269,7 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         this.resendLoading = false;
-        this.toastService.showError(err?.error?.message || 'Failed to send verification link.');
+        this.toastService.showError(err?.error?.message || 'Could not send verification link.');
       }
     });
   }
@@ -1316,7 +1316,7 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
         this.totpSecret = res.secret;
         this.is2faSetup = true;
       },
-      error: () => this.twoFactorError = 'Failed to generate 2FA secret.'
+      error: () => this.twoFactorError = 'Could not generate 2FA secret.'
     });
   }
 

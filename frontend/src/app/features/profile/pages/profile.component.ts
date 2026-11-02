@@ -28,10 +28,10 @@ import { ShareDmModalComponent } from '../../../shared/components/share-dm-modal
         <div class="cover-container" *ngIf="profile">
           <img *ngIf="profile.coverUrl" [src]="profile.coverUrl" class="cover-image" alt="Cover" />
           <div *ngIf="!profile.coverUrl" class="cover-placeholder"></div>
-          <button class="btn-edit-cover" (click)="coverInput.click()" title="Change Cover">
+          <button class="btn-edit-cover" (click)="coverInput.click()" title="Change cover">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
           </button>
-          <button class="btn-remove-cover" *ngIf="profile.coverUrl" (click)="removeCover()" title="Remove Cover">
+          <button class="btn-remove-cover" *ngIf="profile.coverUrl" (click)="removeCover()" title="Remove cover">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"></path></svg>
           </button>
           <input #coverInput type="file" accept="image/jpeg,image/png,image/webp" (change)="onCoverSelect($event)" hidden />
@@ -44,10 +44,10 @@ import { ShareDmModalComponent } from '../../../shared/components/share-dm-modal
             <ng-template #avatarPlaceholder>
               <div class="avatar-fallback">{{ initials }}</div>
             </ng-template>
-            <button class="btn-remove-avatar" *ngIf="profile?.avatarUrl" (click)="removeAvatar()" title="Remove Avatar">
+            <button class="btn-remove-avatar" *ngIf="profile?.avatarUrl" (click)="removeAvatar()" title="Remove avatar">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"></path></svg>
             </button>
-            <button class="btn-edit-avatar" (click)="avatarInput.click()" title="Change Avatar">
+            <button class="btn-edit-avatar" (click)="avatarInput.click()" title="Change avatar">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
             </button>
             <input #avatarInput type="file" accept="image/jpeg,image/png,image/gif,image/webp" (change)="onAvatarSelect($event)" hidden />
@@ -55,7 +55,7 @@ import { ShareDmModalComponent } from '../../../shared/components/share-dm-modal
           
           <div class="profile-actions">
             <button class="btn-secondary" *ngIf="!isEditing" (click)="shareProfile()">Share Profile</button>
-            <button class="btn-secondary" *ngIf="!isEditing" (click)="startEditing()">Edit Profile</button>
+            <button class="btn-secondary" *ngIf="!isEditing" (click)="startEditing()">Edit profile</button>
             <button class="btn-primary" *ngIf="isEditing" (click)="saveProfile()" [disabled]="saving">Save</button>
             <button class="btn-secondary" *ngIf="isEditing" (click)="cancelEditing()">Cancel</button>
             <button class="btn-icon" routerLink="/settings" title="Settings">
@@ -98,7 +98,7 @@ import { ShareDmModalComponent } from '../../../shared/components/share-dm-modal
 
         <div class="profile-edit-form" *ngIf="isEditing">
           <div class="form-group">
-            <label>Display Name</label>
+            <label>Display name</label>
             <input [(ngModel)]="editData.displayName" placeholder="Your display name" />
           </div>
           <div class="form-group">
@@ -108,7 +108,7 @@ import { ShareDmModalComponent } from '../../../shared/components/share-dm-modal
           <div class="form-row">
             <div class="form-group half">
               <label>Location</label>
-              <input [(ngModel)]="editData.location" placeholder="City, Country" />
+              <input [(ngModel)]="editData.location" placeholder="City, country" />
             </div>
             <div class="form-group half">
               <label>Website</label>
@@ -265,7 +265,7 @@ import { ShareDmModalComponent } from '../../../shared/components/share-dm-modal
     <!-- Crop Modal -->
     <div class="modal-overlay" *ngIf="showCropModal">
       <div class="modal-content crop-modal">
-        <h3>Adjust Profile Picture</h3>
+        <h3>Adjust profile picture</h3>
         <div class="crop-area">
           <image-cropper
             [imageChangedEvent]="imageChangedEvent"
@@ -283,7 +283,7 @@ import { ShareDmModalComponent } from '../../../shared/components/share-dm-modal
         </div>
         <div class="modal-actions">
           <button class="btn-secondary" (click)="cancelCrop()">Cancel</button>
-          <button class="btn-primary" (click)="saveCrop()">Save Crop</button>
+          <button class="btn-primary" (click)="saveCrop()">Save crop</button>
         </div>
       </div>
     </div>
@@ -624,7 +624,7 @@ export class ProfileComponent implements OnInit {
   }
 
   loadImageFailed() {
-    this.uploadError = 'Failed to load image for cropping.';
+    this.uploadError = 'Could not load image for cropping.';
     this.cancelCrop();
   }
 
@@ -657,7 +657,7 @@ export class ProfileComponent implements OnInit {
           if (this.profile) this.profile.avatarUrl = res.url;
         }
       } catch (e) {
-        this.uploadError = 'Failed to upload avatar.';
+        this.uploadError = 'Could not upload avatar.';
       }
       this.saving = false;
     }
@@ -672,11 +672,11 @@ export class ProfileComponent implements OnInit {
         this.profile = res;
         this.isEditing = false;
         this.saving = false;
-        this.toastService.showSuccess('Profile updated successfully');
+        this.toastService.showSuccess('Profile updated.');
       },
       error: () => {
         this.saving = false;
-        this.toastService.showError('Failed to update profile');
+        this.toastService.showError('Could not update profile.');
       }
     });
   }
@@ -686,10 +686,10 @@ export class ProfileComponent implements OnInit {
       this.userService.deleteAvatar().subscribe({
         next: (res) => {
           this.profile = res;
-          this.toastService.showSuccess('Avatar removed');
+          this.toastService.showSuccess('Avatar removed.');
         },
         error: () => {
-          this.toastService.showError('Failed to remove avatar');
+          this.toastService.showError('Could not remove avatar.');
         }
       });
     }
@@ -707,12 +707,12 @@ export class ProfileComponent implements OnInit {
           this.userService.updateProfile({ coverUrl: res.url }).subscribe({
             next: (updatedProfile) => {
               this.profile = updatedProfile;
-              this.toastService.showSuccess('Cover photo updated');
+              this.toastService.showSuccess('Cover photo updated.');
             },
-            error: () => this.toastService.showError('Failed to save cover photo')
+            error: () => this.toastService.showError('Could not save cover photo.')
           });
         },
-        error: () => this.toastService.showError('Upload failed')
+        error: () => this.toastService.showError('Could not upload the file.')
       });
     }
   }
@@ -722,9 +722,9 @@ export class ProfileComponent implements OnInit {
       this.userService.updateProfile({ coverUrl: '' }).subscribe({
         next: (res) => {
           this.profile = res;
-          this.toastService.showSuccess('Cover photo removed');
+          this.toastService.showSuccess('Cover photo removed.');
         },
-        error: () => this.toastService.showError('Failed to remove cover photo')
+        error: () => this.toastService.showError('Could not remove cover photo.')
       });
     }
   }
@@ -738,7 +738,7 @@ export class ProfileComponent implements OnInit {
       }).catch(console.error);
     } else {
       navigator.clipboard.writeText(url).then(() => {
-        this.toastService.showSuccess('Profile link copied');
+        this.toastService.showSuccess('Link copied.');
       });
     }
   }
@@ -754,7 +754,7 @@ export class ProfileComponent implements OnInit {
     if (idx === -1) return;
     this.tabPosts.splice(idx, 1);
 
-    this.toastService.showUndo('Post deleted', () => {
+    this.toastService.showUndo('Post deleted.', () => {
       this.tabPosts.splice(idx, 0, post);
     }, () => {
       this.postService.deletePost(post.id).subscribe({
@@ -771,7 +771,7 @@ export class ProfileComponent implements OnInit {
     if (idx === -1) return;
     this.tabPosts.splice(idx, 1);
 
-    this.toastService.showUndo('Post hidden from profile', () => {
+    this.toastService.showUndo('Post hidden from profile.', () => {
       this.tabPosts.splice(idx, 0, post);
     });
   }

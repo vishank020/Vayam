@@ -33,7 +33,7 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
     </div>
     <div class="empty" *ngIf="projects.length === 0 && !loading">
       <p *ngIf="!editable">No projects yet.</p>
-      <p *ngIf="editable">No projects yet. Add your first project!</p>
+      <p *ngIf="editable">No projects yet. Add your first project.</p>
     </div>
     <app-post-skeleton *ngIf="loading" [count]="3"></app-post-skeleton>
   `,

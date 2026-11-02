@@ -87,28 +87,28 @@ import { timeAgo } from '../../../../core/time-ago';
           </div>
 
           <div class="your-answer your-answer-desktop">
-            <h4>Your Answer</h4>
+            <h4>Your answer</h4>
             <textarea [(ngModel)]="answerBody" placeholder="Write your answer..." rows="4"></textarea>
             <div class="answer-actions">
               <button class="btn-draft" (click)="saveAnswerDraft()" [disabled]="submitting">
-                {{ submitting ? 'Saving...' : 'Save Draft' }}
+                {{ submitting ? 'Saving...' : 'Save draft' }}
               </button>
               <button class="btn-primary" (click)="submitAnswer()" [disabled]="!answerBody.trim() || submitting">
-                {{ submitting ? 'Posting...' : 'Post Answer' }}
+                {{ submitting ? 'Posting...' : 'Post answer' }}
               </button>
             </div>
           </div>
           <div class="your-answer your-answer-mobile">
             <button *ngIf="!showAnswerForm" class="btn-toggle-answer" (click)="showAnswerForm = true">Write an answer</button>
             <div *ngIf="showAnswerForm">
-              <h4>Your Answer</h4>
+              <h4>Your answer</h4>
               <textarea [(ngModel)]="answerBody" placeholder="Write your answer..." rows="4"></textarea>
               <div class="answer-actions">
                 <button class="btn-draft" (click)="saveAnswerDraft()" [disabled]="submitting">
-                  {{ submitting ? 'Saving...' : 'Save Draft' }}
+                  {{ submitting ? 'Saving...' : 'Save draft' }}
                 </button>
                 <button class="btn-primary" (click)="submitAnswer()" [disabled]="!answerBody.trim() || submitting">
-                  {{ submitting ? 'Posting...' : 'Post Answer' }}
+                  {{ submitting ? 'Posting...' : 'Post answer' }}
                 </button>
               </div>
             </div>
@@ -231,7 +231,7 @@ export class QuestionDetailComponent implements OnInit {
         const desc = q.body.length > 150 ? q.body.substring(0, 150).trim() + '...' : q.body;
         this.seoService.updateMeta(`${q.title} | Vayam`, desc);
       },
-      error: () => { this.error = 'Failed to load question.'; this.loading = false; }
+      error: () => { this.error = 'Could not load question.'; this.loading = false; }
     });
   }
 
@@ -241,7 +241,7 @@ export class QuestionDetailComponent implements OnInit {
     this.submitting = true;
     this.qnaService.answerQuestion(this.questionId, { body: this.answerBody, saveAsDraft: true }).subscribe({
       next: () => { this.answerBody = ''; this.submitting = false; },
-      error: () => { this.error = 'Failed to save draft.'; this.submitting = false; }
+      error: () => { this.error = 'Could not save draft.'; this.submitting = false; }
     });
   }
 
@@ -251,14 +251,14 @@ export class QuestionDetailComponent implements OnInit {
     this.submitting = true;
     this.qnaService.answerQuestion(this.questionId, { body: this.answerBody }).subscribe({
       next: () => { this.answerBody = ''; this.loadQuestion(); this.submitting = false; },
-      error: () => { this.error = 'Failed to post answer.'; this.submitting = false; }
+      error: () => { this.error = 'Could not post answer.'; this.submitting = false; }
     });
   }
 
   acceptAnswer(answerId: string): void {
     this.qnaService.acceptAnswer(this.questionId, answerId).subscribe({
       next: () => this.loadQuestion(),
-      error: () => this.error = 'Failed to accept answer.'
+      error: () => this.error = 'Could not accept answer.'
     });
   }
 
@@ -266,7 +266,7 @@ export class QuestionDetailComponent implements OnInit {
     if (!confirm('Delete this question?')) return;
     this.qnaService.deleteQuestion(this.questionId).subscribe({
       next: () => this.router.navigate(['/questions']),
-      error: () => this.error = 'Failed to delete question.'
+      error: () => this.error = 'Could not delete question.'
     });
   }
 
@@ -278,7 +278,7 @@ export class QuestionDetailComponent implements OnInit {
           this.question.answers = this.question.answers.filter(a => a.id !== answerId);
         }
       },
-      error: () => this.error = 'Failed to delete answer.'
+      error: () => this.error = 'Could not delete answer.'
     });
   }
 
@@ -305,7 +305,7 @@ export class QuestionDetailComponent implements OnInit {
         }
         this.cancelEditQuestion();
       },
-      error: () => this.error = 'Failed to save question.'
+      error: () => this.error = 'Could not save question.'
     });
   }
 
@@ -318,7 +318,7 @@ export class QuestionDetailComponent implements OnInit {
           this.question.currentUserVote = res.currentUserVote;
         }
       },
-      error: () => this.error = 'Failed to vote.'
+      error: () => this.error = 'Could not vote.'
     });
   }
 
@@ -331,7 +331,7 @@ export class QuestionDetailComponent implements OnInit {
           answer.currentUserVote = res.currentUserVote;
         }
       },
-      error: () => this.error = 'Failed to vote.'
+      error: () => this.error = 'Could not vote.'
     });
   }
 
@@ -360,7 +360,7 @@ export class QuestionDetailComponent implements OnInit {
         }
         this.cancelEditAnswer();
       },
-      error: () => this.error = 'Failed to save answer.'
+      error: () => this.error = 'Could not save answer.'
     });
   }
 }

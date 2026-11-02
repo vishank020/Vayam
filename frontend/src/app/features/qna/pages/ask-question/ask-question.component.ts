@@ -12,7 +12,7 @@ import { MarkdownEditorComponent } from '../../../shared/markdown-editor/markdow
   template: `
     <div class="container">
       <div class="card">
-        <h1>Ask a Question</h1>
+        <h1>Ask a question</h1>
         <p class="subtitle">Get help from the community</p>
 
         <form (ngSubmit)="onSubmit()" #form="ngForm">
@@ -43,7 +43,7 @@ import { MarkdownEditorComponent } from '../../../shared/markdown-editor/markdow
           <div *ngIf="error" class="error-message">{{ error }}</div>
 
           <button type="submit" [disabled]="form.invalid || !body.trim() || loading" class="btn-primary">
-            {{ loading ? 'Posting...' : 'Post Question' }}
+            {{ loading ? 'Posting...' : 'Ask question' }}
           </button>
         </form>
 
@@ -94,7 +94,7 @@ export class AskQuestionComponent {
     this.error = '';
     this.qnaService.askQuestion({ title: this.title, body: this.body }).subscribe({
       next: (q) => this.router.navigate(['/questions', q.id]),
-      error: (err) => { this.error = err.error?.error || 'Failed to post question.'; this.loading = false; }
+      error: (err) => { this.error = err.error?.error || 'Could not post question.'; this.loading = false; }
     });
   }
 }

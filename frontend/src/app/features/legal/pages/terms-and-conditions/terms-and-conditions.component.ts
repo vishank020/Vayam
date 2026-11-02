@@ -10,18 +10,18 @@ import { RouterLink } from '@angular/router';
     <div class="legal-page">
       <div class="legal-content">
         <div class="legal-header">
-          <h1>Terms &amp; Conditions</h1>
-          <p class="legal-meta">Version 1.0 &mdash; Last Updated: January 2026</p>
+          <h1>Terms and conditions</h1>
+          <p class="legal-meta">Version 1.0 &mdash; Last updated: January 2026</p>
         </div>
 
         <section>
-          <h2>Acceptance of Terms</h2>
-          <p>By accessing or using Vayam, you agree to be bound by these Terms &amp; Conditions. If you do not agree with any part of these terms, you may not use the platform.</p>
+          <h2>Acceptance of terms</h2>
+          <p>By accessing or using Vayam, you agree to be bound by these terms and conditions. If you do not agree with any part of these terms, you may not use the platform.</p>
           <p>These terms apply to all visitors, users, and others who access or use the platform.</p>
         </section>
 
         <section>
-          <h2>User Responsibilities</h2>
+          <h2>User responsibilities</h2>
           <p>When using Vayam, you agree that you will not:</p>
           <ul>
             <li><strong>Post illegal content</strong> &mdash; upload, share, or distribute content that violates any applicable law or regulation</li>
@@ -35,14 +35,14 @@ import { RouterLink } from '@angular/router';
         </section>
 
         <section>
-          <h2>Content Ownership</h2>
+          <h2>Content ownership</h2>
           <p>You retain full ownership of all content you create and share on Vayam, including posts, comments, questions, answers, media uploads, and profile information.</p>
           <p>By posting content on the platform, you grant Vayam a non-exclusive, royalty-free, worldwide license to display, distribute, and reproduce your content for the purpose of operating and improving the platform. This license ends when you delete your content or your account, except where the content has been shared with others and cannot be fully recalled.</p>
           <p>We do not claim ownership of your content. You are free to share your content elsewhere at any time.</p>
         </section>
 
         <section>
-          <h2>Account Responsibility</h2>
+          <h2>Account responsibility</h2>
           <p>You are responsible for maintaining the security of your account. Vayam uses HttpOnly cookies for authentication, and you should take reasonable steps to prevent unauthorized access to your device and browser.</p>
           <p>If you suspect that your account has been compromised, please change your password immediately and contact the platform administrators.</p>
           <p>You must be at least 13 years of age to create an account. By registering, you confirm that you meet this age requirement.</p>
@@ -60,24 +60,24 @@ import { RouterLink } from '@angular/router';
         </section>
 
         <section>
-          <h2>Limitation of Liability</h2>
+          <h2>Limitation of liability</h2>
           <p>Vayam is provided on an &ldquo;as is&rdquo; and &ldquo;as available&rdquo; basis. We make no warranties, expressed or implied, regarding the availability, reliability, or suitability of the platform for your purposes.</p>
           <p>In no event shall Vayam, its administrators, or contributors be liable for any indirect, incidental, special, consequential, or punitive damages arising out of or related to your use of the platform.</p>
           <p>This limitation of liability applies to the fullest extent permitted by applicable law.</p>
         </section>
 
         <section>
-          <h2>Changes to Terms</h2>
-          <p>We reserve the right to update or modify these Terms &amp; Conditions at any time. Changes will be effective immediately upon posting to this page. We encourage you to review these terms periodically.</p>
+          <h2>Changes to terms</h2>
+          <p>We reserve the right to update or modify these terms and conditions at any time. Changes will be effective immediately upon posting to this page. We encourage you to review these terms periodically.</p>
           <p>Your continued use of the platform after any changes constitutes acceptance of the new terms. If you do not agree with the changes, you should discontinue using the platform.</p>
         </section>
 
         <section>
           <h2>Contact</h2>
-          <p>If you have questions about these Terms &amp; Conditions, please contact the platform administrators through the community channels or reach out via the platform's support features.</p>
+          <p>If you have questions about these terms and conditions, please contact the platform administrators through the community channels or reach out via the platform's support features.</p>
         </section>
 
-        <a routerLink="/register" class="back-link">&larr; Back to Registration</a>
+        <a routerLink="/register" class="back-link">&larr; Back to sign up</a>
       </div>
     </div>
   `,

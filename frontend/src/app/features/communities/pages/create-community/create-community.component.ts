@@ -11,12 +11,12 @@ import { CommunityService } from '../../../../core/community.service';
   template: `
     <div class="container">
       <div class="card">
-        <h1>Create Community</h1>
+        <h1>Create community</h1>
         <p class="subtitle">Start a new community for people to join</p>
 
         <form (ngSubmit)="onSubmit()" #form="ngForm">
           <div class="form-group">
-            <label for="name">Community Name</label>
+            <label for="name">Community name</label>
             <input
               id="name"
               name="name"
@@ -46,7 +46,7 @@ import { CommunityService } from '../../../../core/community.service';
               />
             </div>
             <small class="slug-preview">
-              URL Preview: <strong>c/{{ slug || 'your-slug' }}</strong>
+              URL preview: <strong>c/{{ slug || 'your-slug' }}</strong>
             </small>
           </div>
 
@@ -84,7 +84,7 @@ import { CommunityService } from '../../../../core/community.service';
           <div *ngIf="error" class="error-message">{{ error }}</div>
 
           <button type="submit" [disabled]="form.invalid || loading" class="btn-primary">
-            {{ loading ? 'Creating...' : 'Create Community' }}
+            {{ loading ? 'Creating...' : 'Create community' }}
           </button>
         </form>
 
@@ -194,7 +194,7 @@ export class CreateCommunityComponent {
         this.router.navigate(['/c', community.slug]);
       },
       error: (err) => {
-        this.error = err.error?.error || 'Failed to create community.';
+        this.error = err.error?.error || 'Could not create community.';
         this.loading = false;
       }
     });

@@ -11,13 +11,13 @@ import { AuthService } from '../../../../core/auth.service';
   template: `
     <div class="reset-container">
       <div class="reset-card">
-        <h1>Reset Password</h1>
+        <h1>Reset password</h1>
         <p class="subtitle">Choose a new password for your account</p>
 
         <div *ngIf="!submitted">
           <form (ngSubmit)="onSubmit()" #resetForm="ngForm">
             <div class="form-group">
-              <label for="newPassword">New Password</label>
+              <label for="newPassword">New password</label>
               <div class="password-field">
                 <input
                   id="newPassword"
@@ -48,7 +48,7 @@ import { AuthService } from '../../../../core/auth.service';
             </div>
 
             <div class="form-group">
-              <label for="confirmPassword">Confirm Password</label>
+              <label for="confirmPassword">Confirm password</label>
               <div class="password-field">
                 <input
                   id="confirmPassword"
@@ -80,7 +80,7 @@ import { AuthService } from '../../../../core/auth.service';
             <div *ngIf="error" class="error-message">{{ error }}</div>
 
             <button type="submit" [disabled]="resetForm.invalid || loading || newPassword !== confirmPassword" class="btn-primary">
-              {{ loading ? 'Resetting...' : 'Reset Password' }}
+              {{ loading ? 'Resetting...' : 'Reset password' }}
             </button>
           </form>
         </div>
@@ -91,7 +91,7 @@ import { AuthService } from '../../../../core/auth.service';
         </div>
 
         <p class="footer-text">
-          <a routerLink="/login">&larr; Return to login</a>
+          <a routerLink="/login">&larr; Back to sign in</a>
         </p>
       </div>
     </div>
@@ -250,7 +250,7 @@ export class ResetPasswordComponent implements OnInit {
         this.loading = false;
       },
       error: (err) => {
-        this.error = err.error?.message || 'Failed to reset password. The link may have expired.';
+        this.error = err.error?.message || 'Could not reset password. The link may have expired.';
         this.loading = false;
       }
     });

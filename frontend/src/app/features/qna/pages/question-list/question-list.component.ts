@@ -16,7 +16,7 @@ import { timeAgo } from '../../../../core/time-ago';
     <div class="container">
       <div class="header">
         <h1>Questions</h1>
-        <button class="btn-primary" (click)="askQuestion()">Ask Question</button>
+        <button class="btn-primary" (click)="askQuestion()">Ask question</button>
       </div>
 
       <div class="search-bar">
@@ -47,7 +47,7 @@ import { timeAgo } from '../../../../core/time-ago';
       <div *ngIf="error" class="error-message">{{ error }}</div>
 
       <div *ngIf="!loading && questions.length === 0" class="empty">
-        <p>{{ searchQuery.trim() ? 'No questions match your search.' : (activeFilter === 'unanswered' ? 'No unanswered questions.' : 'No questions yet. Be the first to ask!') }}</p>
+        <p>{{ searchQuery.trim() ? 'No questions match your search.' : (activeFilter === 'unanswered' ? 'No unanswered questions.' : 'No questions yet. Ask the first one.') }}</p>
       </div>
 
       <div class="question-list" *ngIf="!loading">
@@ -182,7 +182,7 @@ export class QuestionListComponent implements OnInit, OnDestroy {
         this.loading = false;
       },
       error: () => {
-        this.error = 'Failed to load questions.';
+        this.error = 'Could not load questions.';
         this.loading = false;
       }
     });

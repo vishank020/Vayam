@@ -232,7 +232,7 @@ export class DmListComponent implements OnInit {
       next: (user) => {
         this.dmService.createConversation({ participantIds: [(user as any).id] }).subscribe({
           next: (conv) => this.router.navigate(['/dm', conv.id]),
-          error: (err) => this.error = 'Failed to create conversation'
+          error: (err) => this.error = 'Could not create conversation.'
         });
       },
       error: () => this.error = 'User not found'

@@ -22,7 +22,7 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
 
       <app-post-skeleton *ngIf="loading" [count]="8"></app-post-skeleton>
       <div *ngIf="!loading && posts.length === 0 && !feedError" class="empty">
-        No posts yet. <a routerLink="/posts/new">Create the first post</a>.
+        No posts yet. <a routerLink="/posts/new">Create post</a>.
       </div>
 
       <div *ngIf="feedError" class="feed-error">
@@ -338,7 +338,7 @@ export class FeedPageComponent implements OnInit {
     if (idx === -1) return;
     this.posts.splice(idx, 1);
 
-    this.toastService.showUndo('Post deleted', () => {
+    this.toastService.showUndo('Post deleted.', () => {
       this.posts.splice(idx, 0, post);
     }, () => {
       this.postService.deletePost(post.id).subscribe({
@@ -355,7 +355,7 @@ export class FeedPageComponent implements OnInit {
     if (idx === -1) return;
     this.posts.splice(idx, 1);
 
-    this.toastService.showUndo('Post hidden from feed', () => {
+    this.toastService.showUndo('Post hidden from feed.', () => {
       this.posts.splice(idx, 0, post);
     });
   }

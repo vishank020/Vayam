@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink, ActivatedRoute, Router } from '@angular/router';
 import { UserService, UserResponse } from '../../../../core/user.service';
+import { SentenceCasePipe } from '../../../../core/sentence-case.pipe';
 import { AuthService } from '../../../../core/auth.service';
 import { FollowService } from '../../../../core/follow.service';
 import { PostService, FeedPostResponse } from '../../../../core/post.service';
@@ -22,7 +23,7 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
 @Component({
   selector: 'app-profile-view',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, ProjectListComponent, PostActionsMenuComponent, ProfileSkeletonComponent, PostSkeletonComponent, ShareDmModalComponent],
+  imports: [CommonModule, FormsModule, RouterLink, ProjectListComponent, PostActionsMenuComponent, ProfileSkeletonComponent, PostSkeletonComponent, ShareDmModalComponent, SentenceCasePipe],
   template: `
     <app-profile-skeleton *ngIf="!profile && !error && !isBlocked"></app-profile-skeleton>
     <div class="profile-container" *ngIf="profile && !isBlocked">
@@ -69,7 +70,7 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
           <h1 class="display-name">{{ profile.displayName || profile.username }}</h1>
           <p class="username">u/{{ profile.username }}</p>
           <div class="badges">
-            <span class="role-badge">{{ profile.role }}</span>
+            <span class="role-badge">{{ profile.role | sentenceCase }}</span>
           </div>
           
           <p class="bio" *ngIf="profile.bio">{{ profile.bio }}</p>
@@ -138,7 +139,7 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
                   <div class="meta-text">
                     <div class="meta-top">
                       <a *ngIf="!post.isAnonymous" [routerLink]="['/u', post.authorUsername]" class="user-link">u/{{ post.authorUsername }}</a>
-                      <span class="flair" [ngClass]="'flair--' + post.postType.toLowerCase()">{{ post.postType }}</span>
+                      <span class="flair" [ngClass]="'flair--' + post.postType.toLowerCase()">{{ post.postType | sentenceCase }}</span>
                       <span class="timestamp">{{ postLabel(post) }}</span>
                     </div>
                     <div class="meta-bottom" *ngIf="post.communityId">
@@ -285,12 +286,12 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
     .avatar-fallback { width: 140px; height: 140px; border-radius: var(--r-round); background: var(--ink); color: var(--paper); display: flex; align-items: center; justify-content: center; font-size: var(--fs-4xl); font-weight: 800; border: 4px solid var(--surface); }
     
     .profile-actions { display: flex; gap: var(--sp-sm); align-items: center; }
-    button.btn-primary { background: var(--signal) !important; color: var(--on-signal) !important; border: 1px solid var(--signal) !important; padding: var(--sp-sm) var(--sp-md); border-radius: var(--r-soft); font-weight: 700; font-size: var(--fs-sm); cursor: pointer; transition: opacity 0.2s; text-transform: uppercase; letter-spacing: 0.05em; }
+    button.btn-primary { background: var(--signal) !important; color: var(--on-signal) !important; border: 1px solid var(--signal) !important; padding: var(--sp-sm) var(--sp-md); border-radius: var(--r-soft); font-weight: 600; font-size: var(--fs-label); cursor: pointer; transition: opacity 0.2s; }
     button.btn-primary:hover { opacity: 0.8; }
     button.btn-primary.danger { background: var(--danger) !important; border-color: var(--danger); }
     
     .btn-secondary,
-    button.btn-secondary { background: transparent !important; color: var(--ink) !important; border: 1px solid var(--rule) !important; padding: var(--sp-sm) var(--sp-md); border-radius: var(--r-soft); font-weight: 700; font-size: var(--fs-sm); cursor: pointer; transition: background 0.2s; text-transform: uppercase; letter-spacing: 0.05em; }
+    button.btn-secondary { background: transparent !important; color: var(--ink) !important; border: 1px solid var(--rule) !important; padding: var(--sp-sm) var(--sp-md); border-radius: var(--r-soft); font-weight: 600; font-size: var(--fs-label); cursor: pointer; transition: background 0.2s; }
     .btn-secondary:hover,
     button.btn-secondary:hover { background: var(--hover); }
     .btn-secondary.unfollow,
@@ -319,7 +320,7 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
     .profile-info .username { margin: 0 0 var(--sp-md); font-size: var(--fs-base); color: var(--muted); }
     
     .badges { margin-bottom: var(--sp-md); }
-    .role-badge { display: inline-flex; background: var(--hover); color: var(--ink); padding: var(--sp-xs) var(--sp-sm); border-radius: var(--r-soft); font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; border: 1px solid var(--rule); }
+    .role-badge { display: inline-flex; background: var(--hover); color: var(--ink); padding: var(--sp-xs) var(--sp-sm); border-radius: var(--r-soft); font-size: var(--fs-label); font-weight: 600; border: 1px solid var(--rule); }
     
     .bio { margin: 0 0 var(--sp-lg); font-size: var(--fs-base); line-height: 1.6; color: var(--ink); white-space: pre-wrap; }
     
@@ -421,7 +422,7 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
     }
 
     .pagination { display: flex; align-items: center; gap: var(--sp-md); justify-content: center; margin-top: var(--sp-xl); padding-top: var(--sp-md); }
-    .pagination button { background: transparent; border: 1px solid var(--rule); color: var(--ink); font-size: var(--fs-sm); font-weight: 700; padding: var(--sp-sm) var(--sp-md); text-transform: uppercase; letter-spacing: 0.05em; border-radius: var(--r-soft); cursor: pointer; }
+    .pagination button { background: transparent; border: 1px solid var(--rule); color: var(--ink); font-size: var(--fs-label); font-weight: 600; padding: var(--sp-sm) var(--sp-md); border-radius: var(--r-soft); cursor: pointer; }
     .pagination button:disabled { opacity: 0.3; cursor: not-allowed; }
     .pagination button:hover:not(:disabled) { border-color: var(--ink); }
     .page-info { color: var(--muted); font-size: var(--fs-sm); font-weight: 600; }

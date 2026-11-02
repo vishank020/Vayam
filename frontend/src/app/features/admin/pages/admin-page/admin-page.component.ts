@@ -2,13 +2,14 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AdminService } from '../../../../core/admin.service';
+import { SentenceCasePipe } from '../../../../core/sentence-case.pipe';
 import { ToastService } from '../../../../core/toast.service';
 import { AdminSkeletonComponent } from '../../../../shared/components/admin-skeleton.component';
 
 @Component({
   selector: 'app-admin-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, AdminSkeletonComponent],
+  imports: [CommonModule, FormsModule, AdminSkeletonComponent, SentenceCasePipe],
   template: `
     <div class="admin-container">
       <div class="admin-header">
@@ -88,7 +89,7 @@ import { AdminSkeletonComponent } from '../../../../shared/components/admin-skel
               <tr *ngFor="let user of users">
                 <td>{{ user.username }}</td>
                 <td>{{ user.displayName }}</td>
-                <td><span class="role-tag" [class.admin]="user.role === 'ADMIN'">{{ user.role }}</span></td>
+                <td><span class="role-tag" [class.admin]="user.role === 'ADMIN'">{{ user.role | sentenceCase }}</span></td>
                 <td>{{ user.openReportCount }}</td>
                 <td>
                   <button class="btn-action" (click)="viewUserReports(user)">
@@ -125,7 +126,7 @@ import { AdminSkeletonComponent } from '../../../../shared/components/admin-skel
 
     .table-wrapper { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r-soft); overflow: hidden; }
     .admin-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
-    .admin-table th { text-align: left; padding: var(--sp-md); background: var(--hover); color: var(--muted); font-weight: 700; font-size: var(--fs-sm); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--rule); }
+    .admin-table th { text-align: left; padding: var(--sp-md); background: var(--hover); color: var(--muted); font-weight: 600; font-size: var(--fs-label); border-bottom: 1px solid var(--rule); }
     .admin-table td { padding: var(--sp-md); color: var(--ink); border-bottom: 1px solid var(--rule); }
     .admin-table tr:last-child td { border-bottom: none; }
     .reason-cell { max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -142,7 +143,7 @@ import { AdminSkeletonComponent } from '../../../../shared/components/admin-skel
     .btn-action.muted { background: var(--danger); color: var(--on-danger); border-color: var(--danger); }
     .btn-action.muted:hover { opacity: 0.9; }
 
-    .role-tag { display: inline-block; padding: var(--sp-xs) var(--sp-sm); border-radius: var(--r-round); font-size: var(--fs-xs); font-weight: 700; background: var(--hover); color: var(--muted); text-transform: uppercase; }
+    .role-tag { display: inline-block; padding: var(--sp-xs) var(--sp-sm); border-radius: var(--r-round); font-size: var(--fs-label); font-weight: 600; background: var(--hover); color: var(--muted); }
     .role-tag.admin { background: var(--ink); color: var(--paper); }
 
     .search-bar { display: flex; gap: var(--sp-sm); margin-bottom: var(--sp-md); }

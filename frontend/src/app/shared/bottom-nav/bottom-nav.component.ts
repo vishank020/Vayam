@@ -116,10 +116,8 @@ import { Subscription } from 'rxjs';
       border: 1px solid var(--paper);
     }
     .tab-label {
-      font-size: var(--fs-xs);
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
+      font-size: var(--fs-label);
+      font-weight: 600;
       line-height: 1;
     }
     @media (min-width: 1024px) {

@@ -624,11 +624,10 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
     }
 
     .verification-badge {
-      font-size: var(--fs-xs);
+      font-size: var(--fs-label);
       padding: var(--sp-xs) var(--sp-sm);
       border-radius: var(--r-soft);
-      font-weight: 700;
-      text-transform: uppercase;
+      font-weight: 600;
     }
 
     .verify-email-row {

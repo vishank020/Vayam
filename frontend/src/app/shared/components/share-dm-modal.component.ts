@@ -131,11 +131,9 @@ import { ToastService } from '../../core/toast.service';
     }
     .divider-text {
       text-align: center;
-      font-size: var(--fs-sm);
+      font-size: var(--fs-label);
       color: var(--muted);
       font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
       margin: var(--sp-sm) 0;
     }
     .loading-state, .empty-state {

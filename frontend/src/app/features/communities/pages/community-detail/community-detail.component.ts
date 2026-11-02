@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { CommunityService, CommunityResponse, CommunityMemberResponse, InviteResponse, CommunityRuleResponse, JoinRequestResponse, InviteLinkResponse, BanResponse, ModLogResponse, CommunityAnalyticsResponse, CommunityTagResponse } from '../../../../core/community.service';
+import { SentenceCasePipe } from '../../../../core/sentence-case.pipe';
 import { UserService } from '../../../../core/user.service';
 import { AuthService } from '../../../../core/auth.service';
 import { PostService, FeedPostResponse } from '../../../../core/post.service';
@@ -22,7 +23,7 @@ import { textOn } from '../../../../core/theme.service';
 @Component({
   selector: 'app-community-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, PostActionsMenuComponent, ImageCropperComponent, CommunitySkeletonComponent, PostSkeletonComponent],
+  imports: [CommonModule, FormsModule, RouterLink, PostActionsMenuComponent, ImageCropperComponent, CommunitySkeletonComponent, PostSkeletonComponent, SentenceCasePipe],
   template: `
     <div class="container">
       <app-community-skeleton *ngIf="loading && !error"></app-community-skeleton>
@@ -55,7 +56,7 @@ import { textOn } from '../../../../core/theme.service';
                 }">
                   {{ community.visibility === 'PUBLIC' ? 'Public' : (community.visibility === 'RESTRICTED' ? 'Restricted' : 'Private') }}
                 </span>
-                <span class="role-badge" *ngIf="community.role !== 'NONE'">{{ community.role }}</span>
+                <span class="role-badge" *ngIf="community.role !== 'NONE'">{{ community.role | sentenceCase }}</span>
                 <span class="stat">{{ community.memberCount }} {{ community.memberCount === 1 ? 'member' : 'members' }}</span>
               </div>
             </div>
@@ -129,7 +130,7 @@ import { textOn } from '../../../../core/theme.service';
                     <span *ngIf="post.isAnonymous" class="user-link">Anonymous</span>
 
                     <span class="flair" [ngClass]="'flair--' + post.postType.toLowerCase()">
-                      {{ post.postType }}
+                      {{ post.postType | sentenceCase }}
                     </span>
 
                     <span class="timestamp">{{ postLabel(post) }}</span>
@@ -259,7 +260,7 @@ import { textOn } from '../../../../core/theme.service';
                   </div>
                   <div>
                     <span class="member-username">&#64;{{ m.username }}</span>
-                    <span class="role-tag" [class.owner]="m.role === 'OWNER'" [class.admin]="m.role === 'ADMIN'" [class.mod]="m.role === 'MOD'">{{ m.role }}</span>
+                    <span class="role-tag" [class.owner]="m.role === 'OWNER'" [class.admin]="m.role === 'ADMIN'" [class.mod]="m.role === 'MOD'">{{ m.role | sentenceCase }}</span>
                   </div>
                 </div>
                 <div class="member-actions" *ngIf="canManage() && m.userId !== currentUserId">
@@ -480,7 +481,7 @@ import { textOn } from '../../../../core/theme.service';
               <label>Select new owner</label>
               <select [(ngModel)]="transferTargetId" class="form-input">
                 <option value="">Choose a member...</option>
-                <option *ngFor="let m of members" [value]="m.userId" [disabled]="m.role === 'OWNER'">&#64;{{ m.username }} ({{ m.role }})</option>
+                <option *ngFor="let m of members" [value]="m.userId" [disabled]="m.role === 'OWNER'">&#64;{{ m.username }} ({{ m.role | sentenceCase }})</option>
               </select>
             </div>
             <button class="btn-danger" (click)="transferOwnership()" [disabled]="!transferTargetId">Transfer Ownership</button>
@@ -651,7 +652,7 @@ import { textOn } from '../../../../core/theme.service';
     .header-meta { display: flex; gap: var(--sp-sm); align-items: center; margin-top: var(--sp-xs); flex-wrap: wrap; }
 .community-slug { font-size: var(--fs-sm); color: var(--muted); margin: var(--sp-xs) 0; }
 .post-tag-container { margin: var(--sp-xs) 0 var(--sp-sm); display: flex; flex-wrap: wrap; }
-.post-tag-badge { font-size: var(--fs-xs); padding: var(--sp-xs) var(--sp-sm); border: 1px solid; border-radius: var(--r-soft); font-weight: 600; text-transform: uppercase; }
+.post-tag-badge { font-size: var(--fs-label); padding: var(--sp-xs) var(--sp-sm); border: 1px solid; border-radius: var(--r-soft); font-weight: 600; }
     .stat { font-size: var(--fs-sm); color: var(--muted); }
     .meta-text { font-size: var(--fs-sm); color: var(--muted); margin: 0 0 var(--sp-md); }
     .actions { display: flex; gap: var(--sp-sm); flex-shrink: 0; }
@@ -761,7 +762,7 @@ import { textOn } from '../../../../core/theme.service';
     .analytics-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--sp-md); }
     .analytics-card { display: flex; flex-direction: column; align-items: center; padding: var(--sp-md); background: var(--surface); }
     .analytics-value { font-size: var(--fs-2xl); font-weight: 700; color: var(--signal); }
-    .analytics-label { font-size: var(--fs-sm); color: var(--muted); margin-top: var(--sp-xs); text-transform: uppercase; letter-spacing: 0.5px; }
+    .analytics-label { font-size: var(--fs-label); color: var(--muted); margin-top: var(--sp-xs); }
 
     .member-menu-container { position: relative; display: inline-block; }
     .member-menu-trigger { background: transparent; border: none; color: var(--muted); cursor: pointer; padding: var(--sp-sm); border-radius: var(--r-round); display: flex; align-items: center; justify-content: center; transition: background-color 0.15s, color 0.15s; width: 36px; height: 36px; }
@@ -859,7 +860,7 @@ import { textOn } from '../../../../core/theme.service';
     .feed-media-preview { width: 100%; max-height: 400px; object-fit: cover; border-radius: var(--r-soft); margin-bottom: var(--sp-md); border: 1px solid var(--rule); }
     .action-bar { display: flex; align-items: center; gap: var(--sp-sm); margin-top: var(--sp-md); }
     .pagination { display: flex; align-items: center; gap: var(--sp-md); justify-content: center; margin-top: var(--sp-2xl); border-top: 1px solid var(--rule); padding-top: var(--sp-xl); }
-    .pagination button { background: transparent; border: 1px solid var(--rule); color: var(--ink); font-size: var(--fs-sm); font-weight: 600; padding: var(--sp-sm) var(--sp-md); text-transform: uppercase; letter-spacing: 0.05em; }
+    .pagination button { background: transparent; border: 1px solid var(--rule); color: var(--ink); font-size: var(--fs-label); font-weight: 600; padding: var(--sp-sm) var(--sp-md); }
     .pagination button:disabled { opacity: 0.3; border-color: transparent; }
     .pagination button:hover:not(:disabled) { border-color: var(--ink); }
     .page-info { color: var(--muted); font-size: var(--fs-sm); font-weight: 500; }

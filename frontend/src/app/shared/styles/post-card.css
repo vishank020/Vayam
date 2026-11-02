@@ -37,12 +37,10 @@
   align-items: center;
   gap: var(--sp-xs);
   border: 1px solid var(--rule);
-  font-size: var(--fs-xs);
+  font-size: var(--fs-label);
   font-weight: 600;
   padding: var(--sp-xs) var(--sp-sm);
   border-radius: var(--r-round);
-  text-transform: capitalize;
-  letter-spacing: 0;
   background-color: var(--hover);
   color: var(--ink);
 }

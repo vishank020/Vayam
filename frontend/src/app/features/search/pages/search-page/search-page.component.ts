@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink, ActivatedRoute, Router } from '@angular/router';
 import { SearchService, SearchResult } from '../../../../core/search.service';
+import { SentenceCasePipe } from '../../../../core/sentence-case.pipe';
 import { PostSkeletonComponent } from '../../../../shared/components/post-skeleton.component';
 import { FollowService } from '../../../../core/follow.service';
 import { AuthService } from '../../../../core/auth.service';
@@ -10,7 +11,7 @@ import { AuthService } from '../../../../core/auth.service';
 @Component({
   selector: 'app-search-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, PostSkeletonComponent],
+  imports: [CommonModule, FormsModule, RouterLink, PostSkeletonComponent, SentenceCasePipe],
   template: `
     <div class="search-page">
       <app-post-skeleton *ngIf="loading" [count]="5"></app-post-skeleton>
@@ -23,7 +24,7 @@ import { AuthService } from '../../../../core/auth.service';
         <div class="result-card" *ngFor="let result of results">
           <div class="result-card-header">
             <span class="result-type" [ngClass]="'type--' + result.type.toLowerCase()">
-              {{ result.type }}
+              {{ result.type | sentenceCase }}
             </span>
           </div>
           <div class="result-content-row">
@@ -111,10 +112,8 @@ import { AuthService } from '../../../../core/auth.service';
     }
     .result-type {
       display: inline-block;
-      font-size: var(--fs-xs);
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
+      font-size: var(--fs-label);
+      font-weight: 600;
       padding: var(--sp-xs) var(--sp-sm);
       border-radius: var(--r-soft);
       border: 1px solid var(--rule);
@@ -155,9 +154,8 @@ import { AuthService } from '../../../../core/auth.service';
       border-radius: var(--r-soft);
       padding: var(--sp-sm) var(--sp-md);
       cursor: pointer;
-      font-size: var(--fs-sm);
+      font-size: var(--fs-label);
       font-weight: 600;
-      text-transform: uppercase;
     }
     .pagination button:disabled { opacity: 0.5; cursor: not-allowed; }
     .pagination button:hover:not(:disabled) { background: var(--hover); border-color: var(--ink); }

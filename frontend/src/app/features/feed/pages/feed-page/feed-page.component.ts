@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { PostService, FeedPostResponse } from '../../../../core/post.service';
+import { SentenceCasePipe } from '../../../../core/sentence-case.pipe';
 import { AuthService } from '../../../../core/auth.service';
 import { ToastService } from '../../../../core/toast.service';
 import { timeAgo } from '../../../../core/time-ago';
@@ -15,7 +16,7 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
 @Component({
   selector: 'app-feed-page',
   standalone: true,
-  imports: [CommonModule, RouterLink, PostActionsMenuComponent, PostSkeletonComponent, ShareDmModalComponent],
+  imports: [CommonModule, RouterLink, PostActionsMenuComponent, PostSkeletonComponent, ShareDmModalComponent, SentenceCasePipe],
   template: `
     <div class="feed-page">
 
@@ -57,7 +58,7 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
                 <span class="meta-separator">&bull;</span>
                 <span class="timestamp">{{ postLabel(post) }}</span>
                 <span class="flair" [ngClass]="'flair--' + post.postType.toLowerCase()">
-                  {{ post.postType }}
+                  {{ post.postType | sentenceCase }}
                 </span>
               </div>
             </div>
@@ -298,7 +299,7 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
       }
     }
     .pagination { display: flex; align-items: center; gap: var(--sp-md); justify-content: center; margin-top: var(--sp-lg); border-top: 1px solid var(--rule); padding-top: var(--sp-lg); }
-    .pagination button { background: transparent; border: 1px solid var(--rule); color: var(--ink); font-size: var(--fs-sm); font-weight: 600; padding: var(--sp-sm) var(--sp-md); text-transform: uppercase; letter-spacing: 0.05em; }
+    .pagination button { background: transparent; border: 1px solid var(--rule); color: var(--ink); font-size: var(--fs-label); font-weight: 600; padding: var(--sp-sm) var(--sp-md); }
     .pagination button:disabled { opacity: 0.3; border-color: transparent; }
     .pagination button:hover:not(:disabled) { border-color: var(--ink); }
     .page-info { color: var(--muted); font-size: var(--fs-sm); font-weight: 500; }

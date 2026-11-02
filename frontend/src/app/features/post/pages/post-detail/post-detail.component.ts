@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { PostService, PostResponse } from '../../../../core/post.service';
+import { SentenceCasePipe } from '../../../../core/sentence-case.pipe';
 import { AuthService } from '../../../../core/auth.service';
 import { timeAgo } from '../../../../core/time-ago';
 import { SafePipe } from '../../../../core/safe.pipe';
@@ -19,7 +20,7 @@ import { SeoService } from '../../../../core/seo.service';
 @Component({
   selector: 'app-post-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, CommentListComponent, SafePipe, PostActionsMenuComponent, PostDetailSkeletonComponent, ShareDmModalComponent],
+  imports: [CommonModule, RouterLink, CommentListComponent, SafePipe, PostActionsMenuComponent, PostDetailSkeletonComponent, ShareDmModalComponent, SentenceCasePipe],
   template: `
     <div class="post-detail-page">
       <app-post-detail-skeleton *ngIf="loading"></app-post-detail-skeleton>
@@ -69,7 +70,7 @@ import { SeoService } from '../../../../core/seo.service';
 
         <h1 class="post-title">{{ post.title }}</h1>
         <div class="flair" [ngClass]="'flair--' + post.postType.toLowerCase()">
-          {{ post.postType }}
+          {{ post.postType | sentenceCase }}
         </div>
         
         <div class="post-content" [innerHTML]="renderedContent"></div>
@@ -159,7 +160,7 @@ import { SeoService } from '../../../../core/seo.service';
   styles: [`
     .post-detail-page { max-width: var(--container-feed); margin: 0 auto; padding: var(--sp-xl) var(--sp-md) var(--sp-3xl); }
     
-    .back-link { color: var(--ink); text-decoration: none; font-size: var(--fs-sm); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; display: inline-block; margin-bottom: var(--sp-xl); border-bottom: 1px solid var(--ink); padding-bottom: 2px; }
+    .back-link { color: var(--ink); text-decoration: none; font-size: var(--fs-label); font-weight: 600; display: inline-block; margin-bottom: var(--sp-xl); border-bottom: 1px solid var(--ink); padding-bottom: 2px; }
     .back-link:hover { opacity: 0.7; }
     
     .loading, .error { text-align: center; padding: var(--sp-2xl) 0; font-size: var(--fs-base); color: var(--muted); }
@@ -167,7 +168,7 @@ import { SeoService } from '../../../../core/seo.service';
     
     .post-article { padding: 0; }
     
-    .post-meta { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-sm); font-size: var(--fs-sm); color: var(--muted); margin-bottom: var(--sp-md); font-weight: 500; text-transform: uppercase; letter-spacing: 0.02em; }
+    .post-meta { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-sm); font-size: var(--fs-sm); color: var(--muted); margin-bottom: var(--sp-md); font-weight: 500; }
     
     .avatar { display: inline-flex; flex-shrink: 0; position: relative; }
     .avatar-img, .avatar-initials { height: 40px; width: 40px; }
@@ -180,18 +181,19 @@ import { SeoService } from '../../../../core/seo.service';
     .post-community:hover { text-decoration: underline; }
     .separator { opacity: 0.3; }
     
-    .post-detail-context { display: flex; align-items: center; gap: var(--sp-sm); font-size: var(--fs-sm); font-weight: 600; text-transform: uppercase; margin-bottom: var(--sp-sm); }
+    .post-detail-context { display: flex; align-items: center; gap: var(--sp-sm); font-size: var(--fs-label); font-weight: 600; margin-bottom: var(--sp-sm); }
     .context-community { color: var(--signal); text-decoration: none; }
     .context-community:hover { text-decoration: underline; }
     .context-separator { color: var(--muted); opacity: 0.5; }
-    .context-tag { font-size: var(--fs-sm); padding: var(--sp-xs) var(--sp-sm); border: 1px solid; border-radius: var(--r-soft); font-weight: 700; text-transform: uppercase; }
+    .context-tag { font-size: var(--fs-label); padding: var(--sp-xs) var(--sp-sm); border: 1px solid; border-radius: var(--r-soft); font-weight: 600; }
 
     .post-title {
       margin: 0 0 var(--sp-md);
-      font-weight: 800;
+      font-family: var(--font-read);
+      font-weight: 600;
       color: var(--ink);
-      line-height: 1.1;
-      letter-spacing: -0.03em;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
       font-size: var(--fs-3xl);
 
       @media (max-width: 767px) {
@@ -215,7 +217,7 @@ import { SeoService } from '../../../../core/seo.service';
     
     .flair { margin-bottom: var(--sp-xl); }
     
-    .post-content { color: var(--ink); font-size: var(--fs-lg); line-height: 1.7; font-weight: 400; margin-bottom: var(--sp-2xl); }
+    .post-content { color: var(--ink); font-family: var(--font-read); font-size: var(--fs-lg); line-height: var(--lh-read); font-weight: 400; margin-bottom: var(--sp-2xl); }
     .post-content p { margin: 0 0 var(--sp-md); }
     .post-content h1, .post-content h2, .post-content h3 { margin: var(--sp-xl) 0 var(--sp-md); font-weight: 800; letter-spacing: -0.02em; }
     .post-content h1 { font-size: var(--fs-2xl); }
@@ -258,7 +260,6 @@ import { SeoService } from '../../../../core/seo.service';
 
     @media (max-width: 767px) {
       .post-detail-page { padding: var(--sp-lg) var(--sp-md) calc(3rem + 56px); }
-      .post-content { font-size: var(--fs-base); }
       .post-content h1 { font-size: var(--fs-xl); }
       .post-content h2 { font-size: var(--fs-lg); }
       .post-content pre { font-size: var(--fs-sm); }

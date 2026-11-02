@@ -112,7 +112,7 @@ import { FollowService } from '../../../../core/follow.service';
     .text-danger:hover { background-color: var(--danger-surface); }
     
     .icon { font-size: var(--fs-lg); width: 20px; text-align: center; }
-    .badge { margin-left: auto; font-size: var(--fs-xs); background: var(--rule); color: var(--muted); padding: var(--sp-xs) var(--sp-sm); border-radius: var(--r-round); font-weight: 700; text-transform: uppercase; }
+    .badge { margin-left: auto; font-size: var(--fs-label); background: var(--rule); color: var(--muted); padding: var(--sp-xs) var(--sp-sm); border-radius: var(--r-round); font-weight: 600; }
     
     .menu-divider { height: 1px; background-color: var(--rule); margin: var(--sp-sm) 0; }
 

@@ -125,17 +125,17 @@ import { timeAgo } from '../../../../core/time-ago';
     .error-message { background: var(--danger-surface); color: var(--danger); padding: var(--sp-sm); border-radius: var(--r-soft); margin-bottom: var(--sp-md); font-size: var(--fs-sm); }
     .detail { background: var(--surface); border-radius: var(--r-soft); border: 1px solid var(--rule); padding: var(--sp-lg); }
     .question-header { margin-bottom: var(--sp-md); }
-    .question-header h1 { margin: 0 0 var(--sp-sm); font-size: var(--fs-xl); color: var(--ink); }
+    .question-header h1 { margin: 0 0 var(--sp-sm); font-family: var(--font-read); font-weight: 600; font-size: var(--fs-xl); color: var(--ink); }
     .meta { display: flex; gap: var(--sp-md); font-size: var(--fs-sm); color: var(--muted); margin-bottom: var(--sp-md); flex-wrap: wrap; }
     .btn-danger { padding: var(--sp-sm) var(--sp-md); background: var(--danger); color: var(--on-danger); border: none; border-radius: var(--r-soft); font-size: var(--fs-sm); cursor: pointer; }
     .btn-danger:hover { background: var(--danger-strong); }
-    .question-body { padding: var(--sp-md) 0; border-bottom: 1px solid var(--rule); line-height: 1.6; color: var(--ink); white-space: pre-wrap; }
+    .question-body { padding: var(--sp-md) 0; border-bottom: 1px solid var(--rule); font-family: var(--font-read); font-size: var(--fs-lg); line-height: var(--lh-read); color: var(--ink); white-space: pre-wrap; }
     .answers-section { margin-top: var(--sp-lg); }
     .answers-section h3 { margin: 0 0 var(--sp-md); font-size: var(--fs-lg); color: var(--ink); }
     .empty-section { color: var(--muted); font-size: var(--fs-sm); padding: var(--sp-md) 0; }
     .answer { display: flex; gap: var(--sp-sm); padding: var(--sp-md); background: var(--paper); border-radius: var(--r-soft); margin-bottom: var(--sp-md); border-left: 3px solid var(--rule); }
     .answer.accepted { border-left-color: var(--success-strong); background: var(--success-surface); }
-    .answer-body { margin-bottom: var(--sp-sm); line-height: 1.5; color: var(--ink); white-space: pre-wrap; }
+    .answer-body { margin-bottom: var(--sp-sm); font-family: var(--font-read); font-size: var(--fs-lg); line-height: var(--lh-read); color: var(--ink); white-space: pre-wrap; }
     .answer-meta { display: flex; align-items: center; gap: var(--sp-md); font-size: var(--fs-sm); color: var(--muted); flex-wrap: wrap; }
     .accepted-badge { background: var(--success-strong); color: var(--paper); padding: var(--sp-xs) var(--sp-sm); border-radius: var(--r-soft); font-size: var(--fs-xs); font-weight: 500; }
     .btn-accept { padding: var(--sp-xs) var(--sp-sm); background: var(--signal); color: var(--on-signal); border: none; border-radius: var(--r-soft); font-size: var(--fs-xs); cursor: pointer; }
@@ -150,7 +150,7 @@ import { timeAgo } from '../../../../core/time-ago';
     .question-body-edit { padding: var(--sp-md) 0; border-bottom: 1px solid var(--rule); }
     .question-content { display: flex; gap: var(--sp-md); padding-bottom: var(--sp-md); border-bottom: 1px solid var(--rule); }
     .question-body-col { flex: 1; min-width: 0; }
-    .question-body { padding: 0; line-height: 1.6; color: var(--ink); white-space: pre-wrap; border-bottom: none; }
+    .question-body { padding: 0; line-height: var(--lh-read); color: var(--ink); white-space: pre-wrap; border-bottom: none; }
     .answer-body-col { flex: 1; min-width: 0; }
     .vote-col { display: flex; flex-direction: column; align-items: center; gap: var(--sp-xs); min-width: 36px; padding-top: var(--sp-xs); }
     .vote-btn { background: none; border: none; cursor: pointer; padding: 0; font-size: var(--fs-base); line-height: 1; color: var(--muted); width: 28px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: var(--r-soft); }
@@ -177,7 +177,6 @@ import { timeAgo } from '../../../../core/time-ago';
       .detail { padding: var(--sp-md); border-radius: var(--r-flat); border-left: none; border-right: none; }
       .question-header h1 { font-size: var(--fs-lg); }
       .meta { gap: var(--sp-sm); font-size: var(--fs-sm); }
-      .question-body { font-size: var(--fs-base); }
       .answer { padding: var(--sp-md); border-left-width: 8px; }
       .answer-meta { gap: var(--sp-sm); font-size: var(--fs-xs); }
       .vote-col { min-width: 28px; }

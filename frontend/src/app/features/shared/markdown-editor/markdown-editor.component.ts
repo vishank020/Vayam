@@ -133,8 +133,9 @@ import { marked } from 'marked';
       font-size: var(--fs-sm);
     }
     .md-preview-content {
-      font-size: var(--fs-base);
-      line-height: 1.6;
+      font-family: var(--font-read);
+      font-size: var(--fs-lg);
+      line-height: var(--lh-read);
       color: var(--ink);
     }
     .md-preview-content p {

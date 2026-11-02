@@ -199,11 +199,9 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
       padding-right: var(--sp-sm);
     }
     .item-type {
-      font-size: var(--fs-xs);
+      font-size: var(--fs-label);
       font-weight: 600;
       color: var(--signal);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
     }
     .item-message {
       margin: var(--sp-xs) 0;

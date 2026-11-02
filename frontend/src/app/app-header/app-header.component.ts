@@ -126,10 +126,9 @@ import { SidebarService } from '../core/sidebar.service';
       color: var(--paper);
       border-radius: var(--r-soft);
       padding: var(--sp-xs) var(--sp-sm);
-      font-size: var(--fs-xs);
-      font-weight: 700;
+      font-size: var(--fs-label);
+      font-weight: 600;
       cursor: pointer;
-      text-transform: uppercase;
     }
     .btn-disable-anon:hover {
       background: var(--paper);
@@ -237,10 +236,8 @@ import { SidebarService } from '../core/sidebar.service';
       color: var(--ink);
       border: 1px solid var(--rule);
       padding: var(--sp-sm) var(--sp-md);
-      font-size: var(--fs-sm);
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
+      font-size: var(--fs-label);
+      font-weight: 600;
       transition: all 0.2s;
       cursor: pointer;
     }
@@ -255,11 +252,9 @@ import { SidebarService } from '../core/sidebar.service';
       background-color: var(--ink);
       color: var(--paper);
       padding: var(--sp-sm) var(--sp-md);
-      font-size: var(--fs-sm);
-      font-weight: 700;
+      font-size: var(--fs-label);
+      font-weight: 600;
       text-decoration: none;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
       border: 1px solid var(--ink);
       transition: opacity 0.2s;
     }
@@ -272,9 +267,7 @@ import { SidebarService } from '../core/sidebar.service';
       color: var(--ink);
       font-weight: 600;
       text-decoration: none;
-      font-size: var(--fs-sm);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
+      font-size: var(--fs-label);
     }
     .nav-link:hover { opacity: 0.7; }
 
@@ -331,13 +324,11 @@ import { SidebarService } from '../core/sidebar.service';
     .dropdown-item {
       padding: var(--sp-md);
       color: var(--ink);
-      font-size: var(--fs-sm);
+      font-size: var(--fs-label);
       font-weight: 600;
       cursor: pointer;
       display: block;
       text-decoration: none;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
       width: 100%;
       background: transparent;
       border: none;

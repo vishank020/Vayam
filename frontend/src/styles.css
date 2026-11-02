@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-
 *, *::before, *::after { box-sizing: border-box; }
 
 :root {
@@ -58,6 +56,12 @@
   --fs-2xl: 2rem;
   --fs-3xl: 2.5rem;
   --fs-4xl: 3.5rem;
+  --fs-label: 0.8125rem;  /* 13px labels, weight 600, sentence case (PLAN §7.4) */
+
+  /* Type families — self-hosted from @fontsource-variable (angular.json styles) */
+  --font-ui: 'IBM Plex Sans Variable', 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-read: 'Newsreader Variable', 'Newsreader', 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --lh-read: 1.65;  /* reading body: --fs-lg / 1.65 */
 
   /* Radius — exactly three */
   --r-flat: 0;
@@ -118,7 +122,7 @@ body {
   padding-bottom: var(--safe-bottom);
   padding-left: var(--safe-left);
   padding-right: var(--safe-right);
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-family: var(--font-ui);
   background-color: var(--paper);
   color: var(--ink);
   line-height: 1.6;
@@ -162,6 +166,9 @@ button {
   background: transparent;
   color: var(--ink);
 }
+
+/* Form controls do not inherit the page face by default */
+input, select, textarea { font-family: inherit; }
 
 /* Responsive layout — the type scale stays fixed until W3-02 adopts it */
 @media (max-width: 767px) {

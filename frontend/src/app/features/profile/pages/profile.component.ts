@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { UserService, UserResponse } from '../../../core/user.service';
+import { SentenceCasePipe } from '../../../core/sentence-case.pipe';
 import { PostService, FeedPostResponse } from '../../../core/post.service';
 import { CommentService, CommentResponse } from '../../../core/comment.service';
 import { AuthService } from '../../../core/auth.service';
@@ -20,7 +21,7 @@ import { ShareDmModalComponent } from '../../../shared/components/share-dm-modal
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, ImageCropperComponent, PostActionsMenuComponent, ProjectListComponent, ShareDmModalComponent],
+  imports: [CommonModule, FormsModule, RouterLink, ImageCropperComponent, PostActionsMenuComponent, ProjectListComponent, ShareDmModalComponent, SentenceCasePipe],
   template: `
     <div class="profile-container">
       <div class="profile-header-card">
@@ -67,7 +68,7 @@ import { ShareDmModalComponent } from '../../../shared/components/share-dm-modal
           <h1 class="display-name">{{ profile?.displayName || profile?.username }}</h1>
           <p class="username">u/{{ profile?.username }}</p>
           <div class="badges">
-            <span class="role-badge">{{ profile?.role }}</span>
+            <span class="role-badge">{{ profile?.role | sentenceCase }}</span>
           </div>
           
           <p class="bio" *ngIf="profile?.bio">{{ profile?.bio }}</p>
@@ -171,7 +172,7 @@ import { ShareDmModalComponent } from '../../../shared/components/share-dm-modal
                     <div class="meta-top">
                       <a *ngIf="!post.isAnonymous && post.authorUsername" [routerLink]="['/u', post.authorUsername]" class="user-link">u/{{ post.authorUsername }}</a>
                       <span *ngIf="post.isAnonymous" class="user-link">Anonymous</span>
-                      <span class="flair" [ngClass]="'flair--' + post.postType.toLowerCase()">{{ post.postType }}</span>
+                      <span class="flair" [ngClass]="'flair--' + post.postType.toLowerCase()">{{ post.postType | sentenceCase }}</span>
                       <span class="timestamp">{{ postLabel(post) }}</span>
                     </div>
                     <div class="meta-bottom" *ngIf="post.communityId">
@@ -318,11 +319,11 @@ import { ShareDmModalComponent } from '../../../shared/components/share-dm-modal
     .btn-remove-avatar:hover { transform: scale(1.1); }
     
     .profile-actions { display: flex; gap: var(--sp-sm); align-items: center; }
-    .btn-primary { background: var(--ink); color: var(--paper); border: 1px solid var(--ink); padding: var(--sp-sm) var(--sp-md); border-radius: var(--r-soft); font-weight: 700; font-size: var(--fs-sm); cursor: pointer; transition: opacity 0.2s; text-transform: uppercase; letter-spacing: 0.05em; }
+    .btn-primary { background: var(--ink); color: var(--paper); border: 1px solid var(--ink); padding: var(--sp-sm) var(--sp-md); border-radius: var(--r-soft); font-weight: 600; font-size: var(--fs-label); cursor: pointer; transition: opacity 0.2s; }
     .btn-primary:hover { opacity: 0.8; }
     .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
     
-    .btn-secondary { background: transparent; color: var(--ink); border: 1px solid var(--rule); padding: var(--sp-sm) var(--sp-md); border-radius: var(--r-soft); font-weight: 700; font-size: var(--fs-sm); cursor: pointer; transition: background 0.2s; text-transform: uppercase; letter-spacing: 0.05em; }
+    .btn-secondary { background: transparent; color: var(--ink); border: 1px solid var(--rule); padding: var(--sp-sm) var(--sp-md); border-radius: var(--r-soft); font-weight: 600; font-size: var(--fs-label); cursor: pointer; transition: background 0.2s; }
     .btn-secondary:hover { background: var(--hover); }
     
     .btn-icon { background: transparent; color: var(--muted); border: 1px solid var(--rule); padding: var(--sp-sm); border-radius: var(--r-soft); cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; }
@@ -333,7 +334,7 @@ import { ShareDmModalComponent } from '../../../shared/components/share-dm-modal
     .profile-info .username { margin: 0 0 var(--sp-md); font-size: var(--fs-base); color: var(--muted); }
     
     .badges { margin-bottom: var(--sp-md); }
-    .role-badge { display: inline-flex; background: var(--hover); color: var(--ink); padding: var(--sp-xs) var(--sp-sm); border-radius: var(--r-soft); font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; border: 1px solid var(--rule); }
+    .role-badge { display: inline-flex; background: var(--hover); color: var(--ink); padding: var(--sp-xs) var(--sp-sm); border-radius: var(--r-soft); font-size: var(--fs-label); font-weight: 600; border: 1px solid var(--rule); }
     
     .bio { margin: 0 0 var(--sp-lg); font-size: var(--fs-base); line-height: 1.6; color: var(--ink); white-space: pre-wrap; }
     
@@ -351,7 +352,7 @@ import { ShareDmModalComponent } from '../../../shared/components/share-dm-modal
     .form-group { margin-bottom: var(--sp-md); }
     .form-row { display: flex; gap: var(--sp-md); margin-bottom: var(--sp-md); }
     .form-group.half { flex: 1; margin-bottom: 0; }
-    .form-group label { display: block; margin-bottom: var(--sp-sm); font-weight: 700; color: var(--ink); font-size: var(--fs-sm); text-transform: uppercase; letter-spacing: 0.05em; }
+    .form-group label { display: block; margin-bottom: var(--sp-sm); font-weight: 600; color: var(--ink); font-size: var(--fs-label); }
     .form-group input, .form-group textarea { width: 100%; padding: var(--sp-md); border: 1px solid var(--rule); border-radius: var(--r-soft); background: var(--paper); color: var(--ink); font-family: inherit; font-size: var(--fs-base); box-sizing: border-box; }
     .form-group input:focus, .form-group textarea:focus { border-color: var(--ink); }
     .form-group textarea { resize: vertical; min-height: 80px; }
@@ -439,7 +440,7 @@ import { ShareDmModalComponent } from '../../../shared/components/share-dm-modal
     }
 
     .pagination { display: flex; align-items: center; gap: var(--sp-md); justify-content: center; margin-top: var(--sp-xl); padding-top: var(--sp-md); }
-    .pagination button { background: transparent; border: 1px solid var(--rule); color: var(--ink); font-size: var(--fs-sm); font-weight: 700; padding: var(--sp-sm) var(--sp-md); text-transform: uppercase; letter-spacing: 0.05em; border-radius: var(--r-soft); cursor: pointer; }
+    .pagination button { background: transparent; border: 1px solid var(--rule); color: var(--ink); font-size: var(--fs-label); font-weight: 600; padding: var(--sp-sm) var(--sp-md); border-radius: var(--r-soft); cursor: pointer; }
     .pagination button:disabled { opacity: 0.3; cursor: not-allowed; }
     .pagination button:hover:not(:disabled) { border-color: var(--ink); }
     .page-info { color: var(--muted); font-size: var(--fs-sm); font-weight: 600; }
@@ -449,7 +450,7 @@ import { ShareDmModalComponent } from '../../../shared/components/share-dm-modal
     .crop-modal h3 { margin: 0; color: var(--ink); font-size: var(--fs-lg); font-weight: 800; }
     .crop-area { width: 100%; height: 350px; background: var(--scrim); border-radius: var(--r-soft); overflow: hidden; display: flex; align-items: center; justify-content: center; }
     .zoom-control { display: flex; align-items: center; gap: var(--sp-md); }
-    .zoom-control label { color: var(--ink); font-size: var(--fs-sm); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+    .zoom-control label { color: var(--ink); font-size: var(--fs-label); font-weight: 600; }
     .zoom-control input { flex: 1; accent-color: var(--ink); }
     .modal-actions { display: flex; justify-content: flex-end; gap: var(--sp-md); }
   `]

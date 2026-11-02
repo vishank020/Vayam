@@ -28,7 +28,14 @@ import { SidebarService } from '../core/sidebar.service';
             <line x1="3" y1="18" x2="21" y2="18"></line>
           </svg>
         </button>
-        <a routerLink="/" class="logo">Vayam</a>
+        <a routerLink="/" class="logo" aria-label="Vayam home">
+          <!-- Mark: a broad-nib V (Sanskrit "we") — thick and thin strokes meeting, one signal dot. Source: public/favicon.svg -->
+          <svg class="logo-mark" viewBox="10 10 46 44" aria-hidden="true">
+            <path fill="currentColor" d="M10.8 14.2 L24.6 12.4 C27.6 21.8 30.4 30.8 33.2 39.4 L44.2 15.2 C45.8 12.4 50.4 11.2 54.2 12.2 C48.2 25 41.4 38.2 35.4 50.8 C34.4 52.8 31.8 52.8 30.8 50.6 C24.6 38.4 18 26.2 10.8 14.2 Z"/>
+            <circle cx="34.6" cy="19.6" r="4.4" class="logo-dot"/>
+          </svg>
+          <span>Vayam</span>
+        </a>
       </div>
 
       <div class="navbar-center">
@@ -192,6 +199,19 @@ import { SidebarService } from '../core/sidebar.service';
       color: var(--ink);
       text-decoration: none;
       text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-xs);
+    }
+
+    .logo-mark {
+      height: 1.1em;
+      width: auto;
+      flex-shrink: 0;
+    }
+
+    .logo-dot {
+      fill: var(--signal);
     }
 
     .search-bar {

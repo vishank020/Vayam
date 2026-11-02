@@ -6,7 +6,7 @@
 | | |
 |---|---|
 | Last updated | 2026-11-02 |
-| Current phase | **Wave 3 — make the design system real** — W3-01 token layer, W3-02 type scale, W3-03 spacing, W3-04 radius/elevation, W3-05 inline styles and W3-06 shared stylesheet and W3-07 one accent done; Wave 3 gate next |
+| Current phase | **Wave 4 — visual identity** (W4-01 typography next). Wave 3 complete 2026-11-02, tag `wave-3-done`. Wave 3 — W3-01 token layer, W3-02 type scale, W3-03 spacing, W3-04 radius/elevation, W3-05 inline styles and W3-06 shared stylesheet and W3-07 one accent done |
 | Next milestone | Wave 2 exit met (52 backend tests, 28 frontend specs at the tag); W3-01 landed the light-first token layer and six theme specs (34 frontend specs); W3-02 removed every literal `font-size`; W3-03 moved 754 spacing declarations and 29 page widths onto tokens; W3-04 put all 295 radii on 3 tokens and left shadows on overlays only; W3-05 moved all 243 static inline styles into classes (16 documented data bindings left); W3-06 gave the post-card blocks one definition and put 213 gaps on `--sp-*`; W3-07 retired every legacy colour alias and made `--signal` the only chromatic colour (38 frontend specs); Wave 3 exit: every declared token consumed, no hardcoded type/spacing/radius |
 | Plan | [`docs/PLAN.md`](docs/PLAN.md) · **Backlog: [`docs/plan/waves.md`](docs/plan/waves.md)** · API: [`docs/plan/api-catalogue.md`](docs/plan/api-catalogue.md) · Data: [`docs/plan/schema-usage.md`](docs/plan/schema-usage.md) |
 | Repo | https://github.com/vishank020/Vayam.git · snapshot `75406ea` (2026-06-19) |
@@ -140,6 +140,7 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started
 |---|---|---|---|---|
 | 2026-10-27 | 1 | `mvnw verify` (48 backend), `ng test --watch=false --browsers=ChromeHeadless` (21), `ng build` | green | W1-01…W1-05 complete; tag `wave-1-done` at `bca21cb`. Branch protection on `main` still requires the owner to mark `Backend` and `Frontend` as required checks. Deferred by design: AUTH-04 (refresh replay), AUTH-12 (`/admin` reload), AUTH-13 (`check-auth` removal). |
 | 2026-10-28 | 2 | `mvnw verify` (52 backend), `ng test --watch=false --browsers=ChromeHeadless` (28), `ng build` | green | W2-01…W2-05 complete; Wave 2 exit met (docs match the code, every settings finding fixed or deferred, account deletion tested end to end); tag `wave-2-done`. Deferred: SET-08 (high, unscheduled), SET-03/SET-10 → W3-07, SET-14 → H-02, SET-15 → W3-05, MinIO object cleanup after account deletion. |
+| 2026-11-02 | 3 | `mvnw verify` (52 backend), `ng test --watch=false --browsers=ChromeHeadless` (38), `ng build` | green | W3-01…W3-07 complete; tag `wave-3-done`. Exit criteria re-measured on the final tree: 51 declared tokens, all consumed, none undefined; 0 literal `font-size`; spacing literal only in the documented exception classes (`0`/`auto`, `em` article spacing, 1–6px nudges, the −70/−50/−36px avatar overlaps, `env()` safe areas, the structural 56px/70px nav clearances — 21 declarations; gaps `0` ×10 and 1–2px ×4); radii only `--r-flat/soft/round` (+ `inherit`, + the bottom-sheet shorthand built from them); every shadow is `--shadow-overlay`; 0 static `style="…"` (16 documented data bindings); the post-card blocks have one definition; `--signal` is the only chromatic colour and the accent picker drives it. Build carries 23 pre-existing style-budget warnings. Deferred: the 375px overflows (§6), `notification-bell`/`search-page` prefixed avatar blocks, SET-08, MinIO cleanup after account deletion. |
 
 **Commit convention:** `<story ID>: <story title>` (for example `P0-05: focus floor`) — one story per commit. Wave done: commit `Wave <n> complete`, tag `wave-<n>-done`.
 
@@ -147,7 +148,7 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started
 
 ## 3. Next up (in order)
 
-1. **Wave 3 gate:** full suite over Phase 0 + Waves 1–3 (`mvnw verify`, `ng test`, `ng build`), check the Wave 3 exit criteria, record the row, commit `Wave 3 complete`, tag `wave-3-done`. Then **W4-01 typography**.
+1. **W4-01 — typography** (`docs/plan/waves.md`): Newsreader (reading) + IBM Plex Sans (UI), self-hosted or preconnected with no render-blocking `@import` (the current Inter `@import` in `styles.css` goes); body `1.125rem/1.65`, labels `0.8125rem/600`; delete the uppercase label declarations except the logo mark (post-type flair data is uppercase too — render it in sentence case). Then W4-02…W4-05.
 2. **SET-08 — enforce the settings that are stored but never read** (high, not yet scheduled): notification preferences in `NotificationService`, profile/search visibility in `UserService`, and a decision on `allowFollowRequests`. Needs its own story outside Waves 1–4 — see `TRACKER.md` §6.
 
 ---

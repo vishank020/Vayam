@@ -151,7 +151,7 @@ import { textOn } from '../../../../core/theme.service';
 
               <div class="post-tag-container" *ngIf="post.tagName">
                 <span class="post-tag-badge" 
-                      [style.color]="post.tagColor || 'var(--muted)'" 
+                      [style.color]="post.tagColor || 'var(--muted)'"
                       [style.border-color]="post.tagColor || 'var(--rule)'">
                   {{ post.tagName }}
                 </span>

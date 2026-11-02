@@ -25,12 +25,12 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
 
       <div class="comment-form" *ngIf="isLoggedIn; else loginPrompt">
         <div class="comment-editor-row">
-          <div *ngIf="currentUser?.avatarUrl" class="img-wrapper" style="width: 32px; height: 32px; border-radius: var(--r-round); flex-shrink: 0;">
-            <div class="skeleton skeleton-overlay" *ngIf="!isImageLoaded(currentUser.avatarUrl)" style="border-radius: var(--r-round);"></div>
+          <div *ngIf="currentUser?.avatarUrl" class="img-wrapper comment-avatar-wrapper">
+            <div class="skeleton skeleton-overlay" *ngIf="!isImageLoaded(currentUser.avatarUrl)"></div>
             <img [src]="currentUser.avatarUrl" (load)="onImageLoaded(currentUser.avatarUrl)" class="comment-avatar" alt="Your avatar" />
           </div>
           <div *ngIf="!currentUser?.avatarUrl" class="comment-avatar comment-avatar--placeholder">{{ (currentUser?.displayName ?? currentUser?.username ?? '?')[0] }}</div>
-          <div style="flex: 1;">
+          <div class="comment-editor-body">
             <div class="textarea-container">
               <app-markdown-editor
                 [(value)]="newComment"
@@ -44,9 +44,9 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
                 <div class="mention-item" *ngFor="let u of mentionResults; let i = index" 
                      [class.active]="i === mentionSelectedIndex"
                      (click)="selectMention(u.username)">
-                  <div class="img-wrapper" style="width: 24px; height: 24px; border-radius: var(--r-round); flex-shrink: 0;">
-                    <div class="skeleton skeleton-overlay" *ngIf="u.avatarUrl && !isImageLoaded(u.avatarUrl)" style="border-radius: var(--r-round);"></div>
-                    <img [src]="u.avatarUrl || 'assets/default-avatar.png'" (load)="u.avatarUrl && onImageLoaded(u.avatarUrl)" alt="avatar" style="width: 24px; height: 24px; object-fit: cover; border-radius: var(--r-round);" />
+                  <div class="img-wrapper mention-avatar">
+                    <div class="skeleton skeleton-overlay" *ngIf="u.avatarUrl && !isImageLoaded(u.avatarUrl)"></div>
+                    <img [src]="u.avatarUrl || 'assets/default-avatar.png'" (load)="u.avatarUrl && onImageLoaded(u.avatarUrl)" alt="avatar" />
                   </div>
                   <span>{{ u.username }}</span>
                 </div>
@@ -126,6 +126,9 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
     .login-prompt a:hover { text-decoration: underline; }
     .comment-editor-row { display: flex; gap: 10px; align-items: flex-start; }
     .comment-avatar { width: 32px; height: 32px; border-radius: var(--r-round); object-fit: cover; flex-shrink: 0; margin-top: 6px; }
+.comment-avatar-wrapper { width: 32px; height: 32px; border-radius: var(--r-round); flex-shrink: 0; }
+.comment-editor-body { flex: 1; }
+.mention-avatar { width: 24px; height: 24px; border-radius: var(--r-round); flex-shrink: 0; }
     .comment-avatar--placeholder { background: var(--bg-elevated, #e5e7eb); display: flex; align-items: center; justify-content: center; font-size: var(--fs-sm); font-weight: 600; color: var(--text-muted); }
   `]
 })

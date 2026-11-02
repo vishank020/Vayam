@@ -36,9 +36,9 @@ import { AnonymousBrowsingService } from '../../../core/anonymous-browsing.servi
         <span *ngIf="comment.authorId && postAuthorId && comment.authorId === postAuthorId" class="author-tag">OP</span>
 
         <span class="comment-time"> • {{ commentTime }}</span>
-        <span *ngIf="isCommentEdited()" style="color: var(--text-muted); font-size: var(--fs-xs); font-weight: 600; text-transform: uppercase;">Edited</span>
+        <span *ngIf="isCommentEdited()" class="comment-edited-badge">Edited</span>
         
-        <div style="margin-left: auto;">
+        <div class="comment-actions-slot">
           <app-comment-actions-menu
             [postId]="postId"
             [commentId]="comment.id"
@@ -186,7 +186,11 @@ import { AnonymousBrowsingService } from '../../../core/anonymous-browsing.servi
     .comment-depth-1 .comment-author-name strong { font-weight: 600; font-size: var(--fs-sm); }
     
     .comment-time { color: var(--text-muted); font-size: var(--fs-sm); font-family: monospace; letter-spacing: 0.05em; }
-    
+
+    .comment-edited-badge { color: var(--text-muted); font-size: var(--fs-xs); font-weight: 600; text-transform: uppercase; }
+
+    .comment-actions-slot { margin-left: auto; }
+
     .comment-body { margin: 0 0 var(--sp-md); color: var(--text-main); font-size: var(--fs-base); line-height: 1.6; word-break: break-word; font-weight: 400; padding-left: var(--sp-sm); }
     .comment-body p { margin: 0 0 var(--sp-sm); }
     .comment-body p:last-child { margin-bottom: 0; }

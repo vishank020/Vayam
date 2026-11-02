@@ -33,8 +33,8 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
         <div class="post-item" *ngFor="let post of posts" (click)="openPost($event, post)">
           
           <div class="post-meta">
-            <a class="avatar" *ngIf="!post.isAnonymous" [routerLink]="['/u', post.authorUsername]" (click)="stopPropagation($event)" style="position: relative;" [attr.aria-label]="'View profile of ' + post.authorUsername">
-              <div class="skeleton skeleton-overlay" *ngIf="post.authorAvatarUrl && !isImageLoaded(post.authorAvatarUrl)" style="border-radius: var(--r-round);"></div>
+            <a class="avatar" *ngIf="!post.isAnonymous" [routerLink]="['/u', post.authorUsername]" (click)="stopPropagation($event)" [attr.aria-label]="'View profile of ' + post.authorUsername">
+              <div class="skeleton skeleton-overlay" *ngIf="post.authorAvatarUrl && !isImageLoaded(post.authorAvatarUrl)"></div>
               <img *ngIf="post.authorAvatarUrl" [src]="post.authorAvatarUrl" (load)="onImageLoaded(post.authorAvatarUrl)" [attr.alt]="post.authorUsername + ' avatar'" class="avatar-img">
               <span *ngIf="!post.authorAvatarUrl" class="avatar-initials">{{ (post.authorDisplayName || '?')[0] }}</span>
             </a>
@@ -61,7 +61,7 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
                 </span>
               </div>
             </div>
-            <div style="margin-left: auto;" (click)="stopPropagation($event)">
+            <div class="post-actions-slot" (click)="stopPropagation($event)">
               <app-post-actions-menu
                 [postId]="post.id"
                 [authorId]="post.authorId"
@@ -75,9 +75,9 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
           <a [routerLink]="['/posts', post.id]" class="title" (click)="stopPropagation($event)">{{ post.title }}</a>
 
           <ng-container *ngIf="firstImage(post) as mediaUrl">
-             <div class="img-wrapper" style="border-radius: var(--r-soft); margin-bottom: 1rem; cursor: pointer;">
-              <div class="skeleton skeleton-overlay" *ngIf="!isImageLoaded(mediaUrl)" style="border-radius: var(--r-soft);"></div>
-              <img [src]="mediaUrl" (load)="onImageLoaded(mediaUrl)" class="feed-media-preview" alt="Post media" style="display: block; width: 100%;" />
+             <div class="img-wrapper feed-media-wrapper">
+              <div class="skeleton skeleton-overlay" *ngIf="!isImageLoaded(mediaUrl)"></div>
+              <img [src]="mediaUrl" (load)="onImageLoaded(mediaUrl)" class="feed-media-preview" alt="Post media" />
             </div>
           </ng-container>
 
@@ -169,7 +169,8 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
 
     .post-meta { display: flex; align-items: flex-start; gap: 0.75rem; margin-bottom: var(--sp-md); }
     
-    .avatar { display: inline-flex; flex-shrink: 0; }
+    .avatar { display: inline-flex; flex-shrink: 0; position: relative; }
+    .feed-media-wrapper { border-radius: var(--r-soft); margin-bottom: var(--sp-md); cursor: pointer; }
     .avatar-img, .avatar-initials { height: 40px; width: 40px; border-radius: var(--r-round); object-fit: cover; }
     .avatar-initials { background: var(--text-main); color: var(--bg-main); display: inline-flex; align-items: center; justify-content: center; font-size: var(--fs-base); font-weight: 700; }
     .avatar-anon { background: var(--border-color); color: var(--text-muted); }
@@ -242,7 +243,7 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
       margin: 0 0 0.15em;
     }
 
-    .feed-media-preview { width: 100%; max-height: 500px; object-fit: contain; border-radius: var(--r-soft); border: 1px solid var(--border-color); cursor: pointer; background: var(--bg-hover); }
+    .feed-media-preview { display: block; width: 100%; max-height: 500px; object-fit: contain; border-radius: var(--r-soft); border: 1px solid var(--border-color); cursor: pointer; background: var(--bg-hover); }
 
     .action-bar {
       display: flex;

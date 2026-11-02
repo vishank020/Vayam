@@ -222,17 +222,17 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
           <h3>Account</h3>
           <p class="section-description">Update your username and email address.</p>
 
-          <div class="setting-item" style="flex-direction: column; align-items: flex-start; gap: 1rem;">
+          <div class="setting-item setting-item--stacked">
             <div class="setting-info">
               <label>Username</label>
               <p>Current: <strong>{{ currentUser?.username }}</strong></p>
             </div>
-            <div class="setting-control" style="width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 0.75rem;">
+            <div class="setting-control setting-control--wide">
               <input type="text" [(ngModel)]="newUsername" placeholder="New username" class="settings-input" />
-              <div style="position: relative; display: flex; align-items: center; width: 100%;">
-                <input [type]="showUsernamePassword ? 'text' : 'password'" [(ngModel)]="usernamePassword" placeholder="Current password" class="settings-input" style="padding-right: 2.5rem; width: 100%;" />
+              <div class="password-field">
+                <input [type]="showUsernamePassword ? 'text' : 'password'" [(ngModel)]="usernamePassword" placeholder="Current password" class="settings-input password-input" />
                 <button type="button" (click)="showUsernamePassword = !showUsernamePassword"
-                        style="position: absolute; right: 0.75rem; background: none; border: none; cursor: pointer; color: var(--text-muted); display: flex; align-items: center; padding: 0;">
+                        class="password-toggle">
                   <svg *ngIf="showUsernamePassword" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
                     <line x1="1" y1="1" x2="23" y2="23"></line>
@@ -248,31 +248,31 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
             </div>
           </div>
 
-          <div class="setting-item" style="flex-direction: column; align-items: flex-start; gap: 1rem;">
-            <div class="setting-info" style="width: 100%;">
+          <div class="setting-item setting-item--stacked">
+            <div class="setting-info setting-info--full">
               <label>Email</label>
-              <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
-                <p style="margin: 0;">Current: <strong>{{ currentUser?.email || 'Not set' }}</strong></p>
+              <div class="setting-inline">
+                <p class="setting-value">Current: <strong>{{ currentUser?.email || 'Not set' }}</strong></p>
                 <span *ngIf="currentUser?.email" 
                       [ngClass]="currentUser?.emailVerified ? 'badge-success' : 'badge-danger'" 
-                      style="font-size: var(--fs-xs); padding: 0.15rem 0.45rem; border-radius: var(--r-soft); font-weight: 700; text-transform: uppercase;">
+                      class="verification-badge">
                   {{ currentUser?.emailVerified ? 'Verified' : 'Unverified' }}
                 </span>
               </div>
               <p>Current email is used for account-related notifications.</p>
-              <div *ngIf="currentUser && currentUser.email && !currentUser.emailVerified" style="margin-top: 0.75rem;">
-                <button class="btn-secondary" style="font-size: var(--fs-sm); padding: 0.35rem 0.75rem; text-transform: none; letter-spacing: normal;"
+              <div *ngIf="currentUser && currentUser.email && !currentUser.emailVerified" class="verify-email-row">
+                <button class="btn-secondary btn-inline"
                         [disabled]="resendLoading" (click)="resendVerificationEmail()">
                   {{ resendLoading ? 'Sending link...' : 'Verify Email' }}
                 </button>
               </div>
             </div>
-            <div class="setting-control" style="width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 0.75rem;">
+            <div class="setting-control setting-control--wide">
               <input type="email" [(ngModel)]="newEmail" placeholder="New email address" class="settings-input" />
-              <div style="position: relative; display: flex; align-items: center; width: 100%;">
-                <input [type]="showEmailPassword ? 'text' : 'password'" [(ngModel)]="emailPassword" placeholder="Current password" class="settings-input" style="padding-right: 2.5rem; width: 100%;" />
+              <div class="password-field">
+                <input [type]="showEmailPassword ? 'text' : 'password'" [(ngModel)]="emailPassword" placeholder="Current password" class="settings-input password-input" />
                 <button type="button" (click)="showEmailPassword = !showEmailPassword"
-                        style="position: absolute; right: 0.75rem; background: none; border: none; cursor: pointer; color: var(--text-muted); display: flex; align-items: center; padding: 0;">
+                        class="password-toggle">
                   <svg *ngIf="showEmailPassword" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
                     <line x1="1" y1="1" x2="23" y2="23"></line>
@@ -294,15 +294,15 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
           <h3>Security</h3>
           <p class="section-description">Manage your password and account access.</p>
 
-          <div class="setting-item" style="flex-direction: column; align-items: flex-start; gap: 1rem;">
+          <div class="setting-item setting-item--stacked">
             <div class="setting-info">
               <label>Change Password</label>
             </div>
-            <div class="setting-control" style="width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 0.75rem;">
-              <div style="position: relative; display: flex; align-items: center; width: 100%;">
-                <input [type]="showCurrentPassword ? 'text' : 'password'" [(ngModel)]="currentPassword" placeholder="Current Password" class="settings-input" style="padding-right: 2.5rem; width: 100%;" />
+            <div class="setting-control setting-control--wide">
+              <div class="password-field">
+                <input [type]="showCurrentPassword ? 'text' : 'password'" [(ngModel)]="currentPassword" placeholder="Current Password" class="settings-input password-input" />
                 <button type="button" (click)="showCurrentPassword = !showCurrentPassword"
-                        style="position: absolute; right: 0.75rem; background: none; border: none; cursor: pointer; color: var(--text-muted); display: flex; align-items: center; padding: 0;">
+                        class="password-toggle">
                   <svg *ngIf="showCurrentPassword" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
                     <line x1="1" y1="1" x2="23" y2="23"></line>
@@ -314,10 +314,10 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
                 </button>
               </div>
 
-              <div style="position: relative; display: flex; align-items: center; width: 100%;">
-                <input [type]="showNewPassword ? 'text' : 'password'" [(ngModel)]="newPassword" placeholder="New Password" class="settings-input" style="padding-right: 2.5rem; width: 100%;" />
+              <div class="password-field">
+                <input [type]="showNewPassword ? 'text' : 'password'" [(ngModel)]="newPassword" placeholder="New Password" class="settings-input password-input" />
                 <button type="button" (click)="showNewPassword = !showNewPassword"
-                        style="position: absolute; right: 0.75rem; background: none; border: none; cursor: pointer; color: var(--text-muted); display: flex; align-items: center; padding: 0;">
+                        class="password-toggle">
                   <svg *ngIf="showNewPassword" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
                     <line x1="1" y1="1" x2="23" y2="23"></line>
@@ -328,14 +328,14 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
                   </svg>
                 </button>
               </div>
-              <small *ngIf="newPassword && !PASSWORD_PATTERN.test(newPassword)" style="color: var(--danger); font-size: var(--fs-sm); display: block; margin-top: -0.25rem;">
+              <small *ngIf="newPassword && !PASSWORD_PATTERN.test(newPassword)" class="field-error">
                 Password must be 8-100 characters and contain at least one uppercase, lowercase, digit, and special character (&#64;$!%*?&._#-).
               </small>
 
-              <div style="position: relative; display: flex; align-items: center; width: 100%;">
-                <input [type]="showConfirmPassword ? 'text' : 'password'" [(ngModel)]="confirmPassword" placeholder="Confirm New Password" class="settings-input" style="padding-right: 2.5rem; width: 100%;" />
+              <div class="password-field">
+                <input [type]="showConfirmPassword ? 'text' : 'password'" [(ngModel)]="confirmPassword" placeholder="Confirm New Password" class="settings-input password-input" />
                 <button type="button" (click)="showConfirmPassword = !showConfirmPassword"
-                        style="position: absolute; right: 0.75rem; background: none; border: none; cursor: pointer; color: var(--text-muted); display: flex; align-items: center; padding: 0;">
+                        class="password-toggle">
                   <svg *ngIf="showConfirmPassword" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
                     <line x1="1" y1="1" x2="23" y2="23"></line>
@@ -346,7 +346,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
                   </svg>
                 </button>
               </div>
-              <small *ngIf="confirmPassword && newPassword !== confirmPassword" style="color: var(--danger); font-size: var(--fs-sm); display: block; margin-top: -0.25rem;">
+              <small *ngIf="confirmPassword && newPassword !== confirmPassword" class="field-error">
                 Passwords do not match.
               </small>
 
@@ -355,22 +355,22 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
             </div>
           </div>
 
-          <div class="setting-item" style="flex-direction: column; align-items: flex-start; gap: 1rem;">
+          <div class="setting-item setting-item--stacked">
             <div class="setting-info">
               <label>Two-Factor Authentication (2FA)</label>
               <p>Protect your account with an extra layer of security using an authenticator app.</p>
             </div>
             
-            <div class="setting-control" style="width: 100%; max-width: 400px;">
+            <div class="setting-control setting-control--full">
               <div *ngIf="!currentUser?.isTotpEnabled && !is2faSetup">
                 <button class="btn-primary" (click)="start2faSetup()">Enable 2FA</button>
               </div>
 
-              <div *ngIf="is2faSetup && !currentUser?.isTotpEnabled" style="display: flex; flex-direction: column; gap: 1rem; background: var(--bg-main); padding: 1rem; border-radius: var(--r-soft); border: 1px solid var(--border-color);">
-                <p style="margin: 0; font-size: var(--fs-sm);">Scan this QR code with your authenticator app (e.g. Google Authenticator, Authy).</p>
-                <img *ngIf="qrCodeImage" [src]="qrCodeImage" alt="QR Code" style="width: 200px; height: 200px; align-self: center;" />
-                <p style="margin: 0; font-size: var(--fs-sm); color: var(--text-muted); text-align: center;">Secret: {{ totpSecret }}</p>
-                <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+              <div *ngIf="is2faSetup && !currentUser?.isTotpEnabled" class="totp-setup">
+                <p class="totp-hint">Scan this QR code with your authenticator app (e.g. Google Authenticator, Authy).</p>
+                <img *ngIf="qrCodeImage" [src]="qrCodeImage" alt="QR Code" class="totp-qr" />
+                <p class="totp-secret">Secret: {{ totpSecret }}</p>
+                <div class="totp-code-form">
                   <input type="text" [(ngModel)]="totpCode" placeholder="Enter 6-digit code" class="settings-input" maxlength="6" />
                   <button class="btn-primary" [disabled]="totpCode.length !== 6" (click)="enable2fa()">Verify & Enable</button>
                   <button class="btn-danger" (click)="is2faSetup = false">Cancel</button>
@@ -378,10 +378,10 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
                 </div>
               </div>
 
-              <div *ngIf="currentUser?.isTotpEnabled" style="display: flex; flex-direction: column; gap: 1rem;">
-                <p style="margin: 0; font-size: var(--fs-sm); color: var(--success-strong); font-weight: 600;">2FA is currently enabled.</p>
-                <div style="display: flex; gap: 0.5rem;">
-                  <input type="text" [(ngModel)]="totpCode" placeholder="Enter 6-digit code to disable" class="settings-input" maxlength="6" style="flex: 1;" />
+              <div *ngIf="currentUser?.isTotpEnabled" class="totp-enabled">
+                <p class="totp-enabled-note">2FA is currently enabled.</p>
+                <div class="totp-disable-row">
+                  <input type="text" [(ngModel)]="totpCode" placeholder="Enter 6-digit code to disable" class="settings-input totp-code-input" maxlength="6" />
                   <button class="btn-danger" [disabled]="totpCode.length !== 6" (click)="disable2fa()">Disable</button>
                 </div>
                 <div *ngIf="twoFactorError" class="error-msg">{{ twoFactorError }}</div>
@@ -572,6 +572,122 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
 
     .setting-item:last-child {
       border-bottom: none;
+    }
+
+    .setting-item--stacked {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--sp-md);
+    }
+
+    .setting-control--wide {
+      width: 100%;
+      max-width: 400px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-md);
+    }
+
+    .setting-control--full {
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .setting-info--full {
+      width: 100%;
+    }
+
+    .setting-inline {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-sm);
+      margin-bottom: var(--sp-sm);
+    }
+
+    .setting-value {
+      margin: 0;
+    }
+
+    .verification-badge {
+      font-size: var(--fs-xs);
+      padding: var(--sp-xs) var(--sp-sm);
+      border-radius: var(--r-soft);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .verify-email-row {
+      margin-top: var(--sp-md);
+    }
+
+    .btn-inline {
+      font-size: var(--fs-sm);
+      padding: var(--sp-xs) var(--sp-md);
+      text-transform: none;
+      letter-spacing: normal;
+    }
+
+    .field-error {
+      color: var(--danger);
+      font-size: var(--fs-sm);
+      display: block;
+      margin-top: calc(var(--sp-xs) * -1);
+    }
+
+    .totp-setup {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-md);
+      background: var(--bg-main);
+      padding: var(--sp-md);
+      border-radius: var(--r-soft);
+      border: 1px solid var(--border-color);
+    }
+
+    .totp-hint {
+      margin: 0;
+      font-size: var(--fs-sm);
+    }
+
+    .totp-qr {
+      width: 200px;
+      height: 200px;
+      align-self: center;
+    }
+
+    .totp-secret {
+      margin: 0;
+      font-size: var(--fs-sm);
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .totp-code-form {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-sm);
+    }
+
+    .totp-enabled {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-md);
+    }
+
+    .totp-enabled-note {
+      margin: 0;
+      font-size: var(--fs-sm);
+      color: var(--success-strong);
+      font-weight: 600;
+    }
+
+    .totp-disable-row {
+      display: flex;
+      gap: var(--sp-sm);
+    }
+
+    .totp-code-input {
+      flex: 1;
     }
 
     .setting-info label {

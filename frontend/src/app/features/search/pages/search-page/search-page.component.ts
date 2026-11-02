@@ -28,8 +28,8 @@ import { AuthService } from '../../../../core/auth.service';
           </div>
           <div class="result-content-row">
             <div *ngIf="result.type === 'USER'" class="result-avatar">
-              <div *ngIf="result.avatarUrl" class="img-wrapper" style="width: 36px; height: 36px; border-radius: var(--r-round);">
-                <div class="skeleton skeleton-overlay" *ngIf="!isImageLoaded(result.avatarUrl)" style="border-radius: var(--r-round);"></div>
+              <div *ngIf="result.avatarUrl" class="img-wrapper search-avatar-wrapper">
+                <div class="skeleton skeleton-overlay" *ngIf="!isImageLoaded(result.avatarUrl)"></div>
                 <img [src]="result.avatarUrl" (load)="onImageLoaded(result.avatarUrl)" class="search-avatar-img" alt="avatar" />
               </div>
               <div *ngIf="!result.avatarUrl" class="search-avatar-initials">
@@ -88,6 +88,11 @@ import { AuthService } from '../../../../core/auth.service';
     }
     .result-avatar {
       flex-shrink: 0;
+    }
+    .search-avatar-wrapper {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--r-round);
     }
     .search-avatar-img, .search-avatar-initials {
       width: 48px;

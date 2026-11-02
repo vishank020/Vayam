@@ -7,27 +7,27 @@ import { CommonModule } from '@angular/common';
   imports: [CommonModule],
   template: `
     <div class="admin-skeleton">
-      <div class="skeleton skeleton-text-lg" style="width: 120px; margin-bottom: 1rem;"></div>
-      <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
-        <div class="skeleton" style="width: 60px; height: 32px; border-radius: var(--r-soft);"></div>
-        <div class="skeleton" style="width: 70px; height: 32px; border-radius: var(--r-soft);"></div>
+      <div class="skeleton skeleton-text-lg skeleton-title"></div>
+      <div class="skeleton-toolbar">
+        <div class="skeleton skeleton-button skeleton-button--sm"></div>
+        <div class="skeleton skeleton-button skeleton-button--md"></div>
       </div>
       <div class="skeleton-table">
         <div class="skeleton-table-header">
-          <div class="skeleton skeleton-text-sm" style="width: 60px;"></div>
-          <div class="skeleton skeleton-text-sm" style="width: 80px;"></div>
-          <div class="skeleton skeleton-text-sm" style="width: 120px;"></div>
-          <div class="skeleton skeleton-text-sm" style="width: 100px;"></div>
-          <div class="skeleton skeleton-text-sm" style="width: 80px;"></div>
-          <div class="skeleton skeleton-text-sm" style="width: 70px;"></div>
+          <div class="skeleton skeleton-text-sm skeleton-cell--sm"></div>
+          <div class="skeleton skeleton-text-sm skeleton-cell--lg"></div>
+          <div class="skeleton skeleton-text-sm skeleton-cell--2xl"></div>
+          <div class="skeleton skeleton-text-sm skeleton-cell--xl"></div>
+          <div class="skeleton skeleton-text-sm skeleton-cell--lg"></div>
+          <div class="skeleton skeleton-text-sm skeleton-cell--md"></div>
         </div>
         <div class="skeleton-table-row" *ngFor="let _ of [].constructor(5); let i = index" [style.animation-delay]="(i % 5) * 0.05 + 's'">
-          <div class="skeleton skeleton-text-sm" style="width: 50px;"></div>
-          <div class="skeleton skeleton-text-sm" style="width: 60px;"></div>
-          <div class="skeleton skeleton-text-sm" style="width: 100px;"></div>
-          <div class="skeleton skeleton-text-sm" style="width: 80px;"></div>
-          <div class="skeleton skeleton-text-sm" style="width: 60px;"></div>
-          <div class="skeleton" style="width: 70px; height: 28px; border-radius: var(--r-soft);"></div>
+          <div class="skeleton skeleton-text-sm skeleton-cell--xs"></div>
+          <div class="skeleton skeleton-text-sm skeleton-cell--sm"></div>
+          <div class="skeleton skeleton-text-sm skeleton-cell--xl"></div>
+          <div class="skeleton skeleton-text-sm skeleton-cell--lg"></div>
+          <div class="skeleton skeleton-text-sm skeleton-cell--sm"></div>
+          <div class="skeleton skeleton-action-button"></div>
         </div>
       </div>
     </div>
@@ -60,6 +60,32 @@ import { CommonModule } from '@angular/common';
       align-items: center;
     }
     .skeleton-table-row:last-child { border-bottom: none; }
+    .skeleton-title {
+      width: 120px;
+      margin-bottom: var(--sp-md);
+    }
+    .skeleton-toolbar {
+      display: flex;
+      gap: var(--sp-sm);
+      margin-bottom: var(--sp-md);
+    }
+    .skeleton-button {
+      height: 32px;
+      border-radius: var(--r-soft);
+    }
+    .skeleton-button--sm { width: 60px; }
+    .skeleton-button--md { width: 70px; }
+    .skeleton-cell--xs { width: 50px; }
+    .skeleton-cell--sm { width: 60px; }
+    .skeleton-cell--md { width: 70px; }
+    .skeleton-cell--lg { width: 80px; }
+    .skeleton-cell--xl { width: 100px; }
+    .skeleton-cell--2xl { width: 120px; }
+    .skeleton-action-button {
+      width: 70px;
+      height: 28px;
+      border-radius: var(--r-soft);
+    }
   `]
 })
 export class AdminSkeletonComponent {}

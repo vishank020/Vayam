@@ -20,7 +20,7 @@ import { environment } from '../../../../environments/environment';
           <img *ngFor="let gif of gifs" [src]="gif.images.fixed_height.url" (click)="selectGif(gif)" alt="gif" />
         </div>
         <div *ngIf="loading" class="gif-grid-skeleton">
-          <div class="skeleton skeleton-media" style="height: 100px; margin-bottom: 0;" *ngFor="let _ of [].constructor(4)"></div>
+          <div class="skeleton skeleton-media gif-skeleton" *ngFor="let _ of [].constructor(4)"></div>
         </div>
         <div *ngIf="!loading && gifs.length === 0 && hasSearched" class="empty">No GIFs found</div>
       </div>
@@ -39,6 +39,7 @@ import { environment } from '../../../../environments/environment';
     .gif-grid img:hover { opacity: 0.8; }
     .loading, .empty { text-align: center; padding: var(--sp-md); color: var(--text-muted); font-size: var(--fs-sm); }
     .gif-grid-skeleton { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.gif-skeleton { height: 100px; margin-bottom: 0; }
   `]
 })
 export class GifPickerComponent {

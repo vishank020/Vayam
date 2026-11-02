@@ -45,7 +45,7 @@ import { Subscription } from 'rxjs';
         <span class="tab-label">Search</span>
       </a>
       <button class="nav-tab nav-tab--menu" (click)="openSidebar()" aria-label="Menu">
-        <div style="position: relative; display: flex; align-items: center; justify-content: center;">
+        <div class="nav-menu-icon">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="3" y1="6" x2="21" y2="6"></line>
             <line x1="3" y1="12" x2="21" y2="12"></line>
@@ -89,6 +89,12 @@ import { Subscription } from 'rxjs';
       padding: 0;
       font-family: inherit;
       transition: color 0.15s;
+    }
+    .nav-menu-icon {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     .nav-tab.active {
       color: var(--accent-color);

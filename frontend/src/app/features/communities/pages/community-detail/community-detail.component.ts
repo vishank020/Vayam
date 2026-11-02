@@ -28,16 +28,16 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
       <div *ngIf="error" class="error-message">{{ error }}</div>
 
       <div *ngIf="community && !loading">
-        <div class="banner img-wrapper" [class.banner--empty]="!community.bannerUrl" style="border-radius: var(--r-soft);">
-          <div class="skeleton skeleton-overlay" *ngIf="community.bannerUrl && !isImageLoaded(community.bannerUrl)" style="border-radius: var(--r-soft);"></div>
+        <div class="banner img-wrapper" [class.banner--empty]="!community.bannerUrl">
+          <div class="skeleton skeleton-overlay" *ngIf="community.bannerUrl && !isImageLoaded(community.bannerUrl)"></div>
           <img *ngIf="community.bannerUrl" [src]="community.bannerUrl" (load)="onImageLoaded(community.bannerUrl)" alt="banner" class="banner-img">
           <div *ngIf="!community.bannerUrl" class="banner-fallback"></div>
         </div>
 
         <div class="header">
           <div class="header-left">
-            <div class="avatar img-wrapper" *ngIf="community.avatarUrl" style="border-radius: var(--r-round);">
-              <div class="skeleton skeleton-overlay" *ngIf="!isImageLoaded(community.avatarUrl)" style="border-radius: var(--r-round);"></div>
+            <div class="avatar img-wrapper" *ngIf="community.avatarUrl">
+              <div class="skeleton skeleton-overlay" *ngIf="!isImageLoaded(community.avatarUrl)"></div>
               <img [src]="community.avatarUrl" (load)="onImageLoaded(community.avatarUrl)" alt="avatar" class="avatar-img">
             </div>
             <div class="avatar avatar-fallback" *ngIf="!community.avatarUrl">
@@ -45,7 +45,7 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
             </div>
             <div>
               <h1>{{ community.name }}</h1>
-              <div class="community-slug" style="font-size: var(--fs-sm); color: var(--text-muted); margin-top: 0.1rem; margin-bottom: 0.3rem;">c/{{ community.slug }}</div>
+              <div class="community-slug">c/{{ community.slug }}</div>
               <div class="header-meta">
                 <span class="badge" [ngClass]="{
                   'public': community.visibility === 'PUBLIC',
@@ -91,7 +91,7 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
             <button class="filter-pill" [class.active]="selectedPostTypeFilter === 'JOB'" (click)="setPostTypeFilter('JOB')">Job</button>
           </div>
 
-          <div class="tag-filters" *ngIf="communityTags && communityTags.length > 0" style="display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap;">
+          <div class="post-type-filters tag-filters" *ngIf="communityTags && communityTags.length > 0">
             <button class="filter-pill" [class.active]="selectedTagIdFilter === null" (click)="setTagIdFilter(null)">
               All Tags
             </button>
@@ -112,8 +112,8 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
             <div class="post-item" *ngFor="let post of posts" (click)="openPost($event, post)">
 
               <div class="post-meta">
-                <a class="avatar" *ngIf="!post.isAnonymous" [routerLink]="['/u', post.authorUsername]" (click)="stopPropagation($event)" style="position: relative;" [attr.aria-label]="'View profile of ' + post.authorUsername">
-                  <div class="skeleton skeleton-overlay" *ngIf="post.authorAvatarUrl && !isImageLoaded(post.authorAvatarUrl)" style="border-radius: var(--r-round);"></div>
+                <a class="avatar" *ngIf="!post.isAnonymous" [routerLink]="['/u', post.authorUsername]" (click)="stopPropagation($event)" [attr.aria-label]="'View profile of ' + post.authorUsername">
+                  <div class="skeleton skeleton-overlay" *ngIf="post.authorAvatarUrl && !isImageLoaded(post.authorAvatarUrl)"></div>
                   <img *ngIf="post.authorAvatarUrl" [src]="post.authorAvatarUrl" (load)="onImageLoaded(post.authorAvatarUrl)" [attr.alt]="post.authorUsername + ' avatar'" class="avatar-img">
                   <span *ngIf="!post.authorAvatarUrl" class="avatar-initials">{{ (post.authorDisplayName || '?')[0] }}</span>
                 </a>
@@ -135,7 +135,7 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
                   </div>
                 </div>
 
-                <div style="margin-left: auto;" (click)="stopPropagation($event)">
+                <div class="post-actions-slot" (click)="stopPropagation($event)">
                   <app-post-actions-menu
                     [postId]="post.id"
                     [authorId]="post.authorId"
@@ -148,11 +148,10 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
 
               <a [routerLink]="['/posts', post.id]" class="title" (click)="stopPropagation($event)">{{ post.title }}</a>
 
-              <div class="post-tag-container" *ngIf="post.tagName" style="margin-top: 0.25rem; margin-bottom: 0.5rem; display: flex; flex-wrap: wrap;">
+              <div class="post-tag-container" *ngIf="post.tagName">
                 <span class="post-tag-badge" 
                       [style.color]="post.tagColor || 'var(--text-muted)'" 
-                      [style.border-color]="post.tagColor || 'var(--border-color)'" 
-                      style="font-size: var(--fs-xs); padding: 0.1rem 0.45rem; border: 1px solid; border-radius: var(--r-soft); font-weight: 600; text-transform: uppercase;">
+                      [style.border-color]="post.tagColor || 'var(--border-color)'">
                   {{ post.tagName }}
                 </span>
               </div>
@@ -423,8 +422,8 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
           <div class="section" *ngIf="canManage()">
             <h3>Tags ({{ communityTags.length }}/50)</h3>
             <div class="rule-form">
-              <input [(ngModel)]="newTagName" placeholder="Tag name (e.g. Project)" class="form-input" style="flex: 2;">
-              <select [(ngModel)]="newTagColor" class="form-input" style="flex: 1;">
+              <input [(ngModel)]="newTagName" placeholder="Tag name (e.g. Project)" class="form-input tag-name-input">
+              <select [(ngModel)]="newTagColor" class="form-input tag-color-input">
                 <option value="#3B82F6">Blue</option>
                 <option value="#8B5CF6">Purple</option>
                 <option value="#22C55E">Green</option>
@@ -435,13 +434,13 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
               </select>
               <button class="btn-primary btn-sm" (click)="createTag()" [disabled]="creatingTag">Add Tag</button>
             </div>
-            <div class="rules-list" *ngIf="communityTags.length > 0" style="margin-top: 1rem;">
-              <div class="rule" *ngFor="let t of communityTags" style="display: flex; align-items: center; justify-content: space-between; padding: 0.5rem 0.75rem; background: var(--bg-elevated); margin-bottom: 0.4rem; border-radius: var(--r-soft);">
-                <div style="display: flex; align-items: center; gap: 0.6rem;">
-                  <span [style.background-color]="t.color" style="width: 12px; height: 12px; border-radius: var(--r-round); display: inline-block;"></span>
+            <div class="rules-list rules-list--spaced" *ngIf="communityTags.length > 0">
+              <div class="rule rule--tag" *ngFor="let t of communityTags">
+                <div class="rule-body">
+                  <span class="rule-swatch" [style.background-color]="t.color"></span>
                   <strong [style.color]="t.color">{{ t.name }}</strong>
                 </div>
-                <button class="btn-danger btn-sm" (click)="deleteTag(t.id)" style="border: none; background: transparent; color: var(--danger); font-size: var(--fs-lg); padding: 0.2rem 0.5rem; cursor: pointer;">&times;</button>
+                <button class="rule-remove" (click)="deleteTag(t.id)">&times;</button>
               </div>
             </div>
           </div>
@@ -630,7 +629,6 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
     .banner--empty { background: linear-gradient(135deg, var(--primary), #6c5ce7); }
     .banner-fallback { width: 100%; height: 100%; }
     .banner-img { width: 100%; height: 100%; object-fit: cover; }
-    .branding-section { }
     .branding-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
     .branding-item { display: flex; flex-direction: column; gap: 0.5rem; }
     .branding-item label { font-size: var(--fs-sm); font-weight: 500; color: var(--text-muted); }
@@ -650,10 +648,13 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
     .header-left { display: flex; align-items: center; gap: 1rem; }
     .header h1 { margin: 0; font-size: var(--fs-xl); color: var(--text-main); }
     .header-meta { display: flex; gap: 0.5rem; align-items: center; margin-top: var(--sp-xs); flex-wrap: wrap; }
+.community-slug { font-size: var(--fs-sm); color: var(--text-muted); margin: var(--sp-xs) 0; }
+.post-tag-container { margin: var(--sp-xs) 0 var(--sp-sm); display: flex; flex-wrap: wrap; }
+.post-tag-badge { font-size: var(--fs-xs); padding: var(--sp-xs) var(--sp-sm); border: 1px solid; border-radius: var(--r-soft); font-weight: 600; text-transform: uppercase; }
     .stat { font-size: var(--fs-sm); color: var(--text-muted); }
     .meta-text { font-size: var(--fs-sm); color: var(--text-muted); margin: 0 0 var(--sp-md); }
     .actions { display: flex; gap: 0.5rem; flex-shrink: 0; }
-    .avatar { width: 64px; height: 64px; border-radius: var(--r-round); overflow: hidden; flex-shrink: 0; }
+    .avatar { width: 64px; height: 64px; border-radius: var(--r-round); overflow: hidden; flex-shrink: 0; position: relative; }
     .avatar-img { width: 100%; height: 100%; object-fit: cover; }
     .avatar-fallback { display: flex; align-items: center; justify-content: center; background: var(--accent-color); color: white; font-size: var(--fs-xl); font-weight: 700; }
     .avatar-lg { width: 96px; height: 96px; font-size: var(--fs-2xl); }
@@ -668,10 +669,16 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
     .tabs button.active { color: var(--accent-color); border-bottom-color: var(--accent-color); }
     .tabs button:hover { color: var(--text-main); }
     .tab-content { display: flex; flex-direction: column; gap: 1.5rem; }
-    .section { }
     .section h3 { margin: 0 0 var(--sp-md); font-size: var(--fs-base); font-weight: 600; color: var(--text-main); }
     .empty-section { color: var(--text-muted); font-size: var(--fs-sm); padding: var(--sp-sm) 0; }
     .rules-list { display: flex; flex-direction: column; gap: 0.5rem; }
+.rules-list--spaced { margin-top: var(--sp-md); }
+.rule.rule--tag { align-items: center; justify-content: space-between; padding: var(--sp-sm) var(--sp-md); background: var(--bg-elevated); border-bottom: none; border-radius: var(--r-soft); margin-bottom: var(--sp-sm); }
+.rule-body { display: flex; align-items: center; gap: var(--sp-sm); }
+.rule-swatch { width: 12px; height: 12px; border-radius: var(--r-round); display: inline-block; }
+.rule-remove { border: none; background: transparent; color: var(--danger); font-size: var(--fs-lg); padding: var(--sp-xs) var(--sp-sm); cursor: pointer; }
+.rule-form .tag-name-input { flex: 2; }
+.rule-form .tag-color-input { flex: 1; }
     .rule { display: flex; gap: 0.5rem; align-items: flex-start; padding: var(--sp-sm) 0; border-bottom: 1px solid var(--border-color); }
     .rule:last-child { border-bottom: none; }
     .rule-num { color: var(--text-muted); font-weight: 500; min-width: 1.5rem; }
@@ -734,7 +741,6 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
     .user-search-item { padding: var(--sp-sm); cursor: pointer; font-size: var(--fs-sm); }
     .user-search-item:hover { background: var(--bg-hover); }
     .member-actions-inner { display: inline-flex; gap: 0.3rem; align-items: center; }
-    .btn-danger-outline { background: none; border: 1px solid var(--danger); color: var(--danger); }
     .ban-list { display: flex; flex-direction: column; gap: 0.4rem; }
     .ban-item { display: flex; justify-content: space-between; align-items: center; padding: var(--sp-sm); background: var(--bg-elevated); font-size: var(--fs-sm); }
     .ban-info { display: flex; flex-direction: column; gap: 0.15rem; }

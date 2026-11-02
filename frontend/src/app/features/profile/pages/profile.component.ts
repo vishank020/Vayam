@@ -179,7 +179,7 @@ import { ShareDmModalComponent } from '../../../shared/components/share-dm-modal
                     </div>
                   </div>
                   
-                  <div style="margin-left: auto;">
+                  <div class="post-actions-slot">
                     <app-post-actions-menu
                       [postId]="post.id"
                       [authorId]="post.authorId"

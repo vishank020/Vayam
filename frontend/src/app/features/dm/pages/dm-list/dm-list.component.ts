@@ -41,7 +41,7 @@ import { CommentSkeletonComponent } from '../../../../shared/components/comment-
             {{ (c.otherParticipantDisplayName || c.otherParticipantUsername || '?').charAt(0).toUpperCase() }}
           </div>
           <div class="conversation-info">
-            <div class="conversation-name-row" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+            <div class="conversation-name-row">
               <div class="conversation-name">
                 {{ c.otherParticipantDisplayName || c.otherParticipantUsername }}
               </div>
@@ -159,6 +159,12 @@ import { CommentSkeletonComponent } from '../../../../shared/components/comment-
     .conversation-info {
       flex: 1;
       min-width: 0;
+    }
+    .conversation-name-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
     }
     .conversation-name {
       font-weight: 600;

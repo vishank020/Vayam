@@ -37,8 +37,8 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
           </ng-template>
         </div>
         <div class="profile-header-top">
-          <div class="avatar-container img-wrapper" style="border-radius: var(--r-round);">
-            <div class="skeleton skeleton-overlay" *ngIf="profile.avatarUrl && !isImageLoaded(profile.avatarUrl)" style="border-radius: var(--r-round);"></div>
+          <div class="avatar-container img-wrapper">
+            <div class="skeleton skeleton-overlay" *ngIf="profile.avatarUrl && !isImageLoaded(profile.avatarUrl)"></div>
             <img *ngIf="profile.avatarUrl; else avatarPlaceholder"
                  [src]="profile.avatarUrl" (load)="onImageLoaded(profile.avatarUrl)" alt="Avatar" class="avatar-image" />
             <ng-template #avatarPlaceholder>
@@ -52,7 +52,7 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
             <button class="btn-secondary" (click)="message()" [disabled]="messageLoading">Message</button>
             
             <div class="dropdown-wrapper">
-              <div class="dropdown" *ngIf="currentUser && currentUser.id !== profile.id" style="position:relative; display:inline-block;" #dropdown>
+              <div class="dropdown" *ngIf="currentUser && currentUser.id !== profile.id" #dropdown>
                 <button class="btn-secondary" (click)="toggleDropdown()">&#x22EE;</button>
                 <div class="dropdown-menu" *ngIf="showDropdown">
                   <button class="dropdown-item" (click)="copyLink()">Copy Profile Link</button>
@@ -127,8 +127,8 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
             <div class="post-list" *ngIf="!loadingTab && tabPosts.length > 0">
               <div class="post-item" *ngFor="let post of tabPosts">
                 <div class="post-meta">
-                  <a class="avatar" *ngIf="!post.isAnonymous" [routerLink]="['/u', post.authorUsername]" style="position: relative;" [attr.aria-label]="'View profile of ' + post.authorUsername">
-                    <div class="skeleton skeleton-overlay" *ngIf="post.authorAvatarUrl && !isImageLoaded(post.authorAvatarUrl)" style="border-radius: var(--r-round);"></div>
+                  <a class="avatar" *ngIf="!post.isAnonymous" [routerLink]="['/u', post.authorUsername]" [attr.aria-label]="'View profile of ' + post.authorUsername">
+                    <div class="skeleton skeleton-overlay" *ngIf="post.authorAvatarUrl && !isImageLoaded(post.authorAvatarUrl)"></div>
                     <img *ngIf="post.authorAvatarUrl" [src]="post.authorAvatarUrl" (load)="onImageLoaded(post.authorAvatarUrl)" [attr.alt]="post.authorUsername + ' avatar'" class="avatar-img">
                     <span *ngIf="!post.authorAvatarUrl" class="avatar-initials">{{ (post.authorDisplayName || '?')[0] }}</span>
                   </a>
@@ -145,7 +145,7 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
                       in <a [routerLink]="['/c', post.communitySlug || post.communityId]" class="community-link">c/{{ post.communitySlug || post.communityName }}</a>
                     </div>
                   </div>
-                    <div style="margin-left: auto;">
+                    <div class="post-actions-slot">
                       <app-post-actions-menu [postId]="post.id" [authorId]="post.authorId" [authorUsername]="post.authorUsername" (deleteRequested)="onPostDeleted(post)" (hidden)="onPostHidden(post)"></app-post-actions-menu>
                     </div>
                 </div>
@@ -249,7 +249,7 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
     </div>
 
     <div class="blocked-overlay" *ngIf="profile && isBlocked">
-      <div class="profile-header-card text-center" style="margin-top:2rem;">
+      <div class="profile-header-card text-center blocked-card">
         <h3>User Blocked</h3>
         <p>You cannot view this user's profile.</p>
         <button class="btn-primary danger" (click)="unblock()">Unblock User</button>
@@ -259,7 +259,7 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
     <div class="error-container" *ngIf="error">
       <div class="profile-header-card text-center">
         <h3>{{ error }}</h3>
-        <a routerLink="/feed" class="btn-secondary" style="display:inline-block; margin-top:1rem; text-decoration:none;">Back to Feed</a>
+        <a routerLink="/feed" class="btn-secondary btn-back">Back to Feed</a>
       </div>
     </div>
     <app-share-dm-modal
@@ -280,7 +280,7 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
     
     .profile-header-top { display: flex; justify-content: space-between; align-items: flex-start; padding: 0 var(--sp-xl); margin-top: -70px; margin-bottom: var(--sp-lg); position: relative; z-index: 1; }
     
-    .avatar-container { position: relative; width: 140px; height: 140px; }
+    .avatar-container { position: relative; width: 140px; height: 140px; border-radius: var(--r-round); }
     .avatar-image { width: 140px; height: 140px; border-radius: var(--r-round); object-fit: cover; border: 4px solid var(--bg-elevated); }
     .avatar-fallback { width: 140px; height: 140px; border-radius: var(--r-round); background: var(--text-main); color: var(--bg-main); display: flex; align-items: center; justify-content: center; font-size: var(--fs-4xl); font-weight: 800; border: 4px solid var(--bg-elevated); }
     
@@ -302,6 +302,13 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
     .btn-icon:hover { color: var(--text-main); background: var(--bg-hover); }
 
     .dropdown-wrapper { position: relative; }
+    .dropdown { position: relative; display: inline-block; }
+    .blocked-card { margin-top: var(--sp-xl); }
+    .btn-back {
+      display: inline-block;
+      margin-top: var(--sp-md);
+      text-decoration: none;
+    }
     .dropdown-menu { position: absolute; right: 0; top: 100%; margin-top: var(--sp-sm); background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: var(--r-soft); box-shadow: var(--shadow-overlay); width: 160px; z-index: 100; overflow: hidden; }
     .dropdown-item { width: 100%; text-align: left; background: none; border: none; padding: var(--sp-md); font-size: var(--fs-sm); font-weight: 600; cursor: pointer; transition: background 0.2s; }
     .dropdown-item:hover { background: var(--bg-hover); }
@@ -347,7 +354,7 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
     .post-item { padding: var(--sp-lg); border: 1px solid var(--border-color); border-radius: var(--r-soft); margin-bottom: var(--sp-md); background: var(--bg-elevated); transition: border-color 0.2s; }
     .post-item:hover { border-color: var(--text-muted); }
     .post-meta { display: flex; align-items: flex-start; gap: 0.75rem; margin-bottom: var(--sp-md); }
-    .avatar { display: inline-flex; flex-shrink: 0; }
+    .avatar { display: inline-flex; flex-shrink: 0; position: relative; }
     .post-meta .avatar { width: 36px; height: 36px; }
     .avatar-img, .avatar-initials { width: 100%; height: 100%; border-radius: var(--r-round); object-fit: cover; }
     .avatar-initials { background: var(--text-main); color: var(--bg-main); display: inline-flex; align-items: center; justify-content: center; font-size: var(--fs-sm); font-weight: 700; }

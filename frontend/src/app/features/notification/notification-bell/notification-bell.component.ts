@@ -37,8 +37,8 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
             (click)="clickNotification(n)"
           >
             <a class="notification-avatar" [routerLink]="['/u', n.actorUsername]" (click)="$event.stopPropagation(); close()">
-              <div *ngIf="n.actorAvatarUrl" class="img-wrapper" style="width: 36px; height: 36px; border-radius: var(--r-round);">
-                <div class="skeleton skeleton-overlay" *ngIf="!isImageLoaded(n.actorAvatarUrl)" style="border-radius: var(--r-round);"></div>
+              <div *ngIf="n.actorAvatarUrl" class="img-wrapper notif-avatar-wrapper">
+                <div class="skeleton skeleton-overlay" *ngIf="!isImageLoaded(n.actorAvatarUrl)"></div>
                 <img [src]="n.actorAvatarUrl" (load)="onImageLoaded(n.actorAvatarUrl)" class="notif-avatar-img" alt="avatar" />
               </div>
               <div *ngIf="!n.actorAvatarUrl" class="notif-avatar-initials">
@@ -179,6 +179,11 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
       height: 36px;
       border-radius: var(--r-round);
       object-fit: cover;
+    }
+    .notif-avatar-wrapper {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--r-round);
     }
     .notif-avatar-initials {
       background: var(--text-main);

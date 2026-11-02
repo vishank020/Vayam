@@ -7,54 +7,54 @@ import { CommonModule } from '@angular/common';
   imports: [CommonModule],
   template: `
     <div class="community-skeleton">
-      <div class="skeleton skeleton-text-sm" style="width: 160px; margin-bottom: 1rem;"></div>
+      <div class="skeleton skeleton-text-sm skeleton-breadcrumb"></div>
       <div class="skeleton skeleton-banner"></div>
       <div class="community-header">
-        <div style="display: flex; align-items: center; gap: 1rem;">
+        <div class="community-identity">
           <div class="skeleton skeleton-avatar-md"></div>
           <div>
-            <div class="skeleton skeleton-text-lg" style="width: 180px;"></div>
-            <div class="skeleton skeleton-text-sm" style="width: 120px;"></div>
-            <div class="skeleton skeleton-text-sm" style="width: 100px; margin-top: 0.3rem;"></div>
+            <div class="skeleton skeleton-text-lg skeleton-community-name"></div>
+            <div class="skeleton skeleton-text-sm skeleton-community-handle"></div>
+            <div class="skeleton skeleton-text-sm skeleton-community-meta"></div>
           </div>
         </div>
-        <div style="display: flex; gap: 0.5rem;">
-          <div class="skeleton skeleton-action-pill" style="width: 60px;"></div>
-          <div class="skeleton skeleton-action-pill" style="width: 110px;"></div>
+        <div class="community-actions">
+          <div class="skeleton skeleton-action-pill skeleton-pill-sm"></div>
+          <div class="skeleton skeleton-action-pill skeleton-pill-2xl"></div>
         </div>
       </div>
-      <div class="skeleton skeleton-text" style="width: 70%; margin-top: 0.5rem;"></div>
-      <div class="skeleton skeleton-text-sm" style="width: 40%;"></div>
+      <div class="skeleton skeleton-text skeleton-community-bio"></div>
+      <div class="skeleton skeleton-text-sm skeleton-community-bio--short"></div>
       <div class="skeleton-tabs">
-        <div class="skeleton skeleton-text" style="width: 50px; height: 1rem;"></div>
-        <div class="skeleton skeleton-text" style="width: 60px; height: 1rem;"></div>
-        <div class="skeleton skeleton-text" style="width: 70px; height: 1rem;"></div>
+        <div class="skeleton skeleton-text skeleton-tab skeleton-tab--xs"></div>
+        <div class="skeleton skeleton-text skeleton-tab skeleton-tab--sm"></div>
+        <div class="skeleton skeleton-text skeleton-tab skeleton-tab--md"></div>
       </div>
       <div class="post-type-filters">
-        <div class="skeleton skeleton-action-pill" style="width: 50px;"></div>
-        <div class="skeleton skeleton-action-pill" style="width: 70px;"></div>
-        <div class="skeleton skeleton-action-pill" style="width: 90px;"></div>
-        <div class="skeleton skeleton-action-pill" style="width: 60px;"></div>
-        <div class="skeleton skeleton-action-pill" style="width: 50px;"></div>
+        <div class="skeleton skeleton-action-pill skeleton-pill-xs"></div>
+        <div class="skeleton skeleton-action-pill skeleton-pill-md"></div>
+        <div class="skeleton skeleton-action-pill skeleton-pill-xl"></div>
+        <div class="skeleton skeleton-action-pill skeleton-pill-sm"></div>
+        <div class="skeleton skeleton-action-pill skeleton-pill-xs"></div>
       </div>
       <div class="post-skeleton-item" *ngFor="let _ of [].constructor(3); let i = index" [style.animation-delay]="(i % 3) * 0.08 + 's'">
         <div class="skeleton-meta">
-          <div class="skeleton skeleton-round" style="width: 40px; height: 40px;"></div>
-          <div style="flex: 1;">
-            <div class="skeleton skeleton-text-sm" style="width: 40%;"></div>
-            <div class="skeleton skeleton-text" style="width: 25%; height: 0.7rem;"></div>
+          <div class="skeleton skeleton-round skeleton-avatar-round"></div>
+          <div class="skeleton-meta-body">
+            <div class="skeleton skeleton-text-sm skeleton-meta-name"></div>
+            <div class="skeleton skeleton-text skeleton-meta-time"></div>
           </div>
           <div class="skeleton skeleton-action-pill"></div>
         </div>
-        <div class="skeleton skeleton-text-lg" style="width: 60%; margin-bottom: 0.75rem;"></div>
-        <div class="skeleton skeleton-text" style="width: 90%;"></div>
-        <div class="skeleton skeleton-text" style="width: 70%;"></div>
+        <div class="skeleton skeleton-text-lg skeleton-post-title"></div>
+        <div class="skeleton skeleton-text skeleton-post-line"></div>
+        <div class="skeleton skeleton-text skeleton-post-line--short"></div>
         <div class="skeleton skeleton-action-bar">
           <div class="skeleton skeleton-action-pill"></div>
           <div class="skeleton skeleton-action-pill"></div>
           <div class="skeleton skeleton-action-pill"></div>
-          <div class="skeleton skeleton-action-pill" style="width: 80px;"></div>
-          <div class="skeleton skeleton-action-pill" style="width: 80px;"></div>
+          <div class="skeleton skeleton-action-pill skeleton-pill-lg"></div>
+          <div class="skeleton skeleton-action-pill skeleton-pill-lg"></div>
         </div>
       </div>
     </div>
@@ -103,6 +103,56 @@ import { CommonModule } from '@angular/common';
       gap: 0.5rem;
       margin-top: var(--sp-md);
     }
+    .skeleton-breadcrumb {
+      width: 160px;
+      margin-bottom: var(--sp-md);
+    }
+    .community-identity {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-md);
+    }
+    .community-actions {
+      display: flex;
+      gap: var(--sp-sm);
+    }
+    .skeleton-community-name { width: 180px; }
+    .skeleton-community-handle { width: 120px; }
+    .skeleton-community-meta {
+      width: 100px;
+      margin-top: var(--sp-xs);
+    }
+    .skeleton-community-bio {
+      width: 70%;
+      margin-top: var(--sp-sm);
+    }
+    .skeleton-community-bio--short { width: 40%; }
+    .skeleton-tab { height: 1rem; }
+    .skeleton-tab--xs { width: 50px; }
+    .skeleton-tab--sm { width: 60px; }
+    .skeleton-tab--md { width: 70px; }
+    .skeleton-pill-xs { width: 50px; }
+    .skeleton-pill-sm { width: 60px; }
+    .skeleton-pill-md { width: 70px; }
+    .skeleton-pill-lg { width: 80px; }
+    .skeleton-pill-xl { width: 90px; }
+    .skeleton-pill-2xl { width: 110px; }
+    .skeleton-avatar-round {
+      width: 40px;
+      height: 40px;
+    }
+    .skeleton-meta-body { flex: 1; }
+    .skeleton-meta-name { width: 40%; }
+    .skeleton-meta-time {
+      width: 25%;
+      height: 0.7rem;
+    }
+    .skeleton-post-title {
+      width: 60%;
+      margin-bottom: var(--sp-md);
+    }
+    .skeleton-post-line { width: 90%; }
+    .skeleton-post-line--short { width: 70%; }
     @media (max-width: 767px) {
       .community-skeleton { margin: var(--sp-md) auto; }
       .community-header { flex-direction: column; }

@@ -8,22 +8,22 @@ import { CommonModule } from '@angular/common';
   template: `
     <div class="settings-skeleton">
       <div class="skeleton-sidebar">
-        <div class="skeleton skeleton-text-lg" style="width: 80px; margin-bottom: 1.5rem;"></div>
-        <div class="skeleton skeleton-text" style="width: 100px; margin-bottom: 0.75rem;"></div>
-        <div class="skeleton skeleton-text" style="width: 120px; margin-bottom: 0.75rem;"></div>
-        <div class="skeleton skeleton-text" style="width: 90px; margin-bottom: 0.75rem;"></div>
-        <div class="skeleton skeleton-text" style="width: 80px; margin-bottom: 0.75rem;"></div>
-        <div class="skeleton skeleton-text" style="width: 60px;"></div>
+        <div class="skeleton skeleton-text-lg skeleton-menu-title"></div>
+        <div class="skeleton skeleton-text skeleton-menu-item"></div>
+        <div class="skeleton skeleton-text skeleton-menu-item"></div>
+        <div class="skeleton skeleton-text skeleton-menu-item"></div>
+        <div class="skeleton skeleton-text skeleton-menu-item"></div>
+        <div class="skeleton skeleton-text skeleton-menu-item--short"></div>
       </div>
       <div class="skeleton-content">
-        <div class="skeleton skeleton-text-lg" style="width: 140px; margin-bottom: 0.5rem;"></div>
-        <div class="skeleton skeleton-text" style="width: 280px; margin-bottom: 1.5rem;"></div>
+        <div class="skeleton skeleton-text-lg skeleton-section-title"></div>
+        <div class="skeleton skeleton-text skeleton-section-description"></div>
         <div class="setting-row" *ngFor="let _ of [].constructor(4); let i = index" [style.animation-delay]="(i % 4) * 0.05 + 's'">
-          <div style="flex: 1;">
-            <div class="skeleton skeleton-text" style="width: 120px;"></div>
-            <div class="skeleton skeleton-text-sm" style="width: 200px;"></div>
+          <div class="setting-row-info">
+            <div class="skeleton skeleton-text skeleton-setting-label"></div>
+            <div class="skeleton skeleton-text-sm skeleton-setting-hint"></div>
           </div>
-          <div class="skeleton" style="width: 48px; height: 24px; border-radius: var(--r-soft); flex-shrink: 0;"></div>
+          <div class="skeleton skeleton-toggle"></div>
         </div>
       </div>
     </div>
@@ -49,6 +49,32 @@ import { CommonModule } from '@angular/common';
       align-items: center;
       padding: var(--sp-md) 0;
       border-bottom: 1px solid var(--border-color);
+    }
+    .skeleton-menu-title {
+      width: 80px;
+      margin-bottom: var(--sp-lg);
+    }
+    .skeleton-menu-item {
+      width: 100px;
+      margin-bottom: var(--sp-md);
+    }
+    .skeleton-menu-item--short { width: 60px; }
+    .skeleton-section-title {
+      width: 140px;
+      margin-bottom: var(--sp-sm);
+    }
+    .skeleton-section-description {
+      width: 280px;
+      margin-bottom: var(--sp-lg);
+    }
+    .setting-row-info { flex: 1; }
+    .skeleton-setting-label { width: 120px; }
+    .skeleton-setting-hint { width: 200px; }
+    .skeleton-toggle {
+      width: 48px;
+      height: 24px;
+      border-radius: var(--r-soft);
+      flex-shrink: 0;
     }
     @media (max-width: 767px) {
       .settings-skeleton { flex-direction: column; padding: var(--sp-md); }

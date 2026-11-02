@@ -27,8 +27,8 @@ import { SeoService } from '../../../../core/seo.service';
 
       <div class="post-article" *ngIf="!loading && post">
         <div class="post-meta">
-          <a class="avatar" *ngIf="!post.isAnonymous" [routerLink]="['/u', post.authorUsername]" style="position: relative;" [attr.aria-label]="'View profile of ' + post.authorUsername">
-            <div class="skeleton skeleton-overlay" *ngIf="post.authorAvatarUrl && !isImageLoaded(post.authorAvatarUrl)" style="border-radius: var(--r-round);"></div>
+          <a class="avatar" *ngIf="!post.isAnonymous" [routerLink]="['/u', post.authorUsername]" [attr.aria-label]="'View profile of ' + post.authorUsername">
+            <div class="skeleton skeleton-overlay" *ngIf="post.authorAvatarUrl && !isImageLoaded(post.authorAvatarUrl)"></div>
             <img *ngIf="post.authorAvatarUrl" [src]="post.authorAvatarUrl" (load)="onImageLoaded(post.authorAvatarUrl)" [attr.alt]="post.authorUsername + ' avatar'" class="avatar-img">
             <span *ngIf="!post.authorAvatarUrl" class="avatar-initials">{{ (post.authorDisplayName || '?')[0] | uppercase }}</span>
           </a>
@@ -47,7 +47,7 @@ import { SeoService } from '../../../../core/seo.service';
           <span class="post-time" *ngIf="!post.isEdited">{{ postLabel }}</span>
           <span class="edited-badge" *ngIf="post.isEdited">{{ postLabel }}</span>
           
-          <div style="margin-left: auto;">
+          <div class="post-actions-slot">
               <app-post-actions-menu
                 [postId]="post.id"
                 [authorId]="post.authorId"
@@ -76,9 +76,9 @@ import { SeoService } from '../../../../core/seo.service';
 
         <div class="post-media" *ngIf="post.mediaUrls?.length">
           <ng-container *ngFor="let url of post.mediaUrls">
-            <div *ngIf="isImage(url)" class="img-wrapper" style="border-radius: var(--r-soft); display: inline-block;">
-              <div class="skeleton skeleton-overlay" *ngIf="!isImageLoaded(url)" style="border-radius: var(--r-soft);"></div>
-              <img [src]="url" (load)="onImageLoaded(url)" class="post-media-image" alt="post image" style="display: block;" />
+            <div *ngIf="isImage(url)" class="img-wrapper post-media-wrapper">
+              <div class="skeleton skeleton-overlay" *ngIf="!isImageLoaded(url)"></div>
+              <img [src]="url" (load)="onImageLoaded(url)" class="post-media-image" alt="post image" />
             </div>
             <video *ngIf="isVideo(url)" [src]="url" controls class="post-media-video"></video>
             <ng-container *ngIf="getYouTubeEmbedUrl(url) as embedUrl">
@@ -169,7 +169,7 @@ import { SeoService } from '../../../../core/seo.service';
     
     .post-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; font-size: var(--fs-sm); color: var(--text-muted); margin-bottom: var(--sp-md); font-weight: 500; text-transform: uppercase; letter-spacing: 0.02em; }
     
-    .avatar { display: inline-flex; flex-shrink: 0; }
+    .avatar { display: inline-flex; flex-shrink: 0; position: relative; }
     .avatar-img, .avatar-initials { height: 40px; width: 40px; border-radius: var(--r-round); object-fit: cover; }
     .avatar-initials { background: var(--text-main); color: var(--bg-main); display: inline-flex; align-items: center; justify-content: center; font-size: var(--fs-base); font-weight: 700; }
     .avatar-anon { background: var(--border-color); color: var(--text-muted); }
@@ -235,6 +235,11 @@ import { SeoService } from '../../../../core/seo.service';
     .post-content hr { border: none; border-top: 1px solid var(--border-color); margin: var(--sp-xl) 0; }
 
     .post-media { display: flex; flex-direction: column; gap: 1rem; margin-bottom: var(--sp-2xl); }
+    .post-media-wrapper {
+      border-radius: var(--r-soft);
+      display: inline-block;
+    }
+    .post-media-image { display: block; }
     .post-media img,
     .post-media video {
       width: 100%;

@@ -126,7 +126,7 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
               <input type="checkbox" [(ngModel)]="scheduleEnabled" name="scheduleEnabled" />
               <span>Schedule for later</span>
             </label>
-            <input *ngIf="scheduleEnabled" type="datetime-local" [(ngModel)]="scheduleDate" name="scheduleDate" class="form-input" style="margin-top:0.4rem" />
+            <input *ngIf="scheduleEnabled" type="datetime-local" [(ngModel)]="scheduleDate" name="scheduleDate" class="form-input schedule-date-input" />
           </div>
 
           <div class="form-actions">
@@ -226,6 +226,9 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
     }
     .checkbox-label input {
       width: auto;
+    }
+    .schedule-date-input {
+      margin-top: var(--sp-sm);
     }
     .error-hint {
       color: var(--danger);

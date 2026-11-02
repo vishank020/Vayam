@@ -233,6 +233,35 @@ img, video, iframe, embed {
   }
 }
 
+/* Password field with a visibility toggle (auth + settings) */
+.password-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+/* (0,2,1) so it beats encapsulated component input rules such as .settings-input[_ngcontent-*] */
+.password-field input.password-input {
+  padding-right: var(--sp-2xl);
+  width: 100%;
+}
+.password-toggle {
+  position: absolute;
+  right: var(--sp-md);
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  padding: 0;
+}
+
+/* Post action-menu slot: pushes the menu to the end of the meta row */
+.post-actions-slot {
+  margin-left: auto;
+}
+
 /* Image skeleton overlay */
 .img-wrapper {
   position: relative;

@@ -7,14 +7,14 @@ import { CommonModule } from '@angular/common';
   imports: [CommonModule],
   template: `
     <div class="comment-skeleton-item" *ngFor="let _ of [].constructor(count); let i = index" [style.animation-delay]="(i % 4) * 0.08 + 's'">
-      <div class="skeleton-row" style="display: flex; gap: 0.6rem;">
-        <div class="skeleton skeleton-round" style="width: 32px; height: 32px; flex-shrink: 0;"></div>
-        <div style="flex: 1; min-width: 0;">
-          <div class="skeleton skeleton-text-sm" style="width: 120px; margin-bottom: 0.3rem;"></div>
-          <div class="skeleton skeleton-text" style="width: 180px; height: 0.7rem; margin-bottom: 0.6rem;"></div>
-          <div class="skeleton skeleton-text" style="width: 95%;"></div>
-          <div class="skeleton skeleton-text" style="width: 80%;"></div>
-          <div class="skeleton skeleton-text-sm" style="width: 60px; height: 0.7rem; margin-top: 0.4rem;"></div>
+      <div class="skeleton-row">
+        <div class="skeleton skeleton-round skeleton-avatar"></div>
+        <div class="skeleton-body">
+          <div class="skeleton skeleton-text-sm skeleton-author"></div>
+          <div class="skeleton skeleton-text skeleton-time"></div>
+          <div class="skeleton skeleton-text skeleton-line"></div>
+          <div class="skeleton skeleton-text skeleton-line--short"></div>
+          <div class="skeleton skeleton-text-sm skeleton-action"></div>
         </div>
       </div>
     </div>
@@ -26,6 +26,35 @@ import { CommonModule } from '@angular/common';
     }
     .comment-skeleton-item:last-child {
       border-bottom: none;
+    }
+    .skeleton-row {
+      display: flex;
+      gap: var(--sp-sm);
+    }
+    .skeleton-avatar {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+    }
+    .skeleton-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .skeleton-author {
+      width: 120px;
+      margin-bottom: var(--sp-xs);
+    }
+    .skeleton-time {
+      width: 180px;
+      height: 0.7rem;
+      margin-bottom: var(--sp-sm);
+    }
+    .skeleton-line { width: 95%; }
+    .skeleton-line--short { width: 80%; }
+    .skeleton-action {
+      width: 60px;
+      height: 0.7rem;
+      margin-top: var(--sp-xs);
     }
   `]
 })

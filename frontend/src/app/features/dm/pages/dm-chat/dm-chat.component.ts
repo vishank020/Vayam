@@ -17,12 +17,12 @@ import { SeoService } from '../../../../core/seo.service';
       <a routerLink="/dm" class="back-link">&larr; Back to Messages</a>
 
       <div *ngIf="loading" class="chat-skeleton">
-        <div class="skeleton skeleton-text-sm" style="width: 140px; margin-bottom: 1rem;"></div>
-        <div class="skeleton chat-bubble" style="width: 60%; align-self: flex-start;"></div>
-        <div class="skeleton chat-bubble" style="width: 45%; align-self: flex-end;"></div>
-        <div class="skeleton chat-bubble" style="width: 70%; align-self: flex-start;"></div>
-        <div class="skeleton chat-bubble" style="width: 50%; align-self: flex-end;"></div>
-        <div class="skeleton chat-bubble" style="width: 55%; align-self: flex-start;"></div>
+        <div class="skeleton skeleton-text-sm chat-skeleton-title"></div>
+        <div class="skeleton chat-bubble chat-bubble--start chat-bubble--w60"></div>
+        <div class="skeleton chat-bubble chat-bubble--end chat-bubble--w45"></div>
+        <div class="skeleton chat-bubble chat-bubble--start chat-bubble--w70"></div>
+        <div class="skeleton chat-bubble chat-bubble--end chat-bubble--w50"></div>
+        <div class="skeleton chat-bubble chat-bubble--start chat-bubble--w55"></div>
       </div>
 
       <div class="message-list" #messageList *ngIf="!loading">
@@ -115,6 +115,17 @@ import { SeoService } from '../../../../core/seo.service';
       height: 48px;
       border-radius: var(--r-soft);
     }
+    .chat-skeleton-title {
+      width: 140px;
+      margin-bottom: var(--sp-md);
+    }
+    .chat-bubble--start { align-self: flex-start; }
+    .chat-bubble--end { align-self: flex-end; }
+    .chat-bubble--w60 { width: 60%; }
+    .chat-bubble--w45 { width: 45%; }
+    .chat-bubble--w70 { width: 70%; }
+    .chat-bubble--w50 { width: 50%; }
+    .chat-bubble--w55 { width: 55%; }
     .message-list {
       flex: 1;
       overflow-y: auto;

@@ -34,7 +34,14 @@ CI runs the same headless command, plus the backend `verify` job.
 
 ## Running end-to-end tests
 
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
+`npm run e2e` (`npx playwright test`) runs the layout checks in `e2e/`. They start
+`ng serve` on :4300 themselves and mock every `/api` call (`e2e/fixtures.ts`, filled with
+long words, a wide Markdown table and long names), so no backend is needed. Playwright
+uses the installed Google Chrome, or `CHROME_BIN` if set; no browser download.
+
+`e2e/overflow.spec.ts` fails when any main route scrolls sideways at 360, 768 or 1024px
+(PLAN A-21) and names the innermost elements that are too wide. A new main route belongs
+in its `ROUTES` list, and a new endpoint it calls belongs in the fixtures.
 
 ## Further help
 

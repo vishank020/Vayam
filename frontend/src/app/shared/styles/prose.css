@@ -56,6 +56,26 @@
   padding: 0;
 }
 
+/* Tables keep their columns and scroll inside the reading column, never the page (W5-02) */
+:is(.post-content, .md-preview-content, .question-body, .answer-body) table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin: 0 0 var(--sp-md);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  overflow-wrap: normal;
+}
+:is(.post-content, .md-preview-content, .question-body, .answer-body) :is(th, td) {
+  border: 1px solid var(--rule);
+  padding: var(--sp-xs) var(--sp-sm);
+  text-align: left;
+  vertical-align: top;
+}
+:is(.post-content, .md-preview-content, .question-body, .answer-body) th { font-weight: 600; background: var(--hover); }
+
 :is(.post-content, .md-preview-content, .question-body, .answer-body) blockquote {
   border-left: 4px solid var(--rule);
   margin: 0 0 var(--sp-md);

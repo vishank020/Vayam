@@ -129,6 +129,10 @@ body {
   background-color: var(--paper);
   color: var(--ink);
   line-height: 1.6;
+  /* User text (names, titles, URLs) can hold words longer than a phone is wide.
+     `anywhere`, unlike `break-word`, also lowers min-content, so a flex item with a
+     long word shrinks and wraps instead of widening the page (W5-02, R-01). */
+  overflow-wrap: anywhere;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -169,6 +173,9 @@ button {
   background: transparent;
   color: var(--ink);
 }
+
+/* Controls and chips keep their words whole; a row of them scrolls or wraps instead */
+button, [role="button"], select, .flair, .action-pill { overflow-wrap: normal; }
 
 /* Form controls do not inherit the page face by default */
 input, select, textarea { font-family: inherit; }

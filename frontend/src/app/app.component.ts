@@ -37,6 +37,9 @@ import { SeoService } from './core/seo.service';
     }
     .main-content {
       flex: 1;
+      /* A flex item's default min-width is its min-content, so one unbreakable line
+         (nowrap text, a table) used to widen the whole page (W5-02, R-01). */
+      min-width: 0;
       margin-left: var(--sidebar-width);
       min-height: calc(100vh - var(--header-height));
       padding: var(--sp-lg);

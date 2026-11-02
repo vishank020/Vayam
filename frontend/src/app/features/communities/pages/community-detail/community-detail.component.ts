@@ -808,6 +808,8 @@ import { textOn } from '../../../../core/theme.service';
       .post-type-filters { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; -ms-overflow-style: none; gap: var(--sp-xs); }
       .post-type-filters::-webkit-scrollbar { display: none; }
       .tag-filters { flex-wrap: nowrap !important; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      /* chips keep their size; the row scrolls instead (W5-02) */
+      .post-type-filters > *, .tag-filters > * { flex-shrink: 0; }
 
       .post-item { padding: var(--sp-md) var(--sp-sm); margin: 0 calc(var(--sp-sm) * -1); }
       .post-meta .avatar-img,

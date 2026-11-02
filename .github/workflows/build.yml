@@ -52,5 +52,10 @@ jobs:
       - name: Test (Karma, headless)
         run: npx ng test --watch=false --browsers=ChromeHeadless
 
+      # A-21: no main route may scroll sideways at 360/768/1024. The API is mocked
+      # (e2e/fixtures.ts) and Playwright drives the preinstalled Google Chrome.
+      - name: Layout check (Playwright, mocked API)
+        run: npx playwright test
+
       - name: Build
         run: npx ng build

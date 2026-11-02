@@ -156,7 +156,7 @@ Reads are public unless the row says auth/role. Writes require a session; manage
 | GET | `/` | public | Global feed; `?type=GENERAL\|ACHIEVEMENT\|PROJECT\|JOB` |
 | GET | `/communities/{communityId}/posts` | public | Community feed; `?type=&tagId=` |
 | GET | `/{id}` | public | Detail; anonymous author fields are `null` for non-authors |
-| PUT/DELETE | `/{id}` | auth (author) | Update/delete; toggling `isAnonymous` maintains `post_anonymous_map` |
+| PUT/DELETE | `/{id}` | auth (author) | Update/delete. `isAnonymous` may change only while the post is a **draft**; changing it on a published or scheduled post returns **400** (A-20). On a draft the toggle maintains `post_anonymous_map` |
 | GET | `/user/{userId}` | public | Posts by user |
 | GET | `/user/{userId}/saved`, `/user/{userId}/upvoted` | public | Saved/upvoted lists |
 | GET | `/drafts` | auth | Current user's drafts/scheduled posts |

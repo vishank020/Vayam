@@ -70,7 +70,7 @@ No known documentation drift remains. W2-01 closed PLAN §2 F4; `docs/API.md` wa
 | Area | Base paths | Perm | Notes | Docs | Code | Contract |
 |---|---|---|---|---|---|---|
 | Communities | `/api/communities/*` — CRUD, members, invites, invite links, join requests, rules, bans, tags, mod log, analytics | public reads / auth writes / role checks | `/my`, `/invites` require auth | ✅ | ✅ | — |
-| Posts | `/api/posts/*` — global/community feed, user posts, drafts, saved/upvoted, detail, create/update/delete, votes, saves, pin/unpin, report | public reads / auth writes | Anonymous author hidden from strangers | ✅ | ✅ | ✅ W1-05 (ownership, anonymity, block/mute) |
+| Posts | `/api/posts/*` — global/community feed, user posts, drafts, saved/upvoted, detail, create/update/delete, votes, saves, pin/unpin, report | public reads / auth writes | Anonymous author hidden from strangers | ✅ | ✅ | ✅ W1-05 (ownership, anonymity, block/mute); W5-01 (anonymity fixed after publish) |
 | Comments | `/api/posts/{postId}/comments/*` — list, create, edit, delete, vote | public reads / auth writes | No separate `/api/comments` prefix | ✅ | ✅ | ✅ W1-05 (ownership, anonymity) |
 | Notifications | `/api/notifications/*` — list, unread count, mark one/all read | auth | STOMP push to `/user/queue/notifications` | ✅ | ✅ | — |
 | Q&A | `/api/questions/*` — ask, list/search, detail, edit/delete, answers, drafts, accept, votes | public reads / auth writes | Bodies are `body`, not `content` | ✅ | ✅ | — |

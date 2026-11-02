@@ -45,12 +45,18 @@ import { SeoService } from '../../../../core/seo.service';
             </div>
           </div>
 
-          <div class="form-group checkbox-group">
+          <div class="form-group checkbox-group" *ngIf="isDraft; else identityLocked">
             <label class="checkbox-label">
               <input type="checkbox" name="isAnonymous" [(ngModel)]="request.isAnonymous" />
               <span>Post anonymously</span>
             </label>
           </div>
+          <ng-template #identityLocked>
+            <div class="form-group identity-locked" role="note">
+              <strong>{{ request.isAnonymous ? 'Posted anonymously' : 'Posted as you' }}</strong>
+              <span>This can't change once a post is published.</span>
+            </div>
+          </ng-template>
 
           <button type="submit" class="btn-submit" [disabled]="editForm.invalid || submitting">
             {{ submitting ? 'Saving...' : 'Save Changes' }}
@@ -126,6 +132,8 @@ import { SeoService } from '../../../../core/seo.service';
       font-weight: 400 !important;
     }
     .checkbox-label input { width: auto; }
+    .identity-locked { display: flex; flex-direction: column; gap: var(--sp-xs); margin-top: var(--sp-sm); font-size: var(--fs-sm); color: var(--muted); }
+    .identity-locked strong { color: var(--ink); font-weight: 600; }
     .error-hint {
       color: var(--danger);
       font-size: var(--fs-sm);
@@ -170,6 +178,8 @@ export class EditPostComponent implements OnInit {
   notFound = false;
   submitting = false;
   error = '';
+  /** A-20: only a draft may switch between signed and anonymous. */
+  isDraft = false;
 
   constructor(
     private route: ActivatedRoute,
@@ -194,6 +204,7 @@ export class EditPostComponent implements OnInit {
         this.request.postType = post.postType;
         this.request.communityId = post.communityId;
         this.request.isAnonymous = post.isAnonymous;
+        this.isDraft = post.status === 'DRAFT';
         this.loading = false;
         this.seoService.updateMeta(`Edit: ${post.title} | Vayam`, `Editing post "${post.title}" on Vayam.`);
       },

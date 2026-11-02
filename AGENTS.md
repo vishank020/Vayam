@@ -16,7 +16,7 @@ Package: `com.community` | Stack: Spring Boot 3.2 (source Java 17, runtime Java 
 - **Migrations**: `V{n}__{description}.sql` — never edit existing ones. `CREATE OR REPLACE FUNCTION update_updated_at_column()` trigger helper in V1. Currently **51 migrations applied (V1–V51, no gaps)** and **32 application tables**; the baseline is pinned by `MigrationSmokeTest`.
 - **Error responses**: `ErrorResponse` record `{status, error, message, timestamp}` via `GlobalExceptionHandler`. Validation errors return a `Map` with `ErrorResponse` fields + `errors` key.
 - **Anonymous browsing**: Public feed endpoints don't require auth. Anonymous posts require `is_anonymous=true` + row in `post_anonymous_map`. That table is NEVER joined in public queries.
-- **Anonymous toggle on edit**: `PostService.updatePost()` creates/deletes `post_anonymous_map` accordingly.
+- **Anonymity is fixed at publish (A-20)**: `PostService.updatePost()` rejects a changed `isAnonymous` with 400 unless the post is a `DRAFT`; only on a draft does it create/delete the `post_anonymous_map` row. The edit screen shows a published or scheduled post's identity read-only. Covered by `isolation/AnonymityLockContractTest`.
 - **Flyway only**: `ddl-auto: validate`. Never `create` or `update`.
 - **CORS**: `CorsFilter` bean in `CorsConfig.java`. No `.cors()` in SecurityConfig (bean auto-registers anyway). No `@CrossOrigin` on controllers.
 - **Logout**: `POST /api/auth/logout` clears HttpOnly cookies via `Max-Age=0`.

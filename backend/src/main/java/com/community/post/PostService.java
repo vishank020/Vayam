@@ -297,6 +297,12 @@ public class PostService {
             throw new IllegalArgumentException("Email address is not verified. Please verify your email to perform this action.");
         }
 
+        // A-20: readers have already seen a published or scheduled post under one identity,
+        // so only a draft may switch between signed and anonymous.
+        if (post.getStatus() != PostStatus.DRAFT && request.isAnonymous() != post.isAnonymous()) {
+            throw new IllegalArgumentException("A post's anonymity cannot change after it is published or scheduled.");
+        }
+
         UUID userId = UUID.fromString(principal.userId());
         post.setTitle(request.title());
         post.setContent(request.content());

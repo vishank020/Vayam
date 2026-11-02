@@ -138,63 +138,6 @@ import { marked } from 'marked';
       line-height: var(--lh-read);
       color: var(--ink);
     }
-    .md-preview-content p {
-      margin: 0 0 var(--sp-md);
-    }
-    .md-preview-content p:last-child {
-      margin-bottom: 0;
-    }
-    .md-preview-content h1, .md-preview-content h2, .md-preview-content h3 {
-      margin: var(--sp-md) 0 var(--sp-sm);
-      font-weight: 600;
-    }
-    .md-preview-content h1 { font-size: var(--fs-lg); }
-    .md-preview-content h2 { font-size: var(--fs-lg); }
-    .md-preview-content h3 { font-size: var(--fs-lg); }
-    .md-preview-content ul, .md-preview-content ol {
-      margin: 0 0 var(--sp-md);
-      padding-left: var(--sp-lg);
-    }
-    .md-preview-content li {
-      margin-bottom: var(--sp-xs);
-    }
-    .md-preview-content code {
-      background: var(--hover);
-      padding: var(--sp-xs) var(--sp-sm);
-      border-radius: var(--r-soft);
-      font-size: var(--fs-sm);
-    }
-    .md-preview-content pre {
-      background: var(--hover);
-      padding: var(--sp-md);
-      border-radius: var(--r-soft);
-      overflow-x: auto;
-      margin: 0 0 var(--sp-md);
-    }
-    .md-preview-content pre code {
-      background: none;
-      padding: 0;
-    }
-    .md-preview-content blockquote {
-      border-left: 3px solid var(--signal);
-      margin: 0 0 var(--sp-md);
-      padding: var(--sp-xs) var(--sp-md);
-      color: var(--muted);
-    }
-    .md-preview-content a {
-      color: var(--signal);
-      text-decoration: underline;
-    }
-    .md-preview-content img {
-      max-width: 100%;
-      border-radius: var(--r-soft);
-      margin: var(--sp-sm) 0;
-    }
-    .md-preview-content hr {
-      border: none;
-      border-top: 1px solid var(--rule);
-      margin: var(--sp-md) 0;
-    }
   `]
 })
 export class MarkdownEditorComponent {

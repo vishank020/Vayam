@@ -194,8 +194,9 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
 
     .body-preview {
       color: var(--muted);
-      font-size: var(--fs-sm);
+      font-size: var(--fs-base);
       line-height: 1.5;
+      max-width: var(--measure);
       margin: 0 0 var(--sp-md);
       display: -webkit-box;
       -webkit-line-clamp: 4;
@@ -203,36 +204,6 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
       overflow: hidden;
       -webkit-mask-image: linear-gradient(to bottom, black 75%, transparent 100%);
       mask-image: linear-gradient(to bottom, black 75%, transparent 100%);
-    }
-    .body-preview img { display: none; }
-    .body-preview pre,
-    .body-preview code {
-      font-size: var(--fs-xs);
-      max-height: 2.4em;
-      overflow: hidden;
-      white-space: pre-wrap;
-      word-break: break-all;
-      display: block;
-    }
-    .body-preview h1,
-    .body-preview h2,
-    .body-preview h3,
-    .body-preview h4 {
-      font-size: var(--fs-sm);
-      font-weight: 600;
-      margin: 0.2em 0;
-    }
-    .body-preview blockquote {
-      margin: 0.2em 0;
-      padding: 0 0.4em;
-    }
-    .body-preview ul,
-    .body-preview ol {
-      margin: 0.2em 0;
-      padding-left: 1.2em;
-    }
-    .body-preview p {
-      margin: 0 0 0.15em;
     }
 
     .feed-media-preview { display: block; width: 100%; max-height: 500px; object-fit: contain; border-radius: var(--r-soft); border: 1px solid var(--rule); cursor: pointer; background: var(--hover); }
@@ -247,7 +218,7 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
     }
 
     @media (min-width: 768px) and (max-width: 1023px) {
-      .feed-page { max-width: 100%; padding: var(--sp-md) var(--sp-lg); }
+      .feed-page { padding: var(--sp-md) var(--sp-lg); }
     }
     @media (max-width: 767px) {
       .desktop-text { display: none; }

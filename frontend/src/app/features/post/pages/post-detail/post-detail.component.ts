@@ -199,10 +199,6 @@ import { SeoService } from '../../../../core/seo.service';
       @media (max-width: 767px) {
         font-size: var(--fs-2xl);
       }
-
-      @media (max-width: 479px) {
-        font-size: var(--fs-xl);
-      }
     }
     
     .edited-badge {
@@ -217,19 +213,7 @@ import { SeoService } from '../../../../core/seo.service';
     
     .flair { margin-bottom: var(--sp-xl); }
     
-    .post-content { color: var(--ink); font-family: var(--font-read); font-size: var(--fs-lg); line-height: var(--lh-read); font-weight: 400; margin-bottom: var(--sp-2xl); }
-    .post-content p { margin: 0 0 var(--sp-md); }
-    .post-content h1, .post-content h2, .post-content h3 { margin: var(--sp-xl) 0 var(--sp-md); font-weight: 800; letter-spacing: -0.02em; }
-    .post-content h1 { font-size: var(--fs-2xl); }
-    .post-content h2 { font-size: var(--fs-xl); }
-    .post-content ul, .post-content ol { margin: 0 0 var(--sp-md); padding-left: var(--sp-lg); }
-    .post-content code { background: var(--hover); padding: var(--sp-xs) var(--sp-sm); border-radius: var(--r-soft); font-size: var(--fs-base); font-family: monospace; border: 1px solid var(--rule); }
-    .post-content pre { background: var(--hover); padding: var(--sp-md); border-radius: var(--r-soft); overflow-x: auto; margin: 0 0 var(--sp-md); border: 1px solid var(--rule); }
-    .post-content pre code { border: none; background: transparent; padding: 0; }
-    .post-content blockquote { border-left: 4px solid var(--ink); margin: 0 0 var(--sp-md); padding: var(--sp-sm) var(--sp-md); color: var(--muted); font-style: italic; }
-    .post-content a { color: var(--signal); text-decoration: underline; font-weight: 500; }
-    .post-content img { max-width: 100%; height: auto; border: 1px solid var(--rule); margin: var(--sp-md) 0; display: block; }
-    .post-content hr { border: none; border-top: 1px solid var(--rule); margin: var(--sp-xl) 0; }
+    .post-content { color: var(--ink); font-family: var(--font-read); font-size: var(--fs-lg); line-height: var(--lh-read); font-weight: 400; max-width: var(--measure); margin-bottom: var(--sp-2xl); }
 
     .post-media { display: flex; flex-direction: column; gap: var(--sp-md); margin-bottom: var(--sp-2xl); }
     .post-media-wrapper {
@@ -260,9 +244,6 @@ import { SeoService } from '../../../../core/seo.service';
 
     @media (max-width: 767px) {
       .post-detail-page { padding: var(--sp-lg) var(--sp-md) calc(3rem + 56px); }
-      .post-content h1 { font-size: var(--fs-xl); }
-      .post-content h2 { font-size: var(--fs-lg); }
-      .post-content pre { font-size: var(--fs-sm); }
       .post-media-iframe { aspect-ratio: 16/9; height: auto; }
       .desktop-text { display: none; }
 

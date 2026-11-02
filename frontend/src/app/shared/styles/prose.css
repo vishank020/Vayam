@@ -1,0 +1,103 @@
+/*
+ * Rendered Markdown (W4-02). Post bodies, Q&A bodies and the editor preview are
+ * injected with [innerHTML], so Angular's emulated encapsulation never tags their
+ * children: component rules such as `.post-content h1` compile to
+ * `.post-content[_ngcontent-*] h1[_ngcontent-*]` and match nothing. The rules for
+ * the injected elements therefore live here, loaded globally from angular.json.
+ *
+ * The containers set the reading face and size (--font-read, --fs-lg, --lh-read);
+ * these rules only shape what is inside them.
+ */
+
+/* Hierarchy: post title 40/32 > h1 24 > h2 18 bold > h3–h6 18 italic, body 18 */
+:is(.post-content, .md-preview-content, .question-body, .answer-body) :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--font-read);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0;
+  color: var(--ink);
+  margin: var(--sp-xl) 0 var(--sp-sm);
+}
+:is(.post-content, .md-preview-content, .question-body, .answer-body) h1 { font-size: var(--fs-xl); }
+:is(.post-content, .md-preview-content, .question-body, .answer-body) h2 { font-size: var(--fs-lg); font-weight: 700; }
+:is(.post-content, .md-preview-content, .question-body, .answer-body) :is(h3, h4, h5, h6) { font-size: var(--fs-lg); font-style: italic; }
+:is(.post-content, .md-preview-content, .question-body, .answer-body) > :first-child { margin-top: 0; }
+
+:is(.post-content, .md-preview-content, .question-body, .answer-body) p { margin: 0 0 var(--sp-md); }
+:is(.post-content, .md-preview-content, .question-body, .answer-body) > :last-child { margin-bottom: 0; }
+
+:is(.post-content, .md-preview-content, .question-body, .answer-body) :is(ul, ol) {
+  margin: 0 0 var(--sp-md);
+  padding-left: var(--sp-lg);
+}
+:is(.post-content, .md-preview-content, .question-body, .answer-body) li { margin-bottom: var(--sp-xs); }
+
+:is(.post-content, .md-preview-content, .question-body, .answer-body) code {
+  font-family: monospace;
+  font-size: var(--fs-base);
+  background: var(--hover);
+  padding: 0 var(--sp-xs);
+  border-radius: var(--r-soft);
+}
+:is(.post-content, .md-preview-content, .question-body, .answer-body) pre {
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  background: var(--hover);
+  padding: var(--sp-md);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-soft);
+  overflow-x: auto;
+  margin: 0 0 var(--sp-md);
+}
+:is(.post-content, .md-preview-content, .question-body, .answer-body) pre code {
+  font-size: inherit;
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+:is(.post-content, .md-preview-content, .question-body, .answer-body) blockquote {
+  border-left: 4px solid var(--rule);
+  margin: 0 0 var(--sp-md);
+  padding: var(--sp-xs) var(--sp-md);
+  color: var(--muted);
+  font-style: italic;
+}
+
+:is(.post-content, .md-preview-content, .question-body, .answer-body) a {
+  color: var(--signal);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+:is(.post-content, .md-preview-content, .question-body, .answer-body) img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--rule);
+  margin: var(--sp-md) 0;
+}
+
+:is(.post-content, .md-preview-content, .question-body, .answer-body) hr {
+  border: none;
+  border-top: 1px solid var(--rule);
+  margin: var(--sp-xl) 0;
+}
+
+/* Feed preview: a clamped glimpse, so every block collapses to the preview's own size */
+.body-preview img { display: none; }
+.body-preview :is(h1, h2, h3, h4, h5, h6) {
+  font-size: inherit;
+  font-weight: 600;
+  margin: 0;
+}
+.body-preview :is(p, ul, ol, blockquote) { margin: 0; }
+.body-preview :is(ul, ol) { padding-left: var(--sp-md); }
+.body-preview blockquote { padding: 0 var(--sp-sm); }
+.body-preview :is(pre, code) {
+  font-family: monospace;
+  font-size: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.body-preview pre { margin: 0; }

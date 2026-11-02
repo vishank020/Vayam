@@ -59,7 +59,8 @@
               "@fontsource-variable/newsreader/wght.css",
               "@fontsource-variable/newsreader/wght-italic.css",
               "src/styles.css",
-              "src/app/shared/styles/post-card.css"
+              "src/app/shared/styles/post-card.css",
+              "src/app/shared/styles/prose.css"
             ],
             "scripts": [],
             "allowedCommonJsDependencies": [
@@ -133,7 +134,8 @@
               "@fontsource-variable/newsreader/wght.css",
               "@fontsource-variable/newsreader/wght-italic.css",
               "src/styles.css",
-              "src/app/shared/styles/post-card.css"
+              "src/app/shared/styles/post-card.css",
+              "src/app/shared/styles/prose.css"
             ],
             "scripts": []
           }

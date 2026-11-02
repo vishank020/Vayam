@@ -117,7 +117,7 @@ import { SidebarService } from '../core/sidebar.service';
     .anon-banner-content {
       display: flex;
       align-items: center;
-      gap: 1rem;
+      gap: var(--sp-md);
       padding: var(--sp-sm) var(--sp-md);
     }
     .btn-disable-anon {
@@ -162,7 +162,7 @@ import { SidebarService } from '../core/sidebar.service';
 
     .navbar-right {
       justify-content: flex-end;
-      gap: 1.5rem;
+      gap: var(--sp-lg);
     }
 
     .navbar-center {
@@ -232,7 +232,7 @@ import { SidebarService } from '../core/sidebar.service';
     .btn-create-post {
       display: flex;
       align-items: center;
-      gap: 0.4rem;
+      gap: var(--sp-sm);
       background-color: transparent;
       color: var(--text-main);
       border: 1px solid var(--border-color);
@@ -308,8 +308,6 @@ import { SidebarService } from '../core/sidebar.service';
     .avatar-img {
       width: 36px;
       height: 36px;
-      border-radius: var(--r-round);
-      object-fit: cover;
     }
 
     .anon-avatar {
@@ -370,7 +368,7 @@ import { SidebarService } from '../core/sidebar.service';
       .navbar { padding: 0 var(--sp-md); }
       .navbar-center { flex: 0; }
       .search-bar { max-width: 220px; }
-      .navbar-right { gap: 0.75rem; }
+      .navbar-right { gap: var(--sp-md); }
       .btn-create-post span { display: none; }
     }
 
@@ -385,7 +383,7 @@ import { SidebarService } from '../core/sidebar.service';
         justify-content: center;
         border: none;
       }
-      .navbar-right { gap: 0.5rem; }
+      .navbar-right { gap: var(--sp-sm); }
     }
   `]
 })

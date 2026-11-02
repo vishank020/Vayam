@@ -70,7 +70,7 @@ import { CommonModule } from '@angular/common';
       justify-content: space-between;
       align-items: flex-start;
       margin-bottom: var(--sp-sm);
-      gap: 1rem;
+      gap: var(--sp-md);
       flex-wrap: wrap;
     }
     .skeleton-tabs {
@@ -79,11 +79,11 @@ import { CommonModule } from '@angular/common';
       border-bottom: 1px solid var(--border-color);
       margin: var(--sp-md) 0;
       padding-bottom: var(--sp-sm);
-      gap: 2rem;
+      gap: var(--sp-xl);
     }
     .post-type-filters {
       display: flex;
-      gap: 0.5rem;
+      gap: var(--sp-sm);
       margin-bottom: var(--sp-lg);
       flex-wrap: wrap;
     }
@@ -94,13 +94,13 @@ import { CommonModule } from '@angular/common';
     .skeleton-meta {
       display: flex;
       align-items: flex-start;
-      gap: 0.75rem;
+      gap: var(--sp-md);
       margin-bottom: var(--sp-md);
     }
     .skeleton-action-bar {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: var(--sp-sm);
       margin-top: var(--sp-md);
     }
     .skeleton-breadcrumb {

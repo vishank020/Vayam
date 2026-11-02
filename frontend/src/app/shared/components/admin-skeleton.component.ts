@@ -46,7 +46,7 @@ import { CommonModule } from '@angular/common';
     .skeleton-table-header {
       display: grid;
       grid-template-columns: 80px 100px 160px 140px 100px 100px;
-      gap: 0.5rem;
+      gap: var(--sp-sm);
       padding: var(--sp-md);
       background: var(--bg-elevated);
       border-bottom: 1px solid var(--border-color);
@@ -54,7 +54,7 @@ import { CommonModule } from '@angular/common';
     .skeleton-table-row {
       display: grid;
       grid-template-columns: 80px 100px 160px 140px 100px 100px;
-      gap: 0.5rem;
+      gap: var(--sp-sm);
       padding: var(--sp-md);
       border-bottom: 1px solid var(--border-color);
       align-items: center;

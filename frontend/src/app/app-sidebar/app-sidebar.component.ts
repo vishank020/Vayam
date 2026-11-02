@@ -85,7 +85,7 @@ import { Subscription } from 'rxjs';
       font-weight: 500;
       border-left: 4px solid transparent;
       transition: background-color 0.1s ease, border-color 0.1s ease, color 0.1s ease;
-      gap: 1rem;
+      gap: var(--sp-md);
     }
 
     .nav-item:hover {
@@ -133,7 +133,7 @@ import { Subscription } from 'rxjs';
       border-top: 1px solid var(--border-color);
       display: flex;
       flex-direction: column;
-      gap: 0.4rem;
+      gap: var(--sp-sm);
     }
 
     .legal-link {

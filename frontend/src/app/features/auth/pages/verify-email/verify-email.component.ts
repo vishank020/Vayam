@@ -57,7 +57,7 @@ import { AuthService } from '../../../../core/auth.service';
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 1rem;
+      gap: var(--sp-md);
       color: var(--text-muted);
     }
     .spinner {
@@ -81,7 +81,7 @@ import { AuthService } from '../../../../core/auth.service';
       font-weight: 600;
       display: flex;
       flex-direction: column;
-      gap: 0.75rem;
+      gap: var(--sp-md);
     }
     .success-link {
       color: var(--accent-color);

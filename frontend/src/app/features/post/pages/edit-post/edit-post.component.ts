@@ -121,7 +121,7 @@ import { SeoService } from '../../../../core/seo.service';
     .checkbox-label {
       display: flex !important;
       align-items: center;
-      gap: 0.5rem;
+      gap: var(--sp-sm);
       cursor: pointer;
       font-weight: 400 !important;
     }

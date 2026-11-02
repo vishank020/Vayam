@@ -115,7 +115,7 @@ import { CommunityService } from '../../../../core/community.service';
     }
     textarea { resize: vertical; font-family: inherit; }
     .slug-input-wrapper {
-      display: flex; align-items: center; gap: 0.5rem;
+      display: flex; align-items: center; gap: var(--sp-sm);
     }
     .slug-prefix {
       font-size: var(--fs-lg); color: var(--text-muted); font-weight: 700;
@@ -123,9 +123,9 @@ import { CommunityService } from '../../../../core/community.service';
     .slug-preview {
       display: block; margin-top: var(--sp-xs); font-size: var(--fs-sm); color: var(--text-muted);
     }
-    .radio-group { display: flex; flex-direction: column; gap: 0.6rem; }
+    .radio-group { display: flex; flex-direction: column; gap: var(--sp-sm); }
     .radio {
-      display: flex; align-items: flex-start; gap: 0.6rem; padding: var(--sp-md);
+      display: flex; align-items: flex-start; gap: var(--sp-sm); padding: var(--sp-md);
       border: 1px solid var(--border-color); border-radius: var(--r-soft); cursor: pointer; transition: border-color 0.2s;
     }
     .radio:hover { border-color: var(--primary); }

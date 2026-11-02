@@ -55,7 +55,7 @@ import { CommonModule } from '@angular/common';
     .skeleton-meta {
       display: flex;
       align-items: center;
-      gap: 0.75rem;
+      gap: var(--sp-md);
       margin-bottom: var(--sp-md);
     }
     .comment-skeleton {

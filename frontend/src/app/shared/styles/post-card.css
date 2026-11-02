@@ -1,0 +1,104 @@
+/*
+ * Shared post-card pieces: action pills, the post meta row, avatar images/initials
+ * and post-type flair. Used by the feed, community detail, post detail, comments,
+ * the header and both profile pages (W3-06).
+ *
+ * Loaded globally from angular.json, so these rules are unencapsulated (0,1,0).
+ * Components keep only their deltas — avatar sizes, initials font size, a different
+ * meta-row layout — and those encapsulated rules (.x[_ngcontent-*], 0,2,0) always win.
+ */
+
+/* Post meta row: avatar beside the community/author/time stack */
+.post-meta {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-md);
+  margin-bottom: var(--sp-md);
+}
+
+/* Avatars: shape and initials colours; size is set by each context */
+.avatar-img,
+.avatar-initials {
+  border-radius: var(--r-round);
+  object-fit: cover;
+}
+.avatar-initials {
+  background: var(--text-main);
+  color: var(--bg-main);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+
+/* Post-type flair */
+.flair {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-xs);
+  border: none;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  padding: var(--sp-xs) var(--sp-sm);
+  border-radius: var(--r-round);
+  text-transform: capitalize;
+  letter-spacing: 0;
+  background-color: var(--bg-elevated);
+  color: var(--text-main);
+}
+.flair-icon { font-size: var(--fs-sm); line-height: 1; }
+/* Pastel chips are replaced with tokens in W3-07 */
+.flair--job { background-color: #dcfce7; color: #166534; }
+.flair--achievement { background-color: #fef08a; color: #854d0e; }
+.flair--project { background-color: #e0e7ff; color: #3730a3; }
+.flair--general { background-color: #e2e8f0; color: #475569; }
+
+/* Vote / comment / share / save pills in a post's action bar */
+.action-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-sm);
+  padding: var(--sp-sm) var(--sp-md);
+  border-radius: var(--r-round);
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+  min-width: 44px;
+  min-height: 44px;
+  user-select: none;
+}
+.action-pill:hover {
+  background-color: var(--bg-hover);
+  color: var(--text-main);
+}
+/* Active-state colours move onto the single accent in W3-07 */
+.action-pill.active-like,
+.action-pill.active-save {
+  color: var(--accent-color);
+  background-color: rgba(var(--primary-rgb), 0.1);
+}
+.action-pill.active-like:hover,
+.action-pill.active-save:hover {
+  background-color: rgba(var(--primary-rgb), 0.2);
+}
+.action-pill.active-dislike {
+  color: #e74c3c;
+  background-color: rgba(231, 76, 60, 0.1);
+}
+.action-pill.active-dislike:hover {
+  background-color: rgba(231, 76, 60, 0.2);
+}
+
+@media (max-width: 767px) {
+  .action-pill { padding: var(--sp-xs) var(--sp-sm); }
+  /* Like and dislike stay left; the comments link is pushed right and the later pills fill the row */
+  .action-pill:nth-child(3) { margin-left: auto; }
+  .action-pill:nth-child(4),
+  .action-pill:nth-child(5) { flex: 1; justify-content: center; }
+}

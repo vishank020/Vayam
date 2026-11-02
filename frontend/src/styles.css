@@ -359,7 +359,7 @@ img, video, iframe, embed {
 .skeleton-action-bar {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--sp-sm);
   margin-top: var(--sp-md);
 }
 

@@ -26,7 +26,7 @@ import { ToastService, Toast } from '../../core/toast.service';
       z-index: 9999;
       display: flex;
       flex-direction: column;
-      gap: 0.75rem;
+      gap: var(--sp-md);
       pointer-events: none;
     }
     
@@ -37,7 +37,7 @@ import { ToastService, Toast } from '../../core/toast.service';
       border-radius: var(--r-soft);
       display: flex;
       align-items: center;
-      gap: 1rem;
+      gap: var(--sp-md);
       box-shadow: var(--shadow-overlay);
       pointer-events: auto;
       font-weight: 500;

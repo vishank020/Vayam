@@ -101,12 +101,12 @@ import { CommonModule } from '@angular/common';
     }
     .skeleton-stats {
       display: flex;
-      gap: 1.5rem;
+      gap: var(--sp-lg);
       margin-top: var(--sp-lg);
     }
     .skeleton-tabs {
       display: flex;
-      gap: 2rem;
+      gap: var(--sp-xl);
       border-bottom: 1px solid var(--border-color);
       margin-bottom: var(--sp-lg);
       padding-bottom: var(--sp-md);
@@ -121,13 +121,13 @@ import { CommonModule } from '@angular/common';
     .skeleton-meta {
       display: flex;
       align-items: flex-start;
-      gap: 0.75rem;
+      gap: var(--sp-md);
       margin-bottom: var(--sp-md);
     }
     .skeleton-action-bar {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: var(--sp-sm);
       border-top: 1px solid var(--border-color);
       padding-top: var(--sp-md);
       margin-top: var(--sp-md);
@@ -171,7 +171,7 @@ import { CommonModule } from '@angular/common';
       .skeleton-header-top { flex-direction: column; align-items: center; padding: 0 var(--sp-md); margin-top: -50px; }
       .skeleton-info { padding: 0 var(--sp-md) var(--sp-lg); }
       .skeleton-stats { justify-content: center; }
-      .skeleton-tabs { gap: 1rem; overflow-x: auto; }
+      .skeleton-tabs { gap: var(--sp-md); overflow-x: auto; }
     }
   `]
 })

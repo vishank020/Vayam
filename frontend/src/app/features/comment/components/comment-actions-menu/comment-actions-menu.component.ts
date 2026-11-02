@@ -56,7 +56,7 @@ import { AnonymousBrowsingService } from '../../../../core/anonymous-browsing.se
     
     .dropdown-menu { position: absolute; top: 100%; right: 0; margin-top: var(--sp-xs); background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: var(--r-soft); box-shadow: var(--shadow-overlay); width: 220px; z-index: 1000; overflow: hidden; display: flex; flex-direction: column; padding: var(--sp-sm) 0; }
     
-    .menu-item { display: flex; align-items: center; gap: 0.75rem; width: 100%; padding: var(--sp-md) var(--sp-lg); background: transparent; border: none; color: var(--text-main); font-size: var(--fs-base); font-weight: 500; text-align: left; cursor: pointer; text-decoration: none; transition: background-color 0.1s; }
+    .menu-item { display: flex; align-items: center; gap: var(--sp-md); width: 100%; padding: var(--sp-md) var(--sp-lg); background: transparent; border: none; color: var(--text-main); font-size: var(--fs-base); font-weight: 500; text-align: left; cursor: pointer; text-decoration: none; transition: background-color 0.1s; }
     .menu-item:hover:not(.disabled) { background-color: var(--bg-hover); }
     .menu-item.disabled { opacity: 0.5; cursor: not-allowed; }
     

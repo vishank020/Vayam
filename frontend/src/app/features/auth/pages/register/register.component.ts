@@ -195,7 +195,7 @@ import { AuthService } from '../../../../core/auth.service';
     .checkbox-label {
       display: flex;
       align-items: flex-start;
-      gap: 0.6rem;
+      gap: var(--sp-sm);
       font-size: var(--fs-sm);
       color: var(--text-main);
       cursor: pointer;

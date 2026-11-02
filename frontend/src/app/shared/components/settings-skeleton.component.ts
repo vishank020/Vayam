@@ -31,7 +31,7 @@ import { CommonModule } from '@angular/common';
   styles: [`
     .settings-skeleton {
       display: flex;
-      gap: 2rem;
+      gap: var(--sp-xl);
       max-width: var(--container-wide);
       margin: 0 auto;
       padding: var(--sp-xl) var(--sp-md);

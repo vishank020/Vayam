@@ -30,15 +30,15 @@ import { environment } from '../../../../environments/environment';
     .gif-picker-overlay { position: relative; }
     .backdrop { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 1000; }
     .gif-picker { position: absolute; bottom: 100%; right: 0; width: 320px; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: var(--r-soft); z-index: 1001; padding: var(--sp-md); box-shadow: var(--shadow-overlay); margin-bottom: var(--sp-sm); }
-    .picker-header { display: flex; gap: 0.5rem; margin-bottom: var(--sp-md); }
+    .picker-header { display: flex; gap: var(--sp-sm); margin-bottom: var(--sp-md); }
     .picker-header input { flex: 1; padding: var(--sp-sm); border: 1px solid var(--border-color); border-radius: var(--r-soft); font-size: var(--fs-sm); background: var(--bg-elevated); color: var(--text-main); }
     .picker-header input:focus { border-color: var(--accent-color); }
     .picker-header button { padding: var(--sp-sm) var(--sp-md); background: var(--accent-color); color: white; border: none; border-radius: var(--r-soft); cursor: pointer; font-size: var(--fs-sm); font-weight: 500; }
-    .gif-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; max-height: 250px; overflow-y: auto; }
+    .gif-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-sm); max-height: 250px; overflow-y: auto; }
     .gif-grid img { width: 100%; height: 100px; object-fit: cover; border-radius: var(--r-soft); cursor: pointer; background: var(--bg-hover); transition: opacity 0.1s ease; }
     .gif-grid img:hover { opacity: 0.8; }
     .loading, .empty { text-align: center; padding: var(--sp-md); color: var(--text-muted); font-size: var(--fs-sm); }
-    .gif-grid-skeleton { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+    .gif-grid-skeleton { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-sm); }
 .gif-skeleton { height: 100px; margin-bottom: 0; }
   `]
 })

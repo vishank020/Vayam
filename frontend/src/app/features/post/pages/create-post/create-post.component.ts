@@ -209,7 +209,7 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
     }
     .form-row {
       display: flex;
-      gap: 1rem;
+      gap: var(--sp-md);
     }
     .form-row .form-group {
       flex: 1;
@@ -220,7 +220,7 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
     .checkbox-label {
       display: flex !important;
       align-items: center;
-      gap: 0.5rem;
+      gap: var(--sp-sm);
       cursor: pointer;
       font-weight: 400 !important;
     }
@@ -238,12 +238,12 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
     .media-upload-area {
       display: flex;
       align-items: center;
-      gap: 0.75rem;
+      gap: var(--sp-md);
     }
     .btn-add-media {
       display: inline-flex;
       align-items: center;
-      gap: 0.4rem;
+      gap: var(--sp-sm);
       background: var(--bg-hover);
       border: 1px dashed var(--border-color);
       border-radius: var(--r-soft);
@@ -267,7 +267,7 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
     .media-previews {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.5rem;
+      gap: var(--sp-sm);
       margin-top: var(--sp-md);
     }
     .media-preview-item {
@@ -332,7 +332,7 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: var(--sp-sm);
     }
     .btn-submit:disabled {
       opacity: 0.6;
@@ -352,7 +352,7 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
     @keyframes spin { to { transform: rotate(360deg); } }
     .form-actions {
       display: flex;
-      gap: 0.75rem;
+      gap: var(--sp-md);
       align-items: center;
     }
     .btn-draft {

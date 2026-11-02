@@ -105,13 +105,13 @@ import { ToastService } from '../../core/toast.service';
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 1rem;
+      gap: var(--sp-md);
     }
     .action-btn {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 0.5rem;
+      gap: var(--sp-sm);
       width: 100%;
       padding: var(--sp-md);
       border-radius: var(--r-soft);
@@ -147,7 +147,7 @@ import { ToastService } from '../../core/toast.service';
     .chats-list {
       display: flex;
       flex-direction: column;
-      gap: 0.5rem;
+      gap: var(--sp-sm);
     }
     .chat-row {
       display: flex;
@@ -163,7 +163,7 @@ import { ToastService } from '../../core/toast.service';
     .chat-info {
       display: flex;
       align-items: center;
-      gap: 0.75rem;
+      gap: var(--sp-md);
       min-width: 0;
     }
     .chat-avatar {

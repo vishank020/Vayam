@@ -88,9 +88,9 @@ import { ProjectService, ProjectRequest, ProjectResponse } from '../../../../cor
       box-sizing: border-box;
     }
     .form-group textarea { resize: vertical; }
-    .form-row { display: flex; gap: 0.75rem; }
+    .form-row { display: flex; gap: var(--sp-md); }
     .form-row .form-group { flex: 1; }
-    .form-actions { display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: var(--sp-md); }
+    .form-actions { display: flex; gap: var(--sp-sm); justify-content: flex-end; margin-top: var(--sp-md); }
     .btn-cancel {
       padding: var(--sp-sm) var(--sp-md);
       border: 1px solid var(--border-color);

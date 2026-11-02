@@ -38,7 +38,7 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
     <app-post-skeleton *ngIf="loading" [count]="3"></app-post-skeleton>
   `,
   styles: [`
-    .project-list { display: flex; flex-direction: column; gap: 1rem; }
+    .project-list { display: flex; flex-direction: column; gap: var(--sp-md); }
     .project-card {
       background: var(--bg-main);
       border: 1px solid #e5e7eb;
@@ -50,11 +50,11 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 0.5rem;
+      gap: var(--sp-sm);
     }
     .project-title { margin: 0; font-size: var(--fs-lg); color: var(--text-main); }
     .project-dates { font-size: var(--fs-sm); color: var(--text-muted); margin-top: var(--sp-xs); }
-    .project-actions { display: flex; gap: 0.35rem; flex-shrink: 0; }
+    .project-actions { display: flex; gap: var(--sp-xs); flex-shrink: 0; }
     .btn-sm {
       padding: var(--sp-xs) var(--sp-sm);
       border-radius: var(--r-soft);
@@ -73,7 +73,7 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
       margin: var(--sp-sm) 0;
       line-height: 1.4;
     }
-    .project-tech { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: var(--sp-sm) 0; }
+    .project-tech { display: flex; flex-wrap: wrap; gap: var(--sp-xs); margin: var(--sp-sm) 0; }
     .tech-tag {
       background: #eef2ff;
       color: var(--accent-color);
@@ -81,7 +81,7 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
       padding: var(--sp-xs) var(--sp-sm);
       border-radius: var(--r-soft);
     }
-    .project-links { display: flex; gap: 0.75rem; }
+    .project-links { display: flex; gap: var(--sp-md); }
     .project-link {
       color: var(--accent-color);
       font-size: var(--fs-sm);

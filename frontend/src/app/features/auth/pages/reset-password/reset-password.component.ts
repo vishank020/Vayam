@@ -165,7 +165,7 @@ import { AuthService } from '../../../../core/auth.service';
       text-align: center;
       display: flex;
       flex-direction: column;
-      gap: 1rem;
+      gap: var(--sp-md);
     }
     .success-link {
       color: var(--accent-color);

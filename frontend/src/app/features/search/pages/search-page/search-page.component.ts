@@ -68,7 +68,7 @@ import { AuthService } from '../../../../core/auth.service';
       color: var(--text-muted);
       padding: var(--sp-2xl) 0;
     }
-    .results { display: flex; flex-direction: column; gap: 0.75rem; }
+    .results { display: flex; flex-direction: column; gap: var(--sp-md); }
     .result-card {
       background: var(--bg-main);
       border: 1px solid var(--border-color);
@@ -81,7 +81,7 @@ import { AuthService } from '../../../../core/auth.service';
     .result-content-row {
       display: flex;
       align-items: center;
-      gap: 1rem;
+      gap: var(--sp-md);
     }
     .result-text {
       flex: 1;
@@ -145,7 +145,7 @@ import { AuthService } from '../../../../core/auth.service';
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 1rem;
+      gap: var(--sp-md);
       margin-top: var(--sp-xl);
     }
     .pagination button {

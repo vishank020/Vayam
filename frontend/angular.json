@@ -55,7 +55,8 @@
               }
             ],
             "styles": [
-              "src/styles.css"
+              "src/styles.css",
+              "src/app/shared/styles/post-card.css"
             ],
             "scripts": [],
             "allowedCommonJsDependencies": [
@@ -125,7 +126,8 @@
               }
             ],
             "styles": [
-              "src/styles.css"
+              "src/styles.css",
+              "src/app/shared/styles/post-card.css"
             ],
             "scripts": []
           }

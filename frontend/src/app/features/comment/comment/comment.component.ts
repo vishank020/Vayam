@@ -168,16 +168,14 @@ import { AnonymousBrowsingService } from '../../../core/anonymous-browsing.servi
       background: var(--border-color);
     }
     
-    .comment-header { display: flex; align-items: center; gap: 0.4rem; margin-bottom: var(--sp-sm); }
+    .comment-header { display: flex; align-items: center; gap: var(--sp-sm); margin-bottom: var(--sp-sm); }
     
     .comment-avatar-link { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; transition: opacity 0.2s; flex-shrink: 0; }
     .comment-avatar-link:hover { opacity: 0.8; }
-    .avatar-img, .avatar-initials { border-radius: var(--r-round); object-fit: cover; }
-    
     .comment-depth-0 .avatar-img, .comment-depth-0 .avatar-initials { width: 36px; height: 36px; font-size: var(--fs-base); }
     .comment-depth-1 .avatar-img, .comment-depth-1 .avatar-initials { width: 32px; height: 32px; font-size: var(--fs-sm); }
 
-    .avatar-initials { background: var(--text-main); color: var(--bg-main); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; text-transform: uppercase; }
+    .avatar-initials { text-transform: uppercase; }
     .avatar-anon { background: var(--border-color); color: var(--text-muted); }
     
     .comment-author-name { color: var(--text-main); text-decoration: none; }
@@ -201,10 +199,10 @@ import { AnonymousBrowsingService } from '../../../core/anonymous-browsing.servi
     .btn-delete:hover { opacity: 0.7; }
     
     .edit-form { margin-bottom: var(--sp-md); padding-left: var(--sp-sm); }
-    .edit-actions { display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: var(--sp-sm); }
+    .edit-actions { display: flex; justify-content: flex-end; gap: var(--sp-md); margin-top: var(--sp-sm); }
     
-    .comment-actions { display: flex; align-items: center; gap: 1rem; }
-    .btn-vote { display: inline-flex; align-items: center; gap: 0.4rem; background: transparent; border: none; color: var(--text-muted); font-size: var(--fs-sm); font-weight: 600; padding: 0; cursor: pointer; transition: color 0.1s ease; }
+    .comment-actions { display: flex; align-items: center; gap: var(--sp-md); }
+    .btn-vote { display: inline-flex; align-items: center; gap: var(--sp-sm); background: transparent; border: none; color: var(--text-muted); font-size: var(--fs-sm); font-weight: 600; padding: 0; cursor: pointer; transition: color 0.1s ease; }
     .btn-vote:hover { color: var(--text-main); }
     .btn-vote.active-like { color: var(--success); }
     .btn-vote.active-dislike { color: var(--danger); }
@@ -215,13 +213,13 @@ import { AnonymousBrowsingService } from '../../../core/anonymous-browsing.servi
     .textarea-container { position: relative; margin-bottom: var(--sp-sm); }
     
     .mention-dropdown { position: absolute; bottom: 100%; left: 0; background: var(--bg-main); border: 1px solid var(--border-color); width: 250px; max-height: 200px; overflow-y: auto; z-index: 1000; margin-bottom: var(--sp-xs); }
-    .mention-item { padding: var(--sp-sm) var(--sp-md); cursor: pointer; display: flex; align-items: center; gap: 0.5rem; color: var(--text-main); font-weight: 500; font-size: var(--fs-sm); }
+    .mention-item { padding: var(--sp-sm) var(--sp-md); cursor: pointer; display: flex; align-items: center; gap: var(--sp-sm); color: var(--text-main); font-weight: 500; font-size: var(--fs-sm); }
     .mention-item:hover, .mention-item.active { background: var(--border-color); }
     .mention-avatar { width: 24px; height: 24px; border-radius: var(--r-round); object-fit: cover; }
     .mention-loading { padding: var(--sp-sm) var(--sp-md); color: var(--text-muted); font-style: italic; font-size: var(--fs-sm); }
     
     .reply-actions { display: flex; justify-content: space-between; align-items: center; }
-    .action-right { display: flex; align-items: center; gap: 1rem; }
+    .action-right { display: flex; align-items: center; gap: var(--sp-md); }
     .btn-submit { padding: var(--sp-sm) var(--sp-md); background: var(--text-main); color: var(--bg-main); border: none; font-size: var(--fs-sm); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; cursor: pointer; transition: opacity 0.2s ease; }
     .btn-submit:disabled { opacity: 0.3; }
     .btn-submit:hover:not(:disabled) { opacity: 0.8; }
@@ -235,7 +233,7 @@ import { AnonymousBrowsingService } from '../../../core/anonymous-browsing.servi
       .comment-author-name strong { font-size: var(--fs-sm); }
       .comment-time { font-size: var(--fs-xs); }
       .comment-body { font-size: var(--fs-sm); padding-left: 0; }
-      .comment-actions { gap: 0.6rem; }
+      .comment-actions { gap: var(--sp-sm); }
       .btn-vote { font-size: var(--fs-sm); }
       .btn-reply { font-size: var(--fs-sm); }
       .reply-form { margin-left: 0; padding-left: var(--sp-md); }

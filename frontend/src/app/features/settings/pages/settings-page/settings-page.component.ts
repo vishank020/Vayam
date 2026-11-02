@@ -492,7 +492,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
       margin: var(--sp-xl) auto;
       padding: 0 var(--sp-md);
       display: flex;
-      gap: 3rem;
+      gap: var(--sp-2xl);
       align-items: flex-start;
     }
 
@@ -511,7 +511,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
     .settings-nav {
       display: flex;
       flex-direction: column;
-      gap: 0.5rem;
+      gap: var(--sp-sm);
     }
 
     .settings-nav button {
@@ -791,7 +791,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
     .danger-zone {
       display: flex;
       flex-direction: column;
-      gap: 1rem;
+      gap: var(--sp-md);
       padding: var(--sp-lg);
       border: 1px solid var(--danger);
       border-radius: var(--r-soft);
@@ -814,7 +814,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
     .danger-field {
       display: flex;
       flex-direction: column;
-      gap: 0.35rem;
+      gap: var(--sp-xs);
     }
 
     .danger-field label {
@@ -902,19 +902,19 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
     .badge-danger { background-color: var(--danger-surface); color: var(--danger-strong); }
 
     @media (max-width: 767px) {
-      .settings-container { flex-direction: column; gap: 1.5rem; margin: var(--sp-md) auto; }
+      .settings-container { flex-direction: column; gap: var(--sp-lg); margin: var(--sp-md) auto; }
       .settings-sidebar { flex: none; width: 100%; }
       .settings-sidebar h2 { margin-bottom: var(--sp-md); font-size: var(--fs-lg); }
-      .settings-nav { flex-direction: row; flex-wrap: wrap; gap: 0.35rem; }
+      .settings-nav { flex-direction: row; flex-wrap: wrap; gap: var(--sp-xs); }
       .settings-nav button { flex: 1; min-width: 100px; text-align: center; font-size: var(--fs-sm); padding: var(--sp-sm); }
       .settings-content { padding: var(--sp-lg); min-height: auto; }
       .settings-section h3 { font-size: var(--fs-base); }
-      .setting-item { flex-direction: column; align-items: flex-start; gap: 0.5rem; padding: var(--sp-md) 0; }
+      .setting-item { flex-direction: column; align-items: flex-start; gap: var(--sp-sm); padding: var(--sp-md) 0; }
       .setting-control { width: 100%; }
       .setting-control select { width: 100%; }
     }
     @media (min-width: 768px) and (max-width: 1023px) {
-      .settings-container { gap: 2rem; }
+      .settings-container { gap: var(--sp-xl); }
       .settings-content { padding: var(--sp-lg); }
     }
   `]

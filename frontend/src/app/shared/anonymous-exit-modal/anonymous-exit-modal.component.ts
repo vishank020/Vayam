@@ -92,7 +92,7 @@ import { Subscription } from 'rxjs';
       border-top: 1px solid var(--border-color);
       display: flex;
       justify-content: flex-end;
-      gap: 1rem;
+      gap: var(--sp-md);
       background: var(--bg-hover);
       border-bottom-left-radius: 12px;
       border-bottom-right-radius: 12px;

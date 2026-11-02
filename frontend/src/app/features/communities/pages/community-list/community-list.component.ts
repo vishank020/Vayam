@@ -57,7 +57,7 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
   `,
   styles: [`
     .container { max-width: var(--container-max-width); margin: var(--sp-xl) auto; padding: 0 var(--sp-md); }
-    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--sp-lg); flex-wrap: wrap; gap: 0.75rem; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--sp-lg); flex-wrap: wrap; gap: var(--sp-md); }
     .header h1 { margin: 0; font-size: var(--fs-2xl); color: var(--text-main); }
     .btn-primary {
       padding: var(--sp-sm) var(--sp-lg); background: var(--primary); color: white; border: none;
@@ -71,13 +71,13 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
       margin-bottom: var(--sp-md); font-size: var(--fs-sm);
     }
     .empty { text-align: center; color: var(--text-muted); padding: var(--sp-2xl); background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: var(--r-soft); }
-    .community-list { display: flex; flex-direction: column; gap: 0.75rem; }
+    .community-list { display: flex; flex-direction: column; gap: var(--sp-md); }
     .community-card {
       background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: var(--r-soft);
       padding: var(--sp-lg); cursor: pointer; transition: background-color 0.2s;
       display: flex;
       align-items: flex-start;
-      gap: 1rem;
+      gap: var(--sp-md);
     }
     .community-card:hover { background: var(--bg-hover); }
     .card-avatar-col { flex-shrink: 0; }
@@ -85,7 +85,7 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
     .card-avatar-img { width: 100%; height: 100%; object-fit: cover; }
     .card-avatar-fallback { display: flex; align-items: center; justify-content: center; background: var(--primary); color: white; font-size: var(--fs-lg); font-weight: 700; }
     .card-body { flex: 1; min-width: 0; }
-    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--sp-sm); flex-wrap: wrap; gap: 0.5rem; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--sp-sm); flex-wrap: wrap; gap: var(--sp-sm); }
     .card-top h3 { margin: 0; font-size: var(--fs-lg); color: var(--text-main); }
     .badge {
       font-size: var(--fs-xs); padding: var(--sp-xs) var(--sp-sm); border-radius: var(--r-soft); font-weight: 500;
@@ -93,9 +93,9 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
     .badge.public { background: #e8f5e9; color: #2e7d32; }
     .badge.private { background: #fff3e0; color: #e65100; }
     .description { color: var(--text-muted); margin: var(--sp-xs) 0 var(--sp-sm); font-size: var(--fs-sm); }
-    .card-meta { display: flex; gap: 1rem; font-size: var(--fs-sm); color: var(--text-muted); flex-wrap: wrap; }
+    .card-meta { display: flex; gap: var(--sp-md); font-size: var(--fs-sm); color: var(--text-muted); flex-wrap: wrap; }
     .pagination {
-      display: flex; justify-content: center; align-items: center; gap: 1rem;
+      display: flex; justify-content: center; align-items: center; gap: var(--sp-md);
       margin-top: var(--sp-lg);
     }
     .pagination button {

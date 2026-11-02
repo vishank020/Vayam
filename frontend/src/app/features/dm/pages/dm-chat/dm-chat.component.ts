@@ -108,7 +108,7 @@ import { SeoService } from '../../../../core/seo.service';
     .chat-skeleton {
       display: flex;
       flex-direction: column;
-      gap: 0.5rem;
+      gap: var(--sp-sm);
       padding: var(--sp-sm) 0;
     }
     .chat-bubble {
@@ -131,7 +131,7 @@ import { SeoService } from '../../../../core/seo.service';
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 0.4rem;
+      gap: var(--sp-sm);
       padding: var(--sp-sm) 0;
     }
     .message-wrapper {
@@ -201,7 +201,7 @@ import { SeoService } from '../../../../core/seo.service';
     .edit-mode {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: var(--sp-xs);
       min-width: 150px;
     }
     .edit-input {
@@ -216,7 +216,7 @@ import { SeoService } from '../../../../core/seo.service';
     }
     .edit-actions {
       display: flex;
-      gap: 4px;
+      gap: var(--sp-xs);
       justify-content: flex-end;
     }
     .edit-actions button {
@@ -243,7 +243,7 @@ import { SeoService } from '../../../../core/seo.service';
     .read-indicator { color: white; opacity: 1; }
     .message-form {
       display: flex;
-      gap: 0.5rem;
+      gap: var(--sp-sm);
       padding-top: var(--sp-md);
       border-top: 1px solid var(--border-color);
     }
@@ -275,10 +275,10 @@ import { SeoService } from '../../../../core/seo.service';
 
     @media (max-width: 767px) {
       .chat-page { padding: 0; max-width: 100%; height: calc(100vh - var(--header-height, 56px) - 56px); }
-      .back-link { position: sticky; top: 0; z-index: 10; background: var(--bg-main); padding: var(--sp-md); margin: 0; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; gap: 0.5rem; width: 100%; font-size: var(--fs-base); box-sizing: border-box; }
+      .back-link { position: sticky; top: 0; z-index: 10; background: var(--bg-main); padding: var(--sp-md); margin: 0; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; gap: var(--sp-sm); width: 100%; font-size: var(--fs-base); box-sizing: border-box; }
       .message-list { padding: var(--sp-sm) var(--sp-md); padding-bottom: 70px; }
       .message { max-width: 75%; font-size: var(--fs-sm); }
-      .message-form { position: fixed; bottom: 56px; left: 0; right: 0; z-index: 100; background: var(--bg-main); padding: var(--sp-sm) var(--sp-md); border-top: 1px solid var(--border-color); gap: 0.5rem; box-sizing: border-box; }
+      .message-form { position: fixed; bottom: 56px; left: 0; right: 0; z-index: 100; background: var(--bg-main); padding: var(--sp-sm) var(--sp-md); border-top: 1px solid var(--border-color); gap: var(--sp-sm); box-sizing: border-box; }
       .message-form input { flex: 1; padding: var(--sp-sm) var(--sp-md); border: 1px solid var(--border-color); border-radius: var(--r-round); font-size: var(--fs-sm); font-family: inherit; background: var(--bg-main); color: var(--text-main); box-sizing: border-box; height: 44px; }
       .message-form input:focus { border-color: var(--accent-color); }
       .send-btn { width: 44px; height: 44px; padding: 0; border-radius: var(--r-round); display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: var(--accent-color); color: white; border: none; cursor: pointer; }

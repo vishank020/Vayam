@@ -72,7 +72,7 @@ import { CommentSkeletonComponent } from '../../../../shared/components/comment-
     }
     .new-conversation {
       display: flex;
-      gap: 0.5rem;
+      gap: var(--sp-sm);
       margin-bottom: var(--sp-lg);
     }
     .new-conversation input {
@@ -106,12 +106,12 @@ import { CommentSkeletonComponent } from '../../../../shared/components/comment-
     .conversation-list {
       display: flex;
       flex-direction: column;
-      gap: 0.5rem;
+      gap: var(--sp-sm);
     }
     .conversation-card {
       display: flex;
       align-items: center;
-      gap: 0.75rem;
+      gap: var(--sp-md);
       padding: var(--sp-md);
       border: 1px solid var(--border-color);
       border-radius: var(--r-soft);
@@ -134,9 +134,9 @@ import { CommentSkeletonComponent } from '../../../../shared/components/comment-
       .new-conversation button { display: none; }
 
       .conversation-list { gap: 0; }
-      .conversation-card { padding: var(--sp-md); border: none; border-radius: var(--r-flat); border-bottom: 1px solid var(--border-color); gap: 0.75rem; }
+      .conversation-card { padding: var(--sp-md); border: none; border-radius: var(--r-flat); border-bottom: 1px solid var(--border-color); gap: var(--sp-md); }
       .conversation-card:hover { background: var(--bg-hover); }
-      .conversation-info { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; gap: 0.15rem 0.5rem; }
+      .conversation-info { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; gap: var(--sp-xs) var(--sp-sm); }
       .conversation-name { grid-row: 1; grid-column: 1; }
       .conversation-time { grid-row: 1; grid-column: 2; text-align: right; margin-top: 0; }
       .conversation-preview { grid-row: 2; grid-column: 1 / -1; white-space: normal; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }

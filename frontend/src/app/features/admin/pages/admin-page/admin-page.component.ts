@@ -119,7 +119,7 @@ import { AdminSkeletonComponent } from '../../../../shared/components/admin-skel
     .admin-tabs button:hover { color: var(--text-main); }
     .admin-tabs button.active { color: var(--text-main); border-bottom-color: var(--text-main); }
 
-    .filter-bar { display: flex; gap: 0.5rem; margin-bottom: var(--sp-md); }
+    .filter-bar { display: flex; gap: var(--sp-sm); margin-bottom: var(--sp-md); }
     .filter-btn { padding: var(--sp-sm) var(--sp-md); border-radius: var(--r-round); border: 1px solid var(--border-color); background: transparent; color: var(--text-muted); font-weight: 600; font-size: var(--fs-sm); cursor: pointer; transition: all 0.15s; }
     .filter-btn.active { background: var(--text-main); color: var(--bg-main); border-color: var(--text-main); }
 
@@ -145,7 +145,7 @@ import { AdminSkeletonComponent } from '../../../../shared/components/admin-skel
     .role-tag { display: inline-block; padding: var(--sp-xs) var(--sp-sm); border-radius: var(--r-round); font-size: var(--fs-xs); font-weight: 700; background: var(--bg-hover); color: var(--text-muted); text-transform: uppercase; }
     .role-tag.admin { background: var(--text-main); color: var(--bg-main); }
 
-    .search-bar { display: flex; gap: 0.5rem; margin-bottom: var(--sp-md); }
+    .search-bar { display: flex; gap: var(--sp-sm); margin-bottom: var(--sp-md); }
     .search-input { flex: 1; padding: var(--sp-md); border: 1px solid var(--border-color); border-radius: var(--r-soft); font-size: var(--fs-base); font-family: inherit; background: var(--bg-elevated); color: var(--text-main); }
     .search-input:focus { border-color: var(--text-main); }
     .btn-search { padding: var(--sp-md) var(--sp-lg); border-radius: var(--r-soft); border: none; background: var(--text-main); color: var(--bg-main); font-weight: 700; cursor: pointer; }

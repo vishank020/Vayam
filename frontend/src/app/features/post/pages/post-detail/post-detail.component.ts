@@ -167,11 +167,11 @@ import { SeoService } from '../../../../core/seo.service';
     
     .post-article { padding: 0; }
     
-    .post-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; font-size: var(--fs-sm); color: var(--text-muted); margin-bottom: var(--sp-md); font-weight: 500; text-transform: uppercase; letter-spacing: 0.02em; }
+    .post-meta { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-sm); font-size: var(--fs-sm); color: var(--text-muted); margin-bottom: var(--sp-md); font-weight: 500; text-transform: uppercase; letter-spacing: 0.02em; }
     
     .avatar { display: inline-flex; flex-shrink: 0; position: relative; }
-    .avatar-img, .avatar-initials { height: 40px; width: 40px; border-radius: var(--r-round); object-fit: cover; }
-    .avatar-initials { background: var(--text-main); color: var(--bg-main); display: inline-flex; align-items: center; justify-content: center; font-size: var(--fs-base); font-weight: 700; }
+    .avatar-img, .avatar-initials { height: 40px; width: 40px; }
+    .avatar-initials { font-size: var(--fs-base); }
     .avatar-anon { background: var(--border-color); color: var(--text-muted); }
     
     .post-author { font-weight: 700; color: var(--text-main); text-decoration: none; }
@@ -180,7 +180,7 @@ import { SeoService } from '../../../../core/seo.service';
     .post-community:hover { text-decoration: underline; }
     .separator { opacity: 0.3; }
     
-    .post-detail-context { display: flex; align-items: center; gap: 0.4rem; font-size: var(--fs-sm); font-weight: 600; text-transform: uppercase; margin-bottom: var(--sp-sm); }
+    .post-detail-context { display: flex; align-items: center; gap: var(--sp-sm); font-size: var(--fs-sm); font-weight: 600; text-transform: uppercase; margin-bottom: var(--sp-sm); }
     .context-community { color: var(--accent-color); text-decoration: none; }
     .context-community:hover { text-decoration: underline; }
     .context-separator { color: var(--text-muted); opacity: 0.5; }
@@ -213,12 +213,7 @@ import { SeoService } from '../../../../core/seo.service';
       font-weight: 500;
     }
     
-    .flair { display: inline-flex; align-items: center; gap: 4px; border: none; font-size: var(--fs-xs); font-weight: 600; padding: var(--sp-xs) var(--sp-sm); border-radius: var(--r-round); text-transform: capitalize; letter-spacing: 0; background-color: var(--bg-elevated); color: var(--text-main); margin-bottom: var(--sp-xl); }
-    .flair-icon { font-size: var(--fs-sm); line-height: 1; }
-    .flair--job { background-color: #dcfce7; color: #166534; }
-    .flair--achievement { background-color: #fef08a; color: #854d0e; }
-    .flair--project { background-color: #e0e7ff; color: #3730a3; }
-    .flair--general { background-color: #e2e8f0; color: #475569; }
+    .flair { margin-bottom: var(--sp-xl); }
     
     .post-content { color: var(--text-main); font-size: var(--fs-lg); line-height: 1.7; font-weight: 400; margin-bottom: var(--sp-2xl); }
     .post-content p { margin: 0 0 var(--sp-md); }
@@ -234,7 +229,7 @@ import { SeoService } from '../../../../core/seo.service';
     .post-content img { max-width: 100%; height: auto; border: 1px solid var(--border-color); margin: var(--sp-md) 0; display: block; }
     .post-content hr { border: none; border-top: 1px solid var(--border-color); margin: var(--sp-xl) 0; }
 
-    .post-media { display: flex; flex-direction: column; gap: 1rem; margin-bottom: var(--sp-2xl); }
+    .post-media { display: flex; flex-direction: column; gap: var(--sp-md); margin-bottom: var(--sp-2xl); }
     .post-media-wrapper {
       border-radius: var(--r-soft);
       display: inline-block;
@@ -255,59 +250,10 @@ import { SeoService } from '../../../../core/seo.service';
     .action-bar {
       display: flex;
       align-items: center;
-      gap: 0.75rem;
+      gap: var(--sp-md);
       border-top: 1px solid var(--border-color);
       padding-top: var(--sp-lg);
       flex-wrap: wrap;
-    }
-
-    .action-pill {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      padding: var(--sp-sm) var(--sp-md);
-      border-radius: var(--r-round);
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--text-muted);
-      font-size: var(--fs-sm);
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-      transition: background-color 0.15s, color 0.15s, border-color 0.15s;
-      min-width: 44px;
-      min-height: 44px;
-      user-select: none;
-    }
-
-    .action-pill:hover {
-      background-color: var(--bg-hover);
-      color: var(--text-main);
-    }
-
-    .action-pill.active-like {
-      color: var(--accent-color);
-      background-color: rgba(var(--primary-rgb), 0.1);
-    }
-    .action-pill.active-like:hover {
-      background-color: rgba(var(--primary-rgb), 0.2);
-    }
-
-    .action-pill.active-dislike {
-      color: #e74c3c;
-      background-color: rgba(231, 76, 60, 0.1);
-    }
-    .action-pill.active-dislike:hover {
-      background-color: rgba(231, 76, 60, 0.2);
-    }
-
-    .action-pill.active-save {
-      color: var(--accent-color);
-      background-color: rgba(var(--primary-rgb), 0.1);
-    }
-    .action-pill.active-save:hover {
-      background-color: rgba(var(--primary-rgb), 0.2);
     }
 
     @media (max-width: 767px) {
@@ -320,14 +266,14 @@ import { SeoService } from '../../../../core/seo.service';
       .desktop-text { display: none; }
 
       .avatar-img, .avatar-initials { height: 28px; width: 28px; font-size: var(--fs-xs); }
-      .post-meta { font-size: var(--fs-xs); gap: 0.3rem; }
+      .post-meta { font-size: var(--fs-xs); gap: var(--sp-xs); }
 
       .post-media {
         flex-direction: row;
         overflow-x: auto;
         scroll-snap-type: x mandatory;
         -webkit-overflow-scrolling: touch;
-        gap: 0.5rem;
+        gap: var(--sp-sm);
         margin: 0 calc(var(--sp-md) * -1);
         padding: 0 var(--sp-md);
       }
@@ -353,10 +299,6 @@ import { SeoService } from '../../../../core/seo.service';
       .action-pill {
         flex: 1;
         justify-content: center;
-        padding: var(--sp-xs) var(--sp-sm);
-        min-width: 44px;
-        min-height: 44px;
-        font-size: var(--fs-sm);
       }
     }
   `]

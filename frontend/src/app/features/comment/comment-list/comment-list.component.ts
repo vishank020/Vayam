@@ -104,14 +104,14 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
     .textarea-container { position: relative; }
     
     .mention-dropdown { position: absolute; bottom: 100%; left: 0; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: var(--r-soft); box-shadow: var(--shadow-overlay); width: 250px; max-height: 200px; overflow-y: auto; z-index: 1000; margin-bottom: var(--sp-xs); }
-    .mention-item { display: flex; align-items: center; gap: 0.5rem; padding: var(--sp-sm) var(--sp-md); cursor: pointer; border-bottom: 1px solid var(--border-color); }
+    .mention-item { display: flex; align-items: center; gap: var(--sp-sm); padding: var(--sp-sm) var(--sp-md); cursor: pointer; border-bottom: 1px solid var(--border-color); }
     .mention-item:last-child { border-bottom: none; }
     .mention-item:hover, .mention-item.active { background: var(--bg-hover); }
     .mention-item img { width: 24px; height: 24px; border-radius: var(--r-round); object-fit: cover; }
     .mention-item span { font-size: var(--fs-sm); color: var(--text-main); font-weight: 500; }
     .mention-loading { padding: var(--sp-sm); text-align: center; color: var(--text-muted); font-size: var(--fs-sm); }
     
-    .form-actions { display: flex; align-items: center; gap: 0.5rem; margin-top: var(--sp-sm); position: relative; }
+    .form-actions { display: flex; align-items: center; gap: var(--sp-sm); margin-top: var(--sp-sm); position: relative; }
     .btn-submit { padding: var(--sp-sm) var(--sp-md); background: var(--accent-color); color: white; border: none; border-radius: var(--r-soft); font-size: var(--fs-sm); font-weight: 500; cursor: pointer; transition: background-color 0.2s ease; }
     .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-submit:hover:not(:disabled) { background: #3a5ce5; }
@@ -124,7 +124,7 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
     .login-prompt { color: var(--text-muted); font-size: var(--fs-sm); padding: var(--sp-sm) 0; }
     .login-prompt a { color: var(--accent-color); font-weight: 500; text-decoration: none; }
     .login-prompt a:hover { text-decoration: underline; }
-    .comment-editor-row { display: flex; gap: 10px; align-items: flex-start; }
+    .comment-editor-row { display: flex; gap: var(--sp-sm); align-items: flex-start; }
     .comment-avatar { width: 32px; height: 32px; border-radius: var(--r-round); object-fit: cover; flex-shrink: 0; margin-top: 6px; }
 .comment-avatar-wrapper { width: 32px; height: 32px; border-radius: var(--r-round); flex-shrink: 0; }
 .comment-editor-body { flex: 1; }

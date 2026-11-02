@@ -8,14 +8,15 @@ import { CommunityService, CommunityMemberResponse } from '../../../../core/comm
 import { AnonymousBrowsingService } from '../../../../core/anonymous-browsing.service';
 import { ToastService } from '../../../../core/toast.service';
 import { FollowService } from '../../../../core/follow.service';
+import { ActionSheetComponent } from '../../../../shared/components/action-sheet/action-sheet.component';
 
 @Component({
   selector: 'app-post-actions-menu',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, ActionSheetComponent],
   template: `
     <div class="menu-container">
-      <button class="trigger-btn" (click)="toggleMenu($event)" title="More options">
+      <button type="button" class="trigger-btn" (click)="toggleMenu($event)" aria-label="More options" aria-haspopup="menu" [attr.aria-expanded]="isOpen">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="5" r="1.5"></circle>
           <circle cx="12" cy="12" r="1.5"></circle>
@@ -23,7 +24,7 @@ import { FollowService } from '../../../../core/follow.service';
         </svg>
       </button>
 
-      <div class="dropdown-menu" *ngIf="isOpen" (click)="$event.stopPropagation()">
+      <app-action-sheet [open]="isOpen" label="Post actions" (dismissed)="isOpen = false">
         
         <!-- OWNER MENU -->
         <ng-container *ngIf="isOwner">
@@ -44,8 +45,18 @@ import { FollowService } from '../../../../core/follow.service';
           </button>
         </ng-container>
 
+        <!-- GUEST MENU -->
+        <ng-container *ngIf="!isLoggedIn">
+          <button class="menu-item" (click)="copyLink()">
+            Copy link
+          </button>
+          <a class="menu-item" routerLink="/login" [queryParams]="{ redirectUrl: currentUrl }" (click)="closeMenu()">
+            Sign in to save, follow or report
+          </a>
+        </ng-container>
+
         <!-- VIEWER MENU -->
-        <ng-container *ngIf="!isOwner">
+        <ng-container *ngIf="isLoggedIn && !isOwner">
           <button class="menu-item" (click)="followPost()">
             Follow post
           </button>
@@ -69,7 +80,7 @@ import { FollowService } from '../../../../core/follow.service';
           </button>
         </ng-container>
 
-      </div>
+      </app-action-sheet>
     </div>
 
     <!-- Report Modal -->
@@ -102,7 +113,6 @@ import { FollowService } from '../../../../core/follow.service';
     .trigger-btn { background: transparent; border: none; color: var(--muted); cursor: pointer; padding: var(--sp-sm); border-radius: var(--r-round); display: flex; align-items: center; justify-content: center; transition: background-color 0.15s, color 0.15s; width: 36px; height: 36px; }
     .trigger-btn:hover { background-color: var(--hover); color: var(--ink); }
     
-    .dropdown-menu { position: absolute; top: 100%; right: 0; margin-top: var(--sp-sm); background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r-soft); box-shadow: var(--shadow-overlay); width: 240px; z-index: 1000; overflow: hidden; display: flex; flex-direction: column; padding: var(--sp-sm) 0; }
     
     .menu-item { display: flex; align-items: center; gap: var(--sp-md); width: 100%; padding: var(--sp-md) var(--sp-lg); background: transparent; border: none; color: var(--ink); font-size: var(--fs-base); font-weight: 500; text-align: left; cursor: pointer; text-decoration: none; transition: background-color 0.1s; }
     .menu-item:hover:not(.disabled) { background-color: var(--hover); }
@@ -137,8 +147,7 @@ import { FollowService } from '../../../../core/follow.service';
     .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-submit:hover:not(:disabled) { opacity: 0.9; }
     
-    @media (max-width: 600px) {
-      .dropdown-menu { position: fixed; top: auto; bottom: 0; left: 0; right: 0; width: 100%; border-radius: var(--r-soft) var(--r-soft) var(--r-flat) var(--r-flat); padding: var(--sp-md) 0 var(--sp-xl); border-bottom: none; box-shadow: var(--shadow-overlay); max-height: 85vh; overflow-y: auto; }
+    @media (max-width: 767px) {
       .menu-item { padding: var(--sp-md) var(--sp-lg); font-size: var(--fs-lg); }
     }
   `]
@@ -221,10 +230,14 @@ export class PostActionsMenuComponent implements OnInit {
     }
   }
 
-  @HostListener('document:keydown.escape', ['$event'])
-  onKeydownHandler(event: KeyboardEvent) {
-    this.closeMenu();
+  @HostListener('document:keydown.escape')
+  onKeydownHandler(): void {
+    // The sheet handles its own Escape; this closes the report dialog.
     this.closeReportModal();
+  }
+
+  get currentUrl(): string {
+    return this.router.url;
   }
 
   // --- Owner Actions ---

@@ -5,14 +5,15 @@ import { AuthService } from '../../../../core/auth.service';
 import { CommentService } from '../../../../core/comment.service';
 import { ToastService } from '../../../../core/toast.service';
 import { AnonymousBrowsingService } from '../../../../core/anonymous-browsing.service';
+import { ActionSheetComponent } from '../../../../shared/components/action-sheet/action-sheet.component';
 
 @Component({
   selector: 'app-comment-actions-menu',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, ActionSheetComponent],
   template: `
     <div class="menu-container">
-      <button class="trigger-btn" (click)="toggleMenu($event)" title="More options">
+      <button type="button" class="trigger-btn" (click)="toggleMenu($event)" aria-label="More options" aria-haspopup="menu" [attr.aria-expanded]="isOpen">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="5" r="1.5"></circle>
           <circle cx="12" cy="12" r="1.5"></circle>
@@ -20,7 +21,7 @@ import { AnonymousBrowsingService } from '../../../../core/anonymous-browsing.se
         </svg>
       </button>
 
-      <div class="dropdown-menu" *ngIf="isOpen" (click)="$event.stopPropagation()">
+      <app-action-sheet [open]="isOpen" label="Comment actions" (dismissed)="isOpen = false">
         
         <!-- OWNER MENU -->
         <ng-container *ngIf="isOwner">
@@ -45,7 +46,7 @@ import { AnonymousBrowsingService } from '../../../../core/anonymous-browsing.se
           </a>
         </ng-container>
 
-      </div>
+      </app-action-sheet>
     </div>
   `,
   styles: [`
@@ -54,7 +55,6 @@ import { AnonymousBrowsingService } from '../../../../core/anonymous-browsing.se
     .trigger-btn { background: transparent; border: none; color: var(--muted); cursor: pointer; padding: var(--sp-xs); border-radius: var(--r-round); display: flex; align-items: center; justify-content: center; transition: background-color 0.15s, color 0.15s; width: 32px; height: 32px; margin-top: -6px; margin-right: calc(var(--sp-sm) * -1); }
     .trigger-btn:hover { background-color: var(--hover); color: var(--ink); }
     
-    .dropdown-menu { position: absolute; top: 100%; right: 0; margin-top: var(--sp-xs); background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r-soft); box-shadow: var(--shadow-overlay); width: 220px; z-index: 1000; overflow: hidden; display: flex; flex-direction: column; padding: var(--sp-sm) 0; }
     
     .menu-item { display: flex; align-items: center; gap: var(--sp-md); width: 100%; padding: var(--sp-md) var(--sp-lg); background: transparent; border: none; color: var(--ink); font-size: var(--fs-base); font-weight: 500; text-align: left; cursor: pointer; text-decoration: none; transition: background-color 0.1s; }
     .menu-item:hover:not(.disabled) { background-color: var(--hover); }
@@ -63,8 +63,7 @@ import { AnonymousBrowsingService } from '../../../../core/anonymous-browsing.se
     .text-danger { color: var(--danger); }
     .text-danger:hover { background-color: var(--danger-surface); }
     
-    @media (max-width: 600px) {
-      .dropdown-menu { position: fixed; top: auto; bottom: 0; left: 0; right: 0; width: 100%; border-radius: var(--r-soft) var(--r-soft) var(--r-flat) var(--r-flat); padding: var(--sp-md) 0 var(--sp-xl); border-bottom: none; box-shadow: var(--shadow-overlay); max-height: 85vh; overflow-y: auto; }
+    @media (max-width: 767px) {
       .menu-item { padding: var(--sp-md) var(--sp-lg); font-size: var(--fs-lg); }
     }
   `]
@@ -118,10 +117,6 @@ export class CommentActionsMenuComponent implements OnInit {
     }
   }
 
-  @HostListener('document:keydown.escape', ['$event'])
-  onKeydownHandler(event: KeyboardEvent) {
-    this.closeMenu();
-  }
 
   // --- Owner Actions ---
 

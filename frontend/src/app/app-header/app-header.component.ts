@@ -142,7 +142,9 @@ import { SidebarService } from '../core/sidebar.service';
       color: var(--ink);
     }
     .navbar {
-      height: 60px;
+      /* viewport-fit=cover: the bar runs under the status bar and pads its content below it */
+      height: calc(60px + var(--safe-top));
+      padding-top: var(--safe-top);
       width: 100%;
       position: fixed;
       top: 0;
@@ -152,7 +154,8 @@ import { SidebarService } from '../core/sidebar.service';
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 var(--sp-lg);
+      padding-left: var(--sp-lg);
+      padding-right: var(--sp-lg);
       z-index: 1000;
       transition: top 0.2s;
     }

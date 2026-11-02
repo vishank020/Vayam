@@ -19,7 +19,7 @@ Community platform for college students and developers: communities, posts (incl
 4. **All authorization lives in `SecurityConfig`.** No `@PreAuthorize`, no `@EnableMethodSecurity`, no `@CrossOrigin`.
 5. **No secrets in the repo.** All secrets come from environment variables; no stack traces in API responses.
 6. **No Angular Material and no hardcoded CSS values.** Use the `var(--*)` tokens in `frontend/src/styles.css`.
-7. **Do not claim tests passed.** Report exactly what you ran. The suites exist: **57 backend tests** (`mvnw verify`, Testcontainers PostgreSQL 16) and **48 frontend specs** (`ng test --watch=false --browsers=ChromeHeadless`). Never weaken or delete a test to get green.
+7. **Do not claim tests passed.** Report exactly what you ran. The suites exist: **57 backend tests** (`mvnw verify`, Testcontainers PostgreSQL 16) and **54 frontend specs** (`ng test --watch=false --browsers=ChromeHeadless`). Never weaken or delete a test to get green.
 
 ## Commands
 
@@ -31,8 +31,8 @@ Run from the repo root unless noted.
 - `cd backend; mvnw.cmd package -DskipTests` — backend build only (no tests).
 - `cd frontend; npm ci; npx ng build` — frontend production build.
 - `cd backend; mvnw.cmd verify` — backend suite: 57 tests on Testcontainers PostgreSQL 16. Docker must be running.
-- `cd frontend; npx ng test --watch=false --browsers=ChromeHeadless` — frontend suite: 48 specs.
-- `cd frontend; npx playwright test` — layout check: 39 cases (13 routes × 360/768/1024), mocked API, starts its own `ng serve` on :4300.
+- `cd frontend; npx ng test --watch=false --browsers=ChromeHeadless` — frontend suite: 54 specs.
+- `cd frontend; npx playwright test` — layout checks: 44 cases (39 overflow: 13 routes × 360/768/1024; 5 phone action sheet), mocked API, starts its own `ng serve` on :4300.
 - CI (`.github/workflows/build.yml`) runs `./mvnw verify --batch-mode`, then the frontend specs, the Playwright layout check and `ng build`, on push/PR to `main`.
 
 ## Workflow (story loop and wave gate)

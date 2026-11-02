@@ -75,7 +75,7 @@ import { SeoService } from './core/seo.service';
     /* The bottom nav is visible below 1024px. */
     @media (max-width: 1023px) {
       .main-content {
-        padding-bottom: calc(56px + env(safe-area-inset-bottom));
+        padding-bottom: calc(56px + var(--safe-bottom));
       }
     }
     @media (min-width: 1024px) {

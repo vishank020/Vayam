@@ -63,8 +63,9 @@ import { Subscription } from 'rxjs';
       bottom: 0;
       left: 0;
       right: 0;
-      height: 56px;
-      padding-bottom: env(safe-area-inset-bottom);
+      /* 56px of tabs plus the home indicator, not 56px squeezed by it */
+      height: calc(56px + var(--safe-bottom));
+      padding-bottom: var(--safe-bottom);
       background: var(--paper);
       border-top: 1px solid var(--rule);
       z-index: 1001;

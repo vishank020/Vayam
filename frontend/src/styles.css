@@ -122,7 +122,7 @@ body {
 
   margin: 0;
   padding-top: var(--safe-top);
-  padding-bottom: var(--safe-bottom);
+  /* no padding-bottom: the shell clears the tab bar and the home indicator itself */
   padding-left: var(--safe-left);
   padding-right: var(--safe-right);
   font-family: var(--font-ui);

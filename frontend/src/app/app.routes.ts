@@ -174,8 +174,10 @@ export const routes: Routes = [
   },
   {
     path: '',
-    redirectTo: '/feed',
-    pathMatch: 'full'
+    pathMatch: 'full',
+    loadComponent: () => import('./features/home/pages/home-page/home-page.component')
+      .then(m => m.HomePageComponent),
+    data: { title: 'Vayam — we write here', description: 'Vayam is where students and developers write posts, ask questions and share projects, signed or anonymous.' }
   },
   {
     path: '**',

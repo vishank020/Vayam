@@ -194,7 +194,8 @@ A missing session returns **401** through the `AuthenticationEntryPoint`; a sign
 |---|---|---|
 | `auth/` | `/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email` | Public |
 | `legal/` | `/privacy-policy`, `/terms-and-conditions` | Public |
-| `feed/` | `/feed` | Public (default redirect) |
+| `home/` | `/` (landing page, one link into `/feed`) | Public |
+| `feed/` | `/feed` | Public (unknown routes redirect here) |
 | `post/` | `/posts/new`, `/posts/:id`, `/posts/:id/edit` | Mixed |
 | `drafts/` | `/drafts` | Required |
 | `profile/` | `/profile`, `/u/:username` (`/profile/:username` redirects) | Mixed |

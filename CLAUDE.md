@@ -7,6 +7,7 @@ Community platform for college students and developers: communities, posts (incl
 - **Start every session by reading [`TRACKER.md`](TRACKER.md).** It holds the current phase, next up, deviations and known issues. Update it before you finish.
 - Plan: [`docs/PLAN.md`](docs/PLAN.md) — assumptions A-01… in §3; frontend design direction in §7.4. Backlog: [`docs/plan/waves.md`](docs/plan/waves.md). API status: [`docs/plan/api-catalogue.md`](docs/plan/api-catalogue.md). Data map: [`docs/plan/schema-usage.md`](docs/plan/schema-usage.md).
 - Frontend design audit: [`frontend-audit.md`](frontend-audit.md) — 2026-10-27 baseline (40/100); its P0 quality floor is Phase 0 (P0-05…P0-08), then Waves 3–4. Read it before touching visual CSS.
+- Responsive and core-flow audit: [`docs/analysis/R_responsive.md`](docs/analysis/R_responsive.md) (2026-11-02, 320–1440px). It is the source for Wave 5 (PLAN A-19…A-21). Read it before touching layout, navigation, overlays or the composer.
 - Requirement detail: [`docs/analysis/`](docs/analysis/). Frozen inputs: [`docs/source/`](docs/source/).
 - **Code conventions: [`AGENTS.md`](AGENTS.md).** It is the single source of truth for stack rules, API gotchas, migrations and production setup. This file and `PLAN.md` govern process and status, not code style.
 

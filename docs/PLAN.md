@@ -10,19 +10,20 @@
 | **Stack** | Angular 18 (standalone, strict TS, plain CSS) · Spring Boot 3.2.5 (Java 17 source / 21 runtime, Maven) · PostgreSQL 16 + Flyway + pgcrypto · MinIO · STOMP/WebSocket |
 | **Data / source of truth** | PostgreSQL is the source of truth, built only by Flyway migrations **V1–V51** (32 tables). Media lives in MinIO. No production data in the repo; no seed dataset yet. |
 | **Open questions** | None blocking. Every gap is settled by an assumption in §3. |
-| **Plan version** | v1.2 · 2026-10-27 — audit P0 quality floor moved from Wave 2 into Phase 0 (P0-05…P0-08) |
+| **Plan version** | v1.3 · 2026-11-02 — **Wave 5 (phone, tablet and core flows)** added after Wave 4 from the responsive audit `docs/analysis/R_responsive.md`; anonymity is fixed at publish (A-20). v1.2 · 2026-10-27 — audit P0 quality floor moved from Wave 2 into Phase 0 (P0-05…P0-08) |
 
 ### Document map
 
 | File | Contents |
 |---|---|
 | `docs/PLAN.md` | This plan — scope, findings, assumptions, architecture, design, gates, delivery |
-| `docs/plan/waves.md` | Backlog: Phase 0, Waves 1–4, hardening, with done-when and exit criteria |
+| `docs/plan/waves.md` | Backlog: Phase 0, Waves 1–5, hardening, with done-when and exit criteria |
 | `docs/plan/api-catalogue.md` | Endpoint conventions + contract-test status; canonical detail in `docs/API.md` |
 | `docs/plan/schema-usage.md` | Feature → table map, additive data rules, test-data setup |
 | `docs/analysis/` | Analysis files (**[A] [B] …**), one per area; `_TEMPLATE_analysis.md` is the format |
 | `docs/source/` | Frozen source inputs and their manifest (snapshot `75406ea`) |
 | `frontend-audit.md` | Frontend design audit (2026-10-27): 18 findings, score 40/100, prioritized P0–P2 remediation; basis for §7.4 |
+| `docs/analysis/R_responsive.md` | Responsive and core-flow audit (2026-11-02): 31 findings (R-01…R-31) measured at 320–1440, navigation model, composer redesign; basis for Wave 5, A-19…A-21 and §7.3 |
 | `.claude/skills/frontend-design/SKILL.md` | Design benchmark used by the audit (typography, color, layout, quality floor) |
 | `AGENTS.md` | Code conventions, API gotchas, commands, production notes — authoritative for code |
 | `docs/API.md`, `docs/AUTH.md` | Existing endpoint and auth reference (known to lag the code; see F4) |
@@ -98,6 +99,9 @@ Vayam is a web community platform. Users register, build a profile, join or crea
 | A-16 | Target token set | Light-first `--paper` / `--ink` / `--surface` / `--rule` / `--muted` / `--signal`; one derived dark theme; Newsreader (or Source Serif 4) for reading + IBM Plex Sans for UI; 8-step type scale; 7-step spacing scale; exactly three radii; shadows only on true overlays. | `frontend-audit.md` §5 |
 | A-17 | Design sequencing | AUDIT P0 quality floor lands in **Phase 0** (P0-05…P0-08) before the test foundation, because its two blockers (unused tokens, invisible focus) are correctness issues, not polish. P1 token migration in **Wave 3**; P2 identity in **Wave 4**. Every design story must preserve the existing responsive work, reduced-motion block, skeletons and error/empty states. | `frontend-audit.md` §6, §7 |
 | A-18 | Accent customization | The Settings accent picker writes `--signal` (and a derived hover value), not `--primary` / `--accent-color`. Customization moves the whole UI or it is removed. | AUDIT F2, P1-6 |
+| A-19 | Phone and tablet navigation | Below 768px a labelled tab bar (**Feed, Communities, Q&A, Messages, You**; guests get Feed, Communities, Q&A, Sign in) replaces the bottom-nav “Menu” tab, the header hamburger and the phone drawer. Search, notifications and create live in the header. 768–1023px uses a navigation rail; ≥1024px keeps the sidebar. Focused tasks (DM conversation, composer, auth pages) hide the tab bar. Overlays close on Escape and on the browser back gesture. | `R_responsive.md` §3, R-04, R-06, R-07 |
+| A-20 | Anonymity is fixed at publish | Whether a post is signed or anonymous is chosen in the composer and **cannot change once the post is published or scheduled**. A draft may still change, because nobody has read it. `PUT /api/posts/{id}` rejects a change to `isAnonymous` on a non-draft post with 400; the edit screen shows the choice read-only. Decided by the owner 2026-11-02. | Owner decision; `R_responsive.md` R-28 |
+| A-21 | Responsive authority | `docs/analysis/R_responsive.md` governs layout for phones and tablets the way `frontend-audit.md` governs the visual system: 0 horizontal overflow on the main routes at 320–1440, ≥16px form text, safe-area insets live (`viewport-fit=cover`), every fixed-bottom element clears the safe area and the tab bar. A Playwright overflow check enforces the first rule in CI (A-13 permits Playwright-driven Chromium). | `R_responsive.md` §0, §1, R-01, R-02, R-14 |
 
 ---
 
@@ -234,6 +238,7 @@ HttpOnly cookies (`access_token` 15m, `refresh_token` 7d), BCrypt passwords, SHA
 ### 6.4 Content and anonymity rules
 
 - `post_anonymous_map` is written/removed only by `PostService`; never joined in public feed/detail queries.
+- A post's anonymity is fixed once it is published or scheduled (A-20); only drafts may switch between signed and anonymous.
 - `Post.mediaUrls` maps `String[]` → PostgreSQL `TEXT[]`.
 - Edits set `updatedAt`; UI treats `updatedAt > createdAt + 1s` as edited.
 - Reports store `reported_user_id` and a `VARCHAR(1000)` reason.
@@ -265,6 +270,9 @@ Sticky header (search, notifications, user menu, hamburger ≤1023px), overlay s
 - Inline templates/styles per component; no Angular Material.
 
 ### 7.3 Responsive and accessibility
+
+**Responsive audit (2026-11-02, `R_responsive.md`):** four page types overflow at 320–414px (community header tabs, questions list, Markdown tables (which still overflow at 1024px) and profile at 320px), dragging the fixed header and bottom nav off-screen. `viewport-fit=cover` is missing, so safe-area insets are inert. The phone sheet renders under the bottom nav. The phone drawer cannot be dismissed by Escape or a close control. DM chat is sized with `100vh`. The composer fails silently and duplicates drafts. Wave 5 fixes these under A-19…A-21.
+
 
 Breakpoints: 0–767 mobile, 768–1023 tablet, 1024+ desktop, 1440+/1920+ container caps. Tokens for spacing/type/safe areas; 44px touch targets under `pointer: coarse`; all flex headers wrap; media capped at `max-width: 100%`. Accessibility target: keyboard-operable dialogs/menus, labelled inputs, visible focus, contrast checked at 375/768/1024/1440 (H-02).
 
@@ -370,6 +378,7 @@ Detailed ERD and columns: `docs/DATABASE.md`. Feature → table map: `docs/plan/
 | **Permission / isolation** | Cross-user reads/writes, anonymous mapping, DM participation | **None** | **Blocks merge** (W1-05) |
 | E2E | Happy path + key negatives per screen | **None** | Pass once harness exists |
 | Migration | Empty DB → V51; fixtures load | **None** | Must pass (W1-01) |
+| Responsive | 0 horizontal overflow on the main routes at 360/768/1024 (Playwright, mocked API); safe areas; ≥16px inputs | Manual measurements in `R_responsive.md` §1 | Must pass from W5-02 |
 | Accessibility | 375/768/1024/1440, keyboard, visible focus, AA contrast | Manual only; audit found 0 `:focus-visible` (AUDIT F9) | Must pass from P0-05; re-checked in H-02 |
 | Design-system QA | Token adoption, ≤3 radii, overlay-only shadows, no uppercase labels, no static inline styles | Audit baseline: 40/100 (F11) | Gates at Phase 0 exit, Wave 3 and Wave 4 |
 | Performance | Feed query counts, Lighthouse budgets | Not measured | H-02 |
@@ -397,8 +406,10 @@ gantt
   Design system               :w3, after w2, 15d
   section Wave 4
   Visual identity             :w4, after w3, 10d
+  section Wave 5
+  Phone, tablet, core flows   :w5, after w4, 30d
   section Hardening
-  Security/perf/deploy        :h, after w4, 7d
+  Security/perf/deploy        :h, after w5, 7d
 ```
 
 | Wave | Scope | Exit criteria |
@@ -408,6 +419,7 @@ gantt
 | **Wave 2** | Documentation truth pass; settings audit, color tokens, toggle debounce, account deletion | Docs match V1–V51 and the real routes; settings issues closed or deferred in `TRACKER.md`; account deletion tested end to end |
 | **Wave 3** | Make the design system real (AUDIT P1): type/spacing/radius/elevation tokens, inline-style removal, shared CSS, one accent | 0 unused `--fs`/`--sp`; ≤3 radii; no decorative shadows; no static inline styles; duplicated blocks extracted; one accent token |
 | **Wave 4** | Visual identity (AUDIT P2): Newsreader + IBM Plex Sans, sentence-case labels, 70ch measure, `/` hero, copy and motion cleanup | Two typefaces; 0 uppercase labels outside the logo; 70ch feed; `/` hero shipped; copy audit clean; no hover reflow |
+| **Wave 5** | Phone, tablet and core flows (`R_responsive.md`): anonymity fixed at publish, no sideways scroll, safe areas and one sheet primitive, sign-in return and share, composer correctness and redesign, one post card, tab bar/rail navigation, focused-task shells, phone density, comments on phones, feed type filter, overlays and settings, server-side post validation, large-screen context column | Overflow check green in CI at 360/768/1024; no phone drawer and labelled tabs; every overlay closes on Escape and back; composer never fails silently and never duplicates a draft; login honours `redirectUrl`; anonymity change on a published post rejected by a contract test; keyboard and touch pass at 375/768/1024/1440 recorded |
 | **Hardening** | Security sweep, performance/a11y/design regression, deployment + backup verification | H-01…H-03 ticked with evidence; wave gate row green |
 
 **Definition of Done (every story):** scoped to one story; tests named by PLAN §10 added and passing; no weakened tests; docs/catalogues updated; `TRACKER.md` ticked; one commit with the story ID; no known regression. Design stories additionally preserve the responsive work, reduced motion, skeletons and error/empty states, and must not increase the hardcoded-value counts measured by the audit appendix.

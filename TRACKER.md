@@ -131,6 +131,24 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started
 - [ ] W4-04 Copy pass: one verb per action; sentence case; link names match destinations
 - [ ] W4-05 Motion and chrome: no `transition: all`, no hover reflow, no decorative gradient washes
 
+### Wave 5 — Phone, tablet and core flows
+Source: [`docs/analysis/R_responsive.md`](docs/analysis/R_responsive.md). Starts after the Wave 4 gate.
+- [ ] W5-01 Anonymity fixed at publish: 400 on changing `isAnonymous` for a published/scheduled post; read-only on edit; contract test (A-20)
+- [ ] W5-02 No sideways scroll: community tabs/chips, questions list, Markdown tables, profile at 320; Playwright overflow check in CI
+- [ ] W5-03 Safe areas and one bottom-sheet component (scrim, above the tab bar, Escape/back)
+- [ ] W5-04 Sign-in return (`redirectUrl`) and share (`navigator.share`, copy link for guests)
+- [ ] W5-05 Composer correctness: validation, server messages, uploads on select, drafts via `PUT`, unsaved guard, your communities, schedule guard
+- [ ] W5-06 One post card and action bar; labelled actions; plain previews; Show more; meta row; comment count with replies
+- [ ] W5-07 Phone/tablet navigation: labelled tab bar, header search icon, rail at 768–1023, no drawer
+- [ ] W5-08 Focused-task shells: chat (`dvh`, 16px input), composer and auth without the tab bar
+- [ ] W5-09 Composer redesign: one create/edit component, identity switch beside Post, keyboard-aware formatting row
+- [ ] W5-10 Phone density: one gutter, edge-to-edge lists, question votes, profile and questions order
+- [ ] W5-11 Comments on phones: collapsed composer, mention/GIF fit, meta and vote colours
+- [ ] W5-12 Feed type filter on `?type=`
+- [ ] W5-13 Overlays (`inset: 0`, `dvh`, phone sheets) and settings as list → section routes
+- [ ] W5-14 Server-side post validation (non-blank, lengths, no past schedule)
+- [ ] W5-15 Large-screen context column on community and post detail
+
 ### Hardening
 - [ ] H-01 Security sweep: secrets, auth bypass, anonymous leak, rate limits, headers, dependency audit
 - [ ] H-02 Performance, accessibility and design regression pass at 375/768/1024/1440px; feed query counts; Lighthouse budgets; re-run audit appendix counts
@@ -151,7 +169,8 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started
 ## 3. Next up (in order)
 
 1. **W4-02 — reading measure** (`docs/plan/waves.md`): feed at `--container-feed` (~70ch), post detail ~73ch, and the in-article heading hierarchy. The `.post-content`/`.md-preview-content` `h1`–`h3` sizes are still the pre-W4 values. Then W4-03…W4-05. **W4-04** must also move the Title Case labels that W4-01 exposed into sentence case.
-2. **SET-08 — enforce the settings that are stored but never read** (high, not yet scheduled): notification preferences in `NotificationService`, profile/search visibility in `UserService`, and a decision on `allowFollowRequests`. Needs its own story outside Waves 1–4 — see `TRACKER.md` §6.
+2. **Wave 5** (`docs/plan/waves.md`) after the Wave 4 gate: W5-01 anonymity fixed at publish first, then W5-02…W5-15 in order. Until then, W4-02 must not widen the Markdown-table overflow and W4-04 leaves the composer and Share copy alone.
+3. **SET-08 — enforce the settings that are stored but never read** (high, not yet scheduled): notification preferences in `NotificationService`, profile/search visibility in `UserService`, and a decision on `allowFollowRequests`. Needs its own story outside Waves 1–4 — see `TRACKER.md` §6.
 
 ---
 
@@ -159,12 +178,14 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started
 
 | Date | Plan said | We did | Why |
 |---|---|---|---|
+| 2026-11-02 | PLAN v1.2: Waves 1–4 then Hardening | Added **Wave 5 — phone, tablet and core flows** (W5-01…W5-15) after Wave 4 and before Hardening; narrowed W4-02 (do not widen the table overflow) and W4-04 (composer/share copy moves to Wave 5); added A-19…A-21, a §6.4 rule and a Responsive gate in PLAN §10 (PLAN v1.3) | The 2026-11-02 responsive audit (`R_responsive.md`) found broken phone flows with no existing story: overflow that pushes the navigation off-screen, a composer that fails silently and duplicates drafts, and login ignoring `redirectUrl`. H-02 only checks; it does not fix. A separate wave keeps Wave 4's identity scope and the one-wave-at-a-time gate intact. The owner decided on 2026-11-02 that a post's anonymity cannot change after publish (A-20), so that is W5-01. |
 | 2026-10-27 | Template assumes a greenfield project with raw inputs copied into `docs/source/` | Applied the kit to an existing built project; sources are frozen by git snapshot `75406ea` and listed in `docs/source/MANIFEST.md` instead of copied | The repo predates the kit; copying 1,400+ lines would create duplicate sources that drift. The snapshot hash is the immutable reference. |
 | 2026-10-27 | Template uses `W<wave>-<nn>: <title>` for commits | Keep it for tracked stories; other work uses the conventional commits in `docs/CONTRIBUTING.md` | CONTRIBUTING.md already defines commit style; tracked stories need IDs for `git log` traceability. |
 | 2026-10-27 | Template makes `CLAUDE.md` the single source of truth | `CLAUDE.md` is the process entry point; `AGENTS.md` stays the code-convention source | Avoid duplicating ~300 lines of stack conventions and creating two sources that drift. |
 | 2026-11-02 | PLAN §7.4: six palette values plus `--danger`/`--success` | Added neutral `--hover`, `--scrim`, `--on-scrim`, the fill-text token `--on-signal`, and body-level derived `--signal-strong`/`--signal-wash(-strong)` | A hover surface, a modal backdrop and readable text on a signal fill have no equivalent among the six; the derived tokens follow the user's accent (A-18). None is a second chromatic colour. |
 | 2026-11-02 | W3-07: replace `#e74c3c` and the pastel chips with tokens | Downvotes, flair chips, community visibility badges and the "edited" badge became neutral instead of mapping to `--danger`/`--success` | §7.4 allows one chromatic event; `--danger`/`--success` are for state, and a downvote or a post type is not an error or a success. |
 | 2026-11-02 | A-18: the picker drives `--signal` | The stored `#4a6cf7` (V36 column default) is treated as "no custom accent" in the frontend; no migration | Every existing user has that value stored, so applying it would make the signal indigo for everyone; the backend ignores a `null` accent and a new column default would not change existing rows. |
+| 2026-11-02 | No logo story in Waves 3–4; PLAN §7.4 keeps the logo as uppercase text | Replaced the Angular `favicon.ico` with a Vayam mark (`public/favicon.svg`, multi-size `favicon.ico`, `apple-touch-icon.png`) and put the same mark before the header wordmark (`currentColor` + `var(--signal)`) | Owner request. The mark is a broad-nib V (Sanskrit "we"): a thick and a thin stroke meeting for signed + anonymous, with one signal dot. The favicon dot uses the dark `--signal` `#FF6B8A` because it sits on an ink tile. `ng build` green; 42/42 specs |
 | 2026-10-27 | P0-06: retune `--primary` until its text contrast passes | Removed `--primary` as a text colour (24 declarations → `--accent-color`), kept it as a surface token, and added `--accent-strong` for solid-button hover | No single colour is both ≥4.5:1 as text on `#181A1B` and ≥4.5:1 behind white button text. Splitting the roles fixes both without changing the button design. |
 
 ---
@@ -189,6 +210,7 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started
 - **Mobile overflow (pre-existing, found during W3-04):** at 375px the question list scrolls horizontally because `.body-preview` keeps `white-space: nowrap` and a long body sentence sets the card's min-content width (485px scroll width vs 360px); post detail does the same when a Markdown table is wider than the viewport. Neither comes from the token work; both need `overflow-wrap`/`overflow-x` handling in a responsive story.
 - **Mobile overflow at 375px (pre-existing, measured in W3-06):** `/c/:slug` scrolls to 485px because the community header's tab strip is `white-space: nowrap` (banner, description and the Create Post buttons stretch with it), and both profile pages scroll to 432px because of the profile header's action buttons (Share/Edit Profile). HEAD `48f0aaa` measured the same (489 / 432). Not caused by the token work; needs a responsive story alongside the two W3-04 overflows above.
 - **Mobile overflow at 375px (pre-existing, measured in W4-01):** a short post detail (`/posts/006c44b2-…`) scrolls 8px wider than the viewport in `main.main-content`, the same at HEAD. The Markdown-table post now scrolls to 453px (366 at HEAD) because its body is 18px on mobile; the cause is still the unwrapped table recorded above.
+- **Responsive audit (2026-11-02):** [`docs/analysis/R_responsive.md`](docs/analysis/R_responsive.md) re-measured every guest route at 320–1440 with Playwright. It confirms the overflows above (`/c/:slug` 474px, `/questions` 463px, the Markdown-table post 828px at 375 and still 1104px at 1024; profile now overflows only at 320) and that on phones they drag the fixed header and bottom nav off-screen. New: `viewport-fit=cover` is missing so every safe-area inset is 0 on iOS; the phone action sheet renders under the bottom nav; the phone drawer has no close/Escape/focus handling; DM chat uses `100vh` and a 14px input (iOS zoom); phones have a duplicate tab bar + drawer navigation. Feed/actions/comments: login ignores `redirectUrl` (always `/feed`), guest Share on post detail goes to login and there is no native share sheet, five copies of the post card/action bar, unlabelled action icons, comment count excludes replies. Composer: Publish with an empty body does nothing, server errors become "Failed to create post.", every Save Draft creates a new draft (the existing `PUT /api/posts/{id}` is unused), no unsaved-work guard, community picker lists communities the user cannot post in, Publish is below the fold on phones. Its stories are scheduled as **Wave 5** (W5-01…W5-15; mapping in `waves.md`), deviation row in §4.
 - **Documentation drift (F1–F4): closed by W2-01.** README/AGENTS/DATABASE/API/AUTH/ARCHITECTURE now match V1–V51 and the 21 controllers; the broken `PROGRESS.md` and `frontend/audit/SETTINGS_AUDIT_REPORT.md` links are gone, and the test suites exist (52 backend / 34 frontend).
 - **Missing deployment files (F7):** AGENTS.md lists `scripts/deploy-oci.sh`, `scripts/nginx-ssl.conf` and `.github/workflows/deploy.yml`; only `scripts/db-backup.sh` and `.github/workflows/build.yml` exist. H-03 reconciles or removes the references. `docker-compose.prod.yml` and both Dockerfiles are present.
 - **DM encryption wording (F6):** `backend/.../dm/README.md` states messages are stored as plaintext and E2EE is planned. Do not describe DMs as encrypted.

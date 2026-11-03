@@ -7,7 +7,18 @@ import { ToastService } from './toast.service';
  */
 @Injectable({ providedIn: 'root' })
 export class ShareService {
+  /** The post whose share modal is open; the app shell renders it (one overlay, never nested in a card). */
+  messageShare: { postId: string; title: string } | null = null;
+
   constructor(private toastService: ToastService) {}
+
+  openMessageShare(postId: string, title: string): void {
+    this.messageShare = { postId, title };
+  }
+
+  closeMessageShare(): void {
+    this.messageShare = null;
+  }
 
   get canShareNatively(): boolean {
     return typeof navigator.share === 'function';

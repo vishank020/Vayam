@@ -12,7 +12,7 @@ test.describe('guest on a phone', () => {
   });
 
   test('a vote opens "Sign in to vote" and stays on the page', async ({ page }) => {
-    await page.locator('.action-pill[title="Like"]').first().click();
+    await page.locator('.action-pill[aria-label^="Like"]').first().click();
     const sheet = page.locator('.sheet');
     await expect(sheet).toContainText('Sign in to vote.');
     await expect(page).toHaveURL(/\/feed$/);
@@ -20,7 +20,7 @@ test.describe('guest on a phone', () => {
   });
 
   test('Cancel closes the sheet', async ({ page }) => {
-    await page.locator('.action-pill[title="Like"]').first().click();
+    await page.locator('.action-pill[aria-label^="Like"]').first().click();
     await page.locator('.sheet-cancel').click();
     await expect(page.locator('.sheet')).toHaveCount(0);
     await expect(page).toHaveURL(/\/feed$/);
@@ -39,12 +39,12 @@ test.describe('guest on a wide screen', () => {
   });
 
   test('a vote goes to sign-in with the page to return to', async ({ page }) => {
-    await page.locator('.action-pill[title="Like"]').first().click();
+    await page.locator('.action-pill[aria-label^="Like"]').first().click();
     await expect(page).toHaveURL(/\/login\?redirectUrl=%2Ffeed$/);
   });
 
   test('Share copies the link instead of asking to sign in', async ({ page }) => {
-    await page.locator('.action-pill[title="Share"]').first().click();
+    await page.locator('.action-pill[aria-label="Share"]').first().click();
     await expect(page.locator('.toast-message')).toHaveText('Link copied.');
     await expect(page).toHaveURL(/\/feed$/);
     await expect(page.locator('app-share-dm-modal')).toHaveCount(0);

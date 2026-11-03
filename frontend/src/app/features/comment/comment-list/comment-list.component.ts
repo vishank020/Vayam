@@ -206,7 +206,8 @@ export class CommentListComponent implements OnInit, OnDestroy {
     this.commentService.getComments(this.postId).subscribe({
       next: (res) => {
         this.comments = res || [];
-        this.totalCount.emit(this.comments.length);
+        // Replies count too, matching the feed's comment count (R-21).
+        this.emitCount();
         this.loading = false;
       },
       error: () => this.loading = false
@@ -221,6 +222,7 @@ export class CommentListComponent implements OnInit, OnDestroy {
       next: (comment) => {
         comment.replies = [];
         this.comments = [comment, ...this.comments];
+        this.emitCount();
         this.newComment = '';
         this.submitting = false;
       },
@@ -294,8 +296,10 @@ export class CommentListComponent implements OnInit, OnDestroy {
     const idx = this.comments.indexOf(comment);
     if (idx > -1) {
       this.comments.splice(idx, 1);
+      this.emitCount();
       this.toastService.showUndo('Comment deleted.', () => {
         this.comments.splice(idx, 0, comment);
+        this.emitCount();
       }, () => {
         this.commentService.deleteComment(this.postId, comment.id).subscribe();
       });
@@ -305,5 +309,14 @@ export class CommentListComponent implements OnInit, OnDestroy {
   onRootReplyAdded(root: CommentResponse, reply: CommentResponse): void {
     if (!root.replies) root.replies = [];
     root.replies.push(reply);
+    this.emitCount();
   }
+
+  private emitCount(): void {
+    this.totalCount.emit(countWithReplies(this.comments));
+  }
+}
+
+export function countWithReplies(comments: CommentResponse[]): number {
+  return comments.reduce((n, c) => n + 1 + countWithReplies(c.replies ?? []), 0);
 }

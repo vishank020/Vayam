@@ -11,18 +11,14 @@ import { CommentListComponent } from '../../../comment/comment-list/comment-list
 import { ToastService } from '../../../../core/toast.service';
 import { marked } from 'marked';
 import { PostActionsMenuComponent } from '../../components/post-actions-menu/post-actions-menu.component';
-import { AnonymousBrowsingService } from '../../../../core/anonymous-browsing.service';
 import { PostDetailSkeletonComponent } from '../../../../shared/components/post-detail-skeleton.component';
-import { optimisticToggleVote, optimisticToggleSave } from '../../../../core/post-interaction.util';
-import { ShareDmModalComponent } from '../../../../shared/components/share-dm-modal.component';
+import { PostActionBarComponent } from '../../../../shared/components/post-action-bar.component';
 import { SeoService } from '../../../../core/seo.service';
-import { SignInService } from '../../../../core/sign-in.service';
-import { ShareService } from '../../../../core/share.service';
 
 @Component({
   selector: 'app-post-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, CommentListComponent, SafePipe, PostActionsMenuComponent, PostDetailSkeletonComponent, ShareDmModalComponent, SentenceCasePipe],
+  imports: [CommonModule, RouterLink, CommentListComponent, SafePipe, PostActionsMenuComponent, PostDetailSkeletonComponent, PostActionBarComponent, SentenceCasePipe],
   template: `
     <div class="post-detail-page">
       <app-post-detail-skeleton *ngIf="loading"></app-post-detail-skeleton>
@@ -42,11 +38,7 @@ import { ShareService } from '../../../../core/share.service';
              [routerLink]="['/u', post.authorUsername]"
              class="post-author">u/{{ post.authorUsername }}</a>
           <span *ngIf="post.isAnonymous" class="post-author">Anonymous</span>
-          <span class="separator">/</span>
-          <a *ngIf="post.communityId"
-             [routerLink]="['/c', post.communitySlug || post.communityId]"
-             class="post-community">c/{{ post.communitySlug || post.communityName }}</a>
-          <span class="separator">/</span>
+          <span class="separator" aria-hidden="true">·</span>
           <span class="post-time" *ngIf="!post.isEdited">{{ postLabel }}</span>
           <span class="edited-badge" *ngIf="post.isEdited">{{ postLabel }}</span>
           
@@ -90,73 +82,14 @@ import { ShareService } from '../../../../core/share.service';
             <a *ngIf="!isImage(url) && !isVideo(url) && !isYouTube(url)" [href]="url" target="_blank" rel="noopener" class="post-media-link">{{ url }}</a>
           </ng-container>
         </div>
-        <div class="action-bar">
-          <!-- Primary Action: Like -->
-          <button class="action-pill" [class.active-like]="post.userVote === 1" (click)="toggleVote($event, post, 1)" title="Like">
-            <svg *ngIf="post.userVote !== 1" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path>
-            </svg>
-            <svg *ngIf="post.userVote === 1" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path>
-            </svg>
-            <span>{{ post.upvoteCount || 0 }}</span>
-          </button>
-
-          <!-- Primary Action: Dislike -->
-          <button class="action-pill" [class.active-dislike]="post.userVote === -1" (click)="toggleVote($event, post, -1)" title="Dislike">
-            <svg *ngIf="post.userVote !== -1" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3"></path>
-            </svg>
-            <svg *ngIf="post.userVote === -1" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3"></path>
-            </svg>
-            <span>{{ post.downvoteCount || 0 }}</span>
-          </button>
-
-          <!-- Primary Action: Comment -->
-          <button class="action-pill" title="Comments" (click)="goToComments($event)">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
-            </svg>
-            <span>{{ commentCount }}</span>
-          </button>
-
-          <!-- Primary Action: Save -->
-          <button class="action-pill" [class.active-save]="post.isSaved" (click)="toggleSave($event)" [title]="post.isSaved ? 'Saved' : 'Save'">
-            <svg *ngIf="!post.isSaved" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
-            </svg>
-            <svg *ngIf="post.isSaved" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
-            </svg>
-            <span class="desktop-text">{{ post.isSaved ? 'Saved' : 'Save' }}</span>
-          </button>
-
-          <!-- Primary Action: Share -->
-          <button class="action-pill" (click)="sharePost($event)" title="Share">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="18" cy="5" r="3"></circle>
-              <circle cx="6" cy="12" r="3"></circle>
-              <circle cx="18" cy="19" r="3"></circle>
-              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
-            </svg>
-            <span class="desktop-text">Share</span>
-          </button>
-        </div>
+        <app-post-action-bar class="detail-actions" [post]="post" [commentCount]="commentCount" (commentsClick)="goToComments()"></app-post-action-bar>
       </div>
 
       <div class="comments-divider" *ngIf="!loading && post"></div>
 
-      <div #commentsSection class="comments-section" *ngIf="postId && post">
+      <div #commentsSection id="comments" class="comments-section" *ngIf="postId && post">
         <app-comment-list [postId]="postId" [postAuthorId]="post.authorId" (totalCount)="commentCount = $event"></app-comment-list>
       </div>
-      <app-share-dm-modal
-        *ngIf="sharingPost"
-        [postId]="sharingPost.id"
-        [postTitle]="sharingPost.title"
-        (close)="sharingPost = null"
-      ></app-share-dm-modal>
     </div>
   `,
   styles: [`
@@ -235,19 +168,11 @@ import { ShareService } from '../../../../core/share.service';
 
     .comments-divider { height: 4px; background-color: var(--ink); margin: var(--sp-3xl) 0 var(--sp-xl); width: 40px; }
 
-    .action-bar {
-      display: flex;
-      align-items: center;
-      gap: var(--sp-md);
-      border-top: 1px solid var(--rule);
-      padding-top: var(--sp-lg);
-      flex-wrap: wrap;
-    }
+    .detail-actions { margin-top: var(--sp-lg); }
 
     @media (max-width: 767px) {
       .post-detail-page { padding: var(--sp-lg) var(--sp-md) calc(3rem + 56px); }
       .post-media-iframe { aspect-ratio: 16/9; height: auto; }
-      .desktop-text { display: none; }
 
       .avatar-img, .avatar-initials { height: 28px; width: 28px; font-size: var(--fs-xs); }
       .post-meta { font-size: var(--fs-xs); gap: var(--sp-xs); }
@@ -271,18 +196,13 @@ import { ShareService } from '../../../../core/share.service';
         flex-shrink: 0;
       }
 
-      .action-bar {
+      .detail-actions {
         position: sticky;
-        bottom: 56px;
+        bottom: calc(56px + var(--safe-bottom));
         z-index: 100;
         background: var(--paper);
-        border-top: 1px solid var(--rule);
-        padding: var(--sp-sm) var(--sp-md);
+        padding: 0 var(--sp-md) var(--sp-sm);
         margin: var(--sp-lg) calc(var(--sp-md) * -1) 0;
-      }
-      .action-pill {
-        flex: 1;
-        justify-content: center;
       }
     }
   `]
@@ -292,7 +212,6 @@ export class PostDetailComponent implements OnInit {
   post: PostResponse | null = null;
   postId: string | null = null;
   loading = false;
-  sharingPost: PostResponse | null = null;
   error = '';
   loadedImages = new Set<string>();
 
@@ -314,10 +233,7 @@ export class PostDetailComponent implements OnInit {
     private postService: PostService,
     private authService: AuthService,
     private toastService: ToastService,
-    private anonymousBrowsingService: AnonymousBrowsingService,
-    private seoService: SeoService,
-    private signIn: SignInService,
-    private shareService: ShareService
+    private seoService: SeoService
   ) {}
 
   ngOnInit(): void {
@@ -363,6 +279,7 @@ export class PostDetailComponent implements OnInit {
 
           const desc = post.content.length > 150 ? post.content.substring(0, 150).trim() + '...' : post.content;
           this.seoService.updateMeta(`${post.title} | Vayam`, desc);
+          if (this.route.snapshot.fragment === 'comments') setTimeout(() => this.goToComments());
         },
         error: (err) => {
           this.loading = false;
@@ -373,44 +290,9 @@ export class PostDetailComponent implements OnInit {
 
 
 
-  toggleVote(event: Event, post: PostResponse, direction: number): void {
-    if (!this.isLoggedIn) {
-      event.stopPropagation();
-      this.signIn.require('vote');
-      return;
-    }
-    if (!this.anonymousBrowsingService.interceptAction()) return;
-    optimisticToggleVote(event, post, direction, this.postService);
-  }
-
-  toggleSave(event: Event): void {
-    if (!this.isLoggedIn) {
-      event.stopPropagation();
-      this.signIn.require('save posts');
-      return;
-    }
-    if (!this.post) return;
-    if (!this.anonymousBrowsingService.interceptAction()) return;
-    optimisticToggleSave(event, this.post, this.postService);
-  }
-
-  sharePost(event: Event): void {
-    event.stopPropagation();
-    event.preventDefault();
-    if (!this.post) return;
-    // Guests share or copy the link; sending it in a message needs an account (R-16).
-    if (!this.isLoggedIn) {
-      this.shareService.share(this.post.title, this.shareService.postUrl(this.post.id));
-      return;
-    }
-    this.sharingPost = this.post;
-  }
-
   @ViewChild('commentsSection') commentsSectionRef!: ElementRef;
 
-  goToComments(event: Event): void {
-    event.stopPropagation();
-    event.preventDefault();
+  goToComments(): void {
     this.commentsSectionRef?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 

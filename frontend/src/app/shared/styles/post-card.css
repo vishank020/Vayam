@@ -1,7 +1,7 @@
 /*
  * Shared post-card pieces: action pills, the post meta row, avatar images/initials
- * and post-type flair. Used by the feed, community detail, post detail, comments,
- * the header and both profile pages (W3-06).
+ * and post-type flair. Used by <app-post-card> / <app-post-action-bar> (W5-06),
+ * post detail, comments, the header and the skeletons (W3-06).
  *
  * Loaded globally from angular.json, so these rules are unencapsulated (0,1,0).
  * Components keep only their deltas — avatar sizes, initials font size, a different
@@ -95,8 +95,20 @@
 
 @media (max-width: 767px) {
   .action-pill { padding: var(--sp-xs) var(--sp-sm); }
-  /* Like and dislike stay left; the comments link is pushed right and the later pills fill the row */
-  .action-pill:nth-child(3) { margin-left: auto; }
-  .action-pill:nth-child(4),
-  .action-pill:nth-child(5) { flex: 1; justify-content: center; }
 }
+
+/* "Show more" under a post list: appends the next page (W5-06, R-19) */
+.show-more { display: flex; justify-content: center; margin-top: var(--sp-lg); }
+.show-more button {
+  background: transparent;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-soft);
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  padding: var(--sp-sm) var(--sp-lg);
+  min-height: 44px;
+  cursor: pointer;
+}
+.show-more button:hover:not(:disabled) { border-color: var(--ink); }
+.show-more button:disabled { opacity: 0.6; cursor: wait; }

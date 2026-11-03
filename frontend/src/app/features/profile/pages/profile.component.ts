@@ -13,15 +13,13 @@ import { ImageCropperComponent, ImageCroppedEvent } from 'ngx-image-cropper';
 import { environment } from '../../../../environments/environment';
 import { ToastService } from '../../../core/toast.service';
 import { timeAgo } from '../../../core/time-ago';
-import { PostActionsMenuComponent } from '../../post/components/post-actions-menu/post-actions-menu.component';
-import { optimisticToggleVote, optimisticToggleSave } from '../../../core/post-interaction.util';
+import { PostCardComponent } from '../../../shared/components/post-card.component';
 import { ProjectListComponent } from '../../project/components/project-list/project-list.component';
-import { ShareDmModalComponent } from '../../../shared/components/share-dm-modal.component';
 
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, ImageCropperComponent, PostActionsMenuComponent, ProjectListComponent, ShareDmModalComponent, SentenceCasePipe],
+  imports: [CommonModule, FormsModule, RouterLink, ImageCropperComponent, PostCardComponent, ProjectListComponent, SentenceCasePipe],
   template: `
     <div class="profile-container">
       <div class="profile-header-card">
@@ -159,103 +157,17 @@ import { ShareDmModalComponent } from '../../../shared/components/share-dm-modal
             </div>
 
             <div *ngIf="!loadingTab && activeTab !== 'comments'" class="feed-posts">
-              <div class="post-item" *ngFor="let post of tabPosts">
-                <div class="post-meta">
-                  <a class="avatar" *ngIf="!post.isAnonymous" [routerLink]="['/u', post.authorUsername]" [attr.aria-label]="'View profile of ' + post.authorUsername">
-                    <img *ngIf="post.authorAvatarUrl" [src]="post.authorAvatarUrl" [attr.alt]="post.authorUsername + ' avatar'" class="avatar-img">
-                    <span *ngIf="!post.authorAvatarUrl" class="avatar-initials">{{ (post.authorDisplayName || '?')[0] }}</span>
-                  </a>
-                  <span class="avatar" *ngIf="post.isAnonymous">
-                    <span class="avatar-initials avatar-anon">A</span>
-                  </span>
-                  <div class="meta-text">
-                    <div class="meta-top">
-                      <a *ngIf="!post.isAnonymous && post.authorUsername" [routerLink]="['/u', post.authorUsername]" class="user-link">u/{{ post.authorUsername }}</a>
-                      <span *ngIf="post.isAnonymous" class="user-link">Anonymous</span>
-                      <span class="flair" [ngClass]="'flair--' + post.postType.toLowerCase()">{{ post.postType | sentenceCase }}</span>
-                      <span class="timestamp">{{ postLabel(post) }}</span>
-                    </div>
-                    <div class="meta-bottom" *ngIf="post.communityId">
-                      in <a [routerLink]="['/c', post.communitySlug || post.communityId]" class="community-link">c/{{ post.communitySlug || post.communityName }}</a>
-                    </div>
-                  </div>
-                  
-                  <div class="post-actions-slot">
-                    <app-post-actions-menu
-                      [postId]="post.id"
-                      [authorId]="post.authorId"
-                      [authorUsername]="post.authorUsername"
-                      (deleteRequested)="onPostDeleted(post)"
-                      (hidden)="onPostHidden(post)">
-                    </app-post-actions-menu>
-                  </div>
-                </div>
-
-                <a [routerLink]="['/posts', post.id]" class="title">{{ post.title }}</a>
-                <p class="body-preview">{{ post.content }}</p>
-                <img *ngIf="firstImage(post)" [src]="firstImage(post)" class="feed-media-preview" alt="post preview">
-
-                <div class="action-bar">
-                  <button class="action-pill" [class.active-like]="post.userVote === 1" (click)="toggleVote($event, post, 1)" title="Like">
-                    <svg *ngIf="post.userVote !== 1" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path>
-                    </svg>
-                    <svg *ngIf="post.userVote === 1" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path>
-                    </svg>
-                    <span>{{ post.upvoteCount || 0 }}</span>
-                  </button>
-
-                  <button class="action-pill" [class.active-dislike]="post.userVote === -1" (click)="toggleVote($event, post, -1)" title="Dislike">
-                    <svg *ngIf="post.userVote !== -1" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3"></path>
-                    </svg>
-                    <svg *ngIf="post.userVote === -1" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3"></path>
-                    </svg>
-                    <span>{{ post.downvoteCount || 0 }}</span>
-                  </button>
-
-                  <button class="action-pill" title="Comments" (click)="goToComments($event, post)">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
-                    </svg>
-                    <span *ngIf="post.commentCount && post.commentCount > 0">{{ post.commentCount }}</span>
-                  </button>
-
-                  <button class="action-pill" [class.active-save]="post.isSaved" (click)="toggleSave($event, post)" [title]="post.isSaved ? 'Saved' : 'Save'">
-                    <svg *ngIf="!post.isSaved" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
-                    </svg>
-                    <svg *ngIf="post.isSaved" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
-                    </svg>
-                    <span class="desktop-text">{{ post.isSaved ? 'Saved' : 'Save' }}</span>
-                  </button>
-
-                  <button class="action-pill" (click)="sharePost($event, post)" title="Share">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <circle cx="18" cy="5" r="3"></circle>
-                      <circle cx="6" cy="12" r="3"></circle>
-                      <circle cx="18" cy="19" r="3"></circle>
-                      <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-                      <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
-                    </svg>
-                    <span class="desktop-text">Share</span>
-                  </button>
-
-                  <button class="action-pill" *ngIf="activeTab === 'saved'" (click)="unsavePost(post.id)">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
-                    <span class="desktop-text">Unsave</span>
-                  </button>
-                </div>
-              </div>
+              <app-post-card
+                *ngFor="let post of tabPosts; trackBy: trackPostById"
+                [post]="post"
+                (deleteRequested)="onPostDeleted(post)"
+                (hidden)="onPostHidden(post)"
+                (savedChange)="onSavedChange(post, $event)">
+              </app-post-card>
             </div>
-            
-            <div class="pagination" *ngIf="totalPages > 1">
-              <button [disabled]="page === 0" (click)="goToPage(page - 1)">Prev</button>
-              <span class="page-info">{{ page + 1 }} / {{ totalPages }}</span>
-              <button [disabled]="page >= totalPages - 1" (click)="goToPage(page + 1)">Next</button>
+
+            <div class="show-more" *ngIf="!loadingTab && page < totalPages - 1">
+              <button type="button" (click)="showMore()" [disabled]="loadingMore">{{ loadingMore ? 'Loading…' : 'Show more' }}</button>
             </div>
           </div>
         </div>
@@ -287,12 +199,6 @@ import { ShareDmModalComponent } from '../../../shared/components/share-dm-modal
         </div>
       </div>
     </div>
-    <app-share-dm-modal
-      *ngIf="sharingPost"
-      [postId]="sharingPost.id"
-      [postTitle]="sharingPost.title"
-      (close)="sharingPost = null"
-    ></app-share-dm-modal>
   `,
   styles: [`
     .profile-container { max-width: var(--container-wide); margin: 0 auto; padding: var(--sp-xl) var(--sp-md); }
@@ -375,24 +281,6 @@ import { ShareDmModalComponent } from '../../../shared/components/share-dm-modal
     .comment-date { font-size: var(--fs-sm); color: var(--muted); }
     .comment-body { color: var(--ink); font-size: var(--fs-base); line-height: 1.5; }
 
-    .post-item { padding: var(--sp-lg); border: 1px solid var(--rule); border-radius: var(--r-soft); margin-bottom: var(--sp-md); background: var(--surface); transition: border-color 0.2s; }
-    .post-item:hover { border-color: var(--muted); }
-    .avatar { display: inline-flex; flex-shrink: 0; }
-    .avatar-img, .avatar-initials { height: 36px; width: 36px; }
-    .avatar-initials { font-size: var(--fs-sm); }
-    .avatar-anon { background: var(--rule); color: var(--muted); }
-    .meta-text { display: flex; flex-direction: column; justify-content: center; line-height: 1.2; }
-    .meta-top { display: flex; align-items: center; gap: var(--sp-sm); flex-wrap: wrap; }
-    .meta-bottom { font-size: var(--fs-sm); color: var(--muted); margin-top: var(--sp-xs); }
-    .user-link { color: var(--ink); font-weight: 600; font-size: var(--fs-base); text-decoration: none; }
-    .user-link:hover { text-decoration: underline; }
-    .community-link { color: var(--ink); font-weight: 500; text-decoration: underline; }
-    .timestamp { color: var(--muted); font-size: var(--fs-sm); }
-    .title { color: var(--ink); display: block; font-size: var(--fs-lg); font-weight: 800; letter-spacing: -0.01em; margin-bottom: var(--sp-sm); text-decoration: none; line-height: 1.3; }
-    .title:hover { text-decoration: underline; }
-    .body-preview { color: var(--muted); display: -webkit-box; font-size: var(--fs-base); -webkit-line-clamp: 3; line-height: 1.5; margin: 0 0 var(--sp-md); overflow: hidden; -webkit-box-orient: vertical; }
-    .feed-media-preview { width: 100%; max-height: 300px; object-fit: cover; border-radius: var(--r-soft); margin-bottom: var(--sp-md); border: 1px solid var(--rule); }
-    .action-bar { display: flex; align-items: center; gap: var(--sp-sm); border-top: 1px solid var(--rule); padding-top: var(--sp-md); margin-top: var(--sp-md); }
 
     @media (max-width: 767px) {
       .profile-container { padding: var(--sp-md) 0; }
@@ -425,25 +313,12 @@ import { ShareDmModalComponent } from '../../../shared/components/share-dm-modal
 
       .form-row { flex-direction: column; gap: 0; }
 
-      .post-item { padding: var(--sp-md); }
-      .post-meta .avatar-img,
-      .post-meta .avatar-initials { height: 32px; width: 32px; font-size: var(--fs-sm); }
-      .title { font-size: var(--fs-base); line-height: 1.4; }
-      .body-preview { -webkit-line-clamp: 2; font-size: var(--fs-sm); }
-      .feed-media-preview { max-height: 240px; }
 
-      .action-bar { gap: var(--sp-xs); flex-wrap: wrap; }
-      .desktop-text { display: none; }
     }
     @media (min-width: 768px) and (max-width: 1023px) {
       .profile-container { padding: var(--sp-lg) var(--sp-md); }
     }
 
-    .pagination { display: flex; align-items: center; gap: var(--sp-md); justify-content: center; margin-top: var(--sp-xl); padding-top: var(--sp-md); }
-    .pagination button { background: transparent; border: 1px solid var(--rule); color: var(--ink); font-size: var(--fs-label); font-weight: 600; padding: var(--sp-sm) var(--sp-md); border-radius: var(--r-soft); cursor: pointer; }
-    .pagination button:disabled { opacity: 0.3; cursor: not-allowed; }
-    .pagination button:hover:not(:disabled) { border-color: var(--ink); }
-    .page-info { color: var(--muted); font-size: var(--fs-sm); font-weight: 600; }
 
     .modal-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: var(--scrim); display: flex; align-items: center; justify-content: center; z-index: 2000; padding: var(--sp-md); }
     .modal-content { background: var(--surface); border-radius: var(--r-soft); padding: var(--sp-xl); width: 100%; max-width: 500px; border: 1px solid var(--rule); display: flex; flex-direction: column; gap: var(--sp-lg); }
@@ -470,7 +345,7 @@ export class ProfileComponent implements OnInit {
   followCounts: FollowCountResponse | null = null;
 
   activeTab: 'posts' | 'comments' | 'saved' | 'upvoted' | 'projects' = 'posts';
-  sharingPost: FeedPostResponse | null = null;
+  loadingMore = false;
   timeAgo = timeAgo;
   tabPosts: FeedPostResponse[] = [];
   tabComments: CommentResponse[] = [];
@@ -527,20 +402,22 @@ export class ProfileComponent implements OnInit {
     this.loadTabData();
   }
 
-  loadTabData(): void {
+  loadTabData(append = false): void {
     if (!this.profile) return;
-    this.loadingTab = true;
+    if (append) this.loadingMore = true;
+    else this.loadingTab = true;
 
     if (this.activeTab === 'comments') {
       this.commentService.getUserComments(this.profile.id, this.page).subscribe({
         next: (res) => {
-          this.tabComments = res.content;
+          this.tabComments = append ? [...this.tabComments, ...res.content] : res.content;
           this.totalPages = res.totalPages;
-          this.loadingTab = false;
+          this.loadingTab = this.loadingMore = false;
         },
         error: () => {
-          this.tabComments = [];
-          this.loadingTab = false;
+          if (append) this.page--;
+          else this.tabComments = [];
+          this.loadingTab = this.loadingMore = false;
         }
       });
       return;
@@ -558,20 +435,21 @@ export class ProfileComponent implements OnInit {
     if (req) {
       req.subscribe({
         next: (res) => {
-          this.tabPosts = res.content;
+          if (append) {
+            const seen = new Set(this.tabPosts.map(p => p.id));
+            this.tabPosts = [...this.tabPosts, ...res.content.filter((p: FeedPostResponse) => !seen.has(p.id))];
+          } else {
+            this.tabPosts = res.content;
+          }
           this.totalPages = res.totalPages;
-          this.loadingTab = false;
+          this.loadingTab = this.loadingMore = false;
         },
         error: () => {
-          this.loadingTab = false;
+          if (append) this.page--;
+          this.loadingTab = this.loadingMore = false;
         }
       });
     }
-  }
-
-  goToPage(p: number): void {
-    this.page = p;
-    this.loadTabData();
   }
 
   get initials(): string {
@@ -743,10 +621,21 @@ export class ProfileComponent implements OnInit {
     }
   }
 
-  unsavePost(postId: string): void {
-    this.postService.unsavePost(postId).subscribe(() => {
-      this.tabPosts = this.tabPosts.filter(p => p.id !== postId);
-    });
+  /** Appends the next page instead of replacing the list (R-19). */
+  showMore(): void {
+    this.page++;
+    this.loadTabData(true);
+  }
+
+  trackPostById(_: number, post: FeedPostResponse): string {
+    return post.id;
+  }
+
+  /** Unsaving from the Saved tab takes the post off the list. */
+  onSavedChange(post: FeedPostResponse, saved: boolean): void {
+    if (this.activeTab === 'saved' && !saved) {
+      this.tabPosts = this.tabPosts.filter(p => p.id !== post.id);
+    }
   }
 
   onPostDeleted(post: FeedPostResponse): void {
@@ -776,41 +665,4 @@ export class ProfileComponent implements OnInit {
     });
   }
 
-  isEdited(post: FeedPostResponse): boolean {
-    return new Date(post.updatedAt).getTime() - new Date(post.createdAt).getTime() > 1000;
-  }
-
-  postLabel(post: FeedPostResponse): string {
-    const ts = this.isEdited(post) ? post.updatedAt : post.createdAt;
-    const prefix = this.isEdited(post) ? 'Edited ' : '';
-    return prefix + timeAgo(ts);
-  }
-
-  isImage(url: string): boolean {
-    return /\.(jpg|jpeg|png|gif|webp)(\?|$)/i.test(url);
-  }
-
-  firstImage(post: FeedPostResponse): string | null {
-    return post.mediaUrls?.find(url => this.isImage(url)) ?? null;
-  }
-
-  toggleVote(event: Event, post: FeedPostResponse, direction: number): void {
-    optimisticToggleVote(event, post, direction, this.postService);
-  }
-
-  toggleSave(event: Event, post: FeedPostResponse): void {
-    optimisticToggleSave(event, post, this.postService);
-  }
-
-  sharePost(event: Event, post: FeedPostResponse): void {
-    event.stopPropagation();
-    event.preventDefault();
-    this.sharingPost = post;
-  }
-
-  goToComments(event: Event, post: FeedPostResponse): void {
-    event.stopPropagation();
-    event.preventDefault();
-    this.router.navigate(['/posts', post.id]);
-  }
 }

@@ -1,24 +1,15 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { PostService, FeedPostResponse } from '../../../../core/post.service';
-import { SentenceCasePipe } from '../../../../core/sentence-case.pipe';
-import { AuthService } from '../../../../core/auth.service';
 import { ToastService } from '../../../../core/toast.service';
-import { timeAgo } from '../../../../core/time-ago';
-import { marked } from 'marked';
-import { PostActionsMenuComponent } from '../../../post/components/post-actions-menu/post-actions-menu.component';
-import { AnonymousBrowsingService } from '../../../../core/anonymous-browsing.service';
-import { SignInService } from '../../../../core/sign-in.service';
-import { ShareService } from '../../../../core/share.service';
-import { optimisticToggleVote, optimisticToggleSave } from '../../../../core/post-interaction.util';
 import { PostSkeletonComponent } from '../../../../shared/components/post-skeleton.component';
-import { ShareDmModalComponent } from '../../../../shared/components/share-dm-modal.component';
+import { PostCardComponent } from '../../../../shared/components/post-card.component';
 
 @Component({
   selector: 'app-feed-page',
   standalone: true,
-  imports: [CommonModule, RouterLink, PostActionsMenuComponent, PostSkeletonComponent, ShareDmModalComponent, SentenceCasePipe],
+  imports: [CommonModule, RouterLink, PostSkeletonComponent, PostCardComponent],
   template: `
     <div class="feed-page">
 
@@ -33,302 +24,56 @@ import { ShareDmModalComponent } from '../../../../shared/components/share-dm-mo
       </div>
 
       <div class="post-list" *ngIf="!loading && !feedError">
-        <div class="post-item" *ngFor="let post of posts" (click)="openPost($event, post)">
-          
-          <div class="post-meta">
-            <a class="avatar" *ngIf="!post.isAnonymous" [routerLink]="['/u', post.authorUsername]" (click)="stopPropagation($event)" [attr.aria-label]="'View profile of ' + post.authorUsername">
-              <div class="skeleton skeleton-overlay" *ngIf="post.authorAvatarUrl && !isImageLoaded(post.authorAvatarUrl)"></div>
-              <img *ngIf="post.authorAvatarUrl" [src]="post.authorAvatarUrl" (load)="onImageLoaded(post.authorAvatarUrl)" [attr.alt]="post.authorUsername + ' avatar'" class="avatar-img">
-              <span *ngIf="!post.authorAvatarUrl" class="avatar-initials">{{ (post.authorDisplayName || '?')[0] }}</span>
-            </a>
-            <span class="avatar" *ngIf="post.isAnonymous">
-              <span class="avatar-initials avatar-anon">A</span>
-            </span>
-            <div class="meta-text">
-              <div class="meta-community" *ngIf="post.communityId">
-                <a [routerLink]="['/c', post.communitySlug || post.communityId]" class="community-link" (click)="stopPropagation($event)">
-                  c/{{ post.communitySlug || post.communityName }}
-                </a>
-              </div>
-              <div class="meta-secondary">
-                <a *ngIf="!post.isAnonymous && post.authorUsername"
-                   [routerLink]="['/u', post.authorUsername]"
-                   class="user-link" (click)="stopPropagation($event)">
-                  u/{{ post.authorUsername }}
-                </a>
-                <span *ngIf="post.isAnonymous" class="user-link">Anonymous</span>
-                <span class="meta-separator">&bull;</span>
-                <span class="timestamp">{{ postLabel(post) }}</span>
-                <span class="flair" [ngClass]="'flair--' + post.postType.toLowerCase()">
-                  {{ post.postType | sentenceCase }}
-                </span>
-              </div>
-            </div>
-            <div class="post-actions-slot" (click)="stopPropagation($event)">
-              <app-post-actions-menu
-                [postId]="post.id"
-                [authorId]="post.authorId"
-                [authorUsername]="post.authorUsername"
-                (deleteRequested)="onPostDeleted(post)"
-                (hidden)="onPostHidden(post)">
-              </app-post-actions-menu>
-            </div>
-          </div>
-
-          <a [routerLink]="['/posts', post.id]" class="title" (click)="stopPropagation($event)">{{ post.title }}</a>
-
-          <ng-container *ngIf="firstImage(post) as mediaUrl">
-             <div class="img-wrapper feed-media-wrapper">
-              <div class="skeleton skeleton-overlay" *ngIf="!isImageLoaded(mediaUrl)"></div>
-              <img [src]="mediaUrl" (load)="onImageLoaded(mediaUrl)" class="feed-media-preview" alt="Post media" />
-            </div>
-          </ng-container>
-
-          <div class="body-preview" [innerHTML]="getPreviewHtml(post.content)"></div>
-
-          <div class="action-bar">
-            <!-- Primary Action: Like -->
-            <button class="action-pill" [class.active-like]="post.userVote === 1" (click)="toggleVote($event, post, 1)" title="Like">
-              <svg *ngIf="post.userVote !== 1" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path>
-              </svg>
-              <svg *ngIf="post.userVote === 1" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path>
-              </svg>
-              <span>{{ post.upvoteCount || 0 }}</span>
-            </button>
-
-            <!-- Primary Action: Dislike -->
-            <button class="action-pill" [class.active-dislike]="post.userVote === -1" (click)="toggleVote($event, post, -1)" title="Dislike">
-              <svg *ngIf="post.userVote !== -1" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3"></path>
-              </svg>
-              <svg *ngIf="post.userVote === -1" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3"></path>
-              </svg>
-              <span>{{ post.downvoteCount || 0 }}</span>
-            </button>
-
-            <!-- Primary Action: Comment -->
-            <a [routerLink]="['/posts', post.id]" class="action-pill" title="Comments" (click)="stopPropagation($event)">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
-              </svg>
-              <span>{{ post.commentCount }}</span>
-            </a>
-
-            <!-- Primary Action: Save -->
-            <button class="action-pill" [class.active-save]="post.isSaved" (click)="toggleSave($event, post)" [title]="post.isSaved ? 'Saved' : 'Save'">
-              <svg *ngIf="!post.isSaved" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
-              </svg>
-              <svg *ngIf="post.isSaved" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
-              </svg>
-              <span class="desktop-text">{{ post.isSaved ? 'Saved' : 'Save' }}</span>
-            </button>
-
-            <!-- Primary Action: Share -->
-            <button class="action-pill" (click)="sharePost($event, post)" title="Share">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="18" cy="5" r="3"></circle>
-                <circle cx="6" cy="12" r="3"></circle>
-                <circle cx="18" cy="19" r="3"></circle>
-                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
-              </svg>
-              <span class="desktop-text">Share</span>
-            </button>
-          </div>
-        </div>
+        <app-post-card
+          *ngFor="let post of posts; trackBy: trackById"
+          [post]="post"
+          (deleteRequested)="onPostDeleted(post)"
+          (hidden)="onPostHidden(post)">
+        </app-post-card>
       </div>
 
-      <div class="pagination" *ngIf="!loading && totalPages > 1">
-        <button [disabled]="page === 0" (click)="goToPage(page - 1)">Prev</button>
-        <span class="page-info">{{ page + 1 }} / {{ totalPages }}</span>
-        <button [disabled]="page >= totalPages - 1" (click)="goToPage(page + 1)">Next</button>
+      <div class="show-more" *ngIf="!loading && !feedError && page < totalPages - 1">
+        <button type="button" (click)="showMore()" [disabled]="loadingMore">{{ loadingMore ? 'Loading…' : 'Show more' }}</button>
       </div>
-      <app-share-dm-modal
-        *ngIf="sharingPost"
-        [postId]="sharingPost.id"
-        [postTitle]="sharingPost.title"
-        (close)="sharingPost = null"
-      ></app-share-dm-modal>
     </div>
   `,
   styles: [`
     .feed-page { max-width: var(--container-feed); margin: 0 auto; padding: var(--sp-lg) var(--sp-md); }
-    
+
     .loading, .empty { color: var(--muted); font-size: var(--fs-base); padding: var(--sp-2xl) 0; text-align: center; }
     .empty a { color: var(--ink); text-decoration: underline; font-weight: 500; }
     .feed-error { text-align: center; padding: var(--sp-2xl) var(--sp-md); color: var(--muted); }
     .feed-error button { margin-top: var(--sp-md); padding: var(--sp-sm) var(--sp-lg); border-radius: var(--r-soft); background: var(--signal); color: var(--paper); border: none; cursor: pointer; font-size: var(--fs-sm); font-weight: 600; }
-    
+
     .post-list { display: flex; flex-direction: column; }
-    
-    .post-item { padding: var(--sp-lg) var(--sp-md); margin: 0 calc(var(--sp-md) * -1); border-bottom: 1px solid var(--rule); transition: background-color 0.15s; }
-    .post-item:first-child { padding-top: 0; }
-    .post-item:hover { background-color: var(--hover); }
-
-    .avatar { display: inline-flex; flex-shrink: 0; position: relative; }
-    .feed-media-wrapper { border-radius: var(--r-soft); margin-bottom: var(--sp-md); cursor: pointer; }
-    .avatar-img, .avatar-initials { height: 40px; width: 40px; }
-    .avatar-initials { font-size: var(--fs-base); }
-    .avatar-anon { background: var(--rule); color: var(--muted); }
-    
-    .meta-text { display: flex; flex-direction: column; gap: var(--sp-xs); }
-
-    .meta-community { line-height: 1.3; }
-
-    .community-link { color: var(--ink); font-weight: 700; font-size: var(--fs-base); text-decoration: none; letter-spacing: -0.01em; }
-    .community-link:hover { text-decoration: underline; }
-    
-    .meta-secondary { display: flex; align-items: center; gap: var(--sp-xs); flex-wrap: wrap; font-size: var(--fs-sm); color: var(--muted); }
-    .meta-secondary .user-link { color: var(--muted); font-weight: 500; text-decoration: none; }
-    .meta-secondary .user-link:hover { text-decoration: underline; }
-    
-    .meta-separator { color: var(--muted); opacity: 0.4; }
-
-    .timestamp { color: var(--muted); }
-
-    .title { color: var(--ink); display: block; font-size: var(--fs-xl); font-weight: 800; letter-spacing: -0.02em; margin-bottom: var(--sp-sm); text-decoration: none; line-height: 1.2; }
-    .title:hover { color: var(--signal); }
-
-    .body-preview {
-      color: var(--muted);
-      font-size: var(--fs-base);
-      line-height: 1.5;
-      max-width: var(--measure);
-      margin: 0 0 var(--sp-md);
-      display: -webkit-box;
-      -webkit-line-clamp: 4;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      -webkit-mask-image: linear-gradient(to bottom, black 75%, transparent 100%);
-      mask-image: linear-gradient(to bottom, black 75%, transparent 100%);
-    }
-
-    .feed-media-preview { display: block; width: 100%; max-height: 500px; object-fit: contain; border-radius: var(--r-soft); border: 1px solid var(--rule); cursor: pointer; background: var(--hover); }
-
-    .action-bar {
-      display: flex;
-      align-items: center;
-      gap: var(--sp-md);
-      border-top: 1px solid var(--rule);
-      padding-top: var(--sp-md);
-      flex-wrap: wrap;
-    }
 
     @media (min-width: 768px) and (max-width: 1023px) {
       .feed-page { padding: var(--sp-md) var(--sp-lg); }
     }
     @media (max-width: 767px) {
-      .desktop-text { display: none; }
       .feed-page { padding: var(--sp-md); }
-      .post-item {
-        padding: var(--sp-md) var(--sp-sm);
-        margin-left: 0;
-        margin-right: 0;
-        border-radius: var(--r-flat);
-      }
-      .title {
-        font-size: var(--fs-base);
-        line-height: 1.4;
-        margin-bottom: var(--sp-xs);
-      }
-      .avatar-img, .avatar-initials {
-        height: 32px;
-        width: 32px;
-        font-size: var(--fs-sm);
-      }
-      .post-meta {
-        gap: var(--sp-xs);
-        margin-bottom: var(--sp-sm);
-      }
-      .body-preview {
-        margin: 0 0 var(--sp-sm);
-        -webkit-line-clamp: 2;
-      }
-      .flair {
-        padding: 0.05rem var(--sp-xs);
-      }
-      .feed-media-preview {
-        max-height: 240px;
-        object-fit: cover;
-      }
-      .action-bar {
-        gap: var(--sp-xs);
-        padding-top: var(--sp-sm);
-      }
-      .action-pill {
-        padding: var(--sp-sm);
-        gap: var(--sp-xs);
-      }
     }
-    .pagination { display: flex; align-items: center; gap: var(--sp-md); justify-content: center; margin-top: var(--sp-lg); border-top: 1px solid var(--rule); padding-top: var(--sp-lg); }
-    .pagination button { background: transparent; border: 1px solid var(--rule); color: var(--ink); font-size: var(--fs-label); font-weight: 600; padding: var(--sp-sm) var(--sp-md); }
-    .pagination button:disabled { opacity: 0.3; border-color: transparent; }
-    .pagination button:hover:not(:disabled) { border-color: var(--ink); }
-    .page-info { color: var(--muted); font-size: var(--fs-sm); font-weight: 500; }
   `]
 })
 export class FeedPageComponent implements OnInit {
   posts: FeedPostResponse[] = [];
   loading = false;
+  loadingMore = false;
   feedError = false;
-  loadedImages = new Set<string>();
-  sharingPost: FeedPostResponse | null = null;
-
-  onImageLoaded(url: string): void {
-    this.loadedImages.add(url);
-  }
-
-  isImageLoaded(url: string): boolean {
-    return this.loadedImages.has(url);
-  }
-  isLoggedIn = false;
   page = 0;
   totalPages = 0;
 
   constructor(
     private postService: PostService,
-    private authService: AuthService,
-    private toastService: ToastService,
-    private anonymousBrowsingService: AnonymousBrowsingService,
-    private router: Router,
-    private signIn: SignInService,
-    private shareService: ShareService
+    private toastService: ToastService
   ) {}
 
   ngOnInit(): void {
-    this.authService.checkAuth().subscribe(u => {
-      this.isLoggedIn = u !== null;
-    });
     this.loadFeed();
   }
 
-  isEdited(post: FeedPostResponse): boolean {
-    return new Date(post.updatedAt).getTime() - new Date(post.createdAt).getTime() > 1000;
-  }
-
-  postLabel(post: FeedPostResponse): string {
-    const ts = this.isEdited(post) ? post.updatedAt : post.createdAt;
-    const prefix = this.isEdited(post) ? 'Edited ' : '';
-    return prefix + timeAgo(ts);
-  }
-
-  isImage(url: string): boolean {
-    return /\.(jpg|jpeg|png|gif|webp)(\?|$)/i.test(url);
-  }
-
-  firstImage(post: FeedPostResponse): string | null {
-    return post.mediaUrls?.find(url => this.isImage(url)) ?? null;
-  }
-
-  getPreviewHtml(content: string): string {
-    if (!content) return '';
-    const truncated = content.length > 500 ? content.slice(0, 500) + '…' : content;
-    return marked.parse(truncated, { breaks: true }) as string;
+  trackById(_: number, post: FeedPostResponse): string {
+    return post.id;
   }
 
   onPostDeleted(post: FeedPostResponse): void {
@@ -361,6 +106,7 @@ export class FeedPageComponent implements OnInit {
   loadFeed(): void {
     this.feedError = false;
     this.loading = true;
+    this.page = 0;
     this.postService.getFeed(this.page).subscribe({
       next: (res) => {
         this.posts = res.content;
@@ -374,52 +120,21 @@ export class FeedPageComponent implements OnInit {
     });
   }
 
-  goToPage(p: number): void {
-    this.page = p;
-    this.loadFeed();
-  }
-
-  stopPropagation(event: Event): void {
-    event.stopPropagation();
-  }
-
-  openPost(event: Event, post: FeedPostResponse): void {
-    const target = event.target as HTMLElement;
-    if (target.closest('a') || target.closest('button') || target.closest('app-post-actions-menu') || target.closest('.action-pill')) {
-      return;
-    }
-    this.router.navigate(['/posts', post.id]);
-  }
-
-  toggleVote(event: Event, post: FeedPostResponse, direction: number): void {
-    if (!this.isLoggedIn) {
-      event.stopPropagation();
-      this.signIn.require('vote');
-      return;
-    }
-    if (!this.anonymousBrowsingService.interceptAction()) return;
-    optimisticToggleVote(event, post, direction, this.postService);
-  }
-
-  toggleSave(event: Event, post: FeedPostResponse): void {
-    if (!this.isLoggedIn) {
-      event.stopPropagation();
-      this.signIn.require('save posts');
-      return;
-    }
-    if (!this.anonymousBrowsingService.interceptAction()) return;
-    optimisticToggleSave(event, post, this.postService);
-  }
-
-  sharePost(event: Event, post: FeedPostResponse): void {
-    event.stopPropagation();
-    event.preventDefault();
-    // Guests share or copy the link; sending it in a message needs an account (R-16).
-    if (!this.isLoggedIn) {
-      this.shareService.share(post.title, this.shareService.postUrl(post.id));
-      return;
-    }
-    this.sharingPost = post;
+  /** Appends the next page instead of replacing the list (R-19). */
+  showMore(): void {
+    this.loadingMore = true;
+    this.postService.getFeed(this.page + 1).subscribe({
+      next: (res) => {
+        const seen = new Set(this.posts.map(p => p.id));
+        this.posts = [...this.posts, ...res.content.filter((p: FeedPostResponse) => !seen.has(p.id))];
+        this.page++;
+        this.totalPages = res.totalPages;
+        this.loadingMore = false;
+      },
+      error: () => {
+        this.loadingMore = false;
+        this.toastService.showError('Could not load more posts.');
+      }
+    });
   }
 }
-

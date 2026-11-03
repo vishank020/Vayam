@@ -84,6 +84,10 @@
   /*  xs: 0–767px   |   sm: 768–1023px   |   md: 1024–1439px   |   lg: 1440–1919px   |   xl: 1920px+   */
   --sidebar-width: 240px;
   --rail-width: 80px;     /* tablet navigation rail, 768–1023px (A-19) */
+  --tabbar-height: 56px;  /* phone tab bar, above the home indicator */
+  /* The area under the fixed header. dvh, not vh: vh is the largest viewport, so on
+     phones it runs under the URL bar and the keyboard (R-05). */
+  --shell-height: calc(100dvh - var(--header-height) - var(--safe-top));
 }
 
 body.dark-theme {

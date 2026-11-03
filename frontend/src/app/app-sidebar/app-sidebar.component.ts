@@ -58,7 +58,7 @@ import { Subscription } from 'rxjs';
   styles: [`
     .sidebar {
       width: var(--sidebar-width);
-      height: calc(100vh - var(--header-height));
+      height: var(--shell-height);
       position: fixed;
       left: 0;
       top: var(--header-height);

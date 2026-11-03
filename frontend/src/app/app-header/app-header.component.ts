@@ -6,6 +6,7 @@ import { AuthService } from '../core/auth.service';
 import { UserResponse } from '../core/user.service';
 import { AnonymousBrowsingService } from '../core/anonymous-browsing.service';
 import { NotificationBellComponent } from '../features/notification/notification-bell/notification-bell.component';
+import { ShellService } from '../core/shell.service';
 
 @Component({
   selector: 'app-header',
@@ -30,6 +31,8 @@ import { NotificationBellComponent } from '../features/notification/notification
         </a>
       </div>
 
+      <!-- Sign-in pages get the logo only: the form is the task, the logo the way out (R-08). -->
+      <ng-container *ngIf="shell.current.chrome !== 'auth'">
       <div class="navbar-center">
         <div class="search-bar">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -108,6 +111,7 @@ import { NotificationBellComponent } from '../features/notification/notification
           <a routerLink="/register" class="btn-primary">Sign up</a>
         </ng-template>
       </div>
+      </ng-container>
     </header>
   `,
   styles: [`
@@ -417,7 +421,8 @@ export class AppHeaderComponent implements OnInit {
   constructor(
     public authService: AuthService,
     private anonymousBrowsingService: AnonymousBrowsingService,
-    public router: Router
+    public router: Router,
+    public shell: ShellService
   ) {}
 
   ngOnInit(): void {

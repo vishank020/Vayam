@@ -79,7 +79,7 @@ import { Subscription } from 'rxjs';
       left: 0;
       right: 0;
       /* 56px of tabs plus the home indicator, not 56px squeezed by it */
-      height: calc(56px + var(--safe-bottom));
+      height: calc(var(--tabbar-height) + var(--safe-bottom));
       padding-bottom: var(--safe-bottom);
       background: var(--paper);
       border-top: 1px solid var(--rule);

@@ -8,31 +8,31 @@ export const routes: Routes = [
     path: 'login',
     loadComponent: () => import('./features/auth/pages/login/login.component')
       .then(m => m.LoginComponent),
-    data: { title: 'Sign in | Vayam', description: 'Sign in to your Vayam account to access communities, posts, and direct messages.' }
+    data: { chrome: 'auth', title: 'Sign in | Vayam', description: 'Sign in to your Vayam account to access communities, posts, and direct messages.' }
   },
   {
     path: 'register',
     loadComponent: () => import('./features/auth/pages/register/register.component')
       .then(m => m.RegisterComponent),
-    data: { title: 'Sign up | Vayam', description: 'Create a free Vayam account to join communities, ask questions, and connect with others.' }
+    data: { chrome: 'auth', title: 'Sign up | Vayam', description: 'Create a free Vayam account to join communities, ask questions, and connect with others.' }
   },
   {
     path: 'forgot-password',
     loadComponent: () => import('./features/auth/pages/forgot-password/forgot-password.component')
       .then(m => m.ForgotPasswordComponent),
-    data: { title: 'Forgot password | Vayam', description: 'Request a password reset link for your Vayam account.' }
+    data: { chrome: 'auth', title: 'Forgot password | Vayam', description: 'Request a password reset link for your Vayam account.' }
   },
   {
     path: 'reset-password',
     loadComponent: () => import('./features/auth/pages/reset-password/reset-password.component')
       .then(m => m.ResetPasswordComponent),
-    data: { title: 'Reset password | Vayam', description: 'Set a new password for your Vayam account using your reset token.' }
+    data: { chrome: 'auth', title: 'Reset password | Vayam', description: 'Set a new password for your Vayam account using your reset token.' }
   },
   {
     path: 'verify-email',
     loadComponent: () => import('./features/auth/pages/verify-email/verify-email.component')
       .then(m => m.VerifyEmailComponent),
-    data: { title: 'Verify email | Vayam', description: 'Verify your email address to activate your Vayam account.' }
+    data: { chrome: 'auth', title: 'Verify email | Vayam', description: 'Verify your email address to activate your Vayam account.' }
   },
   {
     path: 'privacy-policy',
@@ -109,7 +109,7 @@ export const routes: Routes = [
     loadComponent: () => import('./features/qna/pages/ask-question/ask-question.component')
       .then(m => m.AskQuestionComponent),
     canActivate: [authGuard],
-    data: { title: 'Ask a question | Vayam', description: 'Post a new question to get help from the Vayam community.' }
+    data: { chrome: 'focus', title: 'Ask a question | Vayam', description: 'Post a new question to get help from the Vayam community.' }
   },
   {
     path: 'questions/:id',
@@ -128,7 +128,7 @@ export const routes: Routes = [
       .then(m => m.CreatePostComponent),
     canActivate: [authGuard],
     canDeactivate: [unsavedChangesGuard],
-    data: { title: 'Create post | Vayam', description: 'Write and publish a new post to a community on Vayam.' }
+    data: { chrome: 'focus', title: 'Create post | Vayam', description: 'Write and publish a new post to a community on Vayam.' }
   },
   {
     path: 'posts/:id',
@@ -139,7 +139,8 @@ export const routes: Routes = [
     path: 'posts/:id/edit',
     loadComponent: () => import('./features/post/pages/edit-post/edit-post.component')
       .then(m => m.EditPostComponent),
-    canActivate: [authGuard]
+    canActivate: [authGuard],
+    data: { chrome: 'focus' }
   },
   {
     path: 'dm',
@@ -152,7 +153,8 @@ export const routes: Routes = [
     path: 'dm/:id',
     loadComponent: () => import('./features/dm/pages/dm-chat/dm-chat.component')
       .then(m => m.DmChatComponent),
-    canActivate: [authGuard]
+    canActivate: [authGuard],
+    data: { chrome: 'focus', flush: true }
   },
   {
     path: 'admin',

@@ -36,7 +36,10 @@ import { AuthService } from '../../../../core/auth.service';
       display: flex;
       justify-content: center;
       align-items: center;
-      min-height: 100vh;
+      /* the area under the header, not a second 100vh inside it (R-08) */
+      min-height: var(--shell-height);
+      box-sizing: border-box;
+      padding: var(--sp-md);
       background: var(--paper);
     }
     .verify-card {

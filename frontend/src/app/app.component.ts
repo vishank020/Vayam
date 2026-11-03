@@ -13,6 +13,7 @@ import { AuthService } from './core/auth.service';
 import { SettingsService } from './core/settings.service';
 import { ThemeService } from './core/theme.service';
 import { SeoService } from './core/seo.service';
+import { ShellService, shellOf } from './core/shell.service';
 
 @Component({
   selector: 'app-root',
@@ -20,15 +21,16 @@ import { SeoService } from './core/seo.service';
   imports: [CommonModule, RouterOutlet, AppHeaderComponent, AppSidebarComponent, ToastContainerComponent, AnonymousExitModalComponent, BottomNavComponent, SignInSheetComponent, ShareDmModalComponent],
   template: `
     <app-header></app-header>
-    <div class="app-layout">
-      <app-sidebar></app-sidebar>
+    <div class="app-layout" [class.chrome-focus]="shell.current.chrome === 'focus'"
+         [class.chrome-auth]="shell.current.chrome === 'auth'" [class.flush]="shell.current.flush">
+      <app-sidebar *ngIf="shell.current.chrome !== 'auth'"></app-sidebar>
       <main class="main-content">
         <router-outlet></router-outlet>
       </main>
     </div>
     <app-toast-container></app-toast-container>
     <app-anonymous-exit-modal></app-anonymous-exit-modal>
-    <app-bottom-nav></app-bottom-nav>
+    <app-bottom-nav *ngIf="shell.current.chrome === 'app'"></app-bottom-nav>
     <app-sign-in-sheet></app-sign-in-sheet>
     <app-share-dm-modal
       *ngIf="shareService.messageShare as s"
@@ -49,8 +51,9 @@ import { SeoService } from './core/seo.service';
          (nowrap text, a table) used to widen the whole page (W5-02, R-01). */
       min-width: 0;
       margin-left: var(--sidebar-width);
-      min-height: calc(100vh - var(--header-height));
+      min-height: var(--shell-height);
       padding: var(--sp-lg);
+      box-sizing: border-box;
       background-color: var(--paper);
     }
     /* Sidebar at ≥1024, rail at 768–1023, tab bar below 768 (A-19). */
@@ -63,9 +66,15 @@ import { SeoService } from './core/seo.service';
     @media (max-width: 767px) {
       .main-content {
         margin-left: 0;
-        padding-bottom: calc(56px + var(--safe-bottom));
+        padding-bottom: calc(var(--tabbar-height) + var(--safe-bottom));
       }
+      /* Focused tasks have no tab bar to clear, only the home indicator (W5-08). */
+      .chrome-focus .main-content { padding-bottom: calc(var(--sp-md) + var(--safe-bottom)); }
     }
+    /* Sign-in pages: no sidebar or rail; the page centres its own card. */
+    .chrome-auth .main-content { margin-left: 0; padding: 0; }
+    /* The route owns the whole area under the header (chat). */
+    .flush .main-content { padding: 0; }
   `]
 })
 export class AppComponent implements OnInit {
@@ -78,10 +87,12 @@ export class AppComponent implements OnInit {
     private route: ActivatedRoute,
     private seoService: SeoService,
     private themeService: ThemeService,
-    public shareService: ShareService
+    public shareService: ShareService,
+    public shell: ShellService
   ) {
     this.router.events.subscribe(e => {
       if (e instanceof NavigationEnd) {
+        this.shell.set(shellOf(this.router.routerState.snapshot.root));
         this.updateSeoFromRoute();
       }
     });

@@ -54,7 +54,8 @@ import { MarkdownEditorComponent } from '../../../shared/markdown-editor/markdow
     </div>
   `,
   styles: [`
-    .container { display: flex; justify-content: center; align-items: center; min-height: 100vh; background: var(--paper); }
+    /* a focused task inside the shell: no second 100vh, which made the page always scroll (W5-08) */
+    .container { display: flex; justify-content: center; align-items: flex-start; background: var(--paper); }
     .card { background: var(--paper); padding: var(--sp-2xl); border-radius: var(--r-soft); width: 100%; max-width: 600px; }
     h1 { margin: 0 0 var(--sp-xs); font-size: var(--fs-2xl); color: var(--ink); }
     .subtitle { color: var(--muted); margin-bottom: var(--sp-lg); }

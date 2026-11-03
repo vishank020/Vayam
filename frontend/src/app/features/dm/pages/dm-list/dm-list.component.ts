@@ -13,6 +13,7 @@ import { CommentSkeletonComponent } from '../../../../shared/components/comment-
   imports: [CommonModule, RouterLink, FormsModule, CommentSkeletonComponent],
   template: `
     <div class="dm-page">
+      <div class="dm-top">
       <div class="dm-header">
         <h1>Messages</h1>
       </div>
@@ -24,6 +25,7 @@ import { CommentSkeletonComponent } from '../../../../shared/components/comment-
           (keyup.enter)="startConversation()"
         />
         <button (click)="startConversation()" [disabled]="!searchUsername.trim()">Chat</button>
+      </div>
       </div>
 
       <app-comment-skeleton *ngIf="loading" [count]="5"></app-comment-skeleton>
@@ -80,7 +82,7 @@ import { CommentSkeletonComponent } from '../../../../shared/components/comment-
       padding: var(--sp-sm) var(--sp-md);
       border: 1px solid var(--rule);
       border-radius: var(--r-soft);
-      font-size: var(--fs-sm);
+      font-size: var(--fs-base);
     }
     .new-conversation input:focus {
       border-color: var(--signal);
@@ -127,9 +129,11 @@ import { CommentSkeletonComponent } from '../../../../shared/components/comment-
 
     @media (max-width: 767px) {
       .dm-page { padding: 0; }
-      .dm-header { position: sticky; top: 0; z-index: 10; background: var(--paper); padding: var(--sp-md) var(--sp-md) 0; }
+      /* One sticky block, held below the fixed header rather than sliding under it (R-05). */
+      .dm-top { position: sticky; top: calc(var(--header-height) + var(--safe-top)); z-index: 10; background: var(--paper); }
+      .dm-header { padding: var(--sp-md) var(--sp-md) 0; }
       .dm-header h1 { font-size: var(--fs-lg); margin-bottom: var(--sp-md); }
-      .new-conversation { position: sticky; top: 56px; z-index: 10; background: var(--paper); padding: 0 var(--sp-md) var(--sp-md); margin: 0; flex-direction: row; }
+      .new-conversation { padding: 0 var(--sp-md) var(--sp-md); margin: 0; flex-direction: row; }
       .new-conversation input { height: 44px; }
       .new-conversation button { display: none; }
 
@@ -141,7 +145,7 @@ import { CommentSkeletonComponent } from '../../../../shared/components/comment-
       .conversation-time { grid-row: 1; grid-column: 2; text-align: right; margin-top: 0; }
       .conversation-preview { grid-row: 2; grid-column: 1 / -1; white-space: normal; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
 
-      .fab { display: flex; position: fixed; bottom: 72px; right: 16px; z-index: 100; width: 56px; height: 56px; border-radius: var(--r-round); background: var(--signal); color: var(--on-signal); border: none; font-size: var(--fs-2xl); font-weight: 300; align-items: center; justify-content: center; cursor: pointer; }
+      .fab { display: flex; position: fixed; bottom: calc(var(--tabbar-height) + var(--safe-bottom) + var(--sp-md)); right: var(--sp-md); z-index: 100; width: 56px; height: 56px; border-radius: var(--r-round); background: var(--signal); color: var(--on-signal); border: none; font-size: var(--fs-2xl); font-weight: 300; align-items: center; justify-content: center; cursor: pointer; }
     }
     .conversation-avatar {
       width: 44px;

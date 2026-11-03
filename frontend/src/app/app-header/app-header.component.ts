@@ -6,7 +6,6 @@ import { AuthService } from '../core/auth.service';
 import { UserResponse } from '../core/user.service';
 import { AnonymousBrowsingService } from '../core/anonymous-browsing.service';
 import { NotificationBellComponent } from '../features/notification/notification-bell/notification-bell.component';
-import { SidebarService } from '../core/sidebar.service';
 
 @Component({
   selector: 'app-header',
@@ -21,13 +20,6 @@ import { SidebarService } from '../core/sidebar.service';
     </div>
     <header class="navbar" [class.has-banner]="isAnonymousMode">
       <div class="navbar-left">
-        <button class="hamburger" (click)="toggleSidebar()" aria-label="Toggle navigation">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="3" y1="6" x2="21" y2="6"></line>
-            <line x1="3" y1="12" x2="21" y2="12"></line>
-            <line x1="3" y1="18" x2="21" y2="18"></line>
-          </svg>
-        </button>
         <a routerLink="/" class="logo" aria-label="Vayam home">
           <!-- Mark: a broad-nib V (Sanskrit "we") — thick and thin strokes meeting, one signal dot. Source: public/favicon.svg -->
           <svg class="logo-mark" viewBox="10 10 46 44" aria-hidden="true">
@@ -54,6 +46,13 @@ import { SidebarService } from '../core/sidebar.service';
       </div>
 
       <div class="navbar-right">
+        <!-- Below 1024 search is a task one tap away, not a squeezed field (R-08). -->
+        <a routerLink="/search" class="icon-link search-link" aria-label="Search">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </a>
         <ng-container *ngIf="authService.currentUser$ | async as user; else unauth">
           <button class="btn-create-post" (click)="onCreatePostClick()" aria-label="Create post">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -95,6 +94,10 @@ import { SidebarService } from '../core/sidebar.service';
                 {{ isAnonymousMode ? 'Turn off anonymous' : 'Turn on anonymous' }}
               </button>
               <div class="dropdown-divider"></div>
+              <!-- Below 1024 the rail and tab bar have no room for the sidebar's legal links. -->
+              <a routerLink="/privacy-policy" class="dropdown-item dropdown-item--legal" role="menuitem">Privacy policy</a>
+              <a routerLink="/terms-and-conditions" class="dropdown-item dropdown-item--legal" role="menuitem">Terms and conditions</a>
+              <div class="dropdown-divider dropdown-item--legal"></div>
               <button type="button" class="dropdown-item text-danger" role="menuitem" (click)="logout()">Sign out</button>
             </div>
           </div>
@@ -142,8 +145,9 @@ import { SidebarService } from '../core/sidebar.service';
       color: var(--ink);
     }
     .navbar {
-      /* viewport-fit=cover: the bar runs under the status bar and pads its content below it */
-      height: calc(60px + var(--safe-top));
+      /* viewport-fit=cover: the bar runs under the status bar and pads its content below it.
+         The height follows --header-height (56px on phones), which the layout offsets by. */
+      height: calc(var(--header-height) + var(--safe-top));
       padding-top: var(--safe-top);
       width: 100%;
       position: fixed;
@@ -180,20 +184,16 @@ import { SidebarService } from '../core/sidebar.service';
       justify-content: center;
     }
 
-    .hamburger {
+    .icon-link {
       display: none;
-      background: none;
-      border: none;
-      color: var(--ink);
-      cursor: pointer;
-      padding: var(--sp-sm);
-      margin-right: var(--sp-sm);
       align-items: center;
       justify-content: center;
+      width: 44px;
+      height: 44px;
+      color: var(--ink);
+      border-radius: var(--r-round);
     }
-    .hamburger:hover {
-      opacity: 0.7;
-    }
+    .icon-link:hover { background: var(--hover); }
 
     .logo {
       font-size: var(--fs-lg);
@@ -286,6 +286,12 @@ import { SidebarService } from '../core/sidebar.service';
       opacity: 0.8;
     }
 
+    /* Centred, so the 44px coarse-pointer minimum does not push the text up (R-08). */
+    .nav-link, .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
     .nav-link {
       color: var(--ink);
       font-weight: 600;
@@ -377,18 +383,19 @@ import { SidebarService } from '../core/sidebar.service';
       color: var(--on-danger);
     }
 
+    @media (min-width: 1024px) {
+      .dropdown-item--legal { display: none; }
+    }
+
     @media (max-width: 1023px) {
-      .hamburger { display: inline-flex; }
-      .navbar { padding: 0 var(--sp-md); }
-      .navbar-center { flex: 0; }
-      .search-bar { max-width: 220px; }
+      .navbar { padding: 0 var(--sp-md); padding-top: var(--safe-top); }
+      .navbar-center { display: none; }
+      .icon-link { display: inline-flex; }
       .navbar-right { gap: var(--sp-md); }
       .btn-create-post span { display: none; }
     }
 
     @media (max-width: 767px) {
-      .search-bar { display: none; }
-      .navbar-center { flex: 0; }
       .btn-create-post {
         width: 44px;
         height: 44px;
@@ -410,8 +417,7 @@ export class AppHeaderComponent implements OnInit {
   constructor(
     public authService: AuthService,
     private anonymousBrowsingService: AnonymousBrowsingService,
-    public router: Router,
-    private sidebarService: SidebarService
+    public router: Router
   ) {}
 
   ngOnInit(): void {
@@ -456,10 +462,6 @@ export class AppHeaderComponent implements OnInit {
   onCreatePostClick() {
     if (!this.anonymousBrowsingService.interceptAction()) return;
     this.router.navigate(['/posts/new']);
-  }
-
-  toggleSidebar(): void {
-    this.sidebarService.toggle();
   }
 
   logout(): void {

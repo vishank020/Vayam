@@ -83,6 +83,7 @@
   /* Breakpoints (reference only — use these in @media queries) */
   /*  xs: 0–767px   |   sm: 768–1023px   |   md: 1024–1439px   |   lg: 1440–1919px   |   xl: 1920px+   */
   --sidebar-width: 240px;
+  --rail-width: 80px;     /* tablet navigation rail, 768–1023px (A-19) */
 }
 
 body.dark-theme {

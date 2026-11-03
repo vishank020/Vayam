@@ -11,7 +11,6 @@ import { ShareDmModalComponent } from './shared/components/share-dm-modal.compon
 import { ShareService } from './core/share.service';
 import { AuthService } from './core/auth.service';
 import { SettingsService } from './core/settings.service';
-import { SidebarService } from './core/sidebar.service';
 import { ThemeService } from './core/theme.service';
 import { SeoService } from './core/seo.service';
 
@@ -21,13 +20,12 @@ import { SeoService } from './core/seo.service';
   imports: [CommonModule, RouterOutlet, AppHeaderComponent, AppSidebarComponent, ToastContainerComponent, AnonymousExitModalComponent, BottomNavComponent, SignInSheetComponent, ShareDmModalComponent],
   template: `
     <app-header></app-header>
-    <div class="app-layout" [class.sidebar-open]="sidebarOpen">
-      <app-sidebar [open]="sidebarOpen"></app-sidebar>
-      <main class="main-content" (click)="onMainClick()">
+    <div class="app-layout">
+      <app-sidebar></app-sidebar>
+      <main class="main-content">
         <router-outlet></router-outlet>
       </main>
     </div>
-    <div class="sidebar-backdrop" *ngIf="sidebarOpen" (click)="closeSidebar()"></div>
     <app-toast-container></app-toast-container>
     <app-anonymous-exit-modal></app-anonymous-exit-modal>
     <app-bottom-nav></app-bottom-nav>
@@ -54,74 +52,39 @@ import { SeoService } from './core/seo.service';
       min-height: calc(100vh - var(--header-height));
       padding: var(--sp-lg);
       background-color: var(--paper);
-      transition: margin-left 0.2s ease;
     }
-    .sidebar-backdrop {
-      display: none;
-    }
+    /* Sidebar at ≥1024, rail at 768–1023, tab bar below 768 (A-19). */
     @media (max-width: 1023px) {
       .main-content {
-        margin-left: 0;
+        margin-left: var(--rail-width);
         padding: var(--sp-md);
       }
     }
     @media (max-width: 767px) {
       .main-content {
-        padding: var(--sp-md);
-      }
-    }
-    @media (max-width: 1023px) {
-      .sidebar-backdrop {
-        display: block;
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: var(--scrim);
-        z-index: 1050;
-      }
-    }
-    /* The bottom nav is visible below 1024px. */
-    @media (max-width: 1023px) {
-      .main-content {
+        margin-left: 0;
         padding-bottom: calc(56px + var(--safe-bottom));
-      }
-    }
-    @media (min-width: 1024px) {
-      .sidebar-backdrop {
-        display: none !important;
       }
     }
   `]
 })
 export class AppComponent implements OnInit {
-  sidebarOpen = false;
 
   constructor(
     @Inject(PLATFORM_ID) private platformId: Object,
     private authService: AuthService,
     private settingsService: SettingsService,
-    private sidebarService: SidebarService,
     private router: Router,
     private route: ActivatedRoute,
     private seoService: SeoService,
     private themeService: ThemeService,
     public shareService: ShareService
   ) {
-    this.sidebarService.open$.subscribe(open => {
-      this.sidebarOpen = open;
-    });
     this.router.events.subscribe(e => {
       if (e instanceof NavigationEnd) {
-        this.closeSidebar();
         this.updateSeoFromRoute();
       }
     });
-  }
-
-  closeSidebar(): void {
-    this.sidebarOpen = false;
   }
 
   private updateSeoFromRoute(): void {
@@ -132,12 +95,6 @@ export class AppComponent implements OnInit {
     const data = activated.snapshot.data;
     if (data['title'] && data['description']) {
       this.seoService.updateMeta(data['title'], data['description']);
-    }
-  }
-
-  onMainClick(): void {
-    if (this.sidebarOpen && window.innerWidth < 1024) {
-      this.closeSidebar();
     }
   }
 

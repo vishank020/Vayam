@@ -1,11 +1,13 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { PostService, FeedPostResponse } from '../../../../core/post.service';
 import { ToastService } from '../../../../core/toast.service';
 import { PostSkeletonComponent } from '../../../../shared/components/post-skeleton.component';
 import { PostCardComponent } from '../../../../shared/components/post-card.component';
 import { AuthService } from '../../../../core/auth.service';
+import { POST_TYPES } from '../../../../core/post-types';
 
 @Component({
   selector: 'app-feed-page',
@@ -22,9 +24,16 @@ import { AuthService } from '../../../../core/auth.service';
         <a routerLink="/login" [queryParams]="{ redirectUrl: '/feed' }" class="compose-prompt compose-prompt--guest">Sign in to post</a>
       </ng-template>
 
+      <!-- Type filter on the API's ?type= (R-23). Links, so the choice lives in the URL. -->
+      <nav class="type-filter" aria-label="Post type">
+        <a class="type-chip" routerLink="/feed" [queryParams]="{ type: null }" [class.selected]="!type" [attr.aria-current]="!type ? 'page' : null">All</a>
+        <a *ngFor="let t of POST_TYPES" class="type-chip" routerLink="/feed" [queryParams]="{ type: t.value.toLowerCase() }"
+           [class.selected]="type === t.value" [attr.aria-current]="type === t.value ? 'page' : null">{{ t.label }}</a>
+      </nav>
+
       <app-post-skeleton *ngIf="loading" [count]="8"></app-post-skeleton>
       <div *ngIf="!loading && posts.length === 0 && !feedError" class="empty">
-        No posts yet.
+        {{ typeLabel ? 'No ' + typeLabel + ' posts yet.' : 'No posts yet.' }}
       </div>
 
       <div *ngIf="feedError" class="feed-error">
@@ -55,6 +64,32 @@ import { AuthService } from '../../../../core/auth.service';
     .feed-error button { margin-top: var(--sp-md); padding: var(--sp-sm) var(--sp-lg); border-radius: var(--r-soft); background: var(--signal); color: var(--paper); border: none; cursor: pointer; font-size: var(--fs-sm); font-weight: 600; }
 
     .post-list { display: flex; flex-direction: column; }
+
+    .type-filter {
+      display: flex;
+      gap: var(--sp-sm);
+      margin-bottom: var(--sp-md);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .type-filter::-webkit-scrollbar { display: none; }
+    .type-chip {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+      padding: 0 var(--sp-md);
+      border: 1px solid var(--rule);
+      border-radius: var(--r-round);
+      color: var(--ink);
+      font-size: var(--fs-sm);
+      font-weight: 500;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .type-chip:hover { border-color: var(--ink); }
+    .type-chip.selected { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+    @media (pointer: coarse) { .type-chip { min-height: 44px; } }
 
     .compose-prompt {
       display: flex;
@@ -101,15 +136,29 @@ export class FeedPageComponent implements OnInit {
   feedError = false;
   page = 0;
   totalPages = 0;
+  readonly POST_TYPES = POST_TYPES;
+  /** The API value (GENERAL…JOB) from `?type=`, or null for every type. */
+  type: string | null = null;
+  private readonly destroyRef = inject(DestroyRef);
 
   constructor(
     private postService: PostService,
     private toastService: ToastService,
-    public authService: AuthService
+    public authService: AuthService,
+    private route: ActivatedRoute
   ) {}
 
   ngOnInit(): void {
-    this.loadFeed();
+    // Each change of ?type= reloads from page 0; an unknown value means every type.
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
+      const wanted = (params.get('type') || '').toUpperCase();
+      this.type = POST_TYPES.some(t => t.value === wanted) ? wanted : null;
+      this.loadFeed();
+    });
+  }
+
+  get typeLabel(): string | null {
+    return POST_TYPES.find(t => t.value === this.type)?.label ?? null;
   }
 
   trackById(_: number, post: FeedPostResponse): string {
@@ -147,7 +196,7 @@ export class FeedPageComponent implements OnInit {
     this.feedError = false;
     this.loading = true;
     this.page = 0;
-    this.postService.getFeed(this.page).subscribe({
+    this.postService.getFeed(this.page, 20, this.type).subscribe({
       next: (res) => {
         this.posts = res.content;
         this.totalPages = res.totalPages;
@@ -163,7 +212,7 @@ export class FeedPageComponent implements OnInit {
   /** Appends the next page instead of replacing the list (R-19). */
   showMore(): void {
     this.loadingMore = true;
-    this.postService.getFeed(this.page + 1).subscribe({
+    this.postService.getFeed(this.page + 1, 20, this.type).subscribe({
       next: (res) => {
         const seen = new Set(this.posts.map(p => p.id));
         this.posts = [...this.posts, ...res.content.filter((p: FeedPostResponse) => !seen.has(p.id))];

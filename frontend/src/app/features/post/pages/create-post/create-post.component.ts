@@ -6,6 +6,7 @@ import { HttpClient, HttpEventType } from '@angular/common/http';
 import { Subscription } from 'rxjs';
 import { PostService, CreatePostRequest, FeedPostResponse, PostResponse } from '../../../../core/post.service';
 import { ANONYMITY_NOTE, SIGNED_NOTE } from '../../../../core/anonymity';
+import { POST_TYPES } from '../../../../core/post-types';
 import { CommunityService, CommunityResponse, CommunityTagResponse } from '../../../../core/community.service';
 import { AuthService } from '../../../../core/auth.service';
 import { ToastService } from '../../../../core/toast.service';
@@ -22,13 +23,6 @@ export const TITLE_MAX = 255;
 const SCHEDULE_LEAD_MS = 5 * 60 * 1000;
 const AUTOSAVE_PREFIX = 'vayam.composer.';
 
-/** Post types as chips, each with what it changes for readers (R-30). */
-export const POST_TYPES = [
-  { value: 'GENERAL', label: 'General', hint: 'A post to read and discuss.' },
-  { value: 'ACHIEVEMENT', label: 'Achievement', hint: 'Something you finished or won. Shows an Achievement label in the feed.' },
-  { value: 'PROJECT', label: 'Project', hint: 'Something you built. Shows a Project label in the feed.' },
-  { value: 'JOB', label: 'Job', hint: 'A role or gig on offer. Shows a Job label in the feed.' },
-] as const;
 
 /** One attached file. It uploads as soon as it is chosen (R-25). */
 export interface MediaItem {

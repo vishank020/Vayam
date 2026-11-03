@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { BehaviorSubject, of } from 'rxjs';
 import { FeedPageComponent } from './feed-page.component';
 import { AuthService } from '../../../../core/auth.service';
@@ -40,5 +40,41 @@ describe('FeedPageComponent prompt', () => {
     expect(prompt.textContent!.trim()).toBe('Sign in to post');
     expect(prompt.getAttribute('href')).toBe('/login?redirectUrl=%2Ffeed');
     expect(el.querySelector('a[href="/posts/new"]')).toBeNull();
+  });
+});
+
+/** W5-12 (R-23): the type filter lives in the URL and narrows the API call. */
+describe('FeedPageComponent type filter', () => {
+  function render(type: string | null): { el: HTMLElement; posts: jasmine.SpyObj<PostService> } {
+    const posts = jasmine.createSpyObj<PostService>('PostService', ['getFeed']);
+    posts.getFeed.and.returnValue(of({ content: [], totalPages: 0 }));
+    TestBed.configureTestingModule({
+      imports: [FeedPageComponent],
+      providers: [
+        provideRouter([]),
+        { provide: PostService, useValue: posts },
+        { provide: AuthService, useValue: { currentUser$: of(null), checkAuth: () => of(null) } },
+        { provide: ActivatedRoute, useValue: { queryParamMap: of(convertToParamMap(type ? { type } : {})) } },
+      ],
+    });
+    const fixture = TestBed.createComponent(FeedPageComponent);
+    fixture.detectChanges();
+    return { el: fixture.nativeElement, posts };
+  }
+
+  it('asks the API for one type and marks its chip', () => {
+    const { el, posts } = render('job');
+    expect(posts.getFeed).toHaveBeenCalledWith(0, 20, 'JOB');
+    const current = el.querySelector('.type-filter [aria-current="page"]')!;
+    expect(current.textContent!.trim()).toBe('Job');
+    expect(el.querySelector('.empty')!.textContent).toContain('No Job posts yet.');
+  });
+
+  it('treats a missing or unknown type as every type', () => {
+    const { el, posts } = render('nonsense');
+    expect(posts.getFeed).toHaveBeenCalledWith(0, 20, null);
+    expect(el.querySelector('.type-filter [aria-current="page"]')!.textContent!.trim()).toBe('All');
+    const hrefs = Array.from(el.querySelectorAll('.type-chip')).map(a => a.getAttribute('href'));
+    expect(hrefs).toEqual(['/feed', '/feed?type=general', '/feed?type=achievement', '/feed?type=project', '/feed?type=job']);
   });
 });

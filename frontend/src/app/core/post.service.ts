@@ -78,8 +78,10 @@ export class PostService {
 
   constructor(private http: HttpClient) {}
 
-  getFeed(page: number = 0, size: number = 20): Observable<any> {
-    return this.http.get<any>(`${this.apiUrl}?page=${page}&size=${size}`);
+  /** `type` narrows the feed to one post type (the API's `?type=`, W5-12). */
+  getFeed(page: number = 0, size: number = 20, type: string | null = null): Observable<any> {
+    const filter = type ? `&type=${encodeURIComponent(type)}` : '';
+    return this.http.get<any>(`${this.apiUrl}?page=${page}&size=${size}${filter}`);
   }
 
   getPost(id: string): Observable<PostResponse> {

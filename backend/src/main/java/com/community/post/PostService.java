@@ -74,26 +74,7 @@ public class PostService {
         }
 
         if (request.communityId() != null) {
-            Community community = communityRepository.findById(request.communityId())
-                    .orElseThrow(() -> new IllegalArgumentException("Community not found"));
-
-            UUID authorId = author.getId();
-
-            if (communityBanRepository.existsByCommunityIdAndUserId(community.getId(), authorId)) {
-                throw new IllegalArgumentException("You are banned from posting in this community");
-            }
-
-            var membership = communityMemberRepository.findByCommunityIdAndUserId(community.getId(), authorId);
-            if (membership.isEmpty()) {
-                throw new IllegalArgumentException("You must be a member to post in this community");
-            }
-
-            CommunityRole role = membership.get().getRole();
-            if (community.getVisibility() == CommunityVisibility.RESTRICTED) {
-                if (role != CommunityRole.OWNER && role != CommunityRole.ADMIN && role != CommunityRole.MOD) {
-                    throw new IllegalArgumentException("Only owners, admins, or moderators can post in this restricted community");
-                }
-            }
+            checkCanPostIn(request.communityId(), author.getId());
         }
 
         Post post = new Post();
@@ -139,6 +120,28 @@ public class PostService {
         }
 
         return toPostResponse(post, true, principal);
+    }
+
+    /** Bans, membership and the restricted-community role rule for posting. */
+    private void checkCanPostIn(UUID communityId, UUID authorId) {
+        Community community = communityRepository.findById(communityId)
+                .orElseThrow(() -> new IllegalArgumentException("Community not found"));
+
+        if (communityBanRepository.existsByCommunityIdAndUserId(community.getId(), authorId)) {
+            throw new IllegalArgumentException("You are banned from posting in this community");
+        }
+
+        var membership = communityMemberRepository.findByCommunityIdAndUserId(community.getId(), authorId);
+        if (membership.isEmpty()) {
+            throw new IllegalArgumentException("You must be a member to post in this community");
+        }
+
+        CommunityRole role = membership.get().getRole();
+        if (community.getVisibility() == CommunityVisibility.RESTRICTED) {
+            if (role != CommunityRole.OWNER && role != CommunityRole.ADMIN && role != CommunityRole.MOD) {
+                throw new IllegalArgumentException("Only owners, admins, or moderators can post in this restricted community");
+            }
+        }
     }
 
     @Transactional(readOnly = true)
@@ -304,10 +307,26 @@ public class PostService {
         }
 
         UUID userId = UUID.fromString(principal.userId());
+        boolean wasDraft = post.getStatus() == PostStatus.DRAFT;
         post.setTitle(request.title());
         post.setContent(request.content());
         if (request.postType() != null) {
             post.setPostType(request.postType());
+        }
+
+        // W5-05: a draft is still being written, so the composer saves it in place. Its
+        // community and media follow the request (media only when sent). Published and
+        // scheduled posts keep both.
+        if (wasDraft) {
+            boolean moved = !Objects.equals(request.communityId(), post.getCommunityId());
+            post.setCommunityId(request.communityId());
+            if (request.mediaUrls() != null) {
+                post.setMediaUrls(request.mediaUrls().toArray(new String[0]));
+            }
+            // Same rule as createPost; on publish it is checked again, as membership may have changed.
+            if (post.getCommunityId() != null && (moved || !request.saveAsDraft())) {
+                checkCanPostIn(post.getCommunityId(), userId);
+            }
         }
 
         if (request.tagId() != null) {
@@ -326,8 +345,15 @@ public class PostService {
 
         if (request.saveAsDraft()) {
             post.setStatus(PostStatus.DRAFT);
-        } else if (post.getStatus() == PostStatus.DRAFT) {
-            post.setStatus(PostStatus.PUBLISHED);
+        } else if (wasDraft) {
+            // Publishing a draft: it goes out now (or at its schedule), dated like a new post.
+            if (request.scheduledAt() != null && !request.scheduledAt().isEmpty()) {
+                post.setScheduledAt(Instant.parse(request.scheduledAt()));
+                post.setStatus(PostStatus.SCHEDULED);
+            } else {
+                post.setStatus(PostStatus.PUBLISHED);
+            }
+            post.setCreatedAt(Instant.now());
         }
 
         boolean wasAnonymous = post.isAnonymous();

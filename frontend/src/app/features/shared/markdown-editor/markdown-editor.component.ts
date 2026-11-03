@@ -26,6 +26,9 @@ import { marked } from 'marked';
         <textarea
           #mdTextarea
           class="md-textarea"
+          [attr.id]="inputId"
+          [attr.aria-invalid]="invalid || null"
+          [attr.aria-describedby]="describedBy"
           [value]="value"
           (input)="onInput($event)"
           (keydown)="onKeydown($event)"
@@ -144,6 +147,10 @@ export class MarkdownEditorComponent {
   @Input() value = '';
   @Input() placeholder = 'Write something...';
   @Input() rows = 4;
+  /** Lets a page's <label for> name the field and focus it on an error. */
+  @Input() inputId: string | null = null;
+  @Input() invalid = false;
+  @Input() describedBy: string | null = null;
   @Output() valueChange = new EventEmitter<string>();
   @Output() editorKeydown = new EventEmitter<KeyboardEvent>();
 

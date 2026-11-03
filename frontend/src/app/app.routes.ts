@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/auth.guard';
+import { unsavedChangesGuard } from './core/unsaved-changes.guard';
 import { adminGuard } from './core/admin.guard';
 
 export const routes: Routes = [
@@ -126,6 +127,7 @@ export const routes: Routes = [
     loadComponent: () => import('./features/post/pages/create-post/create-post.component')
       .then(m => m.CreatePostComponent),
     canActivate: [authGuard],
+    canDeactivate: [unsavedChangesGuard],
     data: { title: 'Create post | Vayam', description: 'Write and publish a new post to a community on Vayam.' }
   },
   {

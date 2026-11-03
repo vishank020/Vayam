@@ -92,8 +92,8 @@ them:
 | Signed in but not the owner/participant | **403** | `AccessDeniedException` from the service |
 | Anonymous but on a public GET | 200 | `GET`-only `permitAll` matchers |
 
-The suite is **57 tests** in total: 31 auth, 23 isolation (including the
-five W5-01 anonymity-lock cases) and 3
+The suite is **62 tests** in total: 31 auth, 28 isolation (including the
+five W5-01 anonymity-lock cases and the five W5-05 draft-lifecycle cases) and 3
 context/migration smoke checks (1 + 2). Any change to `SecurityConfig`, the
 anonymous mapping or the block/mute filters must keep these green; the
 red-check (removing the guards) fails 5 isolation tests and 2 write-guard

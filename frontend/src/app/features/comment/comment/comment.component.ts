@@ -14,6 +14,7 @@ import { marked } from 'marked';
 import { timeAgo } from '../../../core/time-ago';
 import { CommentActionsMenuComponent } from '../components/comment-actions-menu/comment-actions-menu.component';
 import { AnonymousBrowsingService } from '../../../core/anonymous-browsing.service';
+import { SignInService } from '../../../core/sign-in.service';
 
 @Component({
   selector: 'app-comment',
@@ -277,7 +278,8 @@ export class CommentComponent implements OnDestroy {
     private userService: UserService,
     private toastService: ToastService,
     private anonymousBrowsingService: AnonymousBrowsingService,
-    private router: Router
+    private router: Router,
+    private signIn: SignInService
   ) {
     this.mentionSub = this.mentionSearch$.pipe(
       debounceTime(300),
@@ -428,11 +430,11 @@ export class CommentComponent implements OnDestroy {
   }
 
   vote(direction: number): void {
-    if (!this.anonymousBrowsingService.interceptAction()) return;
     if (!this.isLoggedIn) {
-      this.router.navigate(['/login']);
+      this.signIn.require('vote');
       return;
     }
+    if (!this.anonymousBrowsingService.interceptAction()) return;
     
     const newDirection = this.comment.userVote === direction ? 0 : direction;
     const previousVote = this.comment.userVote || 0;

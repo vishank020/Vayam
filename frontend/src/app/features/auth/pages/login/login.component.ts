@@ -1,8 +1,9 @@
 import { Component } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../../../core/auth.service';
+import { safeRedirectUrl } from '../../../../core/sign-in.service';
 
 @Component({
   selector: 'app-login',
@@ -97,7 +98,7 @@ import { AuthService } from '../../../../core/auth.service';
         </form>
 
         <p class="footer-text" *ngIf="step === 'login'">
-          Don't have an account? <a routerLink="/register">Sign up</a>
+          Don't have an account? <a routerLink="/register" [queryParams]="redirectUrl ? { redirectUrl: redirectUrl } : {}">Sign up</a>
         </p>
 
         <div class="legal-links">
@@ -231,7 +232,16 @@ export class LoginComponent {
   error = '';
   loading = false;
 
-  constructor(private authService: AuthService, private router: Router) {}
+  /** Where the guest was before signing in (W5-04); checked by `safeRedirectUrl`. */
+  readonly redirectUrl: string | null;
+
+  constructor(private authService: AuthService, private router: Router, route: ActivatedRoute) {
+    this.redirectUrl = route.snapshot.queryParamMap.get('redirectUrl');
+  }
+
+  private goBack(): void {
+    this.router.navigateByUrl(safeRedirectUrl(this.redirectUrl));
+  }
 
   onSubmit(): void {
     this.loading = true;
@@ -243,7 +253,7 @@ export class LoginComponent {
           this.tempToken = res.tempToken;
           this.loading = false;
         } else {
-          this.router.navigate(['/feed']);
+          this.goBack();
         }
       },
       error: (err) => {
@@ -258,7 +268,7 @@ export class LoginComponent {
     this.error = '';
     this.authService.verifyLogin(this.tempToken, this.totpCode).subscribe({
       next: () => {
-        this.router.navigate(['/feed']);
+        this.goBack();
       },
       error: (err) => {
         this.error = 'Invalid authenticator code.';

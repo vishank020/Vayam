@@ -7,6 +7,7 @@ import { SentenceCasePipe } from '../../../../core/sentence-case.pipe';
 import { PostSkeletonComponent } from '../../../../shared/components/post-skeleton.component';
 import { FollowService } from '../../../../core/follow.service';
 import { AuthService } from '../../../../core/auth.service';
+import { SignInService } from '../../../../core/sign-in.service';
 
 @Component({
   selector: 'app-search-page',
@@ -227,7 +228,8 @@ export class SearchPageComponent implements OnInit {
     private followService: FollowService,
     private authService: AuthService,
     private route: ActivatedRoute,
-    private router: Router
+    private router: Router,
+    private signIn: SignInService
   ) {}
 
   ngOnInit(): void {
@@ -276,7 +278,7 @@ export class SearchPageComponent implements OnInit {
     event.stopPropagation();
     event.preventDefault();
     if (!this.currentUserId) {
-      this.router.navigate(['/login']);
+      this.signIn.require('follow people');
       return;
     }
     const isFollowing = this.followedUsers[result.id] || false;

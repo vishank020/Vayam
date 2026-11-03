@@ -16,6 +16,8 @@ import { ImageCropperComponent, ImageCroppedEvent } from 'ngx-image-cropper';
 import { environment } from '../../../../../environments/environment';
 import { optimisticToggleVote, optimisticToggleSave } from '../../../../core/post-interaction.util';
 import { SeoService } from '../../../../core/seo.service';
+import { SignInService } from '../../../../core/sign-in.service';
+import { ShareService } from '../../../../core/share.service';
 import { CommunitySkeletonComponent } from '../../../../shared/components/community-skeleton.component';
 import { PostSkeletonComponent } from '../../../../shared/components/post-skeleton.component';
 import { textOn } from '../../../../core/theme.service';
@@ -964,7 +966,9 @@ export class CommunityDetailComponent implements OnInit {
     private toastService: ToastService,
     private anonymousBrowsingService: AnonymousBrowsingService,
     private http: HttpClient,
-    private seoService: SeoService
+    private seoService: SeoService,
+    private signIn: SignInService,
+    private shareService: ShareService
   ) {}
 
   ngOnInit(): void {
@@ -1371,11 +1375,21 @@ export class CommunityDetailComponent implements OnInit {
   }
 
   toggleVote(event: Event, post: FeedPostResponse, direction: number): void {
+    if (!this.currentUserId) {
+      event.stopPropagation();
+      this.signIn.require('vote');
+      return;
+    }
     if (!this.anonymousBrowsingService.interceptAction()) return;
     optimisticToggleVote(event, post, direction, this.postService);
   }
 
   toggleSave(event: Event, post: FeedPostResponse): void {
+    if (!this.currentUserId) {
+      event.stopPropagation();
+      this.signIn.require('save posts');
+      return;
+    }
     if (!this.anonymousBrowsingService.interceptAction()) return;
     optimisticToggleSave(event, post, this.postService);
   }
@@ -1383,18 +1397,7 @@ export class CommunityDetailComponent implements OnInit {
   sharePost(event: Event, post: FeedPostResponse): void {
     event.stopPropagation();
     event.preventDefault();
-
-    const url = `${window.location.origin}/posts/${post.id}`;
-    if (navigator.share) {
-      navigator.share({
-        title: post.title || 'Community Post',
-        url: url
-      }).catch(console.error);
-    } else {
-      navigator.clipboard.writeText(url).then(() => {
-        this.toastService.showSuccess('Link copied.');
-      });
-    }
+    this.shareService.share(post.title, this.shareService.postUrl(post.id));
   }
 
   searchMembers(): void {

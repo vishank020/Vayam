@@ -9,6 +9,8 @@ import { timeAgo } from '../../../../core/time-ago';
 import { marked } from 'marked';
 import { PostActionsMenuComponent } from '../../../post/components/post-actions-menu/post-actions-menu.component';
 import { AnonymousBrowsingService } from '../../../../core/anonymous-browsing.service';
+import { SignInService } from '../../../../core/sign-in.service';
+import { ShareService } from '../../../../core/share.service';
 import { optimisticToggleVote, optimisticToggleSave } from '../../../../core/post-interaction.util';
 import { PostSkeletonComponent } from '../../../../shared/components/post-skeleton.component';
 import { ShareDmModalComponent } from '../../../../shared/components/share-dm-modal.component';
@@ -293,7 +295,9 @@ export class FeedPageComponent implements OnInit {
     private authService: AuthService,
     private toastService: ToastService,
     private anonymousBrowsingService: AnonymousBrowsingService,
-    private router: Router
+    private router: Router,
+    private signIn: SignInService,
+    private shareService: ShareService
   ) {}
 
   ngOnInit(): void {
@@ -388,26 +392,33 @@ export class FeedPageComponent implements OnInit {
   }
 
   toggleVote(event: Event, post: FeedPostResponse, direction: number): void {
-    if (!this.anonymousBrowsingService.interceptAction()) return;
     if (!this.isLoggedIn) {
-      this.router.navigate(['/login']);
+      event.stopPropagation();
+      this.signIn.require('vote');
       return;
     }
+    if (!this.anonymousBrowsingService.interceptAction()) return;
     optimisticToggleVote(event, post, direction, this.postService);
   }
 
   toggleSave(event: Event, post: FeedPostResponse): void {
-    if (!this.anonymousBrowsingService.interceptAction()) return;
     if (!this.isLoggedIn) {
-      this.router.navigate(['/login']);
+      event.stopPropagation();
+      this.signIn.require('save posts');
       return;
     }
+    if (!this.anonymousBrowsingService.interceptAction()) return;
     optimisticToggleSave(event, post, this.postService);
   }
 
   sharePost(event: Event, post: FeedPostResponse): void {
     event.stopPropagation();
     event.preventDefault();
+    // Guests share or copy the link; sending it in a message needs an account (R-16).
+    if (!this.isLoggedIn) {
+      this.shareService.share(post.title, this.shareService.postUrl(post.id));
+      return;
+    }
     this.sharingPost = post;
   }
 }

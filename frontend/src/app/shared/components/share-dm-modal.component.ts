@@ -2,6 +2,7 @@ import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DmService, ConversationResponse } from '../../core/dm.service';
 import { ToastService } from '../../core/toast.service';
+import { ShareService } from '../../core/share.service';
 
 @Component({
   selector: 'app-share-dm-modal',
@@ -11,21 +12,25 @@ import { ToastService } from '../../core/toast.service';
     <div class="modal-overlay" (click)="onClose()">
       <div class="modal-content" (click)="$event.stopPropagation()">
         <div class="modal-header">
-          <h3>Share Post</h3>
-          <button class="btn-close" (click)="onClose()">
+          <h3>Share post</h3>
+          <button class="btn-close" (click)="onClose()" aria-label="Close">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </button>
         </div>
 
         <div class="modal-body">
-          <button class="action-btn copy-btn" (click)="copyLink()">
+          <button *ngIf="canShareNatively" class="action-btn copy-btn" (click)="shareNatively()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg>
+            <span>Share to an app</span>
+          </button>
+          <button class="action-btn" [class.copy-btn]="!canShareNatively" [class.secondary-btn]="canShareNatively" (click)="copyLink()">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-            <span>Copy Link</span>
+            <span>Copy link</span>
           </button>
 
-          <div class="divider-text">Or send to a chat</div>
+          <div class="divider-text">Send in a message</div>
 
-          <div *ngIf="loading" class="loading-state">Loading chats...</div>
+          <div *ngIf="loading" class="loading-state">Loading chats…</div>
           <div *ngIf="!loading && conversations.length === 0" class="empty-state">No active chats found.</div>
 
           <div class="chats-list" *ngIf="!loading && conversations.length > 0">
@@ -129,6 +134,14 @@ import { ToastService } from '../../core/toast.service';
     .copy-btn:hover {
       opacity: 0.9;
     }
+    .secondary-btn {
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--rule);
+    }
+    .secondary-btn:hover {
+      background: var(--hover);
+    }
     .divider-text {
       text-align: center;
       font-size: var(--fs-label);
@@ -213,8 +226,13 @@ export class ShareDmModalComponent implements OnInit {
 
   constructor(
     private dmService: DmService,
-    private toastService: ToastService
+    private toastService: ToastService,
+    private shareService: ShareService
   ) {}
+
+  get canShareNatively(): boolean {
+    return this.shareService.canShareNatively;
+  }
 
   ngOnInit(): void {
     this.loading = true;
@@ -231,26 +249,26 @@ export class ShareDmModalComponent implements OnInit {
     this.close.emit();
   }
 
+  shareNatively(): void {
+    this.shareService.share(this.postTitle, this.shareService.postUrl(this.postId)).then(() => this.onClose());
+  }
+
   copyLink(): void {
-    const url = `${window.location.origin}/posts/${this.postId}`;
-    navigator.clipboard.writeText(url).then(() => {
-      this.toastService.showSuccess('Link copied to clipboard');
-      this.onClose();
-    });
+    this.shareService.copyLink(this.shareService.postUrl(this.postId)).then(() => this.onClose());
   }
 
   shareToConversation(c: ConversationResponse): void {
-    const url = `${window.location.origin}/posts/${this.postId}`;
+    const url = this.shareService.postUrl(this.postId);
     const messageBody = `Check out this post: "${this.postTitle}"\n${url}`;
     this.sharingIds.add(c.id);
     
     this.dmService.sendMessage(c.id, messageBody).subscribe({
       next: () => {
-        this.toastService.showSuccess(`Shared with ${c.otherParticipantDisplayName || c.otherParticipantUsername}`);
+        this.toastService.showSuccess(`Sent to ${c.otherParticipantDisplayName || c.otherParticipantUsername}.`);
       },
       error: () => {
         this.sharingIds.delete(c.id);
-        this.toastService.showError('Failed to send message');
+        this.toastService.showError('Could not send the message.');
       }
     });
   }

@@ -101,7 +101,7 @@ import { SidebarService } from '../core/sidebar.service';
         </ng-container>
 
         <ng-template #unauth>
-          <a routerLink="/login" class="nav-link">Sign in</a>
+          <a routerLink="/login" [queryParams]="{ redirectUrl: router.url }" class="nav-link">Sign in</a>
           <a routerLink="/register" class="btn-primary">Sign up</a>
         </ng-template>
       </div>
@@ -410,7 +410,7 @@ export class AppHeaderComponent implements OnInit {
   constructor(
     public authService: AuthService,
     private anonymousBrowsingService: AnonymousBrowsingService,
-    private router: Router,
+    public router: Router,
     private sidebarService: SidebarService
   ) {}
 

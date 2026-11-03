@@ -6,6 +6,7 @@ import { AppSidebarComponent } from './app-sidebar/app-sidebar.component';
 import { ToastContainerComponent } from './shared/toast-container/toast-container.component';
 import { BottomNavComponent } from './shared/bottom-nav/bottom-nav.component';
 import { AnonymousExitModalComponent } from './shared/anonymous-exit-modal/anonymous-exit-modal.component';
+import { SignInSheetComponent } from './shared/components/sign-in-sheet.component';
 import { AuthService } from './core/auth.service';
 import { SettingsService } from './core/settings.service';
 import { SidebarService } from './core/sidebar.service';
@@ -15,7 +16,7 @@ import { SeoService } from './core/seo.service';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, AppHeaderComponent, AppSidebarComponent, ToastContainerComponent, AnonymousExitModalComponent, BottomNavComponent],
+  imports: [CommonModule, RouterOutlet, AppHeaderComponent, AppSidebarComponent, ToastContainerComponent, AnonymousExitModalComponent, BottomNavComponent, SignInSheetComponent],
   template: `
     <app-header></app-header>
     <div class="app-layout" [class.sidebar-open]="sidebarOpen">
@@ -28,6 +29,7 @@ import { SeoService } from './core/seo.service';
     <app-toast-container></app-toast-container>
     <app-anonymous-exit-modal></app-anonymous-exit-modal>
     <app-bottom-nav></app-bottom-nav>
+    <app-sign-in-sheet></app-sign-in-sheet>
   `,
   styles: [`
     :host { display: block; }

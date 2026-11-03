@@ -262,7 +262,7 @@ export class PostActionsMenuComponent implements OnInit {
   savePost(): void {
     if (!this.isLoggedIn) {
       this.closeMenu();
-      this.router.navigate(['/login']);
+      this.router.navigate(['/login'], { queryParams: { redirectUrl: this.router.url } });
       return;
     }
     this.closeMenu();
@@ -285,7 +285,7 @@ export class PostActionsMenuComponent implements OnInit {
   followPost(): void {
     if (!this.isLoggedIn) {
       this.closeMenu();
-      this.router.navigate(['/login']);
+      this.router.navigate(['/login'], { queryParams: { redirectUrl: this.router.url } });
       return;
     }
     this.closeMenu();
@@ -297,7 +297,7 @@ export class PostActionsMenuComponent implements OnInit {
   toggleFollowAuthor(): void {
     if (!this.isLoggedIn) {
       this.closeMenu();
-      this.router.navigate(['/login']);
+      this.router.navigate(['/login'], { queryParams: { redirectUrl: this.router.url } });
       return;
     }
     this.closeMenu();
@@ -322,7 +322,7 @@ export class PostActionsMenuComponent implements OnInit {
   notInterested(): void {
     if (!this.isLoggedIn) {
       this.closeMenu();
-      this.router.navigate(['/login']);
+      this.router.navigate(['/login'], { queryParams: { redirectUrl: this.router.url } });
       return;
     }
     this.closeMenu();
@@ -335,7 +335,7 @@ export class PostActionsMenuComponent implements OnInit {
   openReportModal(): void {
     if (!this.isLoggedIn) {
       this.closeMenu();
-      this.router.navigate(['/login']);
+      this.router.navigate(['/login'], { queryParams: { redirectUrl: this.router.url } });
       return;
     }
     this.closeMenu();
@@ -358,7 +358,7 @@ export class PostActionsMenuComponent implements OnInit {
   submitReport(): void {
     if (!this.anonymousBrowsingService.interceptAction()) return;
     if (!this.isLoggedIn) {
-      this.router.navigate(['/login']);
+      this.router.navigate(['/login'], { queryParams: { redirectUrl: this.router.url } });
       return;
     }
     const reason = this.selectedReason === 'Other' ? this.customReason.trim() : this.selectedReason;

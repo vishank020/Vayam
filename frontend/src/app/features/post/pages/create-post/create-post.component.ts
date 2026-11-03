@@ -22,7 +22,7 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
       <a routerLink="/feed" class="back-link">&larr; Back to Feed</a>
 
       <div *ngIf="!authenticated" class="login-prompt">
-        You must <a routerLink="/login">sign in</a> to create a post.
+        You must <a routerLink="/login" [queryParams]="{ redirectUrl: '/posts/new' }">sign in</a> to create a post.
       </div>
 
       <div class="form-card" *ngIf="authenticated">

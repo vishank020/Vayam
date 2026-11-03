@@ -16,6 +16,8 @@ import { AnonymousBrowsingService } from '../../../../core/anonymous-browsing.se
 import { optimisticToggleVote, optimisticToggleSave } from '../../../../core/post-interaction.util';
 import { DmService } from '../../../../core/dm.service';
 import { SeoService } from '../../../../core/seo.service';
+import { SignInService } from '../../../../core/sign-in.service';
+import { ShareService } from '../../../../core/share.service';
 import { ProfileSkeletonComponent } from '../../../../shared/components/profile-skeleton.component';
 import { PostSkeletonComponent } from '../../../../shared/components/post-skeleton.component';
 import { ShareDmModalComponent } from '../../../../shared/components/share-dm-modal.component';
@@ -479,7 +481,9 @@ export class ProfileViewComponent implements OnInit {
     private toastService: ToastService,
     private anonymousBrowsingService: AnonymousBrowsingService,
     private dmService: DmService,
-    private seoService: SeoService
+    private seoService: SeoService,
+    private signIn: SignInService,
+    private shareService: ShareService
   ) {}
 
   ngOnInit(): void {
@@ -757,11 +761,21 @@ export class ProfileViewComponent implements OnInit {
   }
 
   toggleVote(event: Event, post: FeedPostResponse, direction: number): void {
+    if (!this.currentUser) {
+      event.stopPropagation();
+      this.signIn.require('vote');
+      return;
+    }
     if (!this.anonymousBrowsingService.interceptAction()) return;
     optimisticToggleVote(event, post, direction, this.postService);
   }
 
   toggleSave(event: Event, post: FeedPostResponse): void {
+    if (!this.currentUser) {
+      event.stopPropagation();
+      this.signIn.require('save posts');
+      return;
+    }
     if (!this.anonymousBrowsingService.interceptAction()) return;
     optimisticToggleSave(event, post, this.postService);
   }
@@ -769,6 +783,11 @@ export class ProfileViewComponent implements OnInit {
   sharePost(event: Event, post: FeedPostResponse): void {
     event.stopPropagation();
     event.preventDefault();
+    // Guests share or copy the link; sending it in a message needs an account (R-16).
+    if (!this.currentUser) {
+      this.shareService.share(post.title, this.shareService.postUrl(post.id));
+      return;
+    }
     this.sharingPost = post;
   }
 

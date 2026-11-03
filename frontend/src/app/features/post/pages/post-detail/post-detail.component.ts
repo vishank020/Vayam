@@ -16,6 +16,8 @@ import { PostDetailSkeletonComponent } from '../../../../shared/components/post-
 import { optimisticToggleVote, optimisticToggleSave } from '../../../../core/post-interaction.util';
 import { ShareDmModalComponent } from '../../../../shared/components/share-dm-modal.component';
 import { SeoService } from '../../../../core/seo.service';
+import { SignInService } from '../../../../core/sign-in.service';
+import { ShareService } from '../../../../core/share.service';
 
 @Component({
   selector: 'app-post-detail',
@@ -313,7 +315,9 @@ export class PostDetailComponent implements OnInit {
     private authService: AuthService,
     private toastService: ToastService,
     private anonymousBrowsingService: AnonymousBrowsingService,
-    private seoService: SeoService
+    private seoService: SeoService,
+    private signIn: SignInService,
+    private shareService: ShareService
   ) {}
 
   ngOnInit(): void {
@@ -371,7 +375,8 @@ export class PostDetailComponent implements OnInit {
 
   toggleVote(event: Event, post: PostResponse, direction: number): void {
     if (!this.isLoggedIn) {
-      this.router.navigate(['/login']);
+      event.stopPropagation();
+      this.signIn.require('vote');
       return;
     }
     if (!this.anonymousBrowsingService.interceptAction()) return;
@@ -380,7 +385,8 @@ export class PostDetailComponent implements OnInit {
 
   toggleSave(event: Event): void {
     if (!this.isLoggedIn) {
-      this.router.navigate(['/login']);
+      event.stopPropagation();
+      this.signIn.require('save posts');
       return;
     }
     if (!this.post) return;
@@ -392,6 +398,11 @@ export class PostDetailComponent implements OnInit {
     event.stopPropagation();
     event.preventDefault();
     if (!this.post) return;
+    // Guests share or copy the link; sending it in a message needs an account (R-16).
+    if (!this.isLoggedIn) {
+      this.shareService.share(this.post.title, this.shareService.postUrl(this.post.id));
+      return;
+    }
     this.sharingPost = this.post;
   }
 

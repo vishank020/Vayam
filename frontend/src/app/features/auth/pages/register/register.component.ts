@@ -1,8 +1,9 @@
 import { Component } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../../../core/auth.service';
+import { safeRedirectUrl } from '../../../../core/sign-in.service';
 
 @Component({
   selector: 'app-register',
@@ -125,7 +126,7 @@ import { AuthService } from '../../../../core/auth.service';
         </form>
 
         <p class="footer-text">
-          Already have an account? <a routerLink="/login">Sign in</a>
+          Already have an account? <a routerLink="/login" [queryParams]="redirectUrl ? { redirectUrl: redirectUrl } : {}">Sign in</a>
         </p>
       </div>
     </div>
@@ -269,7 +270,12 @@ export class RegisterComponent {
   loading = false;
   submitted = false;
 
-  constructor(private authService: AuthService, private router: Router) {}
+  /** Set when a guest came from a page (W5-04); they go back there instead of their profile. */
+  readonly redirectUrl: string | null;
+
+  constructor(private authService: AuthService, private router: Router, route: ActivatedRoute) {
+    this.redirectUrl = route.snapshot.queryParamMap.get('redirectUrl');
+  }
 
   get showConsentError(): boolean {
     return this.submitted && !this.acceptedTerms;
@@ -289,7 +295,7 @@ export class RegisterComponent {
       acceptedTerms: true
     }).subscribe({
       next: () => {
-        this.router.navigate(['/profile']);
+        this.router.navigateByUrl(this.redirectUrl ? safeRedirectUrl(this.redirectUrl) : '/profile');
       },
       error: (err) => {
         this.error = err.error?.error || 'Registration failed. Please try again.';

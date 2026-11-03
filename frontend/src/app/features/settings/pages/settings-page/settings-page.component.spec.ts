@@ -1,6 +1,6 @@
 import { fakeAsync, tick } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { SettingsPageComponent } from './settings-page.component';
 import { SettingsService, UserSettingsResponse } from '../../../../core/settings.service';
 import { AnonymousBrowsingService } from '../../../../core/anonymous-browsing.service';
@@ -177,5 +177,43 @@ describe('SettingsPageComponent settings saves', () => {
     expect(component.deleteError).toBe('Current password is incorrect.');
     expect(component.deleteLoading).toBeFalse();
     expect(authService.logout).not.toHaveBeenCalled();
+  });
+});
+
+/** W5-13 (R-12): each settings section has its own URL. */
+describe('SettingsPageComponent sections', () => {
+  function create(section: string | null) {
+    const router = jasmine.createSpyObj<Router>('Router', ['navigate']);
+    const auth = jasmine.createSpyObj<AuthService>('AuthService', ['checkAuth']);
+    auth.checkAuth.and.returnValue(of(null));
+    const route = { paramMap: of(convertToParamMap(section ? { section } : {})) } as unknown as ActivatedRoute;
+    const component = new SettingsPageComponent(
+      jasmine.createSpyObj<SettingsService>('SettingsService', ['getSettings', 'updateSettings']),
+      auth,
+      jasmine.createSpyObj<AnonymousBrowsingService>('AnonymousBrowsingService', ['setAnonymousMode']),
+      router,
+      jasmine.createSpyObj<ThemeService>('ThemeService', ['applyTheme', 'applyAccent']),
+      jasmine.createSpyObj<ToastService>('ToastService', ['showError', 'showSuccess']),
+      route,
+    );
+    component.ngOnInit();
+    return { component, router };
+  }
+
+  it('shows the list without a section, and Appearance beside it on wide screens', () => {
+    const { component } = create(null);
+    expect(component.hasSection).toBeFalse();
+    expect(component.activeSection).toBe('appearance');
+  });
+
+  it('opens the section named in the URL', () => {
+    const { component } = create('privacy');
+    expect(component.hasSection).toBeTrue();
+    expect(component.activeSection).toBe('privacy');
+  });
+
+  it('sends an unknown section back to the list', () => {
+    const { router } = create('nope');
+    expect(router.navigate).toHaveBeenCalledWith(['/settings'], { replaceUrl: true });
   });
 });

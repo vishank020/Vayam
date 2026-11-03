@@ -71,6 +71,14 @@ export const routes: Routes = [
     data: { title: 'Settings | Vayam', description: 'Manage your account settings, notifications, privacy, and appearance preferences.' }
   },
   {
+    // One section per screen on phones, with its own URL (W5-13, R-12).
+    path: 'settings/:section',
+    loadComponent: () => import('./features/settings/pages/settings-page/settings-page.component')
+      .then(m => m.SettingsPageComponent),
+    canActivate: [authGuard],
+    data: { title: 'Settings | Vayam', description: 'Manage your account settings, notifications, privacy, and appearance preferences.' }
+  },
+  {
     path: 'communities',
     loadComponent: () => import('./features/communities/pages/community-list/community-list.component')
       .then(m => m.CommunityListComponent),

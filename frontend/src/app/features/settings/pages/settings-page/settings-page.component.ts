@@ -4,34 +4,46 @@ import { FormsModule } from '@angular/forms';
 import { SettingsService, UpdateSettingsRequest, UserSettingsResponse } from '../../../../core/settings.service';
 import { AnonymousBrowsingService } from '../../../../core/anonymous-browsing.service';
 import { AuthService } from '../../../../core/auth.service';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DEFAULT_ACCENT, ThemeService, contrastRatio, isCustomAccent } from '../../../../core/theme.service';
 import { ToastService } from '../../../../core/toast.service';
 import { SettingsSkeletonComponent } from '../../../../shared/components/settings-skeleton.component';
 
+export const SETTINGS_SECTIONS = [
+  { key: 'appearance', label: 'Appearance' },
+  { key: 'notifications', label: 'Notifications' },
+  { key: 'privacy', label: 'Privacy and safety' },
+  { key: 'account', label: 'Account' },
+  { key: 'security', label: 'Security' },
+  { key: 'danger', label: 'Danger zone' },
+  { key: 'about', label: 'About' },
+] as const;
+export type SettingsSection = typeof SETTINGS_SECTIONS[number]['key'];
+
 @Component({
   selector: 'app-settings-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, SettingsSkeletonComponent],
+  imports: [CommonModule, FormsModule, RouterLink, SettingsSkeletonComponent],
   template: `
-    <div class="settings-container">
+    <div class="settings-container" [class.has-section]="hasSection">
       <div class="settings-sidebar">
         <h2>Settings</h2>
-        <nav class="settings-nav">
-          <button type="button" [class.active]="activeSection === 'appearance'" [attr.aria-current]="activeSection === 'appearance' ? 'page' : null" (click)="activeSection = 'appearance'">Appearance</button>
-          <button type="button" [class.active]="activeSection === 'notifications'" [attr.aria-current]="activeSection === 'notifications' ? 'page' : null" (click)="activeSection = 'notifications'">Notifications</button>
-          <button type="button" [class.active]="activeSection === 'privacy'" [attr.aria-current]="activeSection === 'privacy' ? 'page' : null" (click)="activeSection = 'privacy'">Privacy and safety</button>
-          <button type="button" [class.active]="activeSection === 'account'" [attr.aria-current]="activeSection === 'account' ? 'page' : null" (click)="activeSection = 'account'">Account</button>
-          <button type="button" [class.active]="activeSection === 'security'" [attr.aria-current]="activeSection === 'security' ? 'page' : null" (click)="activeSection = 'security'">Security</button>
-          <button type="button" [class.active]="activeSection === 'danger'" [attr.aria-current]="activeSection === 'danger' ? 'page' : null" (click)="activeSection = 'danger'">Danger zone</button>
-          <button type="button" [class.active]="activeSection === 'about'" [attr.aria-current]="activeSection === 'about' ? 'page' : null" (click)="activeSection = 'about'">About</button>
+        <!-- Each section has its own URL (R-12): on phones /settings is this list and a
+             section is its own screen; wider screens show both side by side. -->
+        <nav class="settings-nav" aria-label="Settings sections">
+          <a *ngFor="let sec of SECTIONS" [routerLink]="['/settings', sec.key]" [class.active]="activeSection === sec.key"
+             [attr.aria-current]="hasSection && activeSection === sec.key ? 'page' : null">{{ sec.label }}</a>
         </nav>
       </div>
 
       <app-settings-skeleton *ngIf="settingsLoading"></app-settings-skeleton>
 
       <div class="settings-content" *ngIf="!settingsLoading && settings">
-        
+        <a routerLink="/settings" class="settings-back">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          Settings
+        </a>
+
         <!-- Appearance -->
         <div class="settings-section" *ngIf="activeSection === 'appearance'">
           <h3>Appearance</h3>
@@ -257,8 +269,8 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
               <label>Email</label>
               <div class="setting-inline">
                 <p class="setting-value">Current: <strong>{{ currentUser?.email || 'Not set' }}</strong></p>
-                <span *ngIf="currentUser?.email" 
-                      [ngClass]="currentUser?.emailVerified ? 'badge-success' : 'badge-danger'" 
+                <span *ngIf="currentUser?.email"
+                      [ngClass]="currentUser?.emailVerified ? 'badge-success' : 'badge-danger'"
                       class="verification-badge">
                   {{ currentUser?.emailVerified ? 'Verified' : 'Unverified' }}
                 </span>
@@ -364,7 +376,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
               <label>Two-factor authentication (2FA)</label>
               <p>Protect your account with an extra layer of security using an authenticator app.</p>
             </div>
-            
+
             <div class="setting-control setting-control--full">
               <div *ngIf="!currentUser?.isTotpEnabled && !is2faSetup">
                 <button class="btn-primary" (click)="start2faSetup()">Turn on 2FA</button>
@@ -518,7 +530,8 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
       gap: var(--sp-sm);
     }
 
-    .settings-nav button {
+    .settings-nav a {
+      text-decoration: none;
       background: none;
       border: none;
       text-align: left;
@@ -531,16 +544,17 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
       transition: background-color 0.2s, color 0.2s, border-color 0.2s, opacity 0.2s;
     }
 
-    .settings-nav button:hover {
+    .settings-nav a:hover {
       background: var(--hover);
       color: var(--ink);
     }
 
-    .settings-nav button.active {
+    .settings-nav a.active {
       background: var(--ink);
       color: var(--paper);
     }
 
+    .settings-back { display: none; }
     .settings-loading { text-align: center; color: var(--muted); padding: var(--sp-2xl) var(--sp-md); font-size: var(--fs-base); }
     .settings-content {
       flex: 1;
@@ -759,7 +773,7 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
       background: var(--paper);
       color: var(--ink);
     }
-    
+
     .settings-input:focus {
       border-color: var(--ink);
     }
@@ -919,8 +933,21 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
       .settings-container { flex-direction: column; gap: var(--sp-lg); margin: var(--sp-md) auto; }
       .settings-sidebar { flex: none; width: 100%; }
       .settings-sidebar h2 { margin-bottom: var(--sp-md); font-size: var(--fs-lg); }
-      .settings-nav { flex-direction: row; flex-wrap: wrap; gap: var(--sp-xs); }
-      .settings-nav button { flex: 1; min-width: 100px; text-align: center; font-size: var(--fs-sm); padding: var(--sp-sm); }
+      /* A list of sections, then one section per screen with a way back (R-12). */
+      .settings-nav { gap: 0; margin: 0 calc(-1 * var(--sp-md)); border-top: 1px solid var(--rule); }
+      .settings-nav a {
+        display: flex; align-items: center; justify-content: space-between; min-height: 48px;
+        padding: 0 var(--sp-md); border-bottom: 1px solid var(--rule); border-radius: 0; color: var(--ink);
+      }
+      .settings-nav a::after { content: '›'; color: var(--muted); font-size: var(--fs-lg); }
+      .settings-nav a.active { background: none; color: var(--ink); }
+      .settings-container.has-section .settings-sidebar { display: none; }
+      .settings-container:not(.has-section) .settings-content,
+      .settings-container:not(.has-section) app-settings-skeleton { display: none; }
+      .settings-back {
+        display: inline-flex; align-items: center; gap: var(--sp-xs); min-height: 44px; margin-bottom: var(--sp-sm);
+        color: var(--ink); font-weight: 600; text-decoration: none;
+      }
       .settings-content { padding: var(--sp-lg); min-height: auto; }
       .settings-section h3 { font-size: var(--fs-base); }
       .setting-item { flex-direction: column; align-items: flex-start; gap: var(--sp-sm); padding: var(--sp-md) 0; }
@@ -934,7 +961,10 @@ import { SettingsSkeletonComponent } from '../../../../shared/components/setting
   `]
 })
 export class SettingsPageComponent implements OnInit, OnDestroy {
-  activeSection: 'appearance' | 'notifications' | 'privacy' | 'account' | 'security' | 'danger' | 'about' = 'appearance';
+  readonly SECTIONS = SETTINGS_SECTIONS;
+  activeSection: SettingsSection = 'appearance';
+  /** A section is in the URL (`/settings/:section`); without one, phones show the list. */
+  hasSection = false;
   settings: UserSettingsResponse | null = null;
   settingsLoading = true;
   saveStatus = '';
@@ -990,7 +1020,8 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
     private anonymousBrowsingService: AnonymousBrowsingService,
     private router: Router,
     private themeService: ThemeService,
-    private toastService: ToastService
+    private toastService: ToastService,
+    private route?: ActivatedRoute
   ) {}
 
   ngOnDestroy(): void {
@@ -1009,6 +1040,18 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.route?.paramMap.subscribe(params => {
+      const section = params.get('section');
+      if (!section) {
+        this.hasSection = false;
+        this.activeSection = 'appearance';
+      } else if (SETTINGS_SECTIONS.some(s => s.key === section)) {
+        this.hasSection = true;
+        this.activeSection = section as SettingsSection;
+      } else {
+        this.router.navigate(['/settings'], { replaceUrl: true });
+      }
+    });
     this.authService.checkAuth().subscribe(user => {
       if (!user) {
         this.router.navigate(['/login']);
@@ -1172,8 +1215,8 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
   }
 
   canChangePassword(): boolean {
-    return this.currentPassword.length > 0 && 
-           this.PASSWORD_PATTERN.test(this.newPassword) && 
+    return this.currentPassword.length > 0 &&
+           this.PASSWORD_PATTERN.test(this.newPassword) &&
            this.newPassword === this.confirmPassword;
   }
 

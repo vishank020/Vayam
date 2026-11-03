@@ -3,16 +3,17 @@ import { CommonModule } from '@angular/common';
 import { DmService, ConversationResponse } from '../../core/dm.service';
 import { ToastService } from '../../core/toast.service';
 import { ShareService } from '../../core/share.service';
+import { OverlayDirective } from '../directives/overlay.directive';
 
 @Component({
   selector: 'app-share-dm-modal',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, OverlayDirective],
   template: `
-    <div class="modal-overlay" (click)="onClose()">
-      <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-overlay" appOverlay (appOverlayClose)="onClose()" (click)="onClose()">
+      <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="share-title" (click)="$event.stopPropagation()">
         <div class="modal-header">
-          <h3>Share post</h3>
+          <h3 id="share-title">Share post</h3>
           <button class="btn-close" (click)="onClose()" aria-label="Close">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </button>
@@ -41,9 +42,9 @@ import { ShareService } from '../../core/share.service';
                 </div>
                 <div class="chat-name">{{ c.otherParticipantDisplayName || c.otherParticipantUsername }}</div>
               </div>
-              <button 
-                class="send-btn" 
-                (click)="shareToConversation(c)" 
+              <button
+                class="send-btn"
+                (click)="shareToConversation(c)"
                 [disabled]="sharingIds.has(c.id)"
               >
                 {{ sharingIds.has(c.id) ? 'Sent' : 'Send' }}
@@ -74,8 +75,18 @@ import { ShareService } from '../../core/share.service';
       box-shadow: var(--shadow-overlay);
       display: flex;
       flex-direction: column;
-      max-height: 80vh;
+      max-height: 80dvh;
       overflow: hidden;
+    }
+    /* Phones: a full-screen sheet with the close button in its header (R-11). */
+    @media (max-width: 767px) {
+      .modal-overlay { padding: 0; align-items: stretch; }
+      .modal-content {
+        max-width: none; max-height: none; height: 100%;
+        border: none; border-radius: 0;
+        padding-top: var(--safe-top); padding-bottom: var(--safe-bottom);
+      }
+      .btn-close { width: 44px; height: 44px; }
     }
     .modal-header {
       display: flex;
@@ -261,7 +272,7 @@ export class ShareDmModalComponent implements OnInit {
     const url = this.shareService.postUrl(this.postId);
     const messageBody = `Check out this post: "${this.postTitle}"\n${url}`;
     this.sharingIds.add(c.id);
-    
+
     this.dmService.sendMessage(c.id, messageBody).subscribe({
       next: () => {
         this.toastService.showSuccess(`Sent to ${c.otherParticipantDisplayName || c.otherParticipantUsername}.`);

@@ -18,11 +18,12 @@ import { SeoService } from '../../../../core/seo.service';
 import { CommunitySkeletonComponent } from '../../../../shared/components/community-skeleton.component';
 import { PostSkeletonComponent } from '../../../../shared/components/post-skeleton.component';
 import { textOn } from '../../../../core/theme.service';
+import { OverlayDirective } from '../../../../shared/directives/overlay.directive';
 
 @Component({
   selector: 'app-community-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, PostCardComponent, ImageCropperComponent, CommunitySkeletonComponent, PostSkeletonComponent, SentenceCasePipe],
+  imports: [CommonModule, FormsModule, RouterLink, PostCardComponent, ImageCropperComponent, CommunitySkeletonComponent, PostSkeletonComponent, SentenceCasePipe, OverlayDirective],
   template: `
     <div class="container">
       <app-community-skeleton *ngIf="loading && !error"></app-community-skeleton>
@@ -428,7 +429,7 @@ import { textOn } from '../../../../core/theme.service';
       </div>
     </div>
 
-    <div class="modal-backdrop" *ngIf="showBanModal" (click)="closeBanModal()">
+    <div class="modal-backdrop" *ngIf="showBanModal" appOverlay (appOverlayClose)="closeBanModal()" (click)="closeBanModal()">
       <div class="modal" (click)="$event.stopPropagation()">
         <h3>Ban &#64;{{ banTarget?.username }}</h3>
         <div class="form-group">
@@ -451,7 +452,7 @@ import { textOn } from '../../../../core/theme.service';
       </div>
     </div>
 
-    <div class="modal-backdrop" *ngIf="showInviteModal" (click)="showInviteModal = false">
+    <div class="modal-backdrop" *ngIf="showInviteModal" appOverlay (appOverlayClose)="showInviteModal = false" (click)="showInviteModal = false">
       <div class="modal" (click)="$event.stopPropagation()">
         <h3>Invite user</h3>
         <div class="form-group">
@@ -473,7 +474,7 @@ import { textOn } from '../../../../core/theme.service';
     </div>
 
     <!-- Avatar Crop Modal -->
-    <div class="modal-backdrop" *ngIf="showAvatarCrop">
+    <div class="modal-backdrop" *ngIf="showAvatarCrop" appOverlay (appOverlayClose)="cancelAvatarCrop()">
       <div class="modal crop-modal" (click)="$event.stopPropagation()">
         <h3>Adjust community avatar</h3>
         <div class="crop-area">
@@ -499,7 +500,7 @@ import { textOn } from '../../../../core/theme.service';
     </div>
 
     <!-- Banner Crop Modal -->
-    <div class="modal-backdrop" *ngIf="showBannerCrop">
+    <div class="modal-backdrop" *ngIf="showBannerCrop" appOverlay (appOverlayClose)="cancelBannerCrop()">
       <div class="modal crop-modal" (click)="$event.stopPropagation()">
         <h3>Adjust community banner</h3>
         <div class="crop-area crop-area--banner">

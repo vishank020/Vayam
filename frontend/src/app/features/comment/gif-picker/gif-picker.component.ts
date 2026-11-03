@@ -1,15 +1,16 @@
-import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../environments/environment';
+import { OverlayDirective } from '../../../shared/directives/overlay.directive';
 
 @Component({
   selector: 'app-gif-picker',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, OverlayDirective],
   template: `
-    <div class="gif-picker-overlay" *ngIf="visible">
+    <div class="gif-picker-overlay" *ngIf="visible" appOverlay (appOverlayClose)="close()">
       <div class="backdrop" (click)="close()"></div>
       <div class="gif-picker" role="dialog" aria-label="Choose a GIF">
         <div class="picker-header">
@@ -73,11 +74,7 @@ export class GifPickerComponent implements OnChanges {
     }
   }
 
-  /** Escape closes it wherever focus is, like every other overlay (W5-03). */
-  @HostListener('document:keydown.escape')
-  onEscape(): void {
-    if (this.visible) this.close();
-  }
+
 
   search(): void {
     if (!this.searchTerm.trim()) return;

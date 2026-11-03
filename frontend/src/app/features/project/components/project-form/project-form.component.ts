@@ -2,15 +2,21 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ProjectService, ProjectRequest, ProjectResponse } from '../../../../core/project.service';
+import { OverlayDirective } from '../../../../shared/directives/overlay.directive';
 
 @Component({
   selector: 'app-project-form',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, OverlayDirective],
   template: `
-    <div class="project-form-overlay" (click)="cancel()">
-      <div class="project-form" (click)="$event.stopPropagation()">
-        <h3>{{ project ? 'Edit project' : 'Add project' }}</h3>
+    <div class="project-form-overlay" appOverlay (appOverlayClose)="cancel()" (click)="cancel()">
+      <div class="project-form" role="dialog" aria-modal="true" aria-labelledby="project-form-title" (click)="$event.stopPropagation()">
+        <div class="form-header">
+          <h3 id="project-form-title">{{ project ? 'Edit project' : 'Add project' }}</h3>
+          <button type="button" class="btn-close" (click)="cancel()" aria-label="Close">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
         <div class="form-group">
           <label>Title *</label>
           <input [(ngModel)]="form.title" required placeholder="My project" />
@@ -67,10 +73,22 @@ import { ProjectService, ProjectRequest, ProjectResponse } from '../../../../cor
       padding: var(--sp-lg);
       width: 90%;
       max-width: 520px;
-      max-height: 90vh;
+      max-height: 90dvh;
       overflow-y: auto;
+      box-sizing: border-box;
     }
-    .project-form h3 { margin: 0 0 var(--sp-md); font-size: var(--fs-lg); }
+    .form-header { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-sm); margin-bottom: var(--sp-md); }
+    .project-form h3 { margin: 0; font-size: var(--fs-lg); }
+    .btn-close { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; background: none; border: none; border-radius: var(--r-round); color: var(--muted); cursor: pointer; }
+    .btn-close:hover { background: var(--hover); color: var(--ink); }
+    /* Phones: a full-screen sheet (R-11). */
+    @media (max-width: 767px) {
+      .project-form {
+        width: 100%; max-width: none; height: 100%; max-height: none; border-radius: 0;
+        padding: calc(var(--sp-md) + var(--safe-top)) var(--sp-md) calc(var(--sp-md) + var(--safe-bottom));
+      }
+      .form-row { flex-direction: column; gap: 0; }
+    }
     .form-group { margin-bottom: var(--sp-md); }
     .form-group label {
       display: block;
@@ -84,7 +102,7 @@ import { ProjectService, ProjectRequest, ProjectResponse } from '../../../../cor
       padding: var(--sp-sm);
       border: 1px solid var(--rule);
       border-radius: var(--r-soft);
-      font-size: var(--fs-sm);
+      font-size: var(--fs-base); /* 16px: no zoom on focus in iOS (A-21) */
       box-sizing: border-box;
     }
     .form-group textarea { resize: vertical; }

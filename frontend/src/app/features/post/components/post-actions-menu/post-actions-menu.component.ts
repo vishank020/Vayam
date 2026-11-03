@@ -8,12 +8,13 @@ import { CommunityService, CommunityMemberResponse } from '../../../../core/comm
 import { AnonymousBrowsingService } from '../../../../core/anonymous-browsing.service';
 import { ToastService } from '../../../../core/toast.service';
 import { FollowService } from '../../../../core/follow.service';
+import { OverlayDirective } from '../../../../shared/directives/overlay.directive';
 import { ActionSheetComponent } from '../../../../shared/components/action-sheet/action-sheet.component';
 
 @Component({
   selector: 'app-post-actions-menu',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, ActionSheetComponent],
+  imports: [CommonModule, FormsModule, RouterLink, ActionSheetComponent, OverlayDirective],
   template: `
     <div class="menu-container">
       <button type="button" class="trigger-btn" (click)="toggleMenu($event)" aria-label="More options" aria-haspopup="menu" [attr.aria-expanded]="isOpen">
@@ -25,7 +26,7 @@ import { ActionSheetComponent } from '../../../../shared/components/action-sheet
       </button>
 
       <app-action-sheet [open]="isOpen" label="Post actions" (dismissed)="isOpen = false">
-        
+
         <!-- OWNER MENU -->
         <ng-container *ngIf="isOwner">
           <a [routerLink]="['/posts', postId, 'edit']" class="menu-item" (click)="closeMenu()">
@@ -72,7 +73,7 @@ import { ActionSheetComponent } from '../../../../shared/components/action-sheet
           <button class="menu-item" (click)="openReportModal()">
             Report post
           </button>
-          
+
           <div class="menu-divider"></div>
 
           <button class="menu-item disabled" disabled>
@@ -84,11 +85,11 @@ import { ActionSheetComponent } from '../../../../shared/components/action-sheet
     </div>
 
     <!-- Report Modal -->
-    <div class="modal-overlay" *ngIf="showReportModal" (click)="closeReportModal()">
-      <div class="modal-content" (click)="$event.stopPropagation()">
-        <h3>Report post</h3>
+    <div class="modal-overlay" *ngIf="showReportModal" appOverlay (appOverlayClose)="closeReportModal()" (click)="closeReportModal()">
+      <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="report-post-title" (click)="$event.stopPropagation()">
+        <h3 id="report-post-title">Report post</h3>
         <p class="modal-subtitle">Help us understand what's happening.</p>
-        
+
         <div class="report-options">
           <label class="radio-label" *ngFor="let reason of reportReasons">
             <input type="radio" name="reportReason" [value]="reason" [(ngModel)]="selectedReason">
@@ -109,36 +110,36 @@ import { ActionSheetComponent } from '../../../../shared/components/action-sheet
   `,
   styles: [`
     .menu-container { position: relative; display: inline-block; }
-    
+
     .trigger-btn { background: transparent; border: none; color: var(--muted); cursor: pointer; padding: var(--sp-sm); border-radius: var(--r-round); display: flex; align-items: center; justify-content: center; transition: background-color 0.15s, color 0.15s; width: 36px; height: 36px; }
     .trigger-btn:hover { background-color: var(--hover); color: var(--ink); }
-    
-    
+
+
     .menu-item { display: flex; align-items: center; gap: var(--sp-md); width: 100%; padding: var(--sp-md) var(--sp-lg); background: transparent; border: none; color: var(--ink); font-size: var(--fs-base); font-weight: 500; text-align: left; cursor: pointer; text-decoration: none; transition: background-color 0.1s; }
     .menu-item:hover:not(.disabled) { background-color: var(--hover); }
     .menu-item.disabled { opacity: 0.5; cursor: not-allowed; }
-    
+
     .text-danger { color: var(--danger); }
     .text-danger:hover { background-color: var(--danger-surface); }
-    
+
     .icon { font-size: var(--fs-lg); width: 20px; text-align: center; }
     .badge { margin-left: auto; font-size: var(--fs-label); background: var(--rule); color: var(--muted); padding: var(--sp-xs) var(--sp-sm); border-radius: var(--r-round); font-weight: 600; }
-    
+
     .menu-divider { height: 1px; background-color: var(--rule); margin: var(--sp-sm) 0; }
 
     /* Modal Styles */
-    .modal-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: var(--scrim); display: flex; align-items: center; justify-content: center; z-index: 2000; padding: var(--sp-md); }
+    .modal-overlay { position: fixed; inset: 0; background: var(--scrim); display: flex; align-items: center; justify-content: center; z-index: 2000; padding: var(--sp-md); }
     .modal-content { background: var(--surface); border-radius: var(--r-soft); padding: var(--sp-xl); width: 100%; max-width: 400px; border: 1px solid var(--rule); }
     .modal-content h3 { margin: 0 0 var(--sp-xs); font-size: var(--fs-lg); font-weight: 800; color: var(--ink); }
     .modal-subtitle { margin: 0 0 var(--sp-lg); color: var(--muted); font-size: var(--fs-sm); }
-    
+
     .report-options { display: flex; flex-direction: column; gap: var(--sp-md); margin-bottom: var(--sp-lg); }
     .radio-label { display: flex; align-items: center; gap: var(--sp-md); cursor: pointer; font-size: var(--fs-base); color: var(--ink); font-weight: 500; }
     .radio-label input[type="radio"] { accent-color: var(--ink); width: 1.1rem; height: 1.1rem; }
-    
+
     .custom-reason textarea { width: 100%; padding: var(--sp-md); border-radius: var(--r-soft); border: 1px solid var(--rule); background: var(--paper); color: var(--ink); font-family: inherit; font-size: var(--fs-sm); resize: vertical; margin-bottom: var(--sp-lg); box-sizing: border-box; }
     .custom-reason textarea:focus { border-color: var(--ink); }
-    
+
     .modal-actions { display: flex; justify-content: flex-end; gap: var(--sp-md); }
     .btn-cancel, .btn-submit { padding: var(--sp-sm) var(--sp-lg); border-radius: var(--r-soft); font-weight: 700; font-size: var(--fs-sm); cursor: pointer; transition: opacity 0.15s; }
     .btn-cancel { background: transparent; border: 1px solid var(--rule); color: var(--ink); }
@@ -146,7 +147,7 @@ import { ActionSheetComponent } from '../../../../shared/components/action-sheet
     .btn-submit { background: var(--danger); border: 1px solid var(--danger); color: var(--on-danger); }
     .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-submit:hover:not(:disabled) { opacity: 0.9; }
-    
+
     @media (max-width: 767px) {
       .menu-item { padding: var(--sp-md) var(--sp-lg); font-size: var(--fs-lg); }
     }
@@ -170,7 +171,7 @@ export class PostActionsMenuComponent implements OnInit {
   isOwner = false;
   isFollowingAuthor = false;
   isLoggedIn = false;
-  
+
   // Report modal state
   showReportModal = false;
   reportReasons = ['Spam', 'Harassment', 'Hate Speech', 'Misinformation', 'NSFW', 'Other'];
@@ -228,12 +229,6 @@ export class PostActionsMenuComponent implements OnInit {
     if (!this.eRef.nativeElement.contains(event.target)) {
       this.closeMenu();
     }
-  }
-
-  @HostListener('document:keydown.escape')
-  onKeydownHandler(): void {
-    // The sheet handles its own Escape; this closes the report dialog.
-    this.closeReportModal();
   }
 
   get currentUrl(): string {

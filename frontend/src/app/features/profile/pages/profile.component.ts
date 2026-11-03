@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { UserService, UserResponse } from '../../../core/user.service';
+import { OverlayDirective } from '../../../shared/directives/overlay.directive';
 import { SentenceCasePipe } from '../../../core/sentence-case.pipe';
 import { PostService, FeedPostResponse } from '../../../core/post.service';
 import { CommentService, CommentResponse } from '../../../core/comment.service';
@@ -19,7 +20,7 @@ import { ProjectListComponent } from '../../project/components/project-list/proj
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, ImageCropperComponent, PostCardComponent, ProjectListComponent, SentenceCasePipe],
+  imports: [CommonModule, FormsModule, RouterLink, ImageCropperComponent, PostCardComponent, ProjectListComponent, SentenceCasePipe, OverlayDirective],
   template: `
     <div class="profile-container">
       <div class="profile-header-card">
@@ -34,7 +35,7 @@ import { ProjectListComponent } from '../../project/components/project-list/proj
           </button>
           <input #coverInput type="file" accept="image/jpeg,image/png,image/webp" (change)="onCoverSelect($event)" hidden />
         </div>
-        
+
         <div class="profile-header-top">
           <div class="avatar-container">
             <img *ngIf="profile?.avatarUrl; else avatarPlaceholder"
@@ -50,7 +51,7 @@ import { ProjectListComponent } from '../../project/components/project-list/proj
             </button>
             <input #avatarInput type="file" accept="image/jpeg,image/png,image/gif,image/webp" (change)="onAvatarSelect($event)" hidden />
           </div>
-          
+
           <div class="profile-actions">
             <button class="btn-secondary" *ngIf="!isEditing" (click)="shareProfile()">Share Profile</button>
             <button class="btn-secondary" *ngIf="!isEditing" (click)="startEditing()">Edit profile</button>
@@ -68,9 +69,9 @@ import { ProjectListComponent } from '../../project/components/project-list/proj
           <div class="badges">
             <span class="role-badge">{{ profile?.role | sentenceCase }}</span>
           </div>
-          
+
           <p class="bio" *ngIf="profile?.bio">{{ profile?.bio }}</p>
-          
+
           <div class="metadata-row">
             <div class="meta-item" *ngIf="profile?.location">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
@@ -85,7 +86,7 @@ import { ProjectListComponent } from '../../project/components/project-list/proj
               <span>Joined {{ profile?.createdAt | date:'MMMM yyyy' }}</span>
             </div>
           </div>
-          
+
           <div class="follow-stats" *ngIf="profile">
             <div class="stat"><strong>{{ profile.followingCount }}</strong> <span>Following</span></div>
             <div class="stat"><strong>{{ profile.followerCount }}</strong> <span>Followers</span></div>
@@ -130,14 +131,14 @@ import { ProjectListComponent } from '../../project/components/project-list/proj
           <div *ngSwitchCase="'projects'">
             <app-project-list *ngIf="profile" [userId]="profile.id" [editable]="true"></app-project-list>
           </div>
-          
+
           <div *ngSwitchDefault>
             <div *ngIf="loadingTab" class="loading">Loading...</div>
-          
+
             <div *ngIf="!loadingTab && activeTab === 'comments' && tabComments.length === 0" class="empty-state">
               <p>No comments found.</p>
             </div>
-            
+
             <div *ngIf="!loadingTab && activeTab !== 'comments' && tabPosts.length === 0" class="empty-state">
               <p>Nothing to see here yet.</p>
             </div>
@@ -175,9 +176,9 @@ import { ProjectListComponent } from '../../project/components/project-list/proj
     </div>
 
     <!-- Crop Modal -->
-    <div class="modal-overlay" *ngIf="showCropModal">
-      <div class="modal-content crop-modal">
-        <h3>Adjust profile picture</h3>
+    <div class="modal-overlay" *ngIf="showCropModal" appOverlay (appOverlayClose)="cancelCrop()">
+      <div class="modal-content crop-modal" role="dialog" aria-modal="true" aria-labelledby="crop-title">
+        <h3 id="crop-title">Adjust profile picture</h3>
         <div class="crop-area">
           <image-cropper
             [imageChangedEvent]="imageChangedEvent"
@@ -202,9 +203,9 @@ import { ProjectListComponent } from '../../project/components/project-list/proj
   `,
   styles: [`
     .profile-container { max-width: var(--container-wide); margin: 0 auto; padding: var(--sp-xl) var(--sp-md); }
-    
+
     .profile-header-card { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r-soft); margin-bottom: var(--sp-xl); overflow: hidden; }
-    
+
     .cover-container { position: relative; width: 100%; height: 200px; background: var(--hover); }
     .cover-image { width: 100%; height: 100%; object-fit: cover; }
     .cover-placeholder { width: 100%; height: 100%; background: var(--hover); }
@@ -212,43 +213,43 @@ import { ProjectListComponent } from '../../project/components/project-list/proj
     .btn-edit-cover:hover { transform: scale(1.1); }
     .btn-remove-cover { position: absolute; bottom: 12px; right: 56px; width: 36px; height: 36px; border-radius: var(--r-round); background: var(--danger); color: var(--on-danger); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.2s; z-index: 2; }
     .btn-remove-cover:hover { transform: scale(1.1); }
-    
+
     .profile-header-top { display: flex; justify-content: space-between; align-items: flex-start; padding: 0 var(--sp-xl); margin-top: -70px; margin-bottom: var(--sp-lg); }
-    
+
     .avatar-container { position: relative; width: 140px; height: 140px; }
     .avatar-image { width: 140px; height: 140px; border-radius: var(--r-round); object-fit: cover; border: 4px solid var(--surface); }
     .avatar-fallback { width: 140px; height: 140px; border-radius: var(--r-round); background: var(--ink); color: var(--paper); display: flex; align-items: center; justify-content: center; font-size: var(--fs-4xl); font-weight: 800; border: 4px solid var(--surface); }
     .btn-edit-avatar { position: absolute; bottom: 4px; right: 4px; width: 36px; height: 36px; border-radius: var(--r-round); background: var(--ink); color: var(--paper); border: 2px solid var(--surface); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.2s; z-index: 2; }
     .btn-edit-avatar:hover { transform: scale(1.1); }
-    
+
     .btn-remove-avatar { position: absolute; bottom: 4px; left: 4px; width: 36px; height: 36px; border-radius: var(--r-round); background: var(--danger); color: var(--on-danger); border: 2px solid var(--surface); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.2s; z-index: 2; }
     .btn-remove-avatar:hover { transform: scale(1.1); }
-    
+
     .profile-actions { display: flex; gap: var(--sp-sm); align-items: center; }
     .btn-primary { background: var(--ink); color: var(--paper); border: 1px solid var(--ink); padding: var(--sp-sm) var(--sp-md); border-radius: var(--r-soft); font-weight: 600; font-size: var(--fs-label); cursor: pointer; transition: opacity 0.2s; }
     .btn-primary:hover { opacity: 0.8; }
     .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
-    
+
     .btn-secondary { background: transparent; color: var(--ink); border: 1px solid var(--rule); padding: var(--sp-sm) var(--sp-md); border-radius: var(--r-soft); font-weight: 600; font-size: var(--fs-label); cursor: pointer; transition: background 0.2s; }
     .btn-secondary:hover { background: var(--hover); }
-    
+
     .btn-icon { background: transparent; color: var(--muted); border: 1px solid var(--rule); padding: var(--sp-sm); border-radius: var(--r-soft); cursor: pointer; transition: background-color 0.2s, color 0.2s, border-color 0.2s, opacity 0.2s; display: flex; align-items: center; justify-content: center; }
     .btn-icon:hover { color: var(--ink); background: var(--hover); }
 
     .profile-info { padding: 0 var(--sp-xl) var(--sp-xl); }
     .display-name { font-size: var(--fs-2xl); font-weight: 800; margin: 0; color: var(--ink); }
     .profile-info .username { margin: 0 0 var(--sp-md); font-size: var(--fs-base); color: var(--muted); }
-    
+
     .badges { margin-bottom: var(--sp-md); }
     .role-badge { display: inline-flex; background: var(--hover); color: var(--ink); padding: var(--sp-xs) var(--sp-sm); border-radius: var(--r-soft); font-size: var(--fs-label); font-weight: 600; border: 1px solid var(--rule); }
-    
+
     .bio { margin: 0 0 var(--sp-lg); font-size: var(--fs-base); line-height: 1.6; color: var(--ink); white-space: pre-wrap; }
-    
+
     .metadata-row { display: flex; flex-wrap: wrap; gap: var(--sp-lg); margin-bottom: var(--sp-lg); }
     .meta-item { display: flex; align-items: center; gap: var(--sp-sm); color: var(--muted); font-size: var(--fs-sm); }
     .meta-item a { color: var(--ink); text-decoration: none; font-weight: 500; }
     .meta-item a:hover { text-decoration: underline; }
-    
+
     .follow-stats { display: flex; gap: var(--sp-lg); }
     .stat { display: flex; align-items: baseline; gap: var(--sp-sm); font-size: var(--fs-base); }
     .stat strong { color: var(--ink); font-weight: 800; font-size: var(--fs-lg); }
@@ -320,7 +321,7 @@ import { ProjectListComponent } from '../../project/components/project-list/proj
     }
 
 
-    .modal-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: var(--scrim); display: flex; align-items: center; justify-content: center; z-index: 2000; padding: var(--sp-md); }
+    .modal-overlay { position: fixed; inset: 0; background: var(--scrim); display: flex; align-items: center; justify-content: center; z-index: 2000; padding: var(--sp-md); }
     .modal-content { background: var(--surface); border-radius: var(--r-soft); padding: var(--sp-xl); width: 100%; max-width: 500px; border: 1px solid var(--rule); display: flex; flex-direction: column; gap: var(--sp-lg); }
     .crop-modal h3 { margin: 0; color: var(--ink); font-size: var(--fs-lg); font-weight: 800; }
     .crop-area { width: 100%; height: 350px; background: var(--scrim); border-radius: var(--r-soft); overflow: hidden; display: flex; align-items: center; justify-content: center; }
@@ -334,7 +335,7 @@ export class ProfileComponent implements OnInit {
   profile: UserResponse | null = null;
   isEditing = false;
   saving = false;
-  
+
   editData = {
     displayName: '',
     bio: '',
@@ -355,7 +356,7 @@ export class ProfileComponent implements OnInit {
 
   selectedFile: File | null = null;
   uploadError = '';
-  
+
   showCropModal = false;
   imageChangedEvent: Event | null = null;
   croppedImage: Blob | null | undefined = null;
@@ -397,7 +398,7 @@ export class ProfileComponent implements OnInit {
   setTab(tab: 'posts' | 'comments' | 'saved' | 'upvoted' | 'projects'): void {
     this.activeTab = tab;
     if (tab === 'projects') return;
-    
+
     this.page = 0;
     this.loadTabData();
   }
@@ -478,13 +479,13 @@ export class ProfileComponent implements OnInit {
 
     const file = input.files[0];
     const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
-    
+
     if (!allowedTypes.includes(file.type)) {
       this.uploadError = 'Unsupported file type.';
       input.value = '';
       return;
     }
-    
+
     if (file.size > 5 * 1024 * 1024) {
       this.uploadError = 'File exceeds the 5MB limit.';
       input.value = '';
@@ -519,7 +520,7 @@ export class ProfileComponent implements OnInit {
   async saveCrop() {
     if (this.croppedImage) {
       this.selectedFile = new File([this.croppedImage], 'avatar.jpg', { type: 'image/jpeg' });
-      
+
       this.saving = true;
       try {
         const formData = new FormData();
@@ -579,7 +580,7 @@ export class ProfileComponent implements OnInit {
       const formData = new FormData();
       formData.append('file', file);
       formData.append('prefix', 'covers');
-      
+
       this.http.post<{objectName: string, url: string}>(`${environment.apiUrl}/storage/upload`, formData).subscribe({
         next: (res) => {
           this.userService.updateProfile({ coverUrl: res.url }).subscribe({

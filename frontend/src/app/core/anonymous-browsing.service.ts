@@ -21,8 +21,13 @@ export class AnonymousBrowsingService {
   }
 
   setAnonymousMode(enabled: boolean): void {
-    localStorage.setItem(this.STORAGE_KEY, JSON.stringify(enabled));
-    this.anonymousModeSubject.next(enabled);
+    // Coerced: a missing value once stored the string "undefined", and the JSON.parse
+    // of it at the next start threw before the app could render (found in W5-13).
+    const on = enabled === true;
+    try {
+      localStorage.setItem(this.STORAGE_KEY, JSON.stringify(on));
+    } catch { /* storage blocked: the mode still applies for this visit */ }
+    this.anonymousModeSubject.next(on);
   }
 
   toggleAnonymousMode(): void {
@@ -30,8 +35,11 @@ export class AnonymousBrowsingService {
   }
 
   private getStoredState(): boolean {
-    const stored = localStorage.getItem(this.STORAGE_KEY);
-    return stored ? JSON.parse(stored) : false;
+    try {
+      return localStorage.getItem(this.STORAGE_KEY) === 'true';
+    } catch {
+      return false;
+    }
   }
 
   /**

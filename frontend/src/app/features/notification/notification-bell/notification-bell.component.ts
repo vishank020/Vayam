@@ -1,18 +1,19 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink, Router } from '@angular/router';
+import { NavigationStart, RouterLink, Router } from '@angular/router';
 import { NotificationService, NotificationResponse } from '../../../core/notification.service';
 import { WebSocketService } from '../../../core/websocket.service';
 import { Subscription } from 'rxjs';
 import { CommentSkeletonComponent } from '../../../shared/components/comment-skeleton.component';
+import { OverlayDirective } from '../../../shared/directives/overlay.directive';
 
 @Component({
   selector: 'app-notification-bell',
   standalone: true,
-  imports: [CommonModule, RouterLink, CommentSkeletonComponent],
+  imports: [CommonModule, RouterLink, CommentSkeletonComponent, OverlayDirective],
   template: `
     <div class="notification-wrapper">
-      <button class="bell-button" (click)="toggleDropdown()" [attr.aria-label]="'Notifications' + (unreadCount > 0 ? ', ' + unreadCount + ' unread' : '')">
+      <button class="bell-button" (click)="toggleDropdown()" aria-haspopup="dialog" [attr.aria-expanded]="open" [attr.aria-label]="'Notifications' + (unreadCount > 0 ? ', ' + unreadCount + ' unread' : '')">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
           <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
@@ -20,7 +21,7 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
         <span class="badge" *ngIf="unreadCount > 0">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
       </button>
 
-      <div class="dropdown" *ngIf="open">
+      <div class="dropdown" *ngIf="open" appOverlay (appOverlayClose)="close()" role="dialog" aria-label="Notifications">
         <div class="dropdown-header">
           <h4>Notifications</h4>
           <button class="btn-mark-read" *ngIf="unreadCount > 0" (click)="markAllRead()">Mark all read</button>
@@ -234,6 +235,21 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
       inset: 0;
       z-index: 999;
     }
+    /* Phones: the bell is not at the screen edge, so an anchored panel ran off the left.
+       It becomes a full-width sheet under the header, above the tab bar (R-11). */
+    @media (max-width: 767px) {
+      .dropdown {
+        position: fixed;
+        top: calc(var(--header-height) + var(--safe-top));
+        left: 0;
+        right: 0;
+        width: auto;
+        max-height: calc(var(--shell-height) - var(--tabbar-height) - var(--safe-bottom));
+        border-radius: 0;
+        z-index: 1201;
+      }
+      .backdrop { background: var(--scrim); z-index: 1200; }
+    }
   `]
 })
 export class NotificationBellComponent implements OnInit, OnDestroy {
@@ -262,6 +278,10 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
     this.wsService.connect();
     this.notificationService.getUnreadCount().subscribe();
     this.sub.add(this.notificationService.unreadCount$.subscribe(c => this.unreadCount = c));
+    // The tab bar stays usable under the phone sheet; leaving the page closes the panel.
+    this.sub.add(this.router.events.subscribe(e => {
+      if (e instanceof NavigationStart && this.open) this.close();
+    }));
 
     this.sub.add(this.wsService.subscribeToNotifications().subscribe({
       next: (notification: NotificationResponse) => {

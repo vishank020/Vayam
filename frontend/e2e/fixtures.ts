@@ -152,7 +152,7 @@ export async function mockMemberApi(page: Page): Promise<void> {
     if (path === '/api/conversations/c1/messages') {
       return route.fulfill({ json: { content: messages, last: true, totalElements: messages.length } });
     }
-    if (path === '/api/settings') return route.fulfill({ json: { theme: 'light', accentColor: null } });
+    if (path === '/api/settings') return route.fulfill({ json: { theme: 'light', accentColor: null, anonymousBrowsing: false } });
     if (/unread-count$/.test(path)) return route.fulfill({ json: { count: 0, unreadCount: 0 } });
     // Reads the guest fixtures cover (posts, comments, communities) answer the same for a member.
     if (route.request().method() === 'GET') {

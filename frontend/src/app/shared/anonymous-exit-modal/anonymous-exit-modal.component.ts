@@ -1,18 +1,19 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { OverlayDirective } from '../directives/overlay.directive';
 import { AnonymousBrowsingService } from '../../core/anonymous-browsing.service';
 import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-anonymous-exit-modal',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, OverlayDirective],
   template: `
-    <div class="modal-overlay" *ngIf="isOpen" (click)="close()">
-      <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-overlay" *ngIf="isOpen" appOverlay (appOverlayClose)="close()" (click)="close()">
+      <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="anon-exit-title" (click)="$event.stopPropagation()">
         <div class="modal-header">
-          <h3>Action unavailable</h3>
-          <button class="close-btn" (click)="close()">&times;</button>
+          <h3 id="anon-exit-title">Action unavailable</h3>
+          <button class="close-btn" (click)="close()" aria-label="Close">&times;</button>
         </div>
         <div class="modal-body">
           <p>This action requires your normal account identity.</p>
@@ -28,10 +29,7 @@ import { Subscription } from 'rxjs';
   styles: [`
     .modal-overlay {
       position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
+      inset: 0;
       background: var(--scrim);
       backdrop-filter: blur(2px);
       display: flex;

@@ -133,3 +133,27 @@ export async function mockGuestApi(p: Page): Promise<void> {
     return route.fulfill({ status: 404, json: { status: 404, message: 'Not mocked: ' + url.pathname } });
   });
 }
+
+// --- A signed-in member (W5-08, W5-09) ---------------------------------------
+
+const me = { id: 'u1', username: 'ada', displayName: 'Ada', email: 'ada@example.com', avatarUrl: null,
+  role: 'USER', emailVerified: true, isTotpEnabled: false, createdAt: NOW };
+const messages = Array.from({ length: 40 }, (_, i) => ({
+  id: 'm' + i, conversationId: 'c1', senderId: i % 2 ? 'u1' : 'u2', senderUsername: i % 2 ? 'ada' : 'bo',
+  body: 'Message number ' + i, sentAt: NOW, readAt: null, isDeleted: false, isEdited: false,
+}));
+
+/** A signed-in session with one long conversation; everything else answers empty. */
+export async function mockMemberApi(page: Page): Promise<void> {
+  await page.route('**/api/**', route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === '/api/auth/me') return route.fulfill({ json: me });
+    if (path === '/api/conversations/unread-count') return route.fulfill({ json: { unreadCount: 0 } });
+    if (path === '/api/conversations/c1/messages') {
+      return route.fulfill({ json: { content: messages, last: true, totalElements: messages.length } });
+    }
+    if (path === '/api/settings') return route.fulfill({ json: { theme: 'light', accentColor: null } });
+    if (/unread-count$/.test(path)) return route.fulfill({ json: { count: 0, unreadCount: 0 } });
+    return route.fulfill({ json: route.request().method() === 'GET' ? [] : {} });
+  });
+}

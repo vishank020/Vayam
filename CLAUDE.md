@@ -19,7 +19,7 @@ Community platform for college students and developers: communities, posts (incl
 4. **All authorization lives in `SecurityConfig`.** No `@PreAuthorize`, no `@EnableMethodSecurity`, no `@CrossOrigin`.
 5. **No secrets in the repo.** All secrets come from environment variables; no stack traces in API responses.
 6. **No Angular Material and no hardcoded CSS values.** Use the `var(--*)` tokens in `frontend/src/styles.css`.
-7. **Do not claim tests passed.** Report exactly what you ran. The suites exist: **62 backend tests** (`mvnw verify`, Testcontainers PostgreSQL 16) and **94 frontend specs** (`ng test --watch=false --browsers=ChromeHeadless`). Never weaken or delete a test to get green.
+7. **Do not claim tests passed.** Report exactly what you ran. The suites exist: **62 backend tests** (`mvnw verify`, Testcontainers PostgreSQL 16) and **101 frontend specs** (`ng test --watch=false --browsers=ChromeHeadless`). Never weaken or delete a test to get green.
 
 ## Commands
 
@@ -31,8 +31,8 @@ Run from the repo root unless noted.
 - `cd backend; mvnw.cmd package -DskipTests` — backend build only (no tests).
 - `cd frontend; npm ci; npx ng build` — frontend production build.
 - `cd backend; mvnw.cmd verify` — backend suite: 62 tests on Testcontainers PostgreSQL 16. Docker must be running.
-- `cd frontend; npx ng test --watch=false --browsers=ChromeHeadless` — frontend suite: 94 specs.
-- `cd frontend; npx playwright test` — layout checks: 62 cases (39 overflow: 13 routes × 360/768/1024; 5 phone action sheet; 4 guest sign-in and share; 3 post-card hit area; 5 navigation by width; 6 focused shells), mocked API, starts its own `ng serve` on :4300.
+- `cd frontend; npx ng test --watch=false --browsers=ChromeHeadless` — frontend suite: 101 specs.
+- `cd frontend; npx playwright test` — layout checks: 67 cases (39 overflow: 13 routes × 360/768/1024; 5 phone action sheet; 4 guest sign-in and share; 3 post-card hit area; 5 navigation by width; 6 focused shells; 5 composer), mocked API, starts its own `ng serve` on :4300.
 - CI (`.github/workflows/build.yml`) runs `./mvnw verify --batch-mode`, then the frontend specs, the Playwright layout check and `ng build`, on push/PR to `main`.
 
 ## Workflow (story loop and wave gate)

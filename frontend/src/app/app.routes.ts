@@ -137,10 +137,12 @@ export const routes: Routes = [
   },
   {
     path: 'posts/:id/edit',
-    loadComponent: () => import('./features/post/pages/edit-post/edit-post.component')
-      .then(m => m.EditPostComponent),
+    // One composer for create and edit (W5-09, R-30).
+    loadComponent: () => import('./features/post/pages/create-post/create-post.component')
+      .then(m => m.CreatePostComponent),
     canActivate: [authGuard],
-    data: { chrome: 'focus' }
+    canDeactivate: [unsavedChangesGuard],
+    data: { chrome: 'focus', title: 'Edit post | Vayam', description: 'Edit your post on Vayam.' }
   },
   {
     path: 'dm',

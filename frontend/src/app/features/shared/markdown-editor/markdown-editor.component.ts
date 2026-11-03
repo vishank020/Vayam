@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, ViewChild, ElementRef } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ViewChild, ElementRef, OnChanges, OnDestroy, OnInit, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { marked } from 'marked';
@@ -8,38 +8,46 @@ import { marked } from 'marked';
   standalone: true,
   imports: [CommonModule, FormsModule],
   template: `
-    <div class="md-editor">
-      <div class="md-toolbar">
-        <button type="button" class="md-toolbar-btn" (click)="insertBold()" title="Bold (Ctrl+B)" tabindex="-1"><strong>B</strong></button>
-        <button type="button" class="md-toolbar-btn" (click)="insertItalic()" title="Italic (Ctrl+I)" tabindex="-1"><em>I</em></button>
-        <button type="button" class="md-toolbar-btn" (click)="insertLink()" title="Link" tabindex="-1">&#128279;</button>
-        <button type="button" class="md-toolbar-btn" (click)="insertCode()" title="Code" tabindex="-1">&lt;/&gt;</button>
-        <button type="button" class="md-toolbar-btn" (click)="insertQuote()" title="Quote" tabindex="-1">&#10077;</button>
-        <button type="button" class="md-toolbar-btn" (click)="insertBulletList()" title="Bullet list" tabindex="-1">&bull;</button>
-        <button type="button" class="md-toolbar-btn" (click)="insertNumberedList()" title="Numbered list" tabindex="-1">1.</button>
+    <div class="md-editor" [class.md-editor--composer]="composer" [class.md-editor--split]="split">
+      <!-- Reachable by keyboard (R-30); in the composer on phones it rides above the keyboard. -->
+      <div class="md-toolbar" role="toolbar" aria-label="Formatting">
+        <button type="button" class="md-toolbar-btn" (click)="insertBold()" title="Bold (Ctrl+B)" aria-label="Bold"><strong>B</strong></button>
+        <button type="button" class="md-toolbar-btn" (click)="insertItalic()" title="Italic (Ctrl+I)" aria-label="Italic"><em>I</em></button>
+        <button type="button" class="md-toolbar-btn" (click)="insertLink()" title="Link" aria-label="Link">
+          <!-- an SVG: the UI font has no glyph for the link emoji, which drew an empty box -->
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+        </button>
+        <button type="button" class="md-toolbar-btn" (click)="insertCode()" title="Code" aria-label="Code">&lt;/&gt;</button>
+        <button type="button" class="md-toolbar-btn" (click)="insertQuote()" title="Quote" aria-label="Quote">&#10077;</button>
+        <button type="button" class="md-toolbar-btn" (click)="insertBulletList()" title="Bullet list" aria-label="Bullet list">&bull;</button>
+        <button type="button" class="md-toolbar-btn" (click)="insertNumberedList()" title="Numbered list" aria-label="Numbered list">1.</button>
         <div class="md-toolbar-spacer"></div>
-        <button type="button" class="md-tab-btn" [class.active]="activeTab === 'write'" (click)="activeTab = 'write'" tabindex="-1">Write</button>
-        <button type="button" class="md-tab-btn" [class.active]="activeTab === 'preview'" (click)="activeTab = 'preview'" tabindex="-1">Preview</button>
+        <ng-container *ngIf="!split">
+          <button type="button" class="md-tab-btn" [class.active]="activeTab === 'write'" [attr.aria-pressed]="activeTab === 'write'" (click)="activeTab = 'write'">Write</button>
+          <button type="button" class="md-tab-btn" [class.active]="activeTab === 'preview'" [attr.aria-pressed]="activeTab === 'preview'" (click)="activeTab = 'preview'">Preview</button>
+        </ng-container>
       </div>
 
-      <div class="md-body" *ngIf="activeTab === 'write'">
-        <textarea
-          #mdTextarea
-          class="md-textarea"
-          [attr.id]="inputId"
-          [attr.aria-invalid]="invalid || null"
-          [attr.aria-describedby]="describedBy"
-          [value]="value"
-          (input)="onInput($event)"
-          (keydown)="onKeydown($event)"
-          [placeholder]="placeholder"
-          [rows]="rows"
-        ></textarea>
-      </div>
+      <div class="md-panes">
+        <div class="md-body" *ngIf="split || activeTab === 'write'">
+          <textarea
+            #mdTextarea
+            class="md-textarea"
+            [attr.id]="inputId"
+            [attr.aria-invalid]="invalid || null"
+            [attr.aria-describedby]="describedBy"
+            [value]="value"
+            (input)="onInput($event)"
+            (keydown)="onKeydown($event)"
+            [placeholder]="placeholder"
+            [rows]="rows"
+          ></textarea>
+        </div>
 
-      <div class="md-body md-preview" *ngIf="activeTab === 'preview'">
-        <div class="md-preview-empty" *ngIf="!value?.trim()">Nothing to preview</div>
-        <div class="md-preview-content" [innerHTML]="previewHtml" *ngIf="value?.trim()"></div>
+        <div class="md-body md-preview" *ngIf="split || activeTab === 'preview'" [attr.aria-label]="split ? 'Preview' : null">
+          <div class="md-preview-empty" *ngIf="!value?.trim()">Nothing to preview</div>
+          <div class="md-preview-content" [innerHTML]="previewHtml" *ngIf="value?.trim()"></div>
+        </div>
       </div>
     </div>
   `,
@@ -66,7 +74,7 @@ import { marked } from 'marked';
     @media (max-width: 767px) {
       .md-toolbar { gap: 1px; padding: 2px var(--sp-xs); }
       .md-toolbar-btn { width: 36px; height: 36px; font-size: var(--fs-sm); }
-      .md-textarea { font-size: var(--fs-sm); }
+      /* 16px stays: iOS zooms into a smaller field on focus (A-21) */
     }
     .md-toolbar-btn {
       width: 30px;
@@ -105,10 +113,6 @@ import { marked } from 'marked';
     .md-tab-btn:hover:not(.active) {
       color: var(--ink);
     }
-    .md-body {
-      border-bottom-left-radius: 8px;
-      border-bottom-right-radius: 8px;
-    }
     .md-textarea {
       width: 100%;
       border: none;
@@ -141,9 +145,31 @@ import { marked } from 'marked';
       line-height: var(--lh-read);
       color: var(--ink);
     }
+
+    /* Composer (W5-09): the body grows with the text instead of scrolling inside a box. */
+    .md-editor--composer { overflow: visible; display: flex; flex-direction: column; }
+    .md-editor--composer .md-textarea { resize: none; overflow: hidden; min-height: calc(var(--sp-xl) * 5); }
+    @media (max-width: 767px) {
+      /* One row under the text, held at the bottom of the screen: with
+         interactive-widget=resizes-content that is just above the keyboard. */
+      .md-editor--composer .md-toolbar {
+        order: 2;
+        position: sticky;
+        bottom: 0;
+        z-index: 2;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        border-bottom: none;
+        border-top: 1px solid var(--rule);
+      }
+      .md-editor--composer .md-panes { order: 1; }
+    }
+    /* At ≥1280 the preview sits beside the text rather than behind a tab. */
+    .md-editor--split .md-panes { display: grid; grid-template-columns: 1fr 1fr; }
+    .md-editor--split .md-preview { border-left: 1px solid var(--rule); }
   `]
 })
-export class MarkdownEditorComponent {
+export class MarkdownEditorComponent implements OnInit, OnChanges, OnDestroy {
   @Input() value = '';
   @Input() placeholder = 'Write something...';
   @Input() rows = 4;
@@ -151,12 +177,46 @@ export class MarkdownEditorComponent {
   @Input() inputId: string | null = null;
   @Input() invalid = false;
   @Input() describedBy: string | null = null;
+  /** The post composer: auto-growing body, toolbar above the keyboard, preview beside at ≥1280. */
+  @Input() composer = false;
   @Output() valueChange = new EventEmitter<string>();
   @Output() editorKeydown = new EventEmitter<KeyboardEvent>();
 
   @ViewChild('mdTextarea') textareaRef?: ElementRef<HTMLTextAreaElement>;
 
   activeTab: 'write' | 'preview' = 'write';
+  /** Write and Preview side by side (composer at ≥1280). */
+  split = false;
+  private wide: MediaQueryList | null = null;
+  private readonly onWide = () => { this.split = this.composer && !!this.wide?.matches; this.grow(); };
+
+  ngOnInit(): void {
+    if (this.composer && typeof window !== 'undefined' && window.matchMedia) {
+      this.wide = window.matchMedia('(min-width: 1280px)');
+      this.wide.addEventListener('change', this.onWide);
+      this.onWide();
+    }
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    // A loaded draft or post sets the value from outside; size the field to it.
+    if (changes['value']) this.grow();
+  }
+
+  ngOnDestroy(): void {
+    this.wide?.removeEventListener('change', this.onWide);
+  }
+
+  /** Composer only: the field is as tall as its text. */
+  private grow(): void {
+    if (!this.composer) return;
+    requestAnimationFrame(() => {
+      const ta = this.textarea;
+      if (!ta) return;
+      ta.style.height = 'auto';
+      ta.style.height = ta.scrollHeight + 'px';
+    });
+  }
 
   get previewHtml(): string {
     return marked.parse(this.value || '', { breaks: true }) as string;
@@ -166,6 +226,7 @@ export class MarkdownEditorComponent {
     const textarea = event.target as HTMLTextAreaElement;
     this.value = textarea.value;
     this.valueChange.emit(this.value);
+    this.grow();
   }
 
   onKeydown(event: KeyboardEvent): void {

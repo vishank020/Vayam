@@ -4,7 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 import { HttpClient, HttpEventType } from '@angular/common/http';
 import { Subscription } from 'rxjs';
-import { PostService, CreatePostRequest, FeedPostResponse } from '../../../../core/post.service';
+import { PostService, CreatePostRequest, FeedPostResponse, PostResponse } from '../../../../core/post.service';
+import { ANONYMITY_NOTE, SIGNED_NOTE } from '../../../../core/anonymity';
 import { CommunityService, CommunityResponse, CommunityTagResponse } from '../../../../core/community.service';
 import { AuthService } from '../../../../core/auth.service';
 import { ToastService } from '../../../../core/toast.service';
@@ -20,6 +21,14 @@ export const TITLE_MAX = 255;
 /** A schedule must be at least this far ahead, so it is still in the future when it reaches the server. */
 const SCHEDULE_LEAD_MS = 5 * 60 * 1000;
 const AUTOSAVE_PREFIX = 'vayam.composer.';
+
+/** Post types as chips, each with what it changes for readers (R-30). */
+export const POST_TYPES = [
+  { value: 'GENERAL', label: 'General', hint: 'A post to read and discuss.' },
+  { value: 'ACHIEVEMENT', label: 'Achievement', hint: 'Something you finished or won. Shows an Achievement label in the feed.' },
+  { value: 'PROJECT', label: 'Project', hint: 'Something you built. Shows a Project label in the feed.' },
+  { value: 'JOB', label: 'Job', hint: 'A role or gig on offer. Shows a Job label in the feed.' },
+] as const;
 
 /** One attached file. It uploads as soon as it is chosen (R-25). */
 export interface MediaItem {
@@ -43,21 +52,36 @@ interface Autosave {
   savedAt: string;
 }
 
+/**
+ * The one post composer (W5-09, R-30): `/posts/new` creates, `/posts/:id/edit` edits.
+ * Editing a draft is the create flow on that draft; editing a published or scheduled
+ * post keeps its community, media and identity (A-20) and never offers Save draft,
+ * since `saveAsDraft` would unpublish it.
+ */
 @Component({
   selector: 'app-create-post',
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink, MarkdownEditorComponent],
   template: `
-    <div class="create-post-page">
-      <button type="button" class="back-link" (click)="goBack()">&larr; Back</button>
+    <div class="composer" [class.typing]="typing">
+      <!-- Cancel · title · drafts: the composer is a focused task with one way out (W5-09). -->
+      <div class="composer-head">
+        <button type="button" class="btn-cancel" (click)="goBack()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          Cancel
+        </button>
+        <h1>{{ heading }}</h1>
+        <button type="button" class="btn-link drafts-jump" *ngIf="mode === 'create' && drafts.length > 0" (click)="showDrafts()">
+          Drafts {{ drafts.length }}
+        </button>
+      </div>
 
       <div *ngIf="!authenticated" class="login-prompt">
         You must <a routerLink="/login" [queryParams]="{ redirectUrl: '/posts/new' }">sign in</a> to create a post.
       </div>
+      <div *ngIf="notFound" class="login-prompt">Post not found.</div>
 
-      <div class="form-card" *ngIf="authenticated">
-        <h1>Create post</h1>
-
+      <div class="form-card" *ngIf="authenticated && !notFound && !loadingPost">
         <div class="restore-banner" *ngIf="restorable" role="status">
           <span>You have an unsaved post from {{ restorable.savedAt | date:'short' }}.</span>
           <span class="restore-actions">
@@ -67,88 +91,12 @@ interface Autosave {
         </div>
 
         <form (ngSubmit)="submit()" novalidate>
-          <div class="form-group">
-            <label for="title">Title</label>
-            <input
-              id="title"
-              name="title"
-              [(ngModel)]="request.title"
-              (ngModelChange)="onEdited(); titleError = ''"
-              [attr.maxlength]="TITLE_MAX"
-              [attr.aria-invalid]="!!titleError || null"
-              [attr.aria-describedby]="titleError ? 'title-error' : null"
-              placeholder="Post title"
-            />
-            <div class="error-hint" id="title-error" *ngIf="titleError">{{ titleError }}</div>
-          </div>
-
-          <div class="form-group">
-            <label for="content">Body</label>
-            <app-markdown-editor
-              inputId="content"
-              [invalid]="!!contentError"
-              [describedBy]="contentError ? 'content-error' : null"
-              [(value)]="request.content"
-              (valueChange)="onEdited(); contentError = ''"
-              [rows]="6"
-              placeholder="What's on your mind?"
-            ></app-markdown-editor>
-            <div class="error-hint" id="content-error" *ngIf="contentError">{{ contentError }}</div>
-          </div>
-
-          <div class="form-group">
-            <label for="media-input">Media</label>
-            <div class="media-upload-area">
-              <input
-                #fileInput
-                id="media-input"
-                type="file"
-                accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm"
-                multiple
-                (change)="onFileSelect($event)"
-                hidden
-              />
-              <button type="button" class="btn-add-media" (click)="fileInput.click()" [disabled]="media.length >= MAX_FILES">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m3 16 5-5 3 3 4-4 6 6"/></svg>
-                Add image or video
-              </button>
-              <span class="media-hint">{{ media.length }}/{{ MAX_FILES }} files</span>
-            </div>
-            <ul class="media-previews" *ngIf="media.length > 0">
-              <li class="media-preview-item" *ngFor="let item of media; let i = index" [class.has-error]="item.state === 'error'">
-                <img *ngIf="item.kind === 'image'" [src]="item.previewUrl" class="preview-thumb" alt="" />
-                <div *ngIf="item.kind === 'video'" class="preview-video-label">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                  {{ item.name }}
-                </div>
-                <div class="media-status" *ngIf="item.state === 'uploading'">
-                  <progress max="100" [value]="item.progress" [attr.aria-label]="'Uploading ' + item.name"></progress>
-                </div>
-                <div class="media-status media-status-error" *ngIf="item.state === 'error'" role="alert">
-                  <span>{{ item.error }}</span>
-                  <button type="button" class="btn-link" (click)="retry(item)" *ngIf="item.file">Retry</button>
-                </div>
-                <button type="button" class="btn-remove-media" (click)="removeMedia(i)" [attr.aria-label]="'Remove ' + item.name">&times;</button>
-              </li>
-            </ul>
-            <div class="media-error" *ngIf="mediaError" role="alert">{{ mediaError }}</div>
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label for="postType">Type</label>
-              <select id="postType" name="postType" [(ngModel)]="request.postType" (ngModelChange)="onEdited()">
-                <option value="GENERAL">General</option>
-                <option value="ACHIEVEMENT">Achievement</option>
-                <option value="PROJECT">Project</option>
-                <option value="JOB">Job</option>
-              </select>
-            </div>
-
-            <div class="form-group" *ngIf="!isCommunityLocked">
-              <label for="community">Community (optional)</label>
+          <!-- To and type first: where it goes and what kind of post it is (R-30). -->
+          <div class="form-row form-row--to">
+            <div class="form-group" *ngIf="!communityFixed">
+              <label for="community">To</label>
               <select id="community" name="community" [(ngModel)]="request.communityId" (ngModelChange)="onCommunityChange($event); onEdited(); formError = ''">
-                <option [ngValue]="null">None — global post</option>
+                <option [ngValue]="null">Everyone (no community)</option>
                 <optgroup label="Your communities" *ngIf="myCommunities.length > 0">
                   <option *ngFor="let c of myCommunities" [ngValue]="c.id" [disabled]="!canPostIn(c)">
                     {{ c.name }}{{ canPostIn(c) ? '' : ' (moderators only)' }}
@@ -166,11 +114,11 @@ interface Autosave {
               </div>
             </div>
 
-            <div class="form-group locked-community" *ngIf="isCommunityLocked && lockedCommunity">
-              <label>Posting in community</label>
+            <div class="form-group" *ngIf="communityFixed">
+              <span class="field-label">To</span>
               <div class="locked-community-display">
-                <span class="community-name">{{ lockedCommunity.name }}</span>
-                <span class="community-slug">c/{{ lockedCommunity.slug }}</span>
+                <span class="community-name">{{ fixedCommunityName }}</span>
+                <span class="community-slug" *ngIf="fixedCommunitySlug">c/{{ fixedCommunitySlug }}</span>
               </div>
             </div>
 
@@ -178,21 +126,94 @@ interface Autosave {
               <label for="tag">Tag (optional)</label>
               <select id="tag" name="tag" [(ngModel)]="request.tagId" (ngModelChange)="onEdited()">
                 <option [ngValue]="null">None</option>
-                <option *ngFor="let t of tags" [ngValue]="t.id" [style.color]="t.color">
-                  {{ t.name }}
-                </option>
+                <option *ngFor="let t of tags" [ngValue]="t.id">{{ t.name }}</option>
               </select>
             </div>
           </div>
 
-          <div class="form-group checkbox-group">
-            <label class="checkbox-label">
-              <input type="checkbox" name="isAnonymous" [(ngModel)]="request.isAnonymous" (ngModelChange)="onEdited()" />
-              <span>Post anonymously</span>
-            </label>
-          </div>
+          <fieldset class="form-group type-chips">
+            <legend class="field-label">Type</legend>
+            <div class="chips" role="radiogroup" aria-label="Type" aria-describedby="type-hint">
+              <label class="chip" *ngFor="let t of POST_TYPES" [class.selected]="request.postType === t.value">
+                <input type="radio" name="postType" [value]="t.value" [(ngModel)]="request.postType" (ngModelChange)="onEdited()" />
+                <span>{{ t.label }}</span>
+              </label>
+            </div>
+            <div class="media-hint" id="type-hint">{{ typeHint }}</div>
+          </fieldset>
 
           <div class="form-group">
+            <label for="title">Title</label>
+            <input
+              id="title"
+              name="title"
+              [(ngModel)]="request.title"
+              (ngModelChange)="onEdited(); titleError = ''"
+              [attr.maxlength]="TITLE_MAX"
+              [attr.aria-invalid]="!!titleError || null"
+              [attr.aria-describedby]="titleError ? 'title-error' : null"
+              placeholder="Post title"
+            />
+            <div class="error-hint" id="title-error" *ngIf="titleError">{{ titleError }}</div>
+          </div>
+
+          <div class="form-group" (focusin)="typing = true" (focusout)="onEditorBlur($event)">
+            <label for="content">Body</label>
+            <app-markdown-editor
+              inputId="content"
+              [composer]="true"
+              [invalid]="!!contentError"
+              [describedBy]="contentError ? 'content-error' : null"
+              [(value)]="request.content"
+              (valueChange)="onEdited(); contentError = ''"
+              [rows]="6"
+              placeholder="What's on your mind?"
+            ></app-markdown-editor>
+            <div class="error-hint" id="content-error" *ngIf="contentError">{{ contentError }}</div>
+          </div>
+
+          <div class="form-group" *ngIf="mode === 'create' || media.length > 0">
+            <span class="field-label">Media</span>
+            <div class="media-upload-area" *ngIf="mode === 'create'">
+              <input
+                #fileInput
+                id="media-input"
+                type="file"
+                accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm"
+                multiple
+                (change)="onFileSelect($event)"
+                hidden
+              />
+              <button type="button" class="btn-add-media" (click)="fileInput.click()" [disabled]="media.length >= MAX_FILES">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m3 16 5-5 3 3 4-4 6 6"/></svg>
+                Add image or video
+              </button>
+              <span class="media-hint">{{ media.length }}/{{ MAX_FILES }} files</span>
+            </div>
+            <div class="media-hint" *ngIf="mode === 'edit'">Media can't change once a post is published.</div>
+            <ul class="media-previews" *ngIf="media.length > 0">
+              <li class="media-preview-item" *ngFor="let item of media; let i = index" [class.has-error]="item.state === 'error'">
+                <img *ngIf="item.kind === 'image'" [src]="item.previewUrl" class="preview-thumb" alt="" />
+                <div *ngIf="item.kind === 'video'" class="preview-video-label">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                  {{ item.name }}
+                </div>
+                <div class="media-status" *ngIf="item.state === 'uploading'">
+                  <progress max="100" [value]="item.progress" [attr.aria-label]="'Uploading ' + item.name"></progress>
+                </div>
+                <div class="media-status media-status-error" *ngIf="item.state === 'error'" role="alert">
+                  <span>{{ item.error }}</span>
+                  <button type="button" class="btn-link" (click)="retry(item)" *ngIf="item.file">Retry</button>
+                </div>
+                <button type="button" class="btn-remove-media" *ngIf="mode === 'create'" (click)="removeMedia(i)" [attr.aria-label]="'Remove ' + item.name">&times;</button>
+              </li>
+            </ul>
+            <div class="media-error" *ngIf="mediaError" role="alert">{{ mediaError }}</div>
+          </div>
+
+          <!-- Collapsed until wanted; opens the date and the time zone (R-29). -->
+          <details class="form-group schedule" *ngIf="mode === 'create'" [open]="scheduleEnabled">
+            <summary>Schedule</summary>
             <label class="checkbox-label">
               <input type="checkbox" [(ngModel)]="scheduleEnabled" (ngModelChange)="onEdited(); scheduleError = ''" name="scheduleEnabled" />
               <span>Schedule for later</span>
@@ -213,49 +234,62 @@ interface Autosave {
               <div class="media-hint" id="schedule-zone">Your time zone: {{ timeZone }}</div>
               <div class="error-hint" id="schedule-error" *ngIf="scheduleError">{{ scheduleError }}</div>
             </div>
-          </div>
+          </details>
 
-          <div class="form-actions">
-            <button type="button" class="btn-draft" (click)="saveDraft()" [disabled]="submitting">
-              {{ savingDraft ? 'Saving…' : 'Save draft' }}
-            </button>
-            <button type="submit" class="btn-submit" [disabled]="submitting">
-              <span class="spinner" *ngIf="submitting && !savingDraft"></span>
-              {{ submitting && !savingDraft ? (scheduleLabel ? 'Scheduling…' : 'Publishing…') : (scheduleLabel ? 'Schedule for ' + scheduleLabel : 'Publish') }}
-            </button>
-            <span class="draft-status" *ngIf="draftId && !dirty && !formError">Draft saved</span>
-          </div>
-          <div class="error-message" *ngIf="formError" role="alert">{{ formError }}</div>
+          <!-- The decision point: who you post as, and Post. Sticky, in thumb reach (R-28). -->
+          <div class="action-bar">
+            <div class="identity" *ngIf="!identityLocked; else identityFixed">
+              <div class="identity-switch" role="radiogroup" aria-label="Post as" aria-describedby="identity-note">
+                <label class="identity-option" [class.selected]="!request.isAnonymous">
+                  <input type="radio" name="identity" [value]="false" [(ngModel)]="request.isAnonymous" (ngModelChange)="onEdited()" />
+                  <span class="identity-avatar" aria-hidden="true">{{ initials }}</span>
+                  <span class="identity-name">{{ myName }}</span>
+                </label>
+                <label class="identity-option" [class.selected]="request.isAnonymous">
+                  <input type="radio" name="identity" [value]="true" [(ngModel)]="request.isAnonymous" (ngModelChange)="onEdited()" />
+                  <span class="identity-avatar identity-avatar--anon" aria-hidden="true">?</span>
+                  <span class="identity-name">Anonymous</span>
+                </label>
+              </div>
+              <p class="identity-note" id="identity-note">{{ request.isAnonymous ? ANONYMITY_NOTE : SIGNED_NOTE }}</p>
+            </div>
+            <ng-template #identityFixed>
+              <div class="identity identity-locked" role="note">
+                <strong>{{ request.isAnonymous ? 'Posted anonymously' : 'Posted as you' }}</strong>
+                <span>This can't change once a post is published.</span>
+              </div>
+            </ng-template>
 
-          <div class="drafts-section" *ngIf="drafts.length > 0">
-            <h3>Your drafts</h3>
-            <button type="button" class="draft-item" *ngFor="let draft of drafts" (click)="loadDraft(draft)" [class.current]="draft.id === draftId">
-              <span class="draft-title">{{ draft.title || 'Untitled' }}</span>
-              <span class="draft-date">{{ draft.updatedAt | date:'short' }}</span>
-            </button>
+            <div class="form-actions">
+              <span class="draft-status" *ngIf="draftId && !dirty && !formError">Draft saved</span>
+              <button type="button" class="btn-draft" *ngIf="mode === 'create'" (click)="saveDraft()" [disabled]="submitting">
+                {{ savingDraft ? 'Saving…' : 'Save draft' }}
+              </button>
+              <button type="submit" class="btn-submit" [disabled]="submitting">
+                <span class="spinner" *ngIf="submitting && !savingDraft"></span>
+                {{ submitting && !savingDraft ? busyLabel : submitLabel }}
+              </button>
+            </div>
+            <div class="error-message" *ngIf="formError" role="alert">{{ formError }}</div>
           </div>
         </form>
+
+        <div class="drafts-section" id="drafts" *ngIf="mode === 'create' && drafts.length > 0">
+          <h3>Your drafts</h3>
+          <button type="button" class="draft-item" *ngFor="let draft of drafts" (click)="loadDraft(draft)" [class.current]="draft.id === draftId">
+            <span class="draft-title">{{ draft.title || 'Untitled' }}</span>
+            <span class="draft-date">{{ draft.updatedAt | date:'short' }}</span>
+          </button>
+        </div>
       </div>
     </div>
   `,
   styles: [`
-    .create-post-page {
+    .composer {
       max-width: var(--container-feed);
       margin: 0 auto;
       padding: var(--sp-lg) var(--sp-md);
     }
-    .back-link {
-      color: var(--signal);
-      background: none;
-      border: none;
-      padding: 0;
-      cursor: pointer;
-      font-size: var(--fs-sm);
-      font-weight: 500;
-      display: inline-block;
-      margin-bottom: var(--sp-md);
-    }
-    .back-link:hover { text-decoration: underline; }
     .login-prompt {
       text-align: center;
       padding: var(--sp-2xl) 0;
@@ -268,11 +302,6 @@ interface Autosave {
       border: 1px solid var(--rule);
       border-radius: var(--r-soft);
       padding: var(--sp-lg);
-    }
-    .form-card h1 {
-      margin: 0 0 var(--sp-lg);
-      font-size: var(--fs-lg);
-      color: var(--ink);
     }
     .form-group {
       margin-bottom: var(--sp-md);
@@ -305,9 +334,6 @@ interface Autosave {
     }
     .form-row .form-group {
       flex: 1;
-    }
-    .checkbox-group {
-      margin-top: var(--sp-sm);
     }
     .checkbox-label {
       display: flex !important;
@@ -555,12 +581,153 @@ interface Autosave {
     }
     .community-name { color: var(--ink); }
     .community-slug { color: var(--muted); font-size: var(--fs-sm); }
+    .composer-head {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-md);
+      margin-bottom: var(--sp-md);
+    }
+    .composer-head h1 {
+      flex: 1;
+      margin: 0;
+      font-size: var(--fs-lg);
+      color: var(--ink);
+    }
+    .btn-cancel {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-xs);
+      min-height: 44px;
+      padding: 0 var(--sp-sm);
+      margin-left: calc(-1 * var(--sp-sm));
+      background: none;
+      border: none;
+      border-radius: var(--r-soft);
+      color: var(--ink);
+      font-size: var(--fs-base);
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .btn-cancel:hover { background: var(--hover); }
+    .drafts-jump { min-height: 44px; }
+    .field-label {
+      display: block;
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: var(--sp-xs);
+      padding: 0;
+    }
+    fieldset.form-group { border: none; padding: 0; margin-inline: 0; min-width: 0; }
+    .chips { display: flex; flex-wrap: wrap; gap: var(--sp-sm); }
+    .chip {
+      position: relative;
+      display: inline-flex !important;
+      align-items: center;
+      min-height: 36px;
+      padding: 0 var(--sp-md);
+      margin: 0 !important;
+      border: 1px solid var(--rule);
+      border-radius: var(--r-round);
+      color: var(--ink) !important;
+      font-weight: 500 !important;
+      cursor: pointer;
+    }
+    .chip input { position: absolute; opacity: 0; width: 1px !important; height: 1px; pointer-events: none; }
+    .chip.selected { border-color: var(--ink); background: var(--ink); color: var(--paper) !important; }
+    .chip:has(input:focus-visible), .identity-option:has(input:focus-visible) { outline: 2px solid var(--signal); outline-offset: 2px; }
+    .type-chips .media-hint { margin-top: var(--sp-xs); }
+    .schedule summary {
+      cursor: pointer;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    /* The bar holds the identity switch and Post, held at the bottom of the screen. */
+    .action-bar {
+      position: sticky;
+      bottom: 0;
+      z-index: 3;
+      margin: var(--sp-lg) calc(-1 * var(--sp-lg)) 0;
+      padding: var(--sp-md) var(--sp-lg);
+      background: var(--surface);
+      border-top: 1px solid var(--rule);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-sm);
+    }
+    .identity { display: flex; flex-direction: column; gap: var(--sp-xs); }
+    .identity-switch {
+      display: inline-flex;
+      align-self: flex-start;
+      max-width: 100%;
+      padding: 2px;
+      border: 1px solid var(--rule);
+      border-radius: var(--r-round);
+    }
+    .identity-option {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-sm);
+      min-height: 40px;
+      min-width: 0;
+      padding: 0 var(--sp-md) 0 var(--sp-xs);
+      border-radius: var(--r-round);
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .identity-option input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+    .identity-option.selected { background: var(--hover); color: var(--ink); }
+    .identity-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .identity-avatar {
+      flex: none;
+      width: 28px;
+      height: 28px;
+      border-radius: var(--r-round);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--signal);
+      color: var(--on-signal);
+      font-size: var(--fs-xs);
+      font-weight: 700;
+    }
+    .identity-avatar--anon { background: var(--ink); color: var(--paper); }
+    .identity-note { margin: 0; font-size: var(--fs-sm); color: var(--muted); }
+    .identity-locked { font-size: var(--fs-sm); color: var(--muted); }
+    .identity-locked strong { color: var(--ink); }
+    .form-actions { justify-content: flex-end; }
+    .form-actions .draft-status { margin-right: auto; }
+    .form-actions .btn-submit, .form-actions .btn-draft { min-height: 44px; justify-content: center; }
+
+    @media (min-width: 1280px) {
+      /* Wide enough for the preview beside the text. */
+      .composer { max-width: var(--container-wide); }
+    }
     @media (max-width: 767px) {
-      .create-post-page { padding: var(--sp-md); }
-      .form-card { padding: var(--sp-md); }
+      /* No card on a phone: the page is the composer, at the one 16px gutter. */
+      .composer { padding: 0; }
+      .form-card { padding: 0; border: none; background: none; }
       .form-row { flex-direction: column; gap: 0; }
       .media-previews { flex-direction: column; }
       .media-preview-item { width: 100%; height: auto; aspect-ratio: 16/9; }
+      .action-bar {
+        margin: var(--sp-lg) calc(-1 * var(--sp-md)) 0;
+        padding: var(--sp-sm) var(--sp-md) calc(var(--sp-sm) + var(--safe-bottom));
+        background: var(--paper);
+        border-radius: 0;
+      }
+      .form-actions { flex-wrap: nowrap; }
+      .form-actions .btn-submit { flex: 1; }
+      /* Keyboard open on the body: the formatting row takes the bottom of the screen. */
+      .composer.typing .action-bar { display: none; }
     }
   `]
 })
@@ -568,6 +735,19 @@ export class CreatePostComponent implements OnInit, OnDestroy, HasUnsavedChanges
   readonly MAX_FILES = MAX_FILES;
   readonly TITLE_MAX = TITLE_MAX;
   readonly timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  readonly POST_TYPES = POST_TYPES;
+  readonly ANONYMITY_NOTE = ANONYMITY_NOTE;
+  readonly SIGNED_NOTE = SIGNED_NOTE;
+
+  /** `edit` only for a published or scheduled post; a draft is composed like a new post. */
+  mode: 'create' | 'edit' = 'create';
+  private editId: string | null = null;
+  private editCommunity: { name: string | null; slug: string | null } | null = null;
+  loadingPost = false;
+  notFound = false;
+  /** Focus is in the body or its toolbar: on phones the keyboard is up. */
+  typing = false;
+  myName = 'You';
 
   request: CreatePostRequest = this.emptyRequest();
   media: MediaItem[] = [];
@@ -611,12 +791,19 @@ export class CreatePostComponent implements OnInit, OnDestroy, HasUnsavedChanges
   ) {}
 
   ngOnInit(): void {
+    const id = this.route.snapshot.paramMap.get('id');
     this.authService.checkAuth().subscribe(u => {
       this.authenticated = u !== null;
       if (!u) return;
-      this.autosaveKey = AUTOSAVE_PREFIX + u.id;
-      this.restorable = this.readAutosave();
-      this.loadDrafts();
+      this.myName = u.displayName || u.username || 'You';
+      if (id) {
+        this.loadForEdit(id);
+      } else {
+        // Local autosave belongs to the new-post flow; an edit starts from the server copy.
+        this.autosaveKey = AUTOSAVE_PREFIX + u.id;
+        this.restorable = this.readAutosave();
+        this.loadDrafts();
+      }
       this.loadCommunities();
     });
 
@@ -650,10 +837,126 @@ export class CreatePostComponent implements OnInit, OnDestroy, HasUnsavedChanges
     if (this.hasUnsavedChanges()) event.preventDefault();
   }
 
-  /** Back to where the user came from, or the feed when the composer was opened directly. */
+  /** Back to where the user came from; opened directly, to the post being edited or the feed. */
   goBack(): void {
     if (this.router.lastSuccessfulNavigation?.previousNavigation) this.location.back();
-    else this.router.navigate(['/feed']);
+    else this.router.navigate(this.editId ? ['/posts', this.editId] : ['/feed']);
+  }
+
+  /** Stays "typing" while focus moves between the body and its formatting row. */
+  onEditorBlur(event: FocusEvent): void {
+    const next = event.relatedTarget as Node | null;
+    this.typing = !!next && (event.currentTarget as HTMLElement).contains(next);
+  }
+
+  showDrafts(): void {
+    document.getElementById('drafts')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // --- Labels -------------------------------------------------------------
+
+  get heading(): string {
+    return this.mode === 'edit' ? 'Edit post' : this.draftId ? 'Edit draft' : 'New post';
+  }
+
+  /** States the outcome: "Post", "Post anonymously", "Schedule for Tue 4 Nov, 18:00". */
+  get submitLabel(): string {
+    if (this.mode === 'edit') return 'Save changes';
+    const when = this.scheduleLabel;
+    if (when) return 'Schedule for ' + when;
+    return this.request.isAnonymous ? 'Post anonymously' : 'Post';
+  }
+
+  get busyLabel(): string {
+    if (this.mode === 'edit') return 'Saving…';
+    return this.scheduleLabel ? 'Scheduling…' : 'Posting…';
+  }
+
+  get typeHint(): string {
+    return POST_TYPES.find(t => t.value === this.request.postType)?.hint ?? '';
+  }
+
+  get initials(): string {
+    return this.myName.split(/\s+/).map(w => w.charAt(0)).join('').slice(0, 2).toUpperCase() || '?';
+  }
+
+  /** A-20: a published or scheduled post keeps the identity it was read under. */
+  get identityLocked(): boolean {
+    return this.mode === 'edit';
+  }
+
+  /** Edit keeps the post's community; a composer opened from a community stays there. */
+  get communityFixed(): boolean {
+    return this.mode === 'edit' || this.isCommunityLocked;
+  }
+
+  get fixedCommunityName(): string {
+    if (this.mode === 'edit') return this.editCommunity?.name ?? 'Everyone (no community)';
+    return this.lockedCommunity?.name ?? '';
+  }
+
+  get fixedCommunitySlug(): string | null {
+    return this.mode === 'edit' ? this.editCommunity?.slug ?? null : this.lockedCommunity?.slug ?? null;
+  }
+
+  // --- Editing an existing post --------------------------------------------
+
+  loadForEdit(id: string): void {
+    this.loadingPost = true;
+    this.postService.getPost(id).subscribe({
+      next: post => {
+        this.loadingPost = false;
+        if (post.status === 'DRAFT') {
+          this.applyDraft(post);
+          return;
+        }
+        this.mode = 'edit';
+        this.editId = post.id;
+        this.request = {
+          title: post.title,
+          content: post.content,
+          postType: post.postType,
+          communityId: post.communityId ?? null,
+          isAnonymous: post.isAnonymous,
+          mediaUrls: [],
+          tagId: post.tagId ?? null,
+        };
+        this.media = (post.mediaUrls || []).map(url => storedMedia(url));
+        this.editCommunity = post.communityId ? { name: post.communityName, slug: post.communitySlug } : null;
+        this.onCommunityChange(this.request.communityId ?? null, post.tagId ?? null);
+        this.dirty = false;
+      },
+      error: () => {
+        this.loadingPost = false;
+        this.notFound = true;
+      }
+    });
+  }
+
+  /** Title, body, type and tag of a published or scheduled post; the tag is always sent (R-30). */
+  private saveEdit(): void {
+    if (!this.validate()) return;
+    const body: CreatePostRequest = {
+      title: this.request.title,
+      content: this.request.content,
+      postType: this.request.postType,
+      communityId: this.request.communityId ?? null,
+      isAnonymous: this.request.isAnonymous,
+      tagId: this.request.tagId ?? null,
+      saveAsDraft: false,
+    };
+    this.submitting = true;
+    this.postService.updatePost(this.editId!, body).subscribe({
+      next: post => {
+        this.dirty = false;
+        this.toastService.showSuccess('Changes saved.');
+        this.router.navigate(['/posts', post.id]);
+      },
+      error: err => {
+        this.formError = err.error?.message || 'Could not save the changes. Try again.';
+        this.submitting = false;
+      }
+    });
   }
 
   onEdited(): void {
@@ -872,6 +1175,10 @@ export class CreatePostComponent implements OnInit, OnDestroy, HasUnsavedChanges
   loadDraft(draft: FeedPostResponse): void {
     if (draft.id === this.draftId) return;
     if (this.dirty && !this.isEmpty() && !window.confirm('Replace what you have typed with this draft?')) return;
+    this.applyDraft(draft);
+  }
+
+  private applyDraft(draft: FeedPostResponse | PostResponse): void {
     this.clearErrors();
     this.media.forEach(m => m.sub?.unsubscribe());
     this.draftId = draft.id;
@@ -895,6 +1202,10 @@ export class CreatePostComponent implements OnInit, OnDestroy, HasUnsavedChanges
 
   submit(): void {
     this.clearErrors();
+    if (this.mode === 'edit') {
+      this.saveEdit();
+      return;
+    }
     if (!this.validate() || !this.mediaReady()) return;
     if (this.joinTarget) {
       this.formError = `Join c/${this.joinTarget.slug} to post there, or choose another community.`;

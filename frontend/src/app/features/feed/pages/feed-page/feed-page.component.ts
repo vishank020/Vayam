@@ -5,6 +5,7 @@ import { PostService, FeedPostResponse } from '../../../../core/post.service';
 import { ToastService } from '../../../../core/toast.service';
 import { PostSkeletonComponent } from '../../../../shared/components/post-skeleton.component';
 import { PostCardComponent } from '../../../../shared/components/post-card.component';
+import { AuthService } from '../../../../core/auth.service';
 
 @Component({
   selector: 'app-feed-page',
@@ -12,10 +13,18 @@ import { PostCardComponent } from '../../../../shared/components/post-card.compo
   imports: [CommonModule, RouterLink, PostSkeletonComponent, PostCardComponent],
   template: `
     <div class="feed-page">
+      <!-- The way into the composer from the feed (R-24); guests are asked to sign in first. -->
+      <a *ngIf="authService.currentUser$ | async as user; else guestPrompt" routerLink="/posts/new" class="compose-prompt">
+        <span class="compose-avatar" aria-hidden="true">{{ (user.displayName || user.username || '?').charAt(0).toUpperCase() }}</span>
+        <span>Share something with your communities…</span>
+      </a>
+      <ng-template #guestPrompt>
+        <a routerLink="/login" [queryParams]="{ redirectUrl: '/feed' }" class="compose-prompt compose-prompt--guest">Sign in to post</a>
+      </ng-template>
 
       <app-post-skeleton *ngIf="loading" [count]="8"></app-post-skeleton>
       <div *ngIf="!loading && posts.length === 0 && !feedError" class="empty">
-        No posts yet. <a routerLink="/posts/new">Create post</a>.
+        No posts yet.
       </div>
 
       <div *ngIf="feedError" class="feed-error">
@@ -47,6 +56,35 @@ import { PostCardComponent } from '../../../../shared/components/post-card.compo
 
     .post-list { display: flex; flex-direction: column; }
 
+    .compose-prompt {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-sm);
+      min-height: 44px;
+      padding: var(--sp-sm) var(--sp-md);
+      margin-bottom: var(--sp-md);
+      border: 1px solid var(--rule);
+      border-radius: var(--r-round);
+      color: var(--muted);
+      font-size: var(--fs-base);
+      text-decoration: none;
+    }
+    .compose-prompt:hover { border-color: var(--ink); color: var(--ink); }
+    .compose-prompt--guest { justify-content: center; color: var(--ink); font-weight: 600; }
+    .compose-avatar {
+      flex: none;
+      width: 28px;
+      height: 28px;
+      border-radius: var(--r-round);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--signal);
+      color: var(--on-signal);
+      font-size: var(--fs-xs);
+      font-weight: 700;
+    }
+
     @media (min-width: 768px) and (max-width: 1023px) {
       .feed-page { padding: var(--sp-md) var(--sp-lg); }
     }
@@ -65,7 +103,8 @@ export class FeedPageComponent implements OnInit {
 
   constructor(
     private postService: PostService,
-    private toastService: ToastService
+    private toastService: ToastService,
+    public authService: AuthService
   ) {}
 
   ngOnInit(): void {

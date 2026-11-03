@@ -100,7 +100,9 @@ const ROUTES: [RegExp, Handler][] = [
   [/^\/api\/communities\/[^/]+\/rules$/, () => [{ id: 'r1', communityId: 'c1', title: 'Be kind ' + LONG_WORD,
     description: LONG_URL, position: 0, createdAt: NOW }]],
   [/^\/api\/communities\/[^/]+\/tags$/, () => tags],
-  [/^\/api\/communities\/[^/]+\/members$/, () => ({ status: 401 })],
+  // Public, as in SecurityConfig (GET /api/communities/** is permitAll). A 401 here sent the
+  // guest to /login, so the /c/:slug checks measured the sign-in page until W5-15.
+  [/^\/api\/communities\/[^/]+\/members$/, () => []],
   [/^\/api\/communities$/, () => page([community, { ...community, id: 'c2', slug: 'other' }])],
   [/^\/api\/questions\/[^/]+$/, () => ({ ...question, answers: [{ id: 'a1', questionId: 'q1',
     body: 'An answer with ' + LONG_URL, authorId: 'u1', authorUsername: 'stress_user', isAuthor: false,

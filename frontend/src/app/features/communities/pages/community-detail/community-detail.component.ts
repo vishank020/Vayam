@@ -65,10 +65,10 @@ import { OverlayDirective } from '../../../../shared/directives/overlay.directiv
             <button *ngIf="!community.isMember && (community.visibility === 'PUBLIC' || community.visibility === 'RESTRICTED')" class="btn-primary" (click)="joinCommunity()">Join</button>
             <button *ngIf="!community.isMember && community.visibility === 'PRIVATE' && !myJoinRequest" class="btn-primary" (click)="joinCommunity()">Request to join</button>
             <button *ngIf="!community.isMember && community.visibility === 'PRIVATE' && myJoinRequest?.status === 'PENDING'" class="btn-secondary" disabled>Request pending</button>
-            
+
             <button *ngIf="canCreatePost()" class="btn-primary" (click)="navigateToCreatePost()">Create post</button>
             <button *ngIf="canCreatePost()" class="btn-secondary" disabled>Create poll (coming soon)</button>
-            
+
             <button *ngIf="community.isMember && community.role !== 'OWNER'" class="btn-danger-outline" (click)="leaveCommunity()">Leave</button>
           </div>
         </div>
@@ -77,13 +77,14 @@ import { OverlayDirective } from '../../../../shared/directives/overlay.directiv
         <p class="meta-text">Created by u/{{ community.ownerUsername }} &middot; {{ community.createdAt | date:'mediumDate' }}</p>
 
         <div class="tabs">
-          <button [class.active]="activeTab === 'about'" (click)="activeTab = 'about'">About</button>
+          <button class="tab-about" [class.active]="activeTab === 'about'" (click)="activeTab = 'about'">About</button>
           <button [class.active]="activeTab === 'posts'" (click)="switchToPosts()">Posts</button>
           <button [class.active]="activeTab === 'members'" (click)="switchToMembers()">Members</button>
           <button *ngIf="canManage()" [class.active]="activeTab === 'settings'" (click)="activeTab = 'settings'">Settings</button>
           <button *ngIf="community.role === 'OWNER' || community.role === 'ADMIN'" [class.active]="activeTab === 'analytics'" (click)="activeTab = 'analytics'">Analytics</button>
         </div>
 
+        <div class="with-context" [class.has-context]="activeTab === 'posts'">
         <div class="tab-content" *ngIf="activeTab === 'posts'">
           <div class="post-type-filters">
             <button class="filter-pill" [class.active]="selectedPostTypeFilter === ''" (click)="setPostTypeFilter('')">All</button>
@@ -97,8 +98,8 @@ import { OverlayDirective } from '../../../../shared/directives/overlay.directiv
             <button class="filter-pill" [class.active]="selectedTagIdFilter === null" (click)="setTagIdFilter(null)">
               All tags
             </button>
-            <button class="filter-pill" *ngFor="let tag of communityTags" 
-                    [class.active]="selectedTagIdFilter === tag.id" 
+            <button class="filter-pill" *ngFor="let tag of communityTags"
+                    [class.active]="selectedTagIdFilter === tag.id"
                     (click)="setTagIdFilter(tag.id)"
                     [style.border-color]="tag.color"
                     [style.color]="selectedTagIdFilter === tag.id ? tagTextColor(tag.color) : tag.color"
@@ -125,7 +126,19 @@ import { OverlayDirective } from '../../../../shared/directives/overlay.directiv
           </div>
         </div>
 
+        <!-- ≥1280: About sits beside the posts instead of behind a tab (R-13). -->
+        <aside class="context-column" *ngIf="activeTab === 'posts'" aria-label="About this community">
+          <h3>About</h3>
+          <p class="context-meta">{{ community.memberCount }} {{ community.memberCount === 1 ? 'member' : 'members' }} &middot; since {{ community.createdAt | date:'MMM yyyy' }}</p>
+          <ng-container *ngTemplateOutlet="rulesBlock"></ng-container>
+        </aside>
+        </div>
+
         <div class="tab-content" *ngIf="activeTab === 'about'">
+          <ng-container *ngTemplateOutlet="rulesBlock"></ng-container>
+        </div>
+
+        <ng-template #rulesBlock>
           <div class="section" *ngIf="rules.length > 0">
             <h3>Rules</h3>
             <div class="rules-list">
@@ -138,7 +151,7 @@ import { OverlayDirective } from '../../../../shared/directives/overlay.directiv
               </div>
             </div>
           </div>
-        </div>
+        </ng-template>
 
         <div class="tab-content" *ngIf="activeTab === 'members'">
           <div class="section">
@@ -573,6 +586,26 @@ import { OverlayDirective } from '../../../../shared/directives/overlay.directiv
     .tabs button.active { color: var(--signal); border-bottom-color: var(--signal); }
     .tabs button:hover { color: var(--ink); }
     .tab-content { display: flex; flex-direction: column; gap: var(--sp-lg); }
+    .context-column { display: none; }
+    /* ≥1280: posts keep the reading column, About sits beside them; the tab goes (R-13). */
+    @media (min-width: 1280px) {
+      .container { max-width: calc(var(--container-feed) + var(--sidebar-width) + var(--sp-xl)); }
+      .with-context.has-context {
+        display: grid;
+        grid-template-columns: minmax(0, var(--container-feed)) var(--sidebar-width);
+        column-gap: var(--sp-xl);
+        align-items: start;
+      }
+      .with-context.has-context > .context-column {
+        display: block;
+        position: sticky;
+        top: calc(var(--header-height) + var(--safe-top) + var(--sp-lg));
+        overflow-wrap: anywhere;
+      }
+      .context-column h3 { margin: 0 0 var(--sp-xs); font-size: var(--fs-base); }
+      .context-meta { margin: 0 0 var(--sp-md); color: var(--muted); font-size: var(--fs-sm); }
+      .tab-about { display: none; }
+    }
     .section h3 { margin: 0 0 var(--sp-md); font-size: var(--fs-base); font-weight: 600; color: var(--ink); }
     .empty-section { color: var(--muted); font-size: var(--fs-sm); padding: var(--sp-sm) 0; }
     .rules-list { display: flex; flex-direction: column; gap: var(--sp-sm); }
@@ -958,7 +991,7 @@ export class CommunityDetailComponent implements OnInit {
         this.editAvatarUrl = community.avatarUrl || '';
         this.editBannerUrl = community.bannerUrl || '';
         this.loading = false;
-        
+
         // Redirect to the canonical /c/:slug URL
         this.router.navigate(['/c', community.slug], { replaceUrl: true });
 
@@ -1130,8 +1163,8 @@ export class CommunityDetailComponent implements OnInit {
       return false;
     }
     if (this.community.visibility === 'RESTRICTED') {
-      return this.community.role === 'OWNER' || 
-             this.community.role === 'ADMIN' || 
+      return this.community.role === 'OWNER' ||
+             this.community.role === 'ADMIN' ||
              this.community.role === 'MOD';
     }
     return true;

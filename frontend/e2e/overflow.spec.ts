@@ -23,6 +23,8 @@ for (const width of WIDTHS) {
         await page.goto(route);
         await page.waitForLoadState('networkidle');
         await page.evaluate(() => document.fonts.ready);
+        // Measure the route itself: a redirect (to /login, say) would pass on the wrong page.
+        expect(new URL(page.url()).pathname + new URL(page.url()).search).toBe(route);
 
         const offenders = await page.evaluate(() => {
           const vw = document.documentElement.clientWidth;

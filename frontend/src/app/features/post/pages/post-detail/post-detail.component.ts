@@ -14,13 +14,14 @@ import { PostActionsMenuComponent } from '../../components/post-actions-menu/pos
 import { PostDetailSkeletonComponent } from '../../../../shared/components/post-detail-skeleton.component';
 import { PostActionBarComponent } from '../../../../shared/components/post-action-bar.component';
 import { SeoService } from '../../../../core/seo.service';
+import { CommunityService, CommunityResponse } from '../../../../core/community.service';
 
 @Component({
   selector: 'app-post-detail',
   standalone: true,
   imports: [CommonModule, RouterLink, CommentListComponent, SafePipe, PostActionsMenuComponent, PostDetailSkeletonComponent, PostActionBarComponent, SentenceCasePipe],
   template: `
-    <div class="post-detail-page">
+    <div class="post-detail-page" [class.has-context]="!!community">
       <app-post-detail-skeleton *ngIf="loading"></app-post-detail-skeleton>
       <div *ngIf="error" class="error">{{ error }}</div>
 
@@ -88,10 +89,50 @@ import { SeoService } from '../../../../core/seo.service';
       <div #commentsSection id="comments" class="comments-section" *ngIf="postId && post">
         <app-comment-list [postId]="postId" [postAuthorId]="post.authorId" (totalCount)="commentCount = $event"></app-comment-list>
       </div>
+
+      <!-- ≥1280: the post's community beside the article, from data the page has (R-13). -->
+      <aside class="context-column" *ngIf="community" aria-label="Community">
+        <a class="context-card" [routerLink]="['/c', community.slug]">
+          <span class="context-name">{{ community.name }}</span>
+          <span class="context-slug">c/{{ community.slug }}</span>
+        </a>
+        <p class="context-description" *ngIf="community.description">{{ community.description }}</p>
+        <p class="context-meta">{{ community.memberCount }} {{ community.memberCount === 1 ? 'member' : 'members' }}</p>
+      </aside>
     </div>
   `,
   styles: [`
     .post-detail-page { max-width: var(--container-feed); margin: 0 auto; padding: var(--sp-xl) var(--sp-md) var(--sp-3xl); }
+
+    .context-column { display: none; }
+    /* ≥1280: the article keeps its reading width; the community sits beside it (R-13). */
+    @media (min-width: 1280px) {
+      .post-detail-page.has-context {
+        max-width: calc(var(--container-feed) + var(--sidebar-width) + var(--sp-xl));
+        display: grid;
+        grid-template-columns: minmax(0, var(--container-feed)) var(--sidebar-width);
+        column-gap: var(--sp-xl);
+        align-items: start;
+      }
+      .post-detail-page.has-context > * { grid-column: 1; }
+      .post-detail-page.has-context > .context-column {
+        display: block;
+        grid-column: 2;
+        grid-row: 1 / span 3;
+        position: sticky;
+        top: calc(var(--header-height) + var(--safe-top) + var(--sp-lg));
+        padding: var(--sp-md);
+        border: 1px solid var(--rule);
+        border-radius: var(--r-soft);
+        overflow-wrap: anywhere;
+      }
+    }
+    .context-card { display: flex; flex-direction: column; gap: var(--sp-xs); color: var(--ink); text-decoration: none; }
+    .context-card:hover .context-name { text-decoration: underline; }
+    .context-name { font-weight: 700; font-size: var(--fs-base); }
+    .context-slug, .context-meta { color: var(--muted); font-size: var(--fs-sm); }
+    .context-description { margin: var(--sp-sm) 0; font-size: var(--fs-sm); color: var(--ink); line-height: 1.5; }
+    .context-meta { margin: 0; }
 
     .back-link { color: var(--ink); text-decoration: none; font-size: var(--fs-label); font-weight: 600; display: inline-block; margin-bottom: var(--sp-xl); border-bottom: 1px solid var(--ink); padding-bottom: 2px; }
     .back-link:hover { opacity: 0.7; }
@@ -229,7 +270,8 @@ export class PostDetailComponent implements OnInit {
     private postService: PostService,
     private authService: AuthService,
     private toastService: ToastService,
-    private seoService: SeoService
+    private seoService: SeoService,
+    private communityService: CommunityService
   ) {}
 
   ngOnInit(): void {
@@ -264,6 +306,7 @@ export class PostDetailComponent implements OnInit {
         next: (post) => {
           this.post = post;
           this.loading = false;
+          this.loadContext(post);
           this.isEdited = new Date(post.updatedAt).getTime() - new Date(post.createdAt).getTime() > 1000;
           const ts = this.isEdited ? post.updatedAt : post.createdAt;
           const prefix = this.isEdited ? 'Edited ' : '';
@@ -285,6 +328,22 @@ export class PostDetailComponent implements OnInit {
   }
 
 
+
+  /** The post's community, for the context column; fetched only where the column shows. */
+  community: CommunityResponse | null = null;
+
+  private loadContext(post: PostResponse): void {
+    this.community = null;
+    const wide = typeof window !== 'undefined' && window.matchMedia?.('(min-width: 1280px)').matches;
+    if (!wide || !post.communityId) return;
+    const lookup = post.communitySlug
+      ? this.communityService.getBySlug(post.communitySlug)
+      : this.communityService.getById(post.communityId);
+    lookup.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: c => this.community = c,
+      error: () => this.community = null
+    });
+  }
 
   @ViewChild('commentsSection') commentsSectionRef!: ElementRef;
 

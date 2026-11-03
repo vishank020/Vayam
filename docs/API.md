@@ -167,6 +167,8 @@ Reads are public unless the row says auth/role. Writes require a session; manage
 
 `CreatePostRequest`: `{title, content, postType, communityId, isAnonymous, mediaUrls[], scheduledAt, saveAsDraft, tagId}`.
 
+**Validation (W5-14), on `POST /` and `PUT /{id}`, 400 with the message shown:** `title` is required and at most 255 characters ("Add a title.", "Keep the title under 255 characters."); unless `saveAsDraft` is true, `content` must not be blank ("Write something in the body.") and a `scheduledAt` must be an ISO-8601 instant ("Choose a valid date and time.") that has not passed ("Choose a time in the future."). A draft may be saved with an empty body. A bean-validation 400 now carries the first field's message in `message` (all of them stay in `errors`).
+
 ---
 
 ## Comments — `/api/posts/{postId}/comments`

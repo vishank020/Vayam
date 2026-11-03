@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @RestControllerAdvice
@@ -46,10 +47,16 @@ public class GlobalExceptionHandler {
             fieldErrors.put(fieldError.getField(), fieldError.getDefaultMessage());
         }
 
+        // The first field's own message, so a form can show it as it is (W5-14);
+        // every field's message is still in "errors".
+        List<FieldError> errors = e.getBindingResult().getFieldErrors();
+        String message = errors.isEmpty() || errors.get(0).getDefaultMessage() == null
+                ? "Invalid request payload"
+                : errors.get(0).getDefaultMessage();
         ErrorResponse base = new ErrorResponse(
                 HttpStatus.BAD_REQUEST.value(),
                 "Validation Failed",
-                "Invalid request payload"
+                message
         );
 
         return ResponseEntity.badRequest().body(Map.of(

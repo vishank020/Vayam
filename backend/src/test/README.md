@@ -36,6 +36,9 @@ locally and on newer runners.
 | `isolation/PostIsolationContractTest` | Only the author edits/deletes a post or comment; anonymous posts and comments hide author fields from everyone except the people involved; block and mute filter one feed only. |
 | `isolation/ConversationIsolationContractTest` | Only participants read/write a conversation; only the sender edits/deletes a message; delete is a soft delete both participants still see. |
 | `isolation/WriteGuardContractTest` | AUTH-11: unauthenticated writes under the public prefixes are 401 (not 400/500), and the public GETs stay anonymous. |
+| `isolation/AnonymityLockContractTest` | W5-01 (A-20): a published or scheduled post cannot change between signed and anonymous; a draft can, and the map row follows. |
+| `isolation/DraftLifecycleContractTest` | W5-05: saving a draft twice keeps one row; publishing or scheduling a draft uses that row, with its community and media; membership is checked on a move. |
+| `isolation/PostValidationContractTest` | W5-14: blank or over-long titles, a blank body on publish (a draft may be empty), and past or malformed schedules are 400s with the composer's messages, on create and on edit. |
 | `isolation/AccountDeletionContractTest` | W2-05: wrong password cannot delete; a successful delete clears both cookies and the owned rows; the seven non-cascading references are removed; another user's content and session survive. |
 | `resources/application-test.yml` | Test-only secrets and placeholders. The datasource is overridden by Testcontainers. |
 

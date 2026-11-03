@@ -2,6 +2,7 @@ package com.community.post;
 
 import com.community.auth.AuthPrincipal;
 import java.time.Instant;
+import java.time.format.DateTimeParseException;
 import com.community.block.BlockService;
 import com.community.comment.CommentRepository;
 import com.community.community.Community;
@@ -72,6 +73,7 @@ public class PostService {
         if (!author.isEmailVerified()) {
             throw new IllegalArgumentException("Email address is not verified. Please verify your email to perform this action.");
         }
+        checkPublishable(request);
 
         if (request.communityId() != null) {
             checkCanPostIn(request.communityId(), author.getId());
@@ -79,7 +81,7 @@ public class PostService {
 
         Post post = new Post();
         post.setTitle(request.title());
-        post.setContent(request.content());
+        post.setContent(request.content() == null ? "" : request.content());
         post.setPostType(request.postType() != null ? request.postType() : PostType.GENERAL);
         post.setUserId(author.getId());
         post.setCommunityId(request.communityId());
@@ -120,6 +122,32 @@ public class PostService {
         }
 
         return toPostResponse(post, true, principal);
+    }
+
+    /**
+     * W5-14 (R-31): what the composer checks, enforced here too. A draft may still be
+     * empty and unscheduled; anything that goes out needs a body, and a schedule must be
+     * a valid instant that has not passed. The title is checked by bean validation.
+     */
+    private void checkPublishable(CreatePostRequest request) {
+        if (request.saveAsDraft()) {
+            return;
+        }
+        if (request.content() == null || request.content().isBlank()) {
+            throw new IllegalArgumentException("Write something in the body.");
+        }
+        String at = request.scheduledAt();
+        if (at != null && !at.isEmpty()) {
+            Instant when;
+            try {
+                when = Instant.parse(at);
+            } catch (DateTimeParseException e) {
+                throw new IllegalArgumentException("Choose a valid date and time.");
+            }
+            if (when.isBefore(Instant.now())) {
+                throw new IllegalArgumentException("Choose a time in the future.");
+            }
+        }
     }
 
     /** Bans, membership and the restricted-community role rule for posting. */
@@ -305,11 +333,12 @@ public class PostService {
         if (post.getStatus() != PostStatus.DRAFT && request.isAnonymous() != post.isAnonymous()) {
             throw new IllegalArgumentException("A post's anonymity cannot change after it is published or scheduled.");
         }
+        checkPublishable(request);
 
         UUID userId = UUID.fromString(principal.userId());
         boolean wasDraft = post.getStatus() == PostStatus.DRAFT;
         post.setTitle(request.title());
-        post.setContent(request.content());
+        post.setContent(request.content() == null ? "" : request.content());
         if (request.postType() != null) {
             post.setPostType(request.postType());
         }

@@ -292,6 +292,7 @@ import { ShellService } from '../core/shell.service';
 
     /* Centred, so the 44px coarse-pointer minimum does not push the text up (R-08). */
     .nav-link, .btn-primary {
+      white-space: nowrap; /* "Sign in" broke onto two lines at 390 */
       display: inline-flex;
       align-items: center;
       justify-content: center;

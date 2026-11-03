@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { Subject, Subscription, debounceTime, distinctUntilChanged } from 'rxjs';
 import { QnaService, QuestionResponse } from '../../../../core/qna.service';
 import { AnonymousBrowsingService } from '../../../../core/anonymous-browsing.service';
+import { AuthService } from '../../../../core/auth.service';
 import { PostSkeletonComponent } from '../../../../shared/components/post-skeleton.component';
 import { timeAgo } from '../../../../core/time-ago';
 
@@ -16,7 +17,11 @@ import { timeAgo } from '../../../../core/time-ago';
     <div class="container">
       <div class="header">
         <h1>Questions</h1>
-        <button class="btn-primary" (click)="askQuestion()">Ask question</button>
+        <!-- Guests get one sign-in prompt, not a button that bounces to the login wall (R-10). -->
+        <button *ngIf="authService.currentUser$ | async; else guestAsk" class="btn-primary" (click)="askQuestion()">Ask question</button>
+        <ng-template #guestAsk>
+          <a class="btn-secondary" routerLink="/login" [queryParams]="{ redirectUrl: '/questions/new' }">Sign in to ask</a>
+        </ng-template>
       </div>
 
       <div class="search-bar">
@@ -47,7 +52,7 @@ import { timeAgo } from '../../../../core/time-ago';
       <div *ngIf="error" class="error-message">{{ error }}</div>
 
       <div *ngIf="!loading && questions.length === 0" class="empty">
-        <p>{{ searchQuery.trim() ? 'No questions match your search.' : (activeFilter === 'unanswered' ? 'No unanswered questions.' : 'No questions yet. Ask the first one.') }}</p>
+        <p>{{ searchQuery.trim() ? 'No questions match your search.' : (activeFilter === 'unanswered' ? 'No unanswered questions.' : 'No questions yet.') }}</p>
       </div>
 
       <div class="question-list" *ngIf="!loading">
@@ -98,6 +103,11 @@ import { timeAgo } from '../../../../core/time-ago';
     .filter-tab:disabled { opacity: 0.4; cursor: not-allowed; }
     .filter-disabled { opacity: 0.6; }
     .question-list { display: flex; flex-direction: column; gap: var(--sp-sm); }
+    .btn-secondary {
+      padding: var(--sp-sm) var(--sp-lg); border: 1px solid var(--rule); border-radius: var(--r-soft);
+      color: var(--ink); font-size: var(--fs-sm); font-weight: 600; text-decoration: none;
+    }
+    .btn-secondary:hover { border-color: var(--ink); }
     .question-card { display: flex; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r-soft); padding: var(--sp-md); cursor: pointer; transition: background-color 0.2s; gap: var(--sp-md); }
     .question-card:hover { background: var(--hover); }
     .stats { min-width: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-sm); }
@@ -113,12 +123,15 @@ import { timeAgo } from '../../../../core/time-ago';
     .pagination button:disabled { opacity: 0.4; cursor: not-allowed; }
     .pagination span { font-size: var(--fs-sm); color: var(--muted); }
 
+    /* Phones: one gutter, an edge-to-edge list, and the title first with the counts
+       under it as plain meta (R-09, R-10). */
     @media (max-width: 767px) {
-      .container { margin: var(--sp-md) auto; }
+      .container { margin: 0 auto; padding: 0; }
       .header h1 { font-size: var(--fs-xl); }
-      .question-card { flex-direction: column; gap: var(--sp-sm); padding: var(--sp-md); }
-      .stats { min-width: auto; flex-direction: row; justify-content: flex-end; gap: var(--sp-sm); }
-      .stat { display: flex; align-items: center; gap: var(--sp-xs); padding: var(--sp-xs) var(--sp-sm); border-radius: var(--r-round); background: var(--surface); }
+      .question-list { gap: 0; margin: 0 calc(-1 * var(--sp-md)); border-top: 1px solid var(--rule); }
+      .question-card { flex-direction: column; gap: var(--sp-xs); padding: var(--sp-md); border: none; border-bottom: 1px solid var(--rule); border-radius: 0; background: none; }
+      .stats { order: 2; min-width: auto; flex-direction: row; justify-content: flex-start; gap: var(--sp-md); }
+      .stat { display: flex; align-items: baseline; gap: var(--sp-xs); }
       .stat-num { font-size: var(--fs-xs); }
       .stat-label { font-size: var(--fs-xs); }
       .card-body h3 { font-size: var(--fs-base); }
@@ -141,7 +154,8 @@ export class QuestionListComponent implements OnInit, OnDestroy {
   constructor(
     private qnaService: QnaService,
     private router: Router,
-    private anonymousBrowsingService: AnonymousBrowsingService
+    private anonymousBrowsingService: AnonymousBrowsingService,
+    public authService: AuthService
   ) {
     this.searchSub = this.searchSubject.pipe(
       debounceTime(300),

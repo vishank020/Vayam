@@ -88,8 +88,9 @@ import { AuthService } from '../../../../core/auth.service';
     @media (min-width: 768px) and (max-width: 1023px) {
       .feed-page { padding: var(--sp-md) var(--sp-lg); }
     }
+    /* One gutter on phones: main's 16px, not a second one inside it (R-09). */
     @media (max-width: 767px) {
-      .feed-page { padding: var(--sp-md); }
+      .feed-page { padding: 0; }
     }
   `]
 })

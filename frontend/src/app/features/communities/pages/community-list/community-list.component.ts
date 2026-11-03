@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { CommunityService, CommunityResponse } from '../../../../core/community.service';
+import { AuthService } from '../../../../core/auth.service';
 import { PostSkeletonComponent } from '../../../../shared/components/post-skeleton.component';
 
 @Component({
@@ -12,14 +13,18 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
     <div class="container">
       <div class="header">
         <h1>Communities</h1>
-        <button class="btn-primary" routerLink="/communities/new">Create community</button>
+        <!-- Guests get one sign-in prompt, not a button that bounces to the login wall (R-10). -->
+        <a *ngIf="authService.currentUser$ | async; else guestCreate" class="btn-primary" routerLink="/communities/new">Create community</a>
+        <ng-template #guestCreate>
+          <a class="btn-secondary" routerLink="/login" [queryParams]="{ redirectUrl: '/communities/new' }">Sign in to create a community</a>
+        </ng-template>
       </div>
 
       <app-post-skeleton *ngIf="loading" [count]="5"></app-post-skeleton>
       <div *ngIf="error" class="error-message">{{ error }}</div>
 
       <div *ngIf="!loading && communities.length === 0" class="empty">
-        <p>No communities yet. Create the first one.</p>
+        <p>No communities yet.</p>
       </div>
 
       <div class="community-list" *ngIf="!loading">
@@ -65,6 +70,11 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
       text-decoration: none;
     }
     .btn-primary:hover { background: var(--signal-strong); }
+    .btn-secondary {
+      padding: var(--sp-sm) var(--sp-lg); border: 1px solid var(--rule); border-radius: var(--r-soft);
+      color: var(--ink); font-size: var(--fs-sm); font-weight: 600; text-decoration: none;
+    }
+    .btn-secondary:hover { border-color: var(--ink); }
     .loading { text-align: center; color: var(--muted); padding: var(--sp-xl); }
     .error-message {
       background: var(--danger-surface); color: var(--danger-strong); padding: var(--sp-sm); border-radius: var(--r-soft);
@@ -104,10 +114,12 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
     }
     .pagination button:disabled { opacity: 0.4; cursor: not-allowed; }
     .pagination span { font-size: var(--fs-sm); color: var(--muted); }
+    /* Phones: one 16px gutter (main's), and the list runs edge to edge with hairlines (R-09). */
     @media (max-width: 767px) {
-      .container { margin: var(--sp-md) auto; }
+      .container { margin: 0 auto; padding: 0; }
       .header h1 { font-size: var(--fs-xl); }
-      .community-card { padding: var(--sp-md); }
+      .community-list { gap: 0; margin: 0 calc(-1 * var(--sp-md)); border-top: 1px solid var(--rule); }
+      .community-card { padding: var(--sp-md); border: none; border-bottom: 1px solid var(--rule); border-radius: 0; background: none; }
     }
   `]
 })
@@ -120,7 +132,8 @@ export class CommunityListComponent implements OnInit {
 
   constructor(
     private communityService: CommunityService,
-    private router: Router
+    private router: Router,
+    public authService: AuthService
   ) {}
 
   ngOnInit(): void {

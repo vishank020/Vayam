@@ -45,7 +45,11 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
             </ng-template>
           </div>
           
-          <div class="profile-actions" *ngIf="!isOwnProfile">
+          <!-- Guests get one sign-in link, not Follow and Message that bounce to the login wall (R-10). -->
+          <div class="profile-actions" *ngIf="!isOwnProfile && !currentUser">
+            <a class="btn-secondary guest-prompt" routerLink="/login" [queryParams]="{ redirectUrl: '/u/' + profile.username }">Sign in to follow or message</a>
+          </div>
+          <div class="profile-actions" *ngIf="!isOwnProfile && currentUser">
             <button class="btn-primary" *ngIf="!profile.isFollowing" (click)="follow()">Follow</button>
             <button class="btn-secondary unfollow" *ngIf="profile.isFollowing" (click)="unfollow()">Unfollow</button>
             <button class="btn-secondary" (click)="message()" [disabled]="messageLoading">Message</button>
@@ -204,6 +208,8 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
     
     .btn-secondary,
     button.btn-secondary { background: transparent !important; color: var(--ink) !important; border: 1px solid var(--rule) !important; padding: var(--sp-sm) var(--sp-md); border-radius: var(--r-soft); font-weight: 600; font-size: var(--fs-label); cursor: pointer; transition: background 0.2s; }
+    .guest-prompt { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--sp-md); border: 1px solid var(--rule); border-radius: var(--r-soft); color: var(--ink); font-weight: 600; font-size: var(--fs-label); text-decoration: none; }
+    .guest-prompt:hover { border-color: var(--ink); }
     .btn-secondary:hover,
     button.btn-secondary:hover { background: var(--hover); }
     .btn-secondary.unfollow,
@@ -266,7 +272,22 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
     .post-list { display: flex; flex-direction: column; }
 
     @media (max-width: 767px) {
-      .profile-container { padding: var(--sp-md) 0; }
+      /* One gutter: the header runs edge to edge (R-09). Name and handle come before the
+         actions, which sit side by side (R-10): the two wrappers dissolve into one column. */
+      .profile-container { padding: 0; }
+      .profile-header-card {
+        margin: 0 calc(-1 * var(--sp-md)) var(--sp-lg);
+        border-left: none; border-right: none; border-radius: var(--r-flat);
+        display: flex; flex-direction: column; align-items: center; text-align: center;
+        padding-bottom: var(--sp-lg);
+      }
+      .profile-header-top, .profile-info { display: contents; }
+      .cover-container { order: 0; align-self: stretch; }
+      .avatar-container { order: 1; margin-top: -36px; }
+      .profile-info > * { order: 5; padding-inline: var(--sp-md); box-sizing: border-box; max-width: 100%; }
+      .profile-info > .display-name { order: 2; margin-top: var(--sp-sm); }
+      .profile-info > .username { order: 3; margin-bottom: var(--sp-sm); }
+      .profile-header-top > .profile-actions { order: 4; margin-bottom: var(--sp-md); }
       .cover-container { height: 120px; }
       .profile-header-top {
         flex-direction: column;
@@ -279,10 +300,9 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
       .avatar-image { width: 72px; height: 72px; border: 3px solid var(--paper); }
       .avatar-fallback { width: 72px; height: 72px; font-size: var(--fs-xl); border: 3px solid var(--paper); }
 
-      .profile-actions { flex-direction: column; width: 100%; margin-top: var(--sp-sm); align-self: center; gap: var(--sp-sm); }
-      .profile-actions > button { width: 100%; text-align: center; justify-content: center; }
+      .profile-actions { flex-direction: row; justify-content: center; gap: var(--sp-sm); padding: 0 var(--sp-md); }
+      .profile-actions > button { min-height: 44px; min-width: 120px; justify-content: center; }
 
-      .profile-info { padding: var(--sp-sm) var(--sp-md) var(--sp-lg); text-align: center; }
       .display-name { font-size: var(--fs-xl); }
       .metadata-row { justify-content: center; gap: var(--sp-md); }
 

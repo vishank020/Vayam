@@ -43,9 +43,9 @@ import { timeAgo } from '../../../../core/time-ago';
 
         <div class="question-content">
           <div class="vote-col">
-            <button class="vote-btn upvote" [class.voted]="question.currentUserVote === 1" [disabled]="question.isAuthor" (click)="voteQuestion(1)">&#9650;</button>
+            <button class="vote-btn upvote" aria-label="Upvote" [class.voted]="question.currentUserVote === 1" [disabled]="question.isAuthor" (click)="voteQuestion(1)">&#9650;</button>
             <span class="vote-count">{{ question.voteCount }}</span>
-            <button class="vote-btn downvote" [class.voted]="question.currentUserVote === -1" [disabled]="question.isAuthor" (click)="voteQuestion(-1)">&#9660;</button>
+            <button class="vote-btn downvote" aria-label="Downvote" [class.voted]="question.currentUserVote === -1" [disabled]="question.isAuthor" (click)="voteQuestion(-1)">&#9660;</button>
           </div>
           <div class="question-body-col">
             <div *ngIf="!isEditingQuestion" class="question-body" [innerHTML]="renderMarkdown(question.body)"></div>
@@ -62,9 +62,9 @@ import { timeAgo } from '../../../../core/time-ago';
 
           <div class="answer" *ngFor="let a of question.answers" [class.accepted]="a.isAccepted">
             <div class="vote-col">
-              <button class="vote-btn upvote" [class.voted]="a.currentUserVote === 1" [disabled]="a.isAuthor" (click)="voteOnAnswer(a.id, 1)">&#9650;</button>
+              <button class="vote-btn upvote" aria-label="Upvote" [class.voted]="a.currentUserVote === 1" [disabled]="a.isAuthor" (click)="voteOnAnswer(a.id, 1)">&#9650;</button>
               <span class="vote-count">{{ a.voteCount }}</span>
-              <button class="vote-btn downvote" [class.voted]="a.currentUserVote === -1" [disabled]="a.isAuthor" (click)="voteOnAnswer(a.id, -1)">&#9660;</button>
+              <button class="vote-btn downvote" aria-label="Downvote" [class.voted]="a.currentUserVote === -1" [disabled]="a.isAuthor" (click)="voteOnAnswer(a.id, -1)">&#9660;</button>
             </div>
             <div class="answer-body-col">
               <div class="answer-body" *ngIf="editingAnswerId !== a.id" [innerHTML]="renderMarkdown(a.body)"></div>
@@ -173,15 +173,17 @@ import { timeAgo } from '../../../../core/time-ago';
     .btn-toggle-answer { display: none; }
 
     @media (max-width: 767px) {
-      .container { margin: var(--sp-md) auto; }
-      .detail { padding: var(--sp-md); border-radius: var(--r-flat); border-left: none; border-right: none; }
+      /* One gutter (main's): the question runs edge to edge with hairlines (R-09). */
+      .container { margin: 0 auto; padding: 0; }
+      .detail { margin: 0 calc(-1 * var(--sp-md)); padding: var(--sp-md); border-radius: var(--r-flat); border-left: none; border-right: none; }
       .question-header h1 { font-size: var(--fs-xl); }
       .meta { gap: var(--sp-sm); font-size: var(--fs-sm); }
       .answer { padding: var(--sp-md); border-left-width: 8px; }
       .answer-meta { gap: var(--sp-sm); font-size: var(--fs-xs); }
-      .vote-col { min-width: 28px; }
-      .vote-btn { font-size: var(--fs-sm); height: 20px; width: 24px; }
-      .vote-count { font-size: var(--fs-xs); }
+      /* Votes in a row under the body, as the feed action bar, so the text gets the width (R-09). */
+      .question-content, .answer { flex-direction: column; }
+      .question-content .vote-col, .answer .vote-col { order: 2; flex-direction: row; align-self: flex-start; min-width: 0; padding-top: 0; }
+      .vote-btn { width: 44px; height: 44px; }
       .btn-accept, .btn-edit { width: 100%; text-align: center; }
       .your-answer-desktop { display: none; }
       .your-answer-mobile { display: block; }

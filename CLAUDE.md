@@ -32,7 +32,7 @@ Run from the repo root unless noted.
 - `cd frontend; npm ci; npx ng build` — frontend production build.
 - `cd backend; mvnw.cmd verify` — backend suite: 62 tests on Testcontainers PostgreSQL 16. Docker must be running.
 - `cd frontend; npx ng test --watch=false --browsers=ChromeHeadless` — frontend suite: 101 specs.
-- `cd frontend; npx playwright test` — layout checks: 67 cases (39 overflow: 13 routes × 360/768/1024; 5 phone action sheet; 4 guest sign-in and share; 3 post-card hit area; 5 navigation by width; 6 focused shells; 5 composer), mocked API, starts its own `ng serve` on :4300.
+- `cd frontend; npx playwright test` — layout checks: 73 cases (39 overflow: 13 routes × 360/768/1024; 5 phone action sheet; 4 guest sign-in and share; 3 post-card hit area; 5 navigation by width; 6 focused shells; 5 composer; 6 phone density), mocked API, starts its own `ng serve` on :4300.
 - CI (`.github/workflows/build.yml`) runs `./mvnw verify --batch-mode`, then the frontend specs, the Playwright layout check and `ng build`, on push/PR to `main`.
 
 ## Workflow (story loop and wave gate)

@@ -143,7 +143,7 @@ const messages = Array.from({ length: 40 }, (_, i) => ({
   body: 'Message number ' + i, sentAt: NOW, readAt: null, isDeleted: false, isEdited: false,
 }));
 
-/** A signed-in session with one long conversation; everything else answers empty. */
+/** A signed-in session with one long conversation; other reads fall back to the guest fixtures, then empty. */
 export async function mockMemberApi(page: Page): Promise<void> {
   await page.route('**/api/**', route => {
     const path = new URL(route.request().url()).pathname;
@@ -154,6 +154,14 @@ export async function mockMemberApi(page: Page): Promise<void> {
     }
     if (path === '/api/settings') return route.fulfill({ json: { theme: 'light', accentColor: null } });
     if (/unread-count$/.test(path)) return route.fulfill({ json: { count: 0, unreadCount: 0 } });
+    // Reads the guest fixtures cover (posts, comments, communities) answer the same for a member.
+    if (route.request().method() === 'GET') {
+      const hit = ROUTES.find(([re]) => re.test(path));
+      const body = hit ? hit[1](new URL(route.request().url())) as { status?: number } : null;
+      if (body && !(typeof body === 'object' && 'status' in body && Object.keys(body).length === 1)) {
+        return route.fulfill({ json: body });
+      }
+    }
     return route.fulfill({ json: route.request().method() === 'GET' ? [] : {} });
   });
 }

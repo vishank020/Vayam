@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -11,9 +11,9 @@ import { environment } from '../../../../environments/environment';
   template: `
     <div class="gif-picker-overlay" *ngIf="visible">
       <div class="backdrop" (click)="close()"></div>
-      <div class="gif-picker">
+      <div class="gif-picker" role="dialog" aria-label="Choose a GIF">
         <div class="picker-header">
-          <input type="text" [(ngModel)]="searchTerm" (keyup.enter)="search()" placeholder="Search Giphy..." autofocus />
+          <input type="text" [(ngModel)]="searchTerm" (keyup.enter)="search()" placeholder="Search Giphy..." aria-label="Search GIFs" />
           <button (click)="search()">Search</button>
         </div>
         <div class="gif-grid" *ngIf="gifs.length > 0">
@@ -29,9 +29,10 @@ import { environment } from '../../../../environments/environment';
   styles: [`
     .gif-picker-overlay { position: relative; }
     .backdrop { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 1000; }
-    .gif-picker { position: absolute; bottom: 100%; right: 0; width: 320px; background: var(--paper); border: 1px solid var(--rule); border-radius: var(--r-soft); z-index: 1001; padding: var(--sp-md); box-shadow: var(--shadow-overlay); margin-bottom: var(--sp-sm); }
+    /* Never wider than the screen: in an indented reply it used to start off the left edge (R-20). */
+    .gif-picker { position: absolute; bottom: 100%; right: 0; width: min(320px, calc(100vw - 2 * var(--sp-md))); background: var(--paper); border: 1px solid var(--rule); border-radius: var(--r-soft); z-index: 1001; padding: var(--sp-md); box-shadow: var(--shadow-overlay); margin-bottom: var(--sp-sm); box-sizing: border-box; }
     .picker-header { display: flex; gap: var(--sp-sm); margin-bottom: var(--sp-md); }
-    .picker-header input { flex: 1; padding: var(--sp-sm); border: 1px solid var(--rule); border-radius: var(--r-soft); font-size: var(--fs-sm); background: var(--surface); color: var(--ink); }
+    .picker-header input { flex: 1; min-width: 0; padding: var(--sp-sm); border: 1px solid var(--rule); border-radius: var(--r-soft); font-size: var(--fs-base); background: var(--surface); color: var(--ink); }
     .picker-header input:focus { border-color: var(--signal); }
     .picker-header button { padding: var(--sp-sm) var(--sp-md); background: var(--signal); color: var(--on-signal); border: none; border-radius: var(--r-soft); cursor: pointer; font-size: var(--fs-sm); font-weight: 500; }
     .gif-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-sm); max-height: 250px; overflow-y: auto; }
@@ -40,9 +41,20 @@ import { environment } from '../../../../environments/environment';
     .loading, .empty { text-align: center; padding: var(--sp-md); color: var(--muted); font-size: var(--fs-sm); }
     .gif-grid-skeleton { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-sm); }
 .gif-skeleton { height: 100px; margin-bottom: 0; }
+    /* Phones: a bottom sheet above the tab bar, like the action sheet (W5-03). */
+    @media (max-width: 767px) {
+      .backdrop { background: var(--scrim); z-index: 1200; }
+      .gif-picker {
+        position: fixed; left: 0; right: 0; bottom: 0; width: auto; z-index: 1201; margin: 0;
+        border-radius: var(--r-soft) var(--r-soft) 0 0; border-bottom: none;
+        padding-bottom: calc(var(--sp-md) + var(--safe-bottom));
+        max-height: 70dvh; overflow-y: auto;
+      }
+      .gif-grid { max-height: none; }
+    }
   `]
 })
-export class GifPickerComponent {
+export class GifPickerComponent implements OnChanges {
   @Input() visible = false;
   @Output() gifSelected = new EventEmitter<string>();
   @Output() closed = new EventEmitter<void>();
@@ -52,7 +64,20 @@ export class GifPickerComponent {
   loading = false;
   hasSearched = false;
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient, private host: ElementRef<HTMLElement>) {}
+
+  /** `autofocus` does nothing on an element added after load, so focus the search on open. */
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['visible']?.currentValue) {
+      setTimeout(() => this.host.nativeElement.querySelector<HTMLInputElement>('.picker-header input')?.focus());
+    }
+  }
+
+  /** Escape closes it wherever focus is, like every other overlay (W5-03). */
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.visible) this.close();
+  }
 
   search(): void {
     if (!this.searchTerm.trim()) return;

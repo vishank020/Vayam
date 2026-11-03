@@ -121,3 +121,18 @@
   overflow-wrap: anywhere;
 }
 .body-preview pre { margin: 0; }
+
+/* Comment bodies (W5-11): UI face and size, set by .comment-body; the same encapsulation
+   problem made the component's own rules for these elements dead since they were written. */
+.comment-body p { margin: 0 0 var(--sp-sm); }
+.comment-body > :last-child { margin-bottom: 0; }
+.comment-body :is(ul, ol) { margin: 0 0 var(--sp-sm); padding-left: var(--sp-lg); }
+.comment-body img { display: block; max-width: 100%; height: auto; margin: var(--sp-sm) 0; border-radius: var(--r-soft); }
+.comment-body a { color: var(--signal-strong); text-decoration: underline; }
+.comment-body code { font-family: monospace; font-size: var(--fs-sm); background: var(--hover); padding: 0 var(--sp-xs); border-radius: var(--r-soft); }
+.comment-body pre { font-size: var(--fs-sm); background: var(--hover); padding: var(--sp-sm); border-radius: var(--r-soft); overflow-x: auto; margin: 0 0 var(--sp-sm); }
+.comment-body pre code { background: transparent; padding: 0; }
+.comment-body blockquote { border-left: 3px solid var(--rule); margin: 0 0 var(--sp-sm); padding-left: var(--sp-sm); color: var(--muted); }
+.comment-body table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-size: var(--fs-sm); margin: 0 0 var(--sp-sm); }
+.comment-body :is(th, td) { border: 1px solid var(--rule); padding: var(--sp-xs) var(--sp-sm); }
+.comment-body :is(h1, h2, h3, h4, h5, h6) { font-size: var(--fs-base); font-weight: 700; margin: var(--sp-sm) 0 var(--sp-xs); }

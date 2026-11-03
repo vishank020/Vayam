@@ -41,7 +41,7 @@ import { SeoService } from '../../../../core/seo.service';
           <span class="separator" aria-hidden="true">·</span>
           <span class="post-time" *ngIf="!post.isEdited">{{ postLabel }}</span>
           <span class="edited-badge" *ngIf="post.isEdited">{{ postLabel }}</span>
-          
+
           <div class="post-actions-slot">
               <app-post-actions-menu
                 [postId]="post.id"
@@ -51,11 +51,11 @@ import { SeoService } from '../../../../core/seo.service';
               </app-post-actions-menu>
           </div>
         </div>
-        
+
         <div class="post-detail-context" *ngIf="post.communityId">
           <a [routerLink]="['/c', post.communitySlug || post.communityId]" class="context-community">c/{{ post.communitySlug || post.communityName }}</a>
           <span class="context-separator" *ngIf="post.tagName"> &bull; </span>
-          <span class="context-tag" *ngIf="post.tagName" 
+          <span class="context-tag" *ngIf="post.tagName"
                 [style.color]="post.tagColor || 'var(--muted)'"
                 [style.border-color]="post.tagColor || 'var(--rule)'">
             {{ post.tagName }}
@@ -66,7 +66,7 @@ import { SeoService } from '../../../../core/seo.service';
         <div class="flair" [ngClass]="'flair--' + post.postType.toLowerCase()">
           {{ post.postType | sentenceCase }}
         </div>
-        
+
         <div class="post-content" [innerHTML]="renderedContent"></div>
 
         <div class="post-media" *ngIf="post.mediaUrls?.length">
@@ -85,8 +85,6 @@ import { SeoService } from '../../../../core/seo.service';
         <app-post-action-bar class="detail-actions" [post]="post" [commentCount]="commentCount" (commentsClick)="goToComments()"></app-post-action-bar>
       </div>
 
-      <div class="comments-divider" *ngIf="!loading && post"></div>
-
       <div #commentsSection id="comments" class="comments-section" *ngIf="postId && post">
         <app-comment-list [postId]="postId" [postAuthorId]="post.authorId" (totalCount)="commentCount = $event"></app-comment-list>
       </div>
@@ -94,28 +92,28 @@ import { SeoService } from '../../../../core/seo.service';
   `,
   styles: [`
     .post-detail-page { max-width: var(--container-feed); margin: 0 auto; padding: var(--sp-xl) var(--sp-md) var(--sp-3xl); }
-    
+
     .back-link { color: var(--ink); text-decoration: none; font-size: var(--fs-label); font-weight: 600; display: inline-block; margin-bottom: var(--sp-xl); border-bottom: 1px solid var(--ink); padding-bottom: 2px; }
     .back-link:hover { opacity: 0.7; }
-    
+
     .loading, .error { text-align: center; padding: var(--sp-2xl) 0; font-size: var(--fs-base); color: var(--muted); }
     .error { color: var(--danger); }
-    
+
     .post-article { padding: 0; }
-    
+
     .post-meta { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-sm); font-size: var(--fs-sm); color: var(--muted); margin-bottom: var(--sp-md); font-weight: 500; }
-    
+
     .avatar { display: inline-flex; flex-shrink: 0; position: relative; }
     .avatar-img, .avatar-initials { height: 40px; width: 40px; }
     .avatar-initials { font-size: var(--fs-base); }
     .avatar-anon { background: var(--rule); color: var(--muted); }
-    
+
     .post-author { font-weight: 700; color: var(--ink); text-decoration: none; }
     .post-author:hover { opacity: 0.8; }
     .post-community { color: var(--ink); font-weight: 700; text-decoration: none; }
     .post-community:hover { text-decoration: underline; }
     .separator { opacity: 0.3; }
-    
+
     .post-detail-context { display: flex; align-items: center; gap: var(--sp-sm); font-size: var(--fs-label); font-weight: 600; margin-bottom: var(--sp-sm); }
     .context-community { color: var(--signal); text-decoration: none; }
     .context-community:hover { text-decoration: underline; }
@@ -135,7 +133,7 @@ import { SeoService } from '../../../../core/seo.service';
         font-size: var(--fs-2xl);
       }
     }
-    
+
     .edited-badge {
       display: inline-block;
       padding: 2px var(--sp-sm);
@@ -145,9 +143,9 @@ import { SeoService } from '../../../../core/seo.service';
       font-size: var(--fs-xs);
       font-weight: 500;
     }
-    
+
     .flair { margin-bottom: var(--sp-xl); }
-    
+
     .post-content { color: var(--ink); font-family: var(--font-read); font-size: var(--fs-lg); line-height: var(--lh-read); font-weight: 400; max-width: var(--measure); margin-bottom: var(--sp-2xl); }
 
     .post-media { display: flex; flex-direction: column; gap: var(--sp-md); margin-bottom: var(--sp-2xl); }
@@ -166,12 +164,10 @@ import { SeoService } from '../../../../core/seo.service';
     .post-media-iframe { width: 100%; height: 400px; border: 1px solid var(--rule); }
     .post-media-link { color: var(--signal); font-size: var(--fs-sm); word-break: break-all; text-decoration: underline; font-weight: 500; }
 
-    .comments-divider { height: 4px; background-color: var(--ink); margin: var(--sp-3xl) 0 var(--sp-xl); width: 40px; }
-
     .detail-actions { margin-top: var(--sp-lg); }
 
     @media (max-width: 767px) {
-      .post-detail-page { padding: var(--sp-lg) var(--sp-md) calc(3rem + 56px); }
+      .post-detail-page { padding: var(--sp-lg) var(--sp-md) calc(3rem + var(--tabbar-height)); }
       .post-media-iframe { aspect-ratio: 16/9; height: auto; }
 
       .avatar-img, .avatar-initials { height: 28px; width: 28px; font-size: var(--fs-xs); }
@@ -198,7 +194,7 @@ import { SeoService } from '../../../../core/seo.service';
 
       .detail-actions {
         position: sticky;
-        bottom: calc(56px + var(--safe-bottom));
+        bottom: calc(var(--tabbar-height) + var(--safe-bottom));
         z-index: 100;
         background: var(--paper);
         padding: 0 var(--sp-md) var(--sp-sm);
@@ -272,7 +268,7 @@ export class PostDetailComponent implements OnInit {
           const ts = this.isEdited ? post.updatedAt : post.createdAt;
           const prefix = this.isEdited ? 'Edited ' : '';
           this.postLabel = prefix + timeAgo(ts);
-          
+
           this.post.upvoteCount = this.post.upvoteCount || 0;
           this.post.downvoteCount = this.post.downvoteCount || 0;
           this.post.userVote = this.post.userVote || 0;

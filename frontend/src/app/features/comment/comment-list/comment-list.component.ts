@@ -23,7 +23,9 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
     <div class="comments-section">
       <h3>Comments</h3>
 
-      <div class="comment-form" *ngIf="isLoggedIn; else loginPrompt">
+      <!-- Phones: one line until tapped, so the thread starts above the fold (R-20). -->
+      <div class="comment-form" [class.open]="composerOpen || !!newComment" *ngIf="isLoggedIn; else loginPrompt">
+        <button type="button" class="composer-collapsed" (click)="openComposer()">Add a comment</button>
         <div class="comment-editor-row">
           <div *ngIf="currentUser?.avatarUrl" class="img-wrapper comment-avatar-wrapper">
             <div class="skeleton skeleton-overlay" *ngIf="!isImageLoaded(currentUser.avatarUrl)"></div>
@@ -56,9 +58,10 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
 
             <div class="form-actions">
               <button class="btn-submit" [disabled]="!newComment.trim() || submitting" (click)="addComment()">
-                {{ submitting ? 'Posting...' : 'Post comment' }}
+                {{ submitting ? 'Posting…' : 'Post comment' }}
               </button>
-              <button class="btn-gif" (click)="showGifPicker = !showGifPicker">GIF</button>
+              <button type="button" class="btn-gif" (click)="showGifPicker = !showGifPicker" aria-haspopup="dialog" [attr.aria-expanded]="showGifPicker">GIF</button>
+              <button type="button" class="btn-collapse" *ngIf="!newComment" (click)="composerOpen = false">Cancel</button>
               
               <app-gif-picker 
                 [visible]="showGifPicker" 
@@ -72,7 +75,7 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
       
       <ng-template #loginPrompt>
         <p class="login-prompt">
-          <a routerLink="/login" [queryParams]="{ redirectUrl: currentUrl }">Log in</a>
+          <a routerLink="/login" [queryParams]="{ redirectUrl: currentUrl }">Sign in</a>
           to join the conversation.
         </p>
       </ng-template>
@@ -103,7 +106,9 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
     .comment-form { margin-bottom: var(--sp-lg); position: relative; }
     .textarea-container { position: relative; }
     
-    .mention-dropdown { position: absolute; bottom: 100%; left: 0; background: var(--paper); border: 1px solid var(--rule); border-radius: var(--r-soft); box-shadow: var(--shadow-overlay); width: 250px; max-height: 200px; overflow-y: auto; z-index: 1000; margin-bottom: var(--sp-xs); }
+    /* Opens under the field and never wider or taller than the screen allows, so it does
+       not run up under the fixed header (R-20). */
+    .mention-dropdown { position: absolute; top: 100%; left: 0; background: var(--paper); border: 1px solid var(--rule); border-radius: var(--r-soft); box-shadow: var(--shadow-overlay); width: min(250px, 100%); max-height: min(200px, 40dvh); overflow-y: auto; z-index: 1000; margin-top: var(--sp-xs); }
     .mention-item { display: flex; align-items: center; gap: var(--sp-sm); padding: var(--sp-sm) var(--sp-md); cursor: pointer; border-bottom: 1px solid var(--rule); }
     .mention-item:last-child { border-bottom: none; }
     .mention-item:hover, .mention-item.active { background: var(--hover); }
@@ -117,6 +122,19 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
     .btn-submit:hover:not(:disabled) { background: var(--signal-strong); }
     .btn-gif { background: transparent; border: 1px dashed var(--rule); color: var(--ink); border-radius: var(--r-soft); cursor: pointer; padding: var(--sp-sm) var(--sp-md); font-size: var(--fs-sm); font-weight: 600; }
     .btn-gif:hover { background: var(--hover); border-color: var(--muted); }
+    .btn-collapse { display: none; background: none; border: none; color: var(--muted); font-size: var(--fs-sm); font-weight: 600; cursor: pointer; margin-left: auto; }
+    .composer-collapsed { display: none; }
+    @media (max-width: 767px) {
+      .comment-form:not(.open) .comment-editor-row { display: none; }
+      .comment-form:not(.open) .composer-collapsed {
+        display: flex; align-items: center; width: 100%; min-height: 44px;
+        padding: 0 var(--sp-md); border: 1px solid var(--rule); border-radius: var(--r-round);
+        background: var(--paper); color: var(--muted); font-size: var(--fs-base); text-align: left; cursor: text;
+      }
+      .comment-form.open .btn-collapse { display: inline-flex; }
+      .comment-avatar, .comment-avatar-wrapper { display: none; }
+      .btn-submit, .btn-gif, .btn-collapse { min-height: 44px; }
+    }
     
     .loading, .empty { color: var(--muted); font-size: var(--fs-sm); padding: var(--sp-sm) 0; text-align: center; }
     .comment-list { display: flex; flex-direction: column; }
@@ -156,6 +174,8 @@ export class CommentListComponent implements OnInit, OnDestroy {
 
   @ViewChild(MarkdownEditorComponent) markdownEditor!: MarkdownEditorComponent;
   showGifPicker = false;
+  /** Phones only: the composer is a one-line prompt until it is opened. */
+  composerOpen = false;
   
   showMentions = false;
   mentionResults: any[] = [];
@@ -224,6 +244,7 @@ export class CommentListComponent implements OnInit, OnDestroy {
         this.comments = [comment, ...this.comments];
         this.emitCount();
         this.newComment = '';
+        this.composerOpen = false;
         this.submitting = false;
       },
       error: () => {
@@ -233,12 +254,17 @@ export class CommentListComponent implements OnInit, OnDestroy {
     });
   }
 
+  openComposer(): void {
+    this.composerOpen = true;
+    setTimeout(() => this.markdownEditor?.focus());
+  }
+
   onValueChange(): void {
     const val = this.newComment;
     const cursorPos = this.markdownEditor?.cursorPos ?? val.length;
     
     const textBeforeCursor = val.substring(0, cursorPos);
-    const mentionMatch = textBeforeCursor.match(/@(\\w*)$/);
+    const mentionMatch = textBeforeCursor.match(/@(\w*)$/);
     
     if (mentionMatch) {
       this.showMentions = true;

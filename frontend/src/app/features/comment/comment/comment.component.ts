@@ -33,12 +33,12 @@ import { SignInService } from '../../../core/sign-in.service';
           <strong>{{ comment.authorDisplayName || comment.authorUsername }}</strong>
         </a>
         <strong *ngIf="comment.isAnonymous" class="comment-author-name">Anonymous</strong>
-        
+
         <span *ngIf="comment.authorId && postAuthorId && comment.authorId === postAuthorId" class="author-tag">OP</span>
 
-        <span class="comment-time"> • {{ commentTime }}</span>
+        <span class="comment-time"><span class="sep" aria-hidden="true">·</span>{{ commentTime }}</span>
         <span *ngIf="isCommentEdited()" class="comment-edited-badge">Edited</span>
-        
+
         <div class="comment-actions-slot">
           <app-comment-actions-menu
             [postId]="postId"
@@ -50,7 +50,7 @@ import { SignInService } from '../../../core/sign-in.service';
           </app-comment-actions-menu>
         </div>
       </div>
-      
+
       <div class="comment-body" *ngIf="!editing" [innerHTML]="parsedContent"></div>
 
       <div class="edit-form" *ngIf="editing">
@@ -64,17 +64,20 @@ import { SignInService } from '../../../core/sign-in.service';
           <button class="btn-submit btn-sm" [disabled]="!editContent.trim() || submitting" (click)="submitEdit()">Save</button>
         </div>
       </div>
-      
+
       <div class="comment-actions">
-        <button class="btn-vote" [class.active-like]="comment.userVote === 1" (click)="vote(1)">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg>
-          {{ comment.upvoteCount || 0 }}
+        <!-- The post action bar's pills and states: like is the signal, dislike stays neutral (R-22). -->
+        <button type="button" class="action-pill btn-vote" [class.active-like]="comment.userVote === 1" [attr.aria-pressed]="comment.userVote === 1"
+                [attr.aria-label]="'Like, ' + (comment.upvoteCount || 0) + ((comment.upvoteCount || 0) === 1 ? ' like' : ' likes')" (click)="vote(1)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg>
+          <span aria-hidden="true">{{ comment.upvoteCount || 0 }}</span>
         </button>
-        <button class="btn-vote" [class.active-dislike]="comment.userVote === -1" (click)="vote(-1)">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"></path></svg>
-          {{ comment.downvoteCount || 0 }}
+        <button type="button" class="action-pill btn-vote" [class.active-dislike]="comment.userVote === -1" [attr.aria-pressed]="comment.userVote === -1"
+                [attr.aria-label]="'Dislike, ' + (comment.downvoteCount || 0) + ((comment.downvoteCount || 0) === 1 ? ' dislike' : ' dislikes')" (click)="vote(-1)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"></path></svg>
+          <span aria-hidden="true">{{ comment.downvoteCount || 0 }}</span>
         </button>
-        <button class="btn-reply" *ngIf="isLoggedIn" (click)="toggleReply()">Reply</button>
+        <button type="button" class="action-pill btn-reply" *ngIf="isLoggedIn" (click)="toggleReply()">Reply</button>
       </div>
 
       <div class="reply-form" *ngIf="replying">
@@ -88,7 +91,7 @@ import { SignInService } from '../../../core/sign-in.service';
           </app-markdown-editor>
 
           <div class="mention-dropdown" *ngIf="showMentions">
-            <div class="mention-item" *ngFor="let u of mentionResults; let i = index" 
+            <div class="mention-item" *ngFor="let u of mentionResults; let i = index"
                  [class.active]="i === mentionSelectedIndex"
                  (click)="selectMention(u.username)">
               <img *ngIf="u.avatarUrl" [src]="u.avatarUrl" alt="avatar" class="mention-avatar" />
@@ -98,24 +101,24 @@ import { SignInService } from '../../../core/sign-in.service';
             <div class="mention-loading" *ngIf="mentionLoading">Searching...</div>
           </div>
         </div>
-        
+
         <div class="reply-actions">
           <button class="btn-submit btn-sm" [disabled]="!replyContent.trim() || submitting" (click)="submitReply()">Post reply</button>
           <div class="action-right">
-            <button class="btn-gif" (click)="showGifPicker = !showGifPicker">GIF</button>
+            <button type="button" class="btn-gif" (click)="showGifPicker = !showGifPicker" aria-haspopup="dialog" [attr.aria-expanded]="showGifPicker">GIF</button>
             <button class="btn-cancel btn-sm" (click)="replying = false; replyContent = ''">Cancel</button>
           </div>
-          
-          <app-gif-picker 
-            [visible]="showGifPicker" 
+
+          <app-gif-picker
+            [visible]="showGifPicker"
             (gifSelected)="onGifSelected($event)"
             (closed)="showGifPicker = false">
           </app-gif-picker>
         </div>
       </div>
-      
+
       <div class="replies" *ngIf="depth === 0 && comment.replies?.length">
-        <app-comment 
+        <app-comment
           *ngFor="let reply of comment.replies"
           [comment]="reply"
           [depth]="1"
@@ -141,7 +144,7 @@ import { SignInService } from '../../../core/sign-in.service';
       display: inline-block;
       line-height: 1.3;
     }
-    
+
     .comment-depth-0 {
       padding: var(--sp-lg) 0;
       border-top: 1px solid var(--rule);
@@ -149,7 +152,7 @@ import { SignInService } from '../../../core/sign-in.service';
     .comment-depth-0:first-child {
       border-top: none;
     }
-    
+
     .comment-depth-1 {
       position: relative;
       margin-left: var(--sp-xl);
@@ -166,55 +169,47 @@ import { SignInService } from '../../../core/sign-in.service';
       width: 1px;
       background: var(--rule);
     }
-    
+
     .comment-header { display: flex; align-items: center; gap: var(--sp-sm); margin-bottom: var(--sp-sm); }
-    
+
     .comment-avatar-link { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; transition: opacity 0.2s; flex-shrink: 0; }
     .comment-avatar-link:hover { opacity: 0.8; }
     .comment-depth-0 .avatar-img, .comment-depth-0 .avatar-initials { width: 36px; height: 36px; font-size: var(--fs-base); }
     .comment-depth-1 .avatar-img, .comment-depth-1 .avatar-initials { width: 32px; height: 32px; font-size: var(--fs-sm); }
     .avatar-anon { background: var(--rule); color: var(--muted); }
-    
+
     .comment-author-name { color: var(--ink); text-decoration: none; }
     .comment-author-name:hover { text-decoration: underline; }
-    .comment-author-name strong { font-weight: 700; font-size: var(--fs-base); }
-    .comment-depth-1 .comment-author-name strong { font-weight: 600; font-size: var(--fs-sm); }
-    
-    .comment-time { color: var(--muted); font-size: var(--fs-sm); font-family: monospace; letter-spacing: 0.05em; }
+    /* Meta reads like a post's: author and time on one line, same size, UI face (R-21). */
+    .comment-author-name strong { font-weight: 600; font-size: var(--fs-sm); }
+    .comment-time { color: var(--muted); font-size: var(--fs-sm); white-space: nowrap; }
+    .comment-time .sep { margin-right: var(--sp-xs); }
 
     .comment-edited-badge { color: var(--muted); font-size: var(--fs-label); font-weight: 600; }
 
     .comment-actions-slot { margin-left: auto; }
 
-    .comment-body { margin: 0 0 var(--sp-md); color: var(--ink); font-size: var(--fs-base); line-height: 1.6; word-break: break-word; font-weight: 400; padding-left: var(--sp-sm); }
-    .comment-body p { margin: 0 0 var(--sp-sm); }
-    .comment-body p:last-child { margin-bottom: 0; }
-    .comment-body img { max-width: 100%; max-height: 400px; border: 1px solid var(--rule); display: block; margin: var(--sp-sm) 0; }
-    .comment-body code { background: var(--hover); padding: var(--sp-xs); font-size: var(--fs-sm); font-family: monospace; border: 1px solid var(--rule); }
-    .comment-body a { color: var(--signal); text-decoration: underline; }
-    
+    /* Rules for the rendered Markdown inside live in shared/styles/prose.css (injected HTML). */
+    .comment-body { margin: 0 0 var(--sp-sm); color: var(--ink); font-size: var(--fs-base); line-height: 1.6; overflow-wrap: anywhere; font-weight: 400; }
+
     .btn-delete:hover { opacity: 0.7; }
-    
+
     .edit-form { margin-bottom: var(--sp-md); padding-left: var(--sp-sm); }
     .edit-actions { display: flex; justify-content: flex-end; gap: var(--sp-md); margin-top: var(--sp-sm); }
-    
-    .comment-actions { display: flex; align-items: center; gap: var(--sp-md); }
-    .btn-vote { display: inline-flex; align-items: center; gap: var(--sp-sm); background: transparent; border: none; color: var(--muted); font-size: var(--fs-sm); font-weight: 600; padding: 0; cursor: pointer; transition: color 0.1s ease; }
-    .btn-vote:hover { color: var(--ink); }
-    .btn-vote.active-like { color: var(--success); }
-    .btn-vote.active-dislike { color: var(--danger); }
-    .btn-reply { background: transparent; border: none; color: var(--ink); font-size: var(--fs-label); font-weight: 600; cursor: pointer; padding: 0; }
-    .btn-reply:hover { opacity: 0.7; }
-    
-    .reply-form { margin-top: var(--sp-md); position: relative; border-left: 1px solid var(--ink); padding-left: var(--sp-md); margin-left: var(--sp-sm); }
+
+    .comment-actions { display: flex; align-items: center; gap: var(--sp-xs); margin-left: calc(-1 * var(--sp-sm)); }
+    .btn-reply { color: var(--ink); }
+
+    .reply-form { margin-top: var(--sp-sm); position: relative; border-left: 1px solid var(--rule); padding-left: var(--sp-md); margin-left: var(--sp-sm); }
     .textarea-container { position: relative; margin-bottom: var(--sp-sm); }
-    
-    .mention-dropdown { position: absolute; bottom: 100%; left: 0; background: var(--paper); border: 1px solid var(--rule); width: 250px; max-height: 200px; overflow-y: auto; z-index: 1000; margin-bottom: var(--sp-xs); }
+
+    /* Under the field and within the screen (R-20). */
+    .mention-dropdown { position: absolute; top: 100%; left: 0; background: var(--paper); border: 1px solid var(--rule); border-radius: var(--r-soft); box-shadow: var(--shadow-overlay); width: min(250px, 100%); max-height: min(200px, 40dvh); overflow-y: auto; z-index: 1000; margin-top: var(--sp-xs); }
     .mention-item { padding: var(--sp-sm) var(--sp-md); cursor: pointer; display: flex; align-items: center; gap: var(--sp-sm); color: var(--ink); font-weight: 500; font-size: var(--fs-sm); }
     .mention-item:hover, .mention-item.active { background: var(--rule); }
     .mention-avatar { width: 24px; height: 24px; border-radius: var(--r-round); object-fit: cover; }
     .mention-loading { padding: var(--sp-sm) var(--sp-md); color: var(--muted); font-style: italic; font-size: var(--fs-sm); }
-    
+
     .reply-actions { display: flex; justify-content: space-between; align-items: center; }
     .action-right { display: flex; align-items: center; gap: var(--sp-md); }
     .btn-submit { padding: var(--sp-sm) var(--sp-md); background: var(--ink); color: var(--paper); border: none; font-size: var(--fs-label); font-weight: 600; cursor: pointer; transition: opacity 0.2s ease; }
@@ -227,19 +222,13 @@ import { SignInService } from '../../../core/sign-in.service';
       .comment-depth-1 { margin-left: var(--sp-md); padding-left: var(--sp-md); }
       .comment-depth-0 .avatar-img, .comment-depth-0 .avatar-initials { width: 28px; height: 28px; font-size: var(--fs-sm); }
       .comment-depth-1 .avatar-img, .comment-depth-1 .avatar-initials { width: 24px; height: 24px; font-size: var(--fs-xs); }
-      .comment-author-name strong { font-size: var(--fs-sm); }
-      .comment-time { font-size: var(--fs-xs); }
-      .comment-body { font-size: var(--fs-sm); padding-left: 0; }
-      .comment-actions { gap: var(--sp-sm); }
-      .btn-vote { font-size: var(--fs-sm); }
-      .btn-reply { font-size: var(--fs-sm); }
       .reply-form { margin-left: 0; padding-left: var(--sp-md); }
-      .mention-dropdown { width: 220px; }
+      .btn-submit, .btn-cancel, .btn-gif { min-height: 44px; }
     }
     .btn-cancel:hover { color: var(--ink); }
     .btn-gif { background: transparent; border: 1px solid var(--ink); color: var(--ink); cursor: pointer; padding: var(--sp-xs) var(--sp-sm); font-size: var(--fs-label); font-weight: 600; }
     .btn-gif:hover { background: var(--ink); color: var(--paper); }
-    
+
     .replies { display: flex; flex-direction: column; margin-top: var(--sp-md); }
   `]
 })
@@ -249,21 +238,21 @@ export class CommentComponent implements OnDestroy {
   @Input() postId!: string;
   @Input() isLoggedIn: boolean = false;
   @Input() postAuthorId?: string | null = null;
-  
+
   @Output() commentDeleted = new EventEmitter<CommentResponse>();
   @Output() replyAdded = new EventEmitter<CommentResponse>();
-  
+
   @ViewChild(MarkdownEditorComponent) markdownEditor!: MarkdownEditorComponent;
 
   replying = false;
   replyContent = '';
   submitting = false;
-  
+
   editing = false;
   editContent = '';
-  
+
   showGifPicker = false;
-  
+
   showMentions = false;
   mentionResults: any[] = [];
   mentionLoading = false;
@@ -326,10 +315,10 @@ export class CommentComponent implements OnDestroy {
   onValueChange(): void {
     const val = this.replyContent;
     const cursorPos = this.markdownEditor?.cursorPos ?? val.length;
-    
+
     const textBeforeCursor = val.substring(0, cursorPos);
-    const mentionMatch = textBeforeCursor.match(/@(\\w*)$/);
-    
+    const mentionMatch = textBeforeCursor.match(/@(\w*)$/);
+
     if (mentionMatch) {
       this.showMentions = true;
       this.mentionSearchTerm = mentionMatch[1];
@@ -385,10 +374,10 @@ export class CommentComponent implements OnDestroy {
   submitReply(): void {
     if (!this.replyContent.trim()) return;
     this.submitting = true;
-    
+
     // Flatten parentId if depth > 0 to enforce 2-level max nesting
     const targetParentId = this.depth === 0 ? this.comment.id : (this.comment.parentId || this.comment.id);
-    
+
     this.commentService.createComment(this.postId, this.replyContent, targetParentId).subscribe({
       next: (res) => {
         this.replyAdded.emit(res);
@@ -435,7 +424,7 @@ export class CommentComponent implements OnDestroy {
       return;
     }
     if (!this.anonymousBrowsingService.interceptAction()) return;
-    
+
     const newDirection = this.comment.userVote === direction ? 0 : direction;
     const previousVote = this.comment.userVote || 0;
     const previousUpvoteCount = this.comment.upvoteCount ?? 0;

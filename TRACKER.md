@@ -191,7 +191,12 @@ Source: [`docs/analysis/R_responsive.md`](docs/analysis/R_responsive.md). Starts
 - [x] W5-16 Landing page without app chrome: no sidebar/rail/tab bar on `/`, Margin layout, real recent posts, footer legal links (A-22; `docs/analysis/L_landing.md`) (2026-11-15; Q-L01 answered: members go to `/feed`; `chrome: 'landing'`, `guestHomeGuard`, 7 specs + 7 e2e)
 
 ### Hardening
-- [ ] H-01 Security sweep: secrets, auth bypass, anonymous leak, rate limits, headers, dependency audit
+- [ ] H-01 Security sweep: secrets, auth bypass, anonymous leak, rate limits, headers, dependency audit (sweep written 2026-11-15: [`docs/analysis/S_security.md`](docs/analysis/S_security.md), 25 findings; ticked when H-01a…H-01e are done)
+  - [ ] H-01a Anonymity leaks (SEC-01…07)
+  - [ ] H-01b Visibility and authorization (SEC-08…16)
+  - [ ] H-01c WebSocket (SEC-17, SEC-18)
+  - [ ] H-01d Sessions and headers (SEC-19…21, SEC-24)
+  - [ ] H-01e Dependencies: Spring Boot 3.5.x, Angular major (SEC-22, SEC-23)
 - [ ] H-02 Performance, accessibility and design regression pass at 375/768/1024/1440px; feed query counts; Lighthouse budgets; re-run audit appendix counts
 - [ ] H-03 Verify deployment and backup runbooks against `docker-compose.prod.yml`; reconcile missing `scripts/*` and deploy workflow references
 
@@ -212,7 +217,7 @@ Source: [`docs/analysis/R_responsive.md`](docs/analysis/R_responsive.md). Starts
 
 ## 3. Next up (in order)
 
-1. **Hardening** (`docs/plan/waves.md`): H-01 security sweep, then H-02 performance/accessibility/design regression, then H-03 deployment runbooks. Wave 5 closed 2026-11-15 (tag `wave-5-done`).
+1. **H-01a…H-01e** (`docs/analysis/S_security.md` §4), in order: anonymity leaks first (three critical). Then H-02, then H-03. Wave 5 closed 2026-11-15 (tag `wave-5-done`).
 2. **SET-08 — enforce the settings that are stored but never read** (high, not yet scheduled): notification preferences in `NotificationService`, profile/search visibility in `UserService`, and a decision on `allowFollowRequests`. Needs its own story outside Waves 1–4 — see `TRACKER.md` §6.
 
 ---
@@ -221,6 +226,7 @@ Source: [`docs/analysis/R_responsive.md`](docs/analysis/R_responsive.md). Starts
 
 | Date | Plan said | We did | Why |
 |---|---|---|---|
+| 2026-11-15 | H-01: one medium security-sweep story | Wrote the sweep as `docs/analysis/S_security.md` (25 findings: 3 critical, 12 high) and split the fixes into **H-01a…H-01e**, one commit each; owner decisions: Spring Boot to 3.5.x and Angular to a newer major (H-01e), and anonymous commenters hidden from the post author too (SEC-07) | The sweep found three critical anonymity breaks, private-community and DM-topic exposure, and end-of-life dependencies. One commit would be unreviewable, and the anonymity fixes should land before the larger upgrade. Owner chose the split on 2026-11-15. |
 | 2026-11-03 | W4-03: one landing page for guests and members, inside the app shell (sidebar on desktop, drawer + tab bar on phones) | Added **W5-16** and proposed **A-22** (PLAN v1.4): `/` drops the sidebar, rail, tab bar and header search, and gets the Margin redesign; members opening `/` go to `/feed` (Q-L01, **confirmed by the owner 2026-11-15**; built in W5-16) | The landing page audit (`docs/analysis/L_landing.md`) measured a 240px sidebar with no active item on `/`, the hero 120px off the window centre at ≥1024, members-only links shown to guests, three navigation systems on phones and no join path in the hero. No code changed by the audit; mockup at `docs/design/landing-mockup.html`. |
 | 2026-11-02 | PLAN v1.2: Waves 1–4 then Hardening | Added **Wave 5 — phone, tablet and core flows** (W5-01…W5-15) after Wave 4 and before Hardening; narrowed W4-02 (do not widen the table overflow) and W4-04 (composer/share copy moves to Wave 5); added A-19…A-21, a §6.4 rule and a Responsive gate in PLAN §10 (PLAN v1.3) | The 2026-11-02 responsive audit (`R_responsive.md`) found broken phone flows with no existing story: overflow that pushes the navigation off-screen, a composer that fails silently and duplicates drafts, and login ignoring `redirectUrl`. H-02 only checks; it does not fix. A separate wave keeps Wave 4's identity scope and the one-wave-at-a-time gate intact. The owner decided on 2026-11-02 that a post's anonymity cannot change after publish (A-20), so that is W5-01. |
 | 2026-10-27 | Template assumes a greenfield project with raw inputs copied into `docs/source/` | Applied the kit to an existing built project; sources are frozen by git snapshot `75406ea` and listed in `docs/source/MANIFEST.md` instead of copied | The repo predates the kit; copying 1,400+ lines would create duplicate sources that drift. The snapshot hash is the immutable reference. |

@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | **Product** | Vayam — a community platform for college students and developers (communities, posts incl. anonymous, Q&A, projects, DMs, notifications, search) |
-| **Stack** | Angular 21 (standalone, strict TS, plain CSS; H-01e) · Spring Boot 3.5.16 (Java 17 source / 21 runtime, Maven; H-01e, 4.1 in H-01f) · PostgreSQL 16 + Flyway + pgcrypto · MinIO · STOMP/WebSocket |
+| **Stack** | Angular 21 (standalone, strict TS, plain CSS; H-01e) · Spring Boot 4.1.2 (Java 17 source / 21 runtime, Maven; H-01f) · PostgreSQL 16 + Flyway + pgcrypto · MinIO · STOMP/WebSocket |
 | **Data / source of truth** | PostgreSQL is the source of truth, built only by Flyway migrations **V1–V53** (33 tables; V52 is data-only, H-01a; V53 adds `refresh_tokens`, H-01d). Media lives in MinIO. No production data in the repo; no seed dataset yet. |
 | **Open questions** | None blocking. Every gap is settled by an assumption in §3. |
 | **Plan version** | v1.4 · 2026-11-03 — landing page audit `docs/analysis/L_landing.md`: no app chrome on `/` (A-22), story W5-16. v1.3 · 2026-11-02 — **Wave 5 (phone, tablet and core flows)** added after Wave 4 from the responsive audit `docs/analysis/R_responsive.md`; anonymity is fixed at publish (A-20). v1.2 · 2026-10-27 — audit P0 quality floor moved from Wave 2 into Phase 0 (P0-05…P0-08) |
@@ -179,7 +179,7 @@ Sized for a single small VM running the four containers plus object storage — 
 | Layer | Choice |
 |---|---|
 | Frontend | Angular 21 standalone components (since H-01e), strict TS, inline templates/styles, RxJS services, function guards/interceptor |
-| Backend | Spring Boot 3.5.16 (since H-01e), Spring Security, Spring Data JPA, Bean Validation, Java 17 source / 21 runtime, Maven wrapper |
+| Backend | Spring Boot 4.1.2 (since H-01f; Jackson 3, Hibernate 7, Security 7), Spring Security, Spring Data JPA, Bean Validation, Java 17 source / 21 runtime, Maven wrapper |
 | Database | PostgreSQL 16, Flyway, pgcrypto, native enums, GIN indexes |
 | Realtime | STOMP over WebSocket with SockJS, `/topic` + `/queue`, JWT channel interceptor |
 | Storage | MinIO (S3-compatible) |

@@ -88,6 +88,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErrorResponse> handleMessageNotReadable(HttpMessageNotReadableException e) {
+        // The client gets a generic message; the log keeps the parser's reason for debugging.
+        log.warn("Unreadable request body: {}", e.getMostSpecificCause().getMessage());
         return ResponseEntity.badRequest().body(new ErrorResponse(
                 HttpStatus.BAD_REQUEST.value(),
                 "Bad Request",

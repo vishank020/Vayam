@@ -32,8 +32,12 @@ public abstract class ApiTestSupport extends AbstractIntegrationTest {
     @Autowired
     protected MockMvc mockMvc;
 
-    @Autowired
-    protected ObjectMapper objectMapper;
+    /**
+     * Builds request bodies and reads responses. The tests keep their own Jackson 2 mapper:
+     * since Boot 4 (H-01f) the application's mapper is Jackson 3, and the tests only need
+     * plain JSON trees, not the application's configuration.
+     */
+    protected final ObjectMapper objectMapper = new ObjectMapper();
 
     @Autowired
     protected JdbcTemplate jdbcTemplate;

@@ -181,7 +181,8 @@ class VisibilityContractTest extends IsolationTestSupport {
         expect(get("/api/users/check-auth"), user, status().is4xxClientError());
 
         MockMultipartFile file = new MockMultipartFile("file", "a.png", "image/png", new byte[]{1, 2, 3});
-        expect(multipart("/api/storage/upload").file(file).param("prefix", "../../etc"), user, status().isBadRequest());
+        mockMvc.perform(multipart("/api/storage/upload").file(file).param("prefix", "../../etc").cookie(user.access()))
+                .andExpect(status().isBadRequest());
     }
 
     @Test

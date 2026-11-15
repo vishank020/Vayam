@@ -2,7 +2,7 @@ package com.community.post;
 
 import com.community.community.Community;
 import com.community.community.CommunityTag;
-import io.hypersistence.utils.hibernate.type.array.StringArrayType;
+
 import jakarta.persistence.*;
 import org.hibernate.annotations.Type;
 import java.time.Instant;

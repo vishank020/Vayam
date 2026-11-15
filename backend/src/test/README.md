@@ -111,7 +111,7 @@ tests.
 
 ## Docker Engine 29
 
-Testcontainers 1.21.3 still asks docker-java for Docker API 1.32. Docker Engine
+Testcontainers (1.21 then, 2.0 since H-01f) can still ask docker-java for Docker API 1.32. Docker Engine
 29 (Docker Desktop 4.52+) rejects anything below 1.44 with a bare `400`, which
 Testcontainers reports as:
 

@@ -156,8 +156,17 @@ export class AuthService {
   }
 
   logout(): void {
+    this.endSession('logout');
+  }
+
+  /** Ends every session of the account, on every device (H-01d, AUTH-04). */
+  logoutEverywhere(): void {
+    this.endSession('logout-all');
+  }
+
+  private endSession(endpoint: 'logout' | 'logout-all'): void {
     this.clearCache();
-    this.http.post<void>(`${this.apiUrl}/logout`, {}).subscribe({
+    this.http.post<void>(`${this.apiUrl}/${endpoint}`, {}).subscribe({
       next: () => {
         this.currentUserSubject.next(null);
         this.router.navigate(['/login']);

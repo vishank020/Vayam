@@ -14,12 +14,12 @@ Community platform for college students and developers: communities, posts (incl
 ## Hard rules
 
 1. **AGENTS.md conventions win.** Do not duplicate or silently diverge from them; if a convention changes, update AGENTS.md and note it in `TRACKER.md` §4.
-2. **Flyway only.** `ddl-auto: validate`; migrations are forward-only, `V{n}__{description}.sql`, never edit an applied migration. Current baseline: **V1–V52**.
+2. **Flyway only.** `ddl-auto: validate`; migrations are forward-only, `V{n}__{description}.sql`, never edit an applied migration. Current baseline: **V1–V53**.
 3. **Anonymous isolation.** Never join `post_anonymous_map` in public feed or detail queries. Author resolution is an author-only path.
 4. **All authorization lives in `SecurityConfig`.** No `@PreAuthorize`, no `@EnableMethodSecurity`, no `@CrossOrigin`.
 5. **No secrets in the repo.** All secrets come from environment variables; no stack traces in API responses.
 6. **No Angular Material and no hardcoded CSS values.** Use the `var(--*)` tokens in `frontend/src/styles.css`.
-7. **Do not claim tests passed.** Report exactly what you ran. The suites exist: **90 backend tests** (`mvnw verify`, Testcontainers PostgreSQL 16) and **126 frontend specs** (`ng test --watch=false --browsers=ChromeHeadless`). Never weaken or delete a test to get green.
+7. **Do not claim tests passed.** Report exactly what you ran. The suites exist: **101 backend tests** (`mvnw verify`, Testcontainers PostgreSQL 16) and **128 frontend specs** (`ng test --watch=false --browsers=ChromeHeadless`). Never weaken or delete a test to get green.
 
 ## Commands
 
@@ -30,8 +30,8 @@ Run from the repo root unless noted.
 - `cd frontend; ng serve` — frontend on :4200.
 - `cd backend; mvnw.cmd package -DskipTests` — backend build only (no tests).
 - `cd frontend; npm ci; npx ng build` — frontend production build.
-- `cd backend; mvnw.cmd verify` — backend suite: 90 tests on Testcontainers PostgreSQL 16. Docker must be running.
-- `cd frontend; npx ng test --watch=false --browsers=ChromeHeadless` — frontend suite: 126 specs.
+- `cd backend; mvnw.cmd verify` — backend suite: 101 tests on Testcontainers PostgreSQL 16. Docker must be running.
+- `cd frontend; npx ng test --watch=false --browsers=ChromeHeadless` — frontend suite: 128 specs.
 - `cd frontend; npx playwright test` — layout checks: 93 cases (39 overflow: 13 routes × 360/768/1024; 5 phone action sheet; 4 guest sign-in and share; 3 post-card hit area; 5 navigation by width; 6 focused shells; 5 composer; 6 phone density; 4 comments; 1 feed filter; 5 overlays and settings; 3 context column; 7 landing page), mocked API, starts its own `ng serve` on :4300.
 - CI (`.github/workflows/build.yml`) runs `./mvnw verify --batch-mode`, then the frontend specs, the Playwright layout check and `ng build`, on push/PR to `main`.
 

@@ -95,6 +95,14 @@ public class GlobalExceptionHandler {
         ));
     }
 
+    /** A rate limit was reached (H-01d, AUTH-05). */
+    @ExceptionHandler(com.community.auth.RateLimiter.LimitExceededException.class)
+    public ResponseEntity<ErrorResponse> handleRateLimit(com.community.auth.RateLimiter.LimitExceededException e) {
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header("Retry-After", String.valueOf(e.getRetryAfterSeconds()))
+                .body(new ErrorResponse(HttpStatus.TOO_MANY_REQUESTS.value(), "Too Many Requests", e.getMessage()));
+    }
+
     /** A malformed path or query value (a non-UUID id, say) is the client's error, not a 500. */
     @ExceptionHandler(org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ErrorResponse> handleTypeMismatch(org.springframework.web.method.annotation.MethodArgumentTypeMismatchException e) {

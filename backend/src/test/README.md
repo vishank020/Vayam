@@ -1,7 +1,7 @@
 # Backend tests
 
 JUnit 5 + Spring Boot Test + MockMvc + Testcontainers PostgreSQL 16. There is no
-in-memory database: every integration test runs Flyway V1–V52 and Hibernate's
+in-memory database: every integration test runs Flyway V1–V53 and Hibernate's
 `ddl-auto: validate` against the same PostgreSQL major version as production.
 
 ## Run
@@ -26,7 +26,10 @@ locally and on newer runners.
 | `TestcontainersConfiguration` | One `postgres:16-alpine` container per Spring context, exposed through `@ServiceConnection`. |
 | `TestEmailConfiguration` | Registers `RecordingEmailService` as the primary `EmailService`, so mail is recorded instead of sent to Brevo. |
 | `ApplicationContextTest` | Context-load smoke test: fails if any bean, migration or entity mapping is broken. |
-| `MigrationSmokeTest` | Pins the schema baseline: 52 applied migrations, nothing pending, exactly the 32 application tables. |
+| `MigrationSmokeTest` | Pins the schema baseline: 53 applied migrations, nothing pending, exactly the 33 application tables. |
+| `auth/SessionRevocationContractTest` | H-01d (SEC-19, SEC-24): single-use refresh tokens and reuse detection; logout revokes its refresh token; password change ends other sessions and keeps this one; password reset and log-out-everywhere end every session; API security headers. |
+| `auth/RateLimitContractTest` | H-01d (SEC-20): login per address with Retry-After, failed logins per username across addresses, reset requests and 2FA codes. Has its own context (`@TestPropertySource` with small limits). |
+| `isolation/CrossSiteRequestContractTest` | SEC-21: a cross-site form POST (or `Origin: null`) carrying the session cookie is refused by the CORS filter; the app's own origin works. |
 | `isolation/VisibilityContractTest` | H-01b (SEC-08…16): private-community posts, comments, feed, members, rules, tags and search for members only; drafts and scheduled posts for the author only; email for its owner; saved/upvoted lists private; media URLs limited to our uploads; no storage delete/presigned/debug endpoints; known upload prefixes; bans hold until they expire (and the ban endpoint works); only owner/admin change visibility. |
 | `config/StompSecurityTest` | H-01c (SEC-17): unit tests for the STOMP handshake cookie (valid, 2FA challenge, garbage, none) and the inbound rules for CONNECT, SUBSCRIBE (own queues, own conversations) and SEND (`/app/**` only). `AuthSecurityContractTest` also pins `GET /api/auth/token` → 404 (AUTH-06). |
 | `storage/StoredMediaTest` | Unit: stored-URL pattern, the 4-attachment limit and server-made object keys. |

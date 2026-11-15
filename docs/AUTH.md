@@ -88,18 +88,23 @@ A corrupt or expired **cookie** does not fail the request in the filter: it clea
 POST /api/auth/refresh
   Cookie: refresh_token=...   (or body {refreshToken})
     -> validate with the refresh key
-    -> reload the user
-    -> issue a new access + refresh pair
+    -> load its refresh_tokens row (by jti) and the user
+    -> older token version?          -> 400 (already revoked)
+    -> row already revoked?          -> replay: bump token_version, revoke all rows -> 400
+    -> revoke the row, issue a new access + refresh pair (new row)
     -> Set-Cookie both
     -> 200 {userId, username, role}
 
 POST /api/auth/logout
+    -> revoke this refresh token's row
     -> Set-Cookie access_token="";  Max-Age=0; Path=/
     -> Set-Cookie refresh_token=""; Max-Age=0; Path=/api/auth
     -> 200
 ```
 
-Refresh tokens are **not** persisted or revoked server-side; a stolen refresh token stays usable until it expires (AUTH-04, deferred). There is no denylist.
+**Revocation (H-01d, AUTH-04 closed).** Refresh tokens are stored by `jti` (`refresh_tokens`, V53) and work once. Every token carries `ver`, the user's `token_version`; `SessionGuard` rejects an access token with an older version on every request and at the WebSocket handshake. Password change (fresh cookies for the session that changed it), password reset, `POST /api/auth/logout-all` and refresh-token reuse bump the version, ending every older session at once. Logout revokes its own refresh token; its access token lapses within 15 minutes. Tokens from before V53 carry no `ver`, so everyone signs in once after the upgrade.
+
+**Rate limits (H-01d, AUTH-05 limiting closed).** Per address on login, 2FA verify, register, forgot-password, resend-verification and refresh, and per username on failed logins; 429 with `Retry-After`. Counts are in-memory per instance, and the per-address limit trusts `getRemoteAddr()`, which follows `X-Forwarded-For` under `forward-headers-strategy: framework`; the per-username limit holds regardless.
 
 ## Account deletion
 
@@ -143,6 +148,7 @@ Immediate hard delete, no grace period or tombstone (Q-F04). The endpoint is und
   "sub": "uuid-user-id",
   "username": "johndoe",
   "role": "USER",
+  "ver": 0,
   "iat": 1715000000,
   "exp": 1715000900
 }
@@ -154,7 +160,9 @@ Immediate hard delete, no grace period or tombstone (Q-F04). The endpoint is und
 
 ```json
 {
+  "jti": "uuid-of-the-refresh_tokens-row",
   "sub": "uuid-user-id",
+  "ver": 0,
   "iat": 1715000000,
   "exp": 1715604800
 }
@@ -196,7 +204,7 @@ No `username` or `role`: the refresh path reloads the user, so a role change tak
 
 ## Known gaps
 
-- **AUTH-04** — refresh tokens are not revocable and replay is not detected; a token-version column is required.
+- **AUTH-05 (rest)** — no recovery codes for a lost authenticator; recovery is admin-assisted. Logged as Medium in `docs/analysis/S_security.md`.
+
 - **AUTH-12** — `/admin` can bounce on a hard reload because auth state resolves after the guard runs.
-- **AUTH-13** — the legacy `GET /api/users/check-auth` debug route still exists; clients must use `GET /api/auth/me`, and the route should be removed.
 - Email delivery is synchronous inside the request for verification/reset (`join()` on the async result), so SMTP latency is user-visible.

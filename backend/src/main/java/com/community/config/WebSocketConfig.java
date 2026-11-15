@@ -19,12 +19,15 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     private final JwtTokenProvider jwtTokenProvider;
     private final ConversationParticipantRepository participantRepository;
     private final String[] allowedOrigins;
+    private final com.community.auth.SessionGuard sessionGuard;
 
     public WebSocketConfig(JwtTokenProvider jwtTokenProvider,
                            ConversationParticipantRepository participantRepository,
+                           com.community.auth.SessionGuard sessionGuard,
                            @Value("${cors.allowed-origin}") String allowedOrigin) {
         this.jwtTokenProvider = jwtTokenProvider;
         this.participantRepository = participantRepository;
+        this.sessionGuard = sessionGuard;
         // The same origins as CORS (H-01c). With "*" any site could open a socket that
         // carries the visitor's cookie, now that the cookie authenticates the session.
         this.allowedOrigins = Arrays.stream(allowedOrigin.split(","))
@@ -45,7 +48,7 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
         registry.addEndpoint("/ws")
                 .setAllowedOrigins(allowedOrigins)
                 .setHandshakeHandler(new StompHandshakeAuth.PrincipalHandler())
-                .addInterceptors(new StompHandshakeAuth.CookieInterceptor(jwtTokenProvider))
+                .addInterceptors(new StompHandshakeAuth.CookieInterceptor(jwtTokenProvider, sessionGuard::isCurrent))
                 .withSockJS();
     }
 

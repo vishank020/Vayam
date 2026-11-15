@@ -47,7 +47,7 @@ describe('SettingsPageComponent settings saves', () => {
     ]);
     themeService = jasmine.createSpyObj<ThemeService>('ThemeService', ['applyTheme', 'applyAccent']);
     toastService = jasmine.createSpyObj<ToastService>('ToastService', ['showError', 'showSuccess']);
-    authService = jasmine.createSpyObj<AuthService>('AuthService', ['deleteAccount', 'logout']);
+    authService = jasmine.createSpyObj<AuthService>('AuthService', ['deleteAccount', 'logout', 'logoutEverywhere']);
 
     settingsService.getSettings.and.returnValue(of({ ...serverSettings }));
     settingsService.updateSettings.and.returnValue(of({ ...serverSettings }));
@@ -151,6 +151,12 @@ describe('SettingsPageComponent settings saves', () => {
     component.deleteConfirmation = 'alice';
     component.deleteAccount();
     expect(authService.deleteAccount).toHaveBeenCalledOnceWith('secret');
+  });
+
+  it('signs out everywhere through the auth service (H-01d)', () => {
+    component.logoutEverywhere();
+    expect(authService.logoutEverywhere).toHaveBeenCalledTimes(1);
+    expect(authService.logout).not.toHaveBeenCalled();
   });
 
   it('logs out after a successful account deletion', () => {

@@ -34,7 +34,8 @@ public final class StompHandshakeAuth {
     }
 
     /** The session user from a valid, non-2FA-challenge access token, or null. */
-    static AuthPrincipal principalFrom(HttpServletRequest request, JwtTokenProvider tokens) {
+    static AuthPrincipal principalFrom(HttpServletRequest request, JwtTokenProvider tokens,
+                                       java.util.function.Predicate<Claims> current) {
         Cookie[] cookies = request.getCookies();
         if (cookies == null) {
             return null;
@@ -50,6 +51,10 @@ public final class StompHandshakeAuth {
                 if ("TEMP_2FA".equals(role)) {
                     return null;
                 }
+                // A revoked session cannot open a socket either (H-01d).
+                if (!current.test(claims)) {
+                    return null;
+                }
                 return new AuthPrincipal(claims.getSubject(), claims.get("username", String.class), role);
             } catch (Exception e) {
                 return null;
@@ -60,16 +65,18 @@ public final class StompHandshakeAuth {
 
     public static class CookieInterceptor implements HandshakeInterceptor {
         private final JwtTokenProvider tokens;
+        private final java.util.function.Predicate<Claims> current;
 
-        public CookieInterceptor(JwtTokenProvider tokens) {
+        public CookieInterceptor(JwtTokenProvider tokens, java.util.function.Predicate<Claims> current) {
             this.tokens = tokens;
+            this.current = current;
         }
 
         @Override
         public boolean beforeHandshake(ServerHttpRequest request, ServerHttpResponse response,
                                        WebSocketHandler wsHandler, Map<String, Object> attributes) {
             if (request instanceof ServletServerHttpRequest servlet) {
-                AuthPrincipal principal = principalFrom(servlet.getServletRequest(), tokens);
+                AuthPrincipal principal = principalFrom(servlet.getServletRequest(), tokens, current);
                 if (principal != null) {
                     attributes.put(PRINCIPAL, principal);
                 }

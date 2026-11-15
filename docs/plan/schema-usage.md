@@ -1,6 +1,6 @@
 # Vayam — Data / schema usage
 
-**Version:** v1.0 · 2026-10-27 · schema baseline V1–V52 (V52 is data-only, H-01a)
+**Version:** v1.0 · 2026-10-27 · schema baseline V1–V53 (V52 data-only, H-01a; V53 sessions, H-01d)
 
 Companion to [`../PLAN.md`](../PLAN.md) §8. How each screen or feature maps onto PostgreSQL, what we add, and how gaps are handled in code. Canonical ERD and columns: [`../DATABASE.md`](../DATABASE.md).
 
@@ -43,7 +43,7 @@ No additive schema objects in Phase 0 or Wave 1. Wave 2 may add indexes or const
 
 | Gap | Handling |
 |---|---|
-| `docs/database-schema.md` is the quick reference | It now lists all 32 tables; `DATABASE.md` + migrations remain canonical for columns |
+| `docs/database-schema.md` is the quick reference | It now lists all 33 tables; `DATABASE.md` + migrations remain canonical for columns |
 | No seed/fixture dataset | Tests use Testcontainers + per-test SQL/Java fixtures (A-10); local users register manually |
 | No ordering/cursor pagination | Page/size only; noted as a future API change, not a schema change |
 | DM bodies are plaintext | Accepted for this phase (A-11); E2EE would add ciphertext columns or reuse `body` with a version marker |
@@ -53,7 +53,7 @@ No additive schema objects in Phase 0 or Wave 1. Wave 2 may add indexes or const
 
 ## 4. Setup and test data
 
-- **Local:** `docker compose up -d` starts PostgreSQL 16 on **5434** and MinIO on 9000/9001. Flyway applies V1–V52 on backend start; `ddl-auto: validate` must pass.
+- **Local:** `docker compose up -d` starts PostgreSQL 16 on **5434** and MinIO on 9000/9001. Flyway applies V1–V53 on backend start; `ddl-auto: validate` must pass.
 - **Migrations:** run from `backend/src/main/resources/db/migration/`; never edit an applied file. W1-01's `MigrationSmokeTest` applies all of them to an empty database.
 - **Tests:** Testcontainers PostgreSQL 16, Flyway from empty, fixtures scoped to the test class. The isolation suite (W1-05) owns anonymous, DM-participant and cross-user cases.
 - **Reset:** stop the stack, remove the Postgres volume, `docker compose up -d`, restart the backend. There is no seed reload because there is no seed.

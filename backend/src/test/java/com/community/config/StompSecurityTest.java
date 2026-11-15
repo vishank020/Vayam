@@ -52,13 +52,15 @@ class StompSecurityTest {
                 .thenReturn(Optional.of(mock(ConversationParticipant.class)));
     }
 
+    private boolean current = true;
+
     private Map<String, Object> handshake(Cookie... cookies) {
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/ws/websocket");
         if (cookies.length > 0) {
             request.setCookies(cookies);
         }
         Map<String, Object> attributes = new HashMap<>();
-        boolean proceed = new StompHandshakeAuth.CookieInterceptor(tokens)
+        boolean proceed = new StompHandshakeAuth.CookieInterceptor(tokens, claims -> current)
                 .beforeHandshake(new ServletServerHttpRequest(request), null, null, attributes);
         assertThat(proceed).isTrue();
         return attributes;
@@ -90,6 +92,10 @@ class StompSecurityTest {
         assertThat(handshake(new Cookie("access_token", challenge))).isEmpty();
         assertThat(handshake(new Cookie("access_token", "garbage"))).isEmpty();
         assertThat(handshake()).isEmpty();
+
+        // A revoked session (older token version, H-01d) opens no authenticated socket.
+        current = false;
+        assertThat(handshake(new Cookie("access_token", access))).isEmpty();
     }
 
     @Test

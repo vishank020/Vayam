@@ -36,6 +36,10 @@ public class User {
     @Column(name = "is_totp_enabled", nullable = false)
     private boolean isTotpEnabled = false;
 
+    /** Carried in every token; bumping it revokes all of them (V53, H-01d). */
+    @Column(name = "token_version", nullable = false)
+    private int tokenVersion = 0;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -77,4 +81,6 @@ public class User {
 
     public boolean isTotpEnabled() { return isTotpEnabled; }
     public void setTotpEnabled(boolean totpEnabled) { isTotpEnabled = totpEnabled; }
+    public int getTokenVersion() { return tokenVersion; }
+    public void setTokenVersion(int tokenVersion) { this.tokenVersion = tokenVersion; }
 }

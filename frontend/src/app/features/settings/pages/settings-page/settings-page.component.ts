@@ -414,6 +414,16 @@ export type SettingsSection = typeof SETTINGS_SECTIONS[number]['key'];
               <button class="btn-danger" (click)="logout()">Sign out</button>
             </div>
           </div>
+
+          <div class="setting-item">
+            <div class="setting-info">
+              <label>Sign out everywhere</label>
+              <p>Sign out on every device, this one included. Use this if you think someone else is signed in.</p>
+            </div>
+            <div class="setting-control">
+              <button class="btn-danger" (click)="logoutEverywhere()">Sign out everywhere</button>
+            </div>
+          </div>
         </div>
 
         <!-- Danger zone -->
@@ -1321,6 +1331,10 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
 
   logout(): void {
     this.authService.logout();
+  }
+
+  logoutEverywhere(): void {
+    this.authService.logoutEverywhere();
   }
 
   canDeleteAccount(): boolean {

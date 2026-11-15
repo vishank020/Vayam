@@ -14,8 +14,8 @@ import java.util.Set;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Pins the schema baseline: a brand-new database receives V1–V52 with no
- * failures and no pending migrations, and the result is exactly the 32
+ * Pins the schema baseline: a brand-new database receives V1–V53 with no
+ * failures and no pending migrations, and the result is exactly the 33
  * application tables the code expects.
  *
  * <p>This is the check that catches a migration added to the repository but not
@@ -25,12 +25,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 class MigrationSmokeTest extends AbstractIntegrationTest {
 
     /** Number of versioned migrations in {@code src/main/resources/db/migration}. */
-    private static final int EXPECTED_MIGRATIONS = 52;
+    private static final int EXPECTED_MIGRATIONS = 53;
 
     /** Latest version in the same directory; kept in sync by this assertion. */
-    private static final String LATEST_VERSION = "52";
+    private static final String LATEST_VERSION = "53";
 
-    /** The 32 application tables after V52 (V52 changes data only), excluding Flyway's own history table. */
+    /** The 33 application tables after V53 (V53 adds refresh_tokens), excluding Flyway's own history table. */
     private static final Set<String> EXPECTED_TABLES = Set.of(
             "anonymous_identities",
             "answers",
@@ -60,6 +60,7 @@ class MigrationSmokeTest extends AbstractIntegrationTest {
             "projects",
             "qna_votes",
             "questions",
+            "refresh_tokens",
             "reports",
             "user_profiles",
             "user_settings",
@@ -92,7 +93,7 @@ class MigrationSmokeTest extends AbstractIntegrationTest {
     }
 
     @Test
-    @DisplayName("The migrated schema has exactly the 32 application tables")
+    @DisplayName("The migrated schema has exactly the 33 application tables")
     void createsTheApplicationTables() {
         List<String> tables = jdbcTemplate.queryForList(
                 """

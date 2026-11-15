@@ -32,6 +32,8 @@ public class AuthService {
     private final EmailVerificationTokenRepository verificationTokenRepository;
     private final long verificationTokenExpiryHours;
     private final long passwordResetTokenExpiryHours;
+    private final RefreshTokenRepository refreshTokenRepository;
+    private final RateLimiter rateLimiter;
 
     public AuthService(UserRepository userRepository,
                        UserProfileRepository userProfileRepository,
@@ -40,7 +42,11 @@ public class AuthService {
                        EmailService emailService,
                        EmailVerificationTokenRepository verificationTokenRepository,
                        @Value("${app.mail.verification-token-expiry-hours:24}") long verificationTokenExpiryHours,
-                       @Value("${app.mail.password-reset-token-expiry-hours:1}") long passwordResetTokenExpiryHours) {
+                       @Value("${app.mail.password-reset-token-expiry-hours:1}") long passwordResetTokenExpiryHours,
+                       RefreshTokenRepository refreshTokenRepository,
+                       RateLimiter rateLimiter) {
+        this.refreshTokenRepository = refreshTokenRepository;
+        this.rateLimiter = rateLimiter;
         this.userRepository = userRepository;
         this.userProfileRepository = userProfileRepository;
         this.passwordEncoder = passwordEncoder;
@@ -80,16 +86,25 @@ public class AuthService {
 
         sendVerificationEmail(user);
 
-        return buildTokens(user);
+        return issueTokens(user);
     }
 
+    @Transactional
     public LoginResult login(LoginRequest request) {
-        User user = userRepository.findByUsername(request.username())
-                .orElseThrow(() -> new BadCredentialsException("Invalid username or password"));
+        // Failed attempts are limited per username too, so guessing one account's password
+        // is slow even from many addresses (H-01d, SEC-20, AUTH-05).
+        String failureKey = request.username() == null ? "" : request.username().toLowerCase();
+        long wait = rateLimiter.retryAfter("login-failure", failureKey);
+        if (wait > 0) {
+            throw new RateLimiter.LimitExceededException(wait);
+        }
 
-        if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
+        User user = userRepository.findByUsername(request.username()).orElse(null);
+        if (user == null || !passwordEncoder.matches(request.password(), user.getPasswordHash())) {
+            rateLimiter.record("login-failure", failureKey);
             throw new BadCredentialsException("Invalid username or password");
         }
+        rateLimiter.reset("login-failure", failureKey);
 
         if (user.isTotpEnabled()) {
             String tempToken = jwtTokenProvider.generateAccessToken(
@@ -97,11 +112,15 @@ public class AuthService {
             return new LoginResult(null, true, tempToken);
         }
 
-        return new LoginResult(buildTokens(user), false, null);
+        return new LoginResult(issueTokens(user), false, null);
     }
 
+    /**
+     * Changes the password and signs out every other session (AUTH-04). Returns fresh
+     * tokens for the session that made the change, so it stays signed in.
+     */
     @Transactional
-    public void changePassword(String userId, ChangePasswordRequest request) {
+    public AuthTokens changePassword(String userId, ChangePasswordRequest request) {
         User user = userRepository.findById(UUID.fromString(userId))
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
@@ -110,7 +129,8 @@ public class AuthService {
         }
 
         user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
-        userRepository.save(user);
+        revokeEverySession(user);
+        return issueTokens(user);
     }
 
     @Transactional
@@ -247,25 +267,96 @@ public class AuthService {
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
         user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
-        userRepository.save(user);
+        // Whoever had the old password is signed out everywhere (AUTH-04).
+        revokeEverySession(user);
     }
 
+    /**
+     * Exchanges a refresh token for new tokens, once (H-01d, SEC-19). The old token's row is
+     * revoked; if a revoked token comes back, it was copied, so every session of the account
+     * is revoked. The revocation must survive the 400, hence {@code noRollbackFor}.
+     */
+    @Transactional(noRollbackFor = IllegalArgumentException.class)
     public AuthTokens refresh(String refreshToken) {
-        Claims claims = jwtTokenProvider.validateRefreshToken(refreshToken);
-        return refreshFromClaims(claims);
+        Claims claims;
+        try {
+            claims = jwtTokenProvider.validateRefreshToken(refreshToken);
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Invalid refresh token");
+        }
+        RefreshToken row = rowOf(claims);
+        User user = userRepository.findById(UUID.fromString(claims.getSubject()))
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        if (row == null || !row.getUserId().equals(user.getId())) {
+            throw new IllegalArgumentException("Invalid refresh token");
+        }
+        // A token from an older generation was already revoked (password change, reset,
+        // log out everywhere): it is simply dead, not evidence of copying.
+        Integer version = claims.get("ver", Integer.class);
+        if (version == null || version != user.getTokenVersion() || row.getExpiresAt().isBefore(Instant.now())) {
+            throw new IllegalArgumentException("Invalid refresh token");
+        }
+        // A current-generation token that was already used (or logged out) is being replayed.
+        if (row.getRevokedAt() != null) {
+            revokeEverySession(user);
+            throw new IllegalArgumentException("Invalid refresh token");
+        }
+        row.setRevokedAt(Instant.now());
+        refreshTokenRepository.save(row);
+        return issueTokens(user);
     }
 
-    private AuthTokens refreshFromClaims(Claims claims) {
-        String userId = claims.getSubject();
+    /** Signs out this session: its refresh token can no longer be used (AUTH-04). */
+    @Transactional
+    public void logout(String refreshToken) {
+        if (refreshToken == null) {
+            return;
+        }
+        try {
+            RefreshToken row = rowOf(jwtTokenProvider.validateRefreshToken(refreshToken));
+            if (row != null && row.getRevokedAt() == null) {
+                row.setRevokedAt(Instant.now());
+                refreshTokenRepository.save(row);
+            }
+        } catch (Exception e) {
+            // An unreadable or expired token has nothing left to revoke.
+        }
+    }
+
+    /** "Log out everywhere": every access and refresh token of the account stops working. */
+    @Transactional
+    public void logoutEverywhere(String userId) {
         User user = userRepository.findById(UUID.fromString(userId))
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
-        return buildTokens(user);
+        revokeEverySession(user);
     }
 
-    private AuthTokens buildTokens(User user) {
+    private RefreshToken rowOf(Claims claims) {
+        if (claims.getId() == null) {
+            return null;
+        }
+        try {
+            return refreshTokenRepository.findById(UUID.fromString(claims.getId())).orElse(null);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    private void revokeEverySession(User user) {
+        user.setTokenVersion(user.getTokenVersion() + 1);
+        userRepository.save(user);
+        refreshTokenRepository.revokeAllForUser(user.getId(), Instant.now());
+    }
+
+    /** A new session: an access token and a stored, single-use refresh token, both versioned. */
+    @Transactional
+    public AuthTokens issueTokens(User user) {
+        UUID jti = UUID.randomUUID();
+        refreshTokenRepository.save(new RefreshToken(jti, user.getId(),
+                Instant.now().plusMillis(jwtTokenProvider.getRefreshTokenExpirationMillis())));
         String accessToken = jwtTokenProvider.generateAccessToken(
-                user.getId().toString(), user.getUsername(), user.getRole());
-        String refreshToken = jwtTokenProvider.generateRefreshToken(user.getId().toString());
+                user.getId().toString(), user.getUsername(), user.getRole(), user.getTokenVersion());
+        String refreshToken = jwtTokenProvider.generateRefreshToken(user.getId().toString(), jti, user.getTokenVersion());
 
         return new AuthTokens(accessToken, refreshToken,
                 user.getId().toString(), user.getUsername(), user.getRole());

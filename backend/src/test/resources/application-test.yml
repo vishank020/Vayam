@@ -29,6 +29,22 @@ app:
   cookies:
     secure: false
   url: http://localhost:4200
+  # The suite signs in hundreds of times from one address; RateLimitContractTest sets its own limits.
+  rate-limit:
+    login:
+      max: 100000
+    login-failure:
+      max: 100000
+    two-factor:
+      max: 100000
+    register:
+      max: 100000
+    forgot-password:
+      max: 100000
+    resend-verification:
+      max: 100000
+    refresh:
+      max: 100000
 
 cors:
   allowed-origin: http://localhost:4200

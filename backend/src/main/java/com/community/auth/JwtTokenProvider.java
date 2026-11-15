@@ -39,6 +39,37 @@ public class JwtTokenProvider {
                 .compact();
     }
 
+    /** A session access token carries the user's token version (H-01d); see {@link SessionGuard}. */
+    public String generateAccessToken(String userId, String username, String role, int tokenVersion) {
+        Date now = new Date();
+        return Jwts.builder()
+                .subject(userId)
+                .claim("username", username)
+                .claim("role", role)
+                .claim("ver", tokenVersion)
+                .issuedAt(now)
+                .expiration(new Date(now.getTime() + accessTokenExpiration))
+                .signWith(accessSecretKey)
+                .compact();
+    }
+
+    /** A refresh token names its stored row ({@code jti}) and the token version (H-01d). */
+    public String generateRefreshToken(String userId, java.util.UUID jti, int tokenVersion) {
+        Date now = new Date();
+        return Jwts.builder()
+                .id(jti.toString())
+                .subject(userId)
+                .claim("ver", tokenVersion)
+                .issuedAt(now)
+                .expiration(new Date(now.getTime() + refreshTokenExpiration))
+                .signWith(refreshSecretKey)
+                .compact();
+    }
+
+    public long getRefreshTokenExpirationMillis() {
+        return refreshTokenExpiration;
+    }
+
     public String generateRefreshToken(String userId) {
         Date now = new Date();
         return Jwts.builder()

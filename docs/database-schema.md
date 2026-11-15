@@ -1,12 +1,13 @@
 # Database Schema — Quick Reference
 
-**52 Flyway migrations (V1–V52), 32 tables.** Full ERD and column detail: [DATABASE.md](DATABASE.md).
+**53 Flyway migrations (V1–V53), 33 tables.** Full ERD and column detail: [DATABASE.md](DATABASE.md).
 
 ## Tables
 
 | Table | Purpose | Key FKs / constraints |
 |-------|---------|-----------------------|
-| `users` | Auth identity, role, 2FA, email | `username`, `email_hash` unique |
+| `users` | Auth identity, role, 2FA, email, `token_version` | `username`, `email_hash` unique |
+| `refresh_tokens` | Issued refresh tokens by `jti` (V53): rotation, reuse detection, revocation | `user_id → users` (cascade) |
 | `user_profiles` | Display data separated from auth | `user_id → users` (unique) |
 | `user_settings` | Theme, accent, notification/privacy flags, anonymous browsing | `user_id → users` (unique) |
 | `email_verification_tokens` | Verify / change email, password reset | `user_id → users`; `token` unique |

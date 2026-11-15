@@ -8,7 +8,7 @@
 |---|---|
 | **Product** | Vayam — a community platform for college students and developers (communities, posts incl. anonymous, Q&A, projects, DMs, notifications, search) |
 | **Stack** | Angular 18 (standalone, strict TS, plain CSS) · Spring Boot 3.2.5 (Java 17 source / 21 runtime, Maven) · PostgreSQL 16 + Flyway + pgcrypto · MinIO · STOMP/WebSocket |
-| **Data / source of truth** | PostgreSQL is the source of truth, built only by Flyway migrations **V1–V52** (32 tables; V52 is data-only, H-01a). Media lives in MinIO. No production data in the repo; no seed dataset yet. |
+| **Data / source of truth** | PostgreSQL is the source of truth, built only by Flyway migrations **V1–V53** (33 tables; V52 is data-only, H-01a; V53 adds `refresh_tokens`, H-01d). Media lives in MinIO. No production data in the repo; no seed dataset yet. |
 | **Open questions** | None blocking. Every gap is settled by an assumption in §3. |
 | **Plan version** | v1.4 · 2026-11-03 — landing page audit `docs/analysis/L_landing.md`: no app chrome on `/` (A-22), story W5-16. v1.3 · 2026-11-02 — **Wave 5 (phone, tablet and core flows)** added after Wave 4 from the responsive audit `docs/analysis/R_responsive.md`; anonymity is fixed at publish (A-20). v1.2 · 2026-10-27 — audit P0 quality floor moved from Wave 2 into Phase 0 (P0-05…P0-08) |
 

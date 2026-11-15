@@ -31,16 +31,17 @@ No known documentation drift remains. W2-01 closed PLAN §2 F4; `docs/API.md` wa
 | GET | `/2fa/generate` | auth | TOTP secret + QR payload | ✅ | ✅ | ◐ W1-04 |
 | POST | `/2fa/enable` | auth | Confirms a code, enables TOTP; **409** if a factor already exists | ✅ | ✅ | ✅ W1-04 |
 | POST | `/2fa/disable` | auth | Disables TOTP after a valid code | ✅ | ✅ | ✅ W1-04 |
-| POST | `/refresh` | refresh cookie | Rotates both cookies; body fallback `{refreshToken}` | ✅ | ✅ | ✅ W1-04 |
+| POST | `/refresh` | refresh cookie | Rotates both cookies; single use, reuse revokes the account's sessions; body fallback `{refreshToken}` | ✅ | ✅ | ✅ W1-04, H-01d |
 | GET | `/me` | auth | Current principal; cookie or Bearer | ✅ | ✅ | ✅ W1-04 |
-| PUT | `/password` | auth | `{currentPassword, newPassword}`; strong-password policy | ✅ | ✅ | ◐ W1-04 |
+| PUT | `/password` | auth | `{currentPassword, newPassword}`; ends other sessions, fresh cookies for this one | ✅ | ✅ | ✅ H-01d |
 | PUT | `/username` | auth | `{currentPassword, newUsername}`; uniqueness check | ✅ | ✅ | — |
 | PUT | `/email` | auth | `{currentPassword, newEmail}`; creates a `CHANGE_EMAIL` link, applies on click | ✅ | ✅ | ◐ W1-04 |
 | GET | `/verify-email?token=` | public | Marks `VERIFY_EMAIL`/`CHANGE_EMAIL` used; rejects reset tokens | ✅ | ✅ | ✅ W1-04 |
 | POST | `/resend-verification` | auth | Re-sends the verification mail; **400** when already verified | ✅ | ✅ | ✅ W1-04 |
 | POST | `/forgot-password` | public | Always `200`; mails a 1-hour single-use link | ✅ | ✅ | ✅ W1-04 |
 | POST | `/reset-password` | public | `{token, newPassword}`; single use | ✅ | ✅ | ✅ W1-04 |
-| POST | `/logout` | public | Clears both cookies with `Max-Age=0` | ✅ | ✅ | ✅ W1-04 |
+| POST | `/logout` | public | Revokes the refresh token, clears both cookies | ✅ | ✅ | ✅ W1-04, H-01d |
+| POST | `/logout-all` | auth | Ends every session of the account | ✅ | ✅ | ✅ H-01d |
 
 ## 2. Users and safety — `/api/users`
 

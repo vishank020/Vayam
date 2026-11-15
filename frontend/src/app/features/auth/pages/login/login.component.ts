@@ -278,7 +278,8 @@ export class LoginComponent {
         this.goBack();
       },
       error: (err) => {
-        this.error = 'Invalid authenticator code.';
+        // A 429 says how long to wait (H-01d); anything else is a wrong code.
+        this.error = err.status === 429 ? (err.error?.message || 'Too many attempts. Try again later.') : 'Invalid authenticator code.';
         this.loading = false;
       }
     });

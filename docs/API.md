@@ -27,16 +27,17 @@ Base URL: `http://localhost:8080/api`
 | GET | `/2fa/generate` | auth | Returns `{qrCodeImage, secret}` |
 | POST | `/2fa/enable` | auth | `{secret, code}`; **409** if a factor is already enrolled |
 | POST | `/2fa/disable` | auth | `{code}`; disables TOTP |
-| POST | `/refresh` | refresh cookie | Reads `refresh_token` cookie (or body `{refreshToken}`); rotates both cookies |
+| POST | `/refresh` | refresh cookie | Reads `refresh_token` cookie (or body `{refreshToken}`); rotates both cookies. Each refresh token works once; reusing one revokes every session of the account (400) |
 | GET | `/me` | auth | `UserResponse` for the current principal |
-| PUT | `/password` | auth | `{currentPassword, newPassword}`; strong-password policy |
+| PUT | `/password` | auth | `{currentPassword, newPassword}`; strong-password policy. Signs out every other session and sets fresh cookies for this one |
 | PUT | `/username` | auth | `{currentPassword, newUsername}`; 400 on duplicate/invalid |
 | PUT | `/email` | auth | `{currentPassword, newEmail}`; only sends a `CHANGE_EMAIL` link — the address changes after the link is clicked |
 | GET | `/verify-email?token=` | public | Marks a `VERIFY_EMAIL` / `CHANGE_EMAIL` token used; 400 on invalid/expired |
 | POST | `/resend-verification` | auth | Re-sends the verification mail; 400 if already verified |
 | POST | `/forgot-password` | public | `{email}`; always 200 (no enumeration); mails a 1-hour single-use token |
 | POST | `/reset-password` | public | `{token, newPassword}`; single use |
-| POST | `/logout` | public | Clears both cookies with `Max-Age=0` |
+| POST | `/logout` | public | Revokes this session's refresh token and clears both cookies with `Max-Age=0` |
+| POST | `/logout-all` | auth | Signs out every session of the account, this one included; clears both cookies |
 
 ### Register
 
@@ -71,7 +72,9 @@ With 2FA: `200` + `{requires2fa:true, tempToken, userId:null, username:null, rol
 ### Refresh and logout
 
 - `POST /refresh` reads the `refresh_token` cookie; the response rotates both cookies.
-- `POST /logout` clears `access_token` (path `/`) and `refresh_token` (path `/api/auth`) with `Max-Age=0`.
+- `POST /logout` revokes the refresh token and clears `access_token` (path `/`) and `refresh_token` (path `/api/auth`) with `Max-Age=0`.
+- **Rate limits (H-01d):** `POST /login` (20/min per address), failed logins (10 per 15 min per username), `/login/verify` (10/min), `/register` (10/h), `/forgot-password` and `/resend-verification` (5 per 15 min), `/refresh` (60/min). Over the limit: **429** with `Retry-After`.
+- **Revocation (H-01d):** password change, password reset, `/logout-all` and refresh-token reuse end every older session at once. Tokens issued before V53 carry no version, so users sign in once after that upgrade.
 
 Cookie attributes: `HttpOnly`; `Secure` and `SameSite=None` when `COOKIE_SECURE=true` (prod), `SameSite=Lax` in dev; access `Max-Age=900`, refresh `Max-Age=604800`.
 

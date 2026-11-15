@@ -55,6 +55,12 @@ public class SecurityConfig {
             // missing session, which clients cannot distinguish from "you are
             // signed in but not allowed" (AUTH-11).
             .exceptionHandling(ex -> ex.authenticationEntryPoint(SecurityConfig::unauthorized))
+            // The API returns data, never pages: nothing may frame it or run from it (H-01d, SEC-24).
+            // Spring's defaults already add nosniff, X-Frame-Options DENY, no-cache and HSTS on HTTPS.
+            .headers(headers -> headers
+                .contentSecurityPolicy(csp -> csp.policyDirectives("default-src 'none'; frame-ancestors 'none'; base-uri 'none'"))
+                .referrerPolicy(referrer -> referrer.policy(
+                    org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy.NO_REFERRER)))
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();

@@ -23,6 +23,7 @@ import java.util.List;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtTokenProvider jwtTokenProvider;
+    private final SessionGuard sessionGuard;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
@@ -39,6 +40,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 // from the request body, so the filter must never turn a
                 // TEMP_2FA token into an authenticated principal.
                 if (!"TEMP_2FA".equals(role)) {
+                    // A revoked session (older token version) is treated like an expired token (H-01d).
+                    if (!sessionGuard.isCurrent(claims)) {
+                        throw new io.jsonwebtoken.JwtException("Session revoked");
+                    }
                     UsernamePasswordAuthenticationToken authentication =
                             new UsernamePasswordAuthenticationToken(
                                     new AuthPrincipal(claims.getSubject(),

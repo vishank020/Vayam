@@ -83,11 +83,7 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        String accessToken = jwtTokenProvider.generateAccessToken(
-                user.getId().toString(), user.getUsername(), user.getRole());
-        String refreshToken = jwtTokenProvider.generateRefreshToken(user.getId().toString());
-
-        AuthTokens tokens = new AuthTokens(accessToken, refreshToken, user.getId().toString(), user.getUsername(), user.getRole());
+        AuthTokens tokens = authService.issueTokens(user);
         authCookieService.setAuthCookies(response, tokens);
         return ResponseEntity.ok(new AuthResponse(tokens.userId(), tokens.username(), tokens.role()));
     }
@@ -179,11 +175,13 @@ public class AuthController {
     @PutMapping("/password")
     public ResponseEntity<Void> changePassword(
             @AuthenticationPrincipal AuthPrincipal principal,
-            @Valid @RequestBody ChangePasswordRequest request) {
+            @Valid @RequestBody ChangePasswordRequest request,
+            HttpServletResponse response) {
         if (principal == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
-        authService.changePassword(principal.userId(), request);
+        // Other sessions are signed out; this one gets fresh cookies (AUTH-04).
+        authCookieService.setAuthCookies(response, authService.changePassword(principal.userId(), request));
         return ResponseEntity.ok().build();
     }
 
@@ -238,8 +236,32 @@ public class AuthController {
     }
 
     @PostMapping("/logout")
-    public ResponseEntity<Void> logout(HttpServletResponse response) {
+    public ResponseEntity<Void> logout(HttpServletRequest request, HttpServletResponse response) {
+        // The refresh token is revoked, not just forgotten by the browser (AUTH-04).
+        authService.logout(cookieValue(request, "refresh_token"));
         authCookieService.clearAuthCookies(response);
         return ResponseEntity.ok().build();
+    }
+
+    /** Signs out every session of the account, this one included (AUTH-04). */
+    @PostMapping("/logout-all")
+    public ResponseEntity<Void> logoutAll(@AuthenticationPrincipal AuthPrincipal principal, HttpServletResponse response) {
+        if (principal == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        authService.logoutEverywhere(principal.userId());
+        authCookieService.clearAuthCookies(response);
+        return ResponseEntity.ok().build();
+    }
+
+    private static String cookieValue(HttpServletRequest request, String name) {
+        if (request.getCookies() == null) {
+            return null;
+        }
+        return java.util.Arrays.stream(request.getCookies())
+                .filter(c -> name.equals(c.getName()))
+                .map(Cookie::getValue)
+                .findFirst()
+                .orElse(null);
     }
 }

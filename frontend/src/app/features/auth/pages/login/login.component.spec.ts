@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { LoginComponent } from './login.component';
 import { AuthService } from '../../../../core/auth.service';
 
@@ -54,4 +54,16 @@ describe('LoginComponent redirect', () => {
     login.onSubmit();
     expect(router.navigateByUrl).toHaveBeenCalledWith('/feed');
   });
+  it('shows how long to wait when the authenticator code is rate limited (H-01d)', () => {
+    const login = create(null);
+    auth.login.and.returnValue(of({ requires2fa: true, tempToken: 't' } as any));
+    login.onSubmit();
+    auth.verifyLogin.and.returnValue(throwError(() => ({ status: 429, error: { message: 'Too many attempts. Try again in 42 seconds.' } })));
+    login.onVerify();
+    expect(login.error).toBe('Too many attempts. Try again in 42 seconds.');
+    auth.verifyLogin.and.returnValue(throwError(() => ({ status: 401, error: {} })));
+    login.onVerify();
+    expect(login.error).toBe('Invalid authenticator code.');
+  });
+
 });

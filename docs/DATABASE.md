@@ -1,6 +1,6 @@
 # Database Schema
 
-PostgreSQL 16, Flyway-managed. **52 migrations (V1–V52, no gaps)** create **32 application tables**. Hibernate runs with `ddl-auto: validate`; migrations are the only source of schema truth. `MigrationSmokeTest` pins the baseline.
+PostgreSQL 16, Flyway-managed. **53 migrations (V1–V53, no gaps)** create **33 application tables**. Hibernate runs with `ddl-auto: validate`; migrations are the only source of schema truth. `MigrationSmokeTest` pins the baseline.
 
 - `pgcrypto` supplies `gen_random_uuid()`.
 - `update_updated_at_column()` is created in V1 and attached to tables that have `updated_at`.
@@ -181,7 +181,8 @@ erDiagram
 
 | Table | Columns | Notes |
 |---|---|---|
-| `users` | `id`, `username`, `email_hash`, `email`, `email_verified`, `password_hash`, `role`, `totp_secret`, `is_totp_enabled`, `created_at`, `updated_at` | `username` and `email_hash` are unique. `email` (V49) is the raw address used to send mail; `email_hash` is SHA-256 hex for lookup/uniqueness. `role` is `USER`, `MOD` or `ADMIN`. |
+| `users` | `id`, `username`, `email_hash`, `email`, `email_verified`, `password_hash`, `role`, `totp_secret`, `is_totp_enabled`, `token_version`, `created_at`, `updated_at` | `username` and `email_hash` are unique. `email` (V49) is the raw address used to send mail; `email_hash` is SHA-256 hex for lookup/uniqueness. `role` is `USER`, `MOD` or `ADMIN`. `token_version` (V53) is carried in every token; bumping it revokes all of them. |
+| `refresh_tokens` | `id` (the token's `jti`), `user_id`, `expires_at`, `revoked_at`, `created_at` | V53. One row per issued refresh token. A refresh revokes its row and issues a new one; a revoked current-version token presented again revokes the account's sessions. Cascades with the user. |
 | `user_profiles` | `id`, `user_id`, `display_name`, `bio`, `avatar_url`, `cover_url`, `public_key`, `website`, `location`, `created_at`, `updated_at` | One row per user (`user_id` unique, `ON DELETE CASCADE`). `public_key` is E2EE scaffolding. |
 | `user_settings` | `id`, `user_id`, `theme`, `accent_color`, `notify_comments`, `notify_replies`, `notify_mentions`, `notify_follows`, `notify_system`, `show_email`, `show_website`, `show_location`, `allow_discovery`, `allow_follow_requests`, `anonymous_browsing`, `updated_at` | One row per user. Defaults are `theme='system'`, `accent_color='#4a6cf7'`, notifications `true`, `show_email=false`, `anonymous_browsing=false`. |
 | `email_verification_tokens` | `id`, `user_id`, `email`, `token`, `type`, `expires_at`, `used`, `created_at` | `token` unique. `type` is `VERIFY_EMAIL`, `CHANGE_EMAIL` or `RESET_PASSWORD`. Single use; a new token deletes the user's previous ones. |
@@ -330,5 +331,6 @@ Both are one-directional and idempotent. Both exclude the other user's posts fro
 | V50 | `notification_type += ANSWER, ANSWER_ACCEPT` |
 | V51 | `messages.is_deleted`, `messages.is_edited` |
 | V52 | Data only (H-01a): `comments.is_anonymous = true` for every comment on an anonymous post; `notifications.actor_id = NULL` and a "Someone …" message for notifications about anonymous comments |
+| V53 | `users.token_version`; `refresh_tokens` (one row per issued refresh token, by `jti`) for rotation, reuse detection and revocation (H-01d) |
 
 Never edit an applied migration. Add a new `V{n}__{description}.sql`; the smoke test and Flyway `validate` both fail on drift.

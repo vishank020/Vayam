@@ -1,6 +1,6 @@
 # Vayam — Data / schema usage
 
-**Version:** v1.0 · 2026-10-27 · schema baseline V1–V51
+**Version:** v1.0 · 2026-10-27 · schema baseline V1–V52 (V52 is data-only, H-01a)
 
 Companion to [`../PLAN.md`](../PLAN.md) §8. How each screen or feature maps onto PostgreSQL, what we add, and how gaps are handled in code. Canonical ERD and columns: [`../DATABASE.md`](../DATABASE.md).
 
@@ -15,13 +15,13 @@ Companion to [`../PLAN.md`](../PLAN.md) §8. How each screen or feature maps ont
 | Feed (global / community) | `posts`, `communities`, `community_members`, `post_votes`, `post_saves`, `follows`, `blocks`, `mutes` | — | Blocked/muted authors filtered; `post_anonymous_map` **not** joined |
 | Post create / edit / delete | `posts`, `community_members` | `posts`, `post_anonymous_map` | Anonymous toggle adds/removes the map row |
 | Post detail | `posts`, `comments`, `comment_votes`, `post_votes`, `post_saves` | `post_votes`, `post_saves` | Author resolution for anonymous posts is author-only |
-| Comments | `comments`, `comment_votes` | `comments`, `comment_votes`, `notifications` | Nested via `parent_id`; soft response flag `isAuthor` |
+| Comments | `comments`, `comment_votes` | `comments`, `comment_votes`, `notifications` | Nested via `parent_id`; soft response flag `isAuthor`. Every comment on an anonymous post is anonymous; its author is shown only to the commenter (H-01a) |
 | Drafts / scheduled / pinned | `posts` | `posts` | `status`, `scheduled_at`, `pinned` columns on `posts` |
 | Communities list / detail | `communities`, `community_members`, `community_tags`, `community_rules`, `community_bans` | `community_members` | Public/private visibility; role in membership |
 | Community admin | `community_invites`, `community_invite_links`, `community_join_requests`, `community_bans`, `moderation_log` | same + `moderation_log` | OWNER/MOD actions are logged |
 | Q&A list / detail | `questions`, `answers`, `qna_votes` | `questions`, `answers`, `qna_votes`, `notifications` | Full-text index on questions; accepted answer via `answers.status` |
 | DMs | `conversations`, `conversation_participants`, `messages` | `conversations`, `conversation_participants`, `messages` | Participant-only; read receipts `read_at`; soft delete `is_deleted`; plaintext bodies |
-| Notifications | `notifications`, `users` | `notifications` | `actor_id` resolved to a username at query time; unread count |
+| Notifications | `notifications`, `users` | `notifications` | `actor_id` resolved to a username at query time; unread count. `actor_id` is NULL for an anonymous comment (H-01a) |
 | Follow / block / mute | `follows`, `blocks`, `mutes`, `users` | same | One-directional; block/mute affect feed filtering |
 | Reports / admin | `reports`, `users`, `communities`, `moderation_log` | `reports`, `moderation_log` | `reported_user_id` (not `reported_id`); reason `VARCHAR(1000)` |
 | Projects | `projects`, `users` | `projects` | Per-user portfolio, public reads |
@@ -53,7 +53,7 @@ No additive schema objects in Phase 0 or Wave 1. Wave 2 may add indexes or const
 
 ## 4. Setup and test data
 
-- **Local:** `docker compose up -d` starts PostgreSQL 16 on **5434** and MinIO on 9000/9001. Flyway applies V1–V51 on backend start; `ddl-auto: validate` must pass.
+- **Local:** `docker compose up -d` starts PostgreSQL 16 on **5434** and MinIO on 9000/9001. Flyway applies V1–V52 on backend start; `ddl-auto: validate` must pass.
 - **Migrations:** run from `backend/src/main/resources/db/migration/`; never edit an applied file. W1-01's `MigrationSmokeTest` applies all of them to an empty database.
 - **Tests:** Testcontainers PostgreSQL 16, Flyway from empty, fixtures scoped to the test class. The isolation suite (W1-05) owns anonymous, DM-participant and cross-user cases.
 - **Reset:** stop the stack, remove the Postgres volume, `docker compose up -d`, restart the backend. There is no seed reload because there is no seed.

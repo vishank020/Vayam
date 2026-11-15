@@ -160,8 +160,11 @@ public class UserService {
             isMuted = muteService.isMuted(UUID.fromString(principal.userId()), user.getId());
         }
 
-        long postCount = postRepository.countByUserId(user.getId());
-        long commentCount = commentRepository.countByUserId(user.getId());
+        // The public profile page (H-01a, SEC-06): anonymous and unpublished items are not
+        // counted, except on the viewer's own profile.
+        boolean own = principal != null && principal.userId().equals(user.getId().toString());
+        long postCount = own ? postRepository.countByUserId(user.getId()) : postRepository.countPublicByUserId(user.getId());
+        long commentCount = own ? commentRepository.countByUserId(user.getId()) : commentRepository.countPublicByUserId(user.getId());
 
         return new UserResponse(
                 user.getId(),
@@ -203,8 +206,11 @@ public class UserService {
         boolean isFollowing = currentUserId != null && followService.isFollowing(currentUserId, user.getId());
         Boolean isMuted = currentUserId != null ? muteService.isMuted(currentUserId, user.getId()) : null;
 
-        long postCount = postRepository.countByUserId(user.getId());
-        long commentCount = commentRepository.countByUserId(user.getId());
+        // Public counts leave out anonymous and unpublished items (H-01a, SEC-06); the
+        // owner viewing their own profile still gets every item counted.
+        boolean own = currentUserId != null && currentUserId.equals(user.getId());
+        long postCount = own ? postRepository.countByUserId(user.getId()) : postRepository.countPublicByUserId(user.getId());
+        long commentCount = own ? commentRepository.countByUserId(user.getId()) : commentRepository.countPublicByUserId(user.getId());
 
         return new UserResponse(
                 user.getId(),

@@ -19,6 +19,14 @@ public interface CommentRepository extends JpaRepository<Comment, UUID> {
 
     long countByUserId(UUID userId);
 
+    /** Someone else's comment list (H-01a, SEC-04): signed comments only. */
+    @Query("SELECT c FROM Comment c WHERE c.userId = :userId AND c.isAnonymous = false ORDER BY c.createdAt DESC")
+    Page<Comment> findPublicByUserId(@Param("userId") UUID userId, Pageable pageable);
+
+    /** The public comment count (SEC-06). */
+    @Query("SELECT COUNT(c) FROM Comment c WHERE c.userId = :userId AND c.isAnonymous = false")
+    long countPublicByUserId(@Param("userId") UUID userId);
+
     long countByPostId(UUID postId);
 
     @Query("SELECT c.postId, COUNT(c) FROM Comment c WHERE c.postId IN :postIds GROUP BY c.postId")

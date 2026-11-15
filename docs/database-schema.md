@@ -1,6 +1,6 @@
 # Database Schema — Quick Reference
 
-**51 Flyway migrations (V1–V51), 32 tables.** Full ERD and column detail: [DATABASE.md](DATABASE.md).
+**52 Flyway migrations (V1–V52), 32 tables.** Full ERD and column detail: [DATABASE.md](DATABASE.md).
 
 ## Tables
 

@@ -14,7 +14,7 @@ import java.util.Set;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Pins the schema baseline: a brand-new database receives V1–V51 with no
+ * Pins the schema baseline: a brand-new database receives V1–V52 with no
  * failures and no pending migrations, and the result is exactly the 32
  * application tables the code expects.
  *
@@ -25,12 +25,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 class MigrationSmokeTest extends AbstractIntegrationTest {
 
     /** Number of versioned migrations in {@code src/main/resources/db/migration}. */
-    private static final int EXPECTED_MIGRATIONS = 51;
+    private static final int EXPECTED_MIGRATIONS = 52;
 
     /** Latest version in the same directory; kept in sync by this assertion. */
-    private static final String LATEST_VERSION = "51";
+    private static final String LATEST_VERSION = "52";
 
-    /** The 32 application tables after V51, excluding Flyway's own history table. */
+    /** The 32 application tables after V52 (V52 changes data only), excluding Flyway's own history table. */
     private static final Set<String> EXPECTED_TABLES = Set.of(
             "anonymous_identities",
             "answers",

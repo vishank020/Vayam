@@ -254,8 +254,11 @@ public class PostService {
 
     @Transactional(readOnly = true)
     public Page<FeedPostResponse> getUserPosts(UUID userId, PostType type, Pageable pageable, AuthPrincipal principal) {
-        return postRepository.findByUserIdOrderByCreatedAtDesc(userId, type, pageable)
-                .map(p -> toFeedPostResponse(p, principal));
+        boolean own = principal != null && principal.userId().equals(userId.toString());
+        Page<Post> posts = own
+                ? postRepository.findByUserIdOrderByCreatedAtDesc(userId, type, pageable)
+                : postRepository.findPublicByUserId(userId, type, pageable);
+        return posts.map(p -> toFeedPostResponse(p, principal));
     }
 
     @Transactional(readOnly = true)

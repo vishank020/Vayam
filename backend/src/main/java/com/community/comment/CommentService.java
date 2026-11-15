@@ -52,7 +52,9 @@ public class CommentService {
         comment.setPostId(postId);
         comment.setUserId(author.getId());
         comment.setContent(request.content());
-        comment.setAnonymous(post.isAnonymous() && !post.getUserId().equals(author.getId()));
+        // Every comment on an anonymous post is anonymous, the post author's own included:
+        // a signed reply from the author would name the author of the post (H-01a, SEC-02).
+        comment.setAnonymous(post.isAnonymous());
 
         if (request.parentId() != null) {
             Comment parent = commentRepository.findById(request.parentId())
@@ -65,14 +67,21 @@ public class CommentService {
 
         commentRepository.save(comment);
 
+        // An anonymous comment notifies without an actor or a name (SEC-03). The recipient's
+        // block and mute lists are not applied to it either: a notification that went missing
+        // would tell the recipient the commenter is someone they blocked or muted.
+        boolean anonymous = comment.isAnonymous();
+        UUID actorId = anonymous ? null : author.getId();
+        String actorName = anonymous ? "Someone" : author.getUsername();
+
         if (!post.getUserId().equals(author.getId())) {
             notificationService.createNotification(
                     post.getUserId(),
                     NotificationType.COMMENT,
                     postId,
                     "post",
-                    author.getId(),
-                    author.getUsername() + " commented on your post"
+                    actorId,
+                    actorName + " commented on your post"
             );
         }
 
@@ -85,8 +94,8 @@ public class CommentService {
                         NotificationType.COMMENT,
                         comment.getId(),
                         "comment",
-                        author.getId(),
-                        author.getUsername() + " replied to your comment"
+                        actorId,
+                        actorName + " replied to your comment"
                 );
             }
         }
@@ -103,8 +112,8 @@ public class CommentService {
                                 NotificationType.MENTION,
                                 comment.getId(),
                                 "comment",
-                                author.getId(),
-                                author.getUsername() + " mentioned you in a comment"
+                                actorId,
+                                actorName + " mentioned you in a comment"
                         );
                     }
                 });
@@ -125,21 +134,24 @@ public class CommentService {
 
         return rootComments.stream().map(root -> {
             java.util.List<Comment> replies = commentRepository.findByParentIdOrderByCreatedAtAsc(root.getId());
+            // Only the commenter sees who wrote an anonymous comment, not the post author
+            // (owner decision 2026-11-15, SEC-07).
             java.util.List<CommentResponse> replyResponses = replies.stream().map(reply -> {
                 boolean isAuthor = principal != null && principal.userId().equals(reply.getUserId().toString());
-                boolean isPostAuthor = principal != null && principal.userId().equals(post.getUserId().toString());
-                return toResponse(reply, isAuthor || isPostAuthor, principal, java.util.Collections.emptyList());
+                return toResponse(reply, isAuthor, principal, java.util.Collections.emptyList());
             }).toList();
 
             boolean isAuthor = principal != null && principal.userId().equals(root.getUserId().toString());
-            boolean isPostAuthor = principal != null && principal.userId().equals(post.getUserId().toString());
-            return toResponse(root, isAuthor || isPostAuthor, principal, replyResponses);
+            return toResponse(root, isAuthor, principal, replyResponses);
         }).toList();
     }
 
     @Transactional(readOnly = true)
     public Page<CommentResponse> getUserComments(UUID userId, Pageable pageable, AuthPrincipal principal) {
-        Page<Comment> comments = commentRepository.findByUserIdOrderByCreatedAtDesc(userId, pageable);
+        boolean own = principal != null && principal.userId().equals(userId.toString());
+        Page<Comment> comments = own
+                ? commentRepository.findByUserIdOrderByCreatedAtDesc(userId, pageable)
+                : commentRepository.findPublicByUserId(userId, pageable);
         return comments.map(comment -> {
             boolean isAuthor = principal != null && principal.userId().equals(comment.getUserId().toString());
             // For user comments view, we don't fetch replies eagerly

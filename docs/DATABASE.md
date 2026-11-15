@@ -1,6 +1,6 @@
 # Database Schema
 
-PostgreSQL 16, Flyway-managed. **51 migrations (V1–V51, no gaps)** create **32 application tables**. Hibernate runs with `ddl-auto: validate`; migrations are the only source of schema truth. `MigrationSmokeTest` pins the baseline.
+PostgreSQL 16, Flyway-managed. **52 migrations (V1–V52, no gaps)** create **32 application tables**. Hibernate runs with `ddl-auto: validate`; migrations are the only source of schema truth. `MigrationSmokeTest` pins the baseline.
 
 - `pgcrypto` supplies `gen_random_uuid()`.
 - `update_updated_at_column()` is created in V1 and attached to tables that have `updated_at`.
@@ -329,5 +329,6 @@ Both are one-directional and idempotent. Both exclude the other user's posts fro
 | V49 | `users.email`, `users.email_verified`, `email_verification_tokens` |
 | V50 | `notification_type += ANSWER, ANSWER_ACCEPT` |
 | V51 | `messages.is_deleted`, `messages.is_edited` |
+| V52 | Data only (H-01a): `comments.is_anonymous = true` for every comment on an anonymous post; `notifications.actor_id = NULL` and a "Someone …" message for notifications about anonymous comments |
 
 Never edit an applied migration. Add a new `V{n}__{description}.sql`; the smoke test and Flyway `validate` both fail on drift.

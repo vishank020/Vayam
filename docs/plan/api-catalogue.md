@@ -54,7 +54,7 @@ No known documentation drift remains. W2-01 closed PLAN §2 F4; `docs/API.md` wa
 | GET | `/by-username/{username}` | public | `isFollowing` is `null` for guests | — |
 | GET | `/{id}` | auth | Profile by id | — |
 | GET | `/{id}/public-key` | auth | Public key | — |
-| GET | `/{id}/comments` | auth | Comments by user | — |
+| GET | `/{id}/comments` | auth | Comments by user; another viewer gets signed comments only | ✅ H-01a |
 | GET | `/check-auth` | auth | Debug route (AUTH-13, removal planned); use `/api/auth/me` | — |
 | GET | `/search?q=` | auth | User search | — |
 | GET | `/{id}/followers`, `/{id}/following` | public | Follow lists | — |

@@ -37,15 +37,19 @@ import { OverlayDirective } from '../../../shared/directives/overlay.directive';
             [class.unread]="!n.isRead"
             (click)="clickNotification(n)"
           >
-            <a class="notification-avatar" [routerLink]="['/u', n.actorUsername]" (click)="$event.stopPropagation(); close()">
+            <a class="notification-avatar" *ngIf="n.actorUsername; else noActor" [routerLink]="['/u', n.actorUsername]" (click)="$event.stopPropagation(); close()">
               <div *ngIf="n.actorAvatarUrl" class="img-wrapper notif-avatar-wrapper">
                 <div class="skeleton skeleton-overlay" *ngIf="!isImageLoaded(n.actorAvatarUrl)"></div>
                 <img [src]="n.actorAvatarUrl" (load)="onImageLoaded(n.actorAvatarUrl)" class="notif-avatar-img" alt="avatar" />
               </div>
               <div *ngIf="!n.actorAvatarUrl" class="notif-avatar-initials">
-                {{ (n.actorUsername || '?')[0] | uppercase }}
+                {{ n.actorUsername[0] | uppercase }}
               </div>
             </a>
+            <!-- An anonymous comment notifies with no actor (H-01a, SEC-03): no profile to link to. -->
+            <ng-template #noActor>
+              <span class="notification-avatar" aria-hidden="true"><span class="notif-avatar-initials">?</span></span>
+            </ng-template>
             <div class="item-content">
               <div class="item-type">{{ typeLabel(n.type) }}</div>
               <p class="item-message">{{ n.message }}</p>

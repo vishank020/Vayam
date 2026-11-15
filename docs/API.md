@@ -91,7 +91,7 @@ Cookie attributes: `HttpOnly`; `Secure` and `SameSite=None` when `COOKIE_SECURE=
 | GET | `/by-username/{username}` | public | Public profile; `isFollowing` is `null` for guests |
 | GET | `/{id}/public-key` | auth | `{publicKey}` |
 | GET | `/check-auth` | auth | Debug route (AUTH-13, removal planned); use `/api/auth/me` instead |
-| GET | `/{id}/comments` | auth | Paginated comments by that user |
+| GET | `/{id}/comments` | auth | Paginated comments by that user. Another viewer gets signed comments only; the user sees all of their own (H-01a) |
 | GET | `/search?q=` | auth | User search |
 | GET | `/{id}/followers`, `/{id}/following` | public | Paginated follow lists |
 | GET | `/{id}/follow-counts` | public | `{followersCount, followingCount}` |
@@ -172,6 +172,10 @@ Reads are public unless the row says auth/role. Writes require a session; manage
 ---
 
 ## Comments — `/api/posts/{postId}/comments`
+
+Every comment on an anonymous post is anonymous, including the post author's own. Its `authorId`, username, display name and avatar are returned only to the commenter; everyone else, the post author included, gets nulls (H-01a). Notifications for an anonymous comment have no actor (`actorUsername: null`) and read "Someone commented on your post", "Someone replied to your comment" or "Someone mentioned you in a comment".
+
+`GET /api/posts/user/{userId}` returns another viewer only that user's PUBLISHED, signed posts; the user sees their own anonymous and scheduled posts too. Public profile `postCount`/`commentCount` count signed, published items only.
 
 | Method | Path | Access | Notes |
 |---|---|---|---|

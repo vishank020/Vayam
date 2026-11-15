@@ -1,7 +1,7 @@
 # Backend tests
 
 JUnit 5 + Spring Boot Test + MockMvc + Testcontainers PostgreSQL 16. There is no
-in-memory database: every integration test runs Flyway V1–V51 and Hibernate's
+in-memory database: every integration test runs Flyway V1–V52 and Hibernate's
 `ddl-auto: validate` against the same PostgreSQL major version as production.
 
 ## Run
@@ -26,7 +26,8 @@ locally and on newer runners.
 | `TestcontainersConfiguration` | One `postgres:16-alpine` container per Spring context, exposed through `@ServiceConnection`. |
 | `TestEmailConfiguration` | Registers `RecordingEmailService` as the primary `EmailService`, so mail is recorded instead of sent to Brevo. |
 | `ApplicationContextTest` | Context-load smoke test: fails if any bean, migration or entity mapping is broken. |
-| `MigrationSmokeTest` | Pins the schema baseline: 51 applied migrations, nothing pending, exactly the 32 application tables. |
+| `MigrationSmokeTest` | Pins the schema baseline: 52 applied migrations, nothing pending, exactly the 32 application tables. |
+| `isolation/AnonymityLeakContractTest` | H-01a (SEC-01…07): someone else's profile post and comment lists, public counts, comments on anonymous posts (the author's own included, and as seen by the post author), notifications for anonymous comments and mute/block filtering never reveal an anonymous author; V52 repairs stored rows. |
 | `support/ApiTestSupport` | HTTP fixtures shared by every contract suite: unique verified users, cookies, JSON helpers, email-token lookup and direct `JdbcTemplate` access. Extend this rather than duplicating registration. |
 | `auth/AuthTestSupport` | Adds TOTP helpers (`newTotpSecret`, `totpCode`, `wrongTotpCode`, `enableTwoFactor`) on top of `ApiTestSupport`. |
 | `auth/AuthFlowContractTest` | Register, login, refresh, logout, verification, reset and email-change contracts, including cookie attributes and single-use tokens. |

@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -49,7 +50,7 @@ class PostIsolationContractTest extends IsolationTestSupport {
     }
 
     @Test
-    @DisplayName("An anonymous post hides its author from the feed, detail and profile list")
+    @DisplayName("An anonymous post hides its author from the feed and detail, and stays off their public profile list")
     void anonymousPostHidesItsAuthor() throws Exception {
         TestUser author = createVerifiedUser("anonpost");
         TestUser stranger = createVerifiedUser("anonviewer");
@@ -68,9 +69,10 @@ class PostIsolationContractTest extends IsolationTestSupport {
         assertThat(feedEntry.get("authorId").isNull()).isTrue();
         assertThat(feedEntry.toString()).doesNotContain(author.username()).doesNotContain(author.id());
 
-        JsonNode profileEntry = profilePostEntry(author, postId, stranger);
-        assertThat(profileEntry.get("authorId").isNull()).isTrue();
-        assertThat(profileEntry.toString()).doesNotContain(author.username()).doesNotContain(author.id());
+        // Listed under the author's profile, the post would name its author (H-01a, SEC-01):
+        // a stranger's view of that list leaves it out; the author's own view keeps it.
+        assertThatThrownBy(() -> profilePostEntry(author, postId, stranger)).isInstanceOf(AssertionError.class);
+        assertThat(profilePostEntry(author, postId, author).get("isAnonymous").asBoolean()).isTrue();
 
         // The author still sees their own identity on the detail page.
         JsonNode own = postJson(postId, author);
@@ -86,7 +88,7 @@ class PostIsolationContractTest extends IsolationTestSupport {
     }
 
     @Test
-    @DisplayName("An anonymous comment hides its author from strangers but not from the people involved")
+    @DisplayName("An anonymous comment hides its author from everyone but the commenter, the post author included")
     void anonymousCommentHidesItsAuthorFromStrangers() throws Exception {
         TestUser postAuthor = createVerifiedUser("anonop");
         TestUser commenter = createVerifiedUser("anoncommenter");
@@ -107,8 +109,10 @@ class PostIsolationContractTest extends IsolationTestSupport {
         JsonNode ownView = findBy(comments(postId, commenter), "id", commentId);
         assertThat(ownView.get("authorId").asText()).isEqualTo(commenter.id());
 
+        // Owner decision 2026-11-15 (H-01a, SEC-07): the post author does not see it either.
         JsonNode postAuthorView = findBy(comments(postId, postAuthor), "id", commentId);
-        assertThat(postAuthorView.get("authorId").asText()).isEqualTo(commenter.id());
+        assertThat(postAuthorView.get("authorId").isNull()).isTrue();
+        assertThat(postAuthorView.toString()).doesNotContain(commenter.username()).doesNotContain(commenter.id());
     }
 
     @Test

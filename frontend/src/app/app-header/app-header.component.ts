@@ -256,6 +256,10 @@ import { ShellService } from '../core/shell.service';
       font-size: var(--fs-sm);
       font-family: inherit;
     }
+    /* A touch screen wide enough for this field (a tablet in landscape) zooms on focus below 16px (A-21). */
+    @media (pointer: coarse) {
+      .search-bar input { font-size: var(--fs-base); }
+    }
 
     .search-bar input::placeholder {
       color: var(--muted);

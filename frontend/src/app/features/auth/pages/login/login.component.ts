@@ -205,7 +205,11 @@ import { safeRedirectUrl } from '../../../../core/sign-in.service';
       margin-top: var(--sp-md);
       font-size: var(--fs-sm);
     }
+    /* Inline-flex, so the coarse-pointer 44px minimum applies: on its own an inline
+       link ignores min-height and these two stood 18px tall (Wave 5 gate). */
     .legal-links a {
+      display: inline-flex;
+      align-items: center;
       color: var(--muted);
       text-decoration: none;
     }

@@ -733,6 +733,8 @@ export type SettingsSection = typeof SETTINGS_SECTIONS[number]['key'];
     }
 
     .setting-control select {
+      /* No size set fell back to the browser's 13.33px, which iOS zooms on focus (A-21). */
+      font-size: var(--fs-base);
       padding: var(--sp-sm) var(--sp-md);
       border: 1px solid var(--rule);
       border-radius: var(--r-soft);

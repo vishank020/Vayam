@@ -51,14 +51,14 @@ class DraftLifecycleContractTest extends IsolationTestSupport {
 
         Map<String, Object> publish = body("Published title", false);
         publish.put("communityId", community);
-        publish.put("mediaUrls", List.of("http://localhost:9000/community/posts/a.png"));
+        publish.put("mediaUrls", List.of("/api/storage/download/posts/123e4567-e89b-12d3-a456-426614174000_a.png"));
         update(author, id, publish).andExpect(status().isOk());
 
         assertThat(posts(author)).isEqualTo(1);
         assertThat(statusOf(id)).isEqualTo("PUBLISHED");
         JsonNode seen = postJson(id, author);
         assertThat(seen.get("communityId").asText()).isEqualTo(community);
-        assertThat(seen.get("mediaUrls").get(0).asText()).endsWith("/a.png");
+        assertThat(seen.get("mediaUrls").get(0).asText()).endsWith("_a.png");
     }
 
     @Test
@@ -98,7 +98,7 @@ class DraftLifecycleContractTest extends IsolationTestSupport {
         String community = createCommunity(author);
         Map<String, Object> original = body(unique("live"), false);
         original.put("communityId", community);
-        original.put("mediaUrls", List.of("http://localhost:9000/community/posts/b.png"));
+        original.put("mediaUrls", List.of("/api/storage/download/posts/123e4567-e89b-12d3-a456-426614174001_b.png"));
         String id = create(author, original);
 
         Map<String, Object> edit = body("Edited", false);

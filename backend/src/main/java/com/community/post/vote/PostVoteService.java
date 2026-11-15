@@ -19,11 +19,14 @@ public class PostVoteService {
     private final PostRepository postRepository;
     private final UserRepository userRepository;
     private final NotificationService notificationService;
+    private final com.community.post.PostAccess postAccess;
 
     public PostVoteService(PostVoteRepository postVoteRepository,
                            PostRepository postRepository,
                            UserRepository userRepository,
-                           NotificationService notificationService) {
+                           NotificationService notificationService,
+                           com.community.post.PostAccess postAccess) {
+        this.postAccess = postAccess;
         this.postVoteRepository = postVoteRepository;
         this.postRepository = postRepository;
         this.userRepository = userRepository;
@@ -39,6 +42,10 @@ public class PostVoteService {
         }
 
         Optional<PostVote> existingOpt = postVoteRepository.findByPostIdAndUserId(postId, userId);
+        // Taking a vote back is always allowed; casting one needs a visible post and no ban (SEC-08).
+        if (request.direction() != 0) {
+            postAccess.requireCanParticipate(postId, userId);
+        }
         
         if (request.direction() == 0) {
             existingOpt.ifPresent(postVoteRepository::delete);

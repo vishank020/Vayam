@@ -64,6 +64,9 @@ public class UserService {
         if (request.bio() != null) {
             profile.setBio(request.bio());
         }
+        // Only our own uploads, so a profile cannot load a third-party tracker (SEC-13).
+        com.community.storage.StoredMedia.requireStoredOrEmpty(request.avatarUrl(), "Avatar");
+        com.community.storage.StoredMedia.requireStoredOrEmpty(request.coverUrl(), "Cover image");
         if (request.avatarUrl() != null) {
             profile.setAvatarUrl(request.avatarUrl());
         }
@@ -183,7 +186,7 @@ public class UserService {
                 postCount,
                 commentCount,
                 isFollowing,
-                user.isTotpEnabled(),
+                own && user.isTotpEnabled(),
                 false, // You can't mute yourself
                 null,
                 false
@@ -229,9 +232,10 @@ public class UserService {
                 postCount,
                 commentCount,
                 isFollowing,
-                user.isTotpEnabled(),
+                own && user.isTotpEnabled(),
                 isMuted,
-                user.getEmail(),
+                // An email address is for its owner only (H-01b, SEC-10).
+                own ? user.getEmail() : null,
                 user.isEmailVerified()
         );
     }

@@ -21,10 +21,12 @@ public class StorageController {
     public ResponseEntity<Map<String, String>> upload(
             @RequestParam("file") MultipartFile file,
             @RequestParam(value = "prefix", defaultValue = "uploads") String prefix) {
-        String objectName = storageService.uploadFile(prefix, file);
+        // Known folders only; the key is made by the server (H-01b, SEC-16). There is no delete
+        // or presigned-URL endpoint: neither had a caller, and delete had no owner check (SEC-11).
+        String objectName = storageService.uploadFile(StoredMedia.requirePrefix(prefix), file);
         return ResponseEntity.ok(Map.of(
                 "objectName", objectName,
-                "url", "/api/storage/download/" + objectName
+                "url", StoredMedia.downloadUrl(objectName)
         ));
     }
 
@@ -57,23 +59,5 @@ public class StorageController {
         return MediaType.APPLICATION_OCTET_STREAM;
     }
 
-    @GetMapping("/url/{*objectName}")
-    public ResponseEntity<Map<String, String>> getUrl(
-            @PathVariable String objectName,
-            @RequestParam(value = "expiry", defaultValue = "3600") int expiry) {
-        if (objectName.startsWith("/")) {
-            objectName = objectName.substring(1);
-        }
-        String url = storageService.getPresignedUrl(objectName, expiry);
-        return ResponseEntity.ok(Map.of("url", url));
-    }
 
-    @DeleteMapping("/{*objectName}")
-    public ResponseEntity<Void> delete(@PathVariable String objectName) {
-        if (objectName.startsWith("/")) {
-            objectName = objectName.substring(1);
-        }
-        storageService.deleteFile(objectName);
-        return ResponseEntity.noContent().build();
-    }
 }

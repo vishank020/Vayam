@@ -101,7 +101,7 @@ public class CommunityController {
             @PathVariable UUID id,
             @RequestParam(required = false) String search,
             @RequestParam(required = false) String role) {
-        return ResponseEntity.ok(communityService.getMembers(id, search, role));
+        return ResponseEntity.ok(communityService.getMembers(id, search, role, getPrincipal()));
     }
 
     @GetMapping("/{id}/invites")
@@ -138,7 +138,7 @@ public class CommunityController {
 
     @GetMapping("/{id}/rules")
     public ResponseEntity<List<CommunityRuleResponse>> getRules(@PathVariable UUID id) {
-        return ResponseEntity.ok(communityService.getRules(id));
+        return ResponseEntity.ok(communityService.getRules(id, getPrincipal()));
     }
 
     @PostMapping("/{id}/rules")
@@ -228,7 +228,8 @@ public class CommunityController {
         return ResponseEntity.noContent().build();
     }
 
-    @PostMapping("/{id}/bans")
+    // The banned user is in the path; the old "/{id}/bans" mapping had no {userId}, so every ban failed (H-01b).
+    @PostMapping("/{id}/bans/{userId}")
     public ResponseEntity<BanResponse> banMember(
             @PathVariable UUID id,
             @PathVariable UUID userId,
@@ -262,7 +263,7 @@ public class CommunityController {
 
     @GetMapping("/{id}/tags")
     public ResponseEntity<List<CommunityTagResponse>> getTags(@PathVariable UUID id) {
-        return ResponseEntity.ok(communityService.getTags(id));
+        return ResponseEntity.ok(communityService.getTags(id, getPrincipal()));
     }
 
     @PostMapping("/{id}/tags")

@@ -55,7 +55,6 @@ No known documentation drift remains. W2-01 closed PLAN §2 F4; `docs/API.md` wa
 | GET | `/{id}` | auth | Profile by id | — |
 | GET | `/{id}/public-key` | auth | Public key | — |
 | GET | `/{id}/comments` | auth | Comments by user; another viewer gets signed comments only | ✅ H-01a |
-| GET | `/check-auth` | auth | Debug route (AUTH-13, removal planned); use `/api/auth/me` | — |
 | GET | `/search?q=` | auth | User search | — |
 | GET | `/{id}/followers`, `/{id}/following` | public | Follow lists | — |
 | GET | `/{id}/follow-counts`, `/{id}/is-following` | public | Counts / relationship | — |
@@ -76,8 +75,8 @@ No known documentation drift remains. W2-01 closed PLAN §2 F4; `docs/API.md` wa
 | Q&A | `/api/questions/*` — ask, list/search, detail, edit/delete, answers, drafts, accept, votes | public reads / auth writes | Bodies are `body`, not `content` | ✅ | ✅ | — |
 | DMs | `/api/conversations/*` — create, list, history, send, read receipts, unread count, edit, soft delete | auth, participant-only | `/topic/chat/{id}` + `/user/queue/messages` | ✅ | ✅ | ✅ W1-05 (participant/sender isolation, soft delete) |
 | Projects | `/api/users/me/projects`, `/api/users/{userId}/projects` | own writes / public reads | No `/api/projects` prefix | ✅ | ✅ | — |
-| Search | `/api/search?q=&type=` | public | GIN full-text over posts/communities/users/questions | ✅ | ✅ | — |
-| Storage | `/api/storage/upload`, `/download/**`, `/url/**`, `DELETE /{objectName}` | upload/URL/delete auth; download public | MinIO | ✅ | ✅ | — |
+| Search | `/api/search?q=&type=` | public | GIN full-text over posts/communities/users/questions; published posts and non-private communities only | ✅ | ✅ | ✅ H-01b |
+| Storage | `/api/storage/upload`, `/download/**` (presigned `/url/**` and `DELETE` removed in H-01b) | upload auth (known prefixes); download public | MinIO; media URLs must be our download paths | ✅ | ✅ | ◐ H-01b |
 | Settings | `/api/settings` GET/PUT | auth | Partial update returns the full DTO | ✅ | ✅ | — |
 | Admin | `/api/admin/*` — reports, resolve, remove post/comment, mute/unmute, user search | `ADMIN` | | ✅ | ✅ | — |
 | GIF | `/api/gifs/search?q=` | auth | Empty result without `GIPHY_API_KEY` | ✅ | ✅ | — |

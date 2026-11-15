@@ -87,10 +87,9 @@ Cookie attributes: `HttpOnly`; `Secure` and `SameSite=None` when `COOKIE_SECURE=
 | DELETE | `/me` | auth | `{password}`; **204**, clears both cookies, immediate hard delete (Q-F04) |
 | DELETE | `/me/avatar` | auth | Clears the avatar, returns the profile |
 | PUT | `/me/public-key` | auth | `{publicKey}` (E2EE scaffolding) |
-| GET | `/{id}` | auth | Profile by id |
+| GET | `/{id}` | auth | Profile by id; `email` and `isTotpEnabled` only on your own (H-01b) |
 | GET | `/by-username/{username}` | public | Public profile; `isFollowing` is `null` for guests |
 | GET | `/{id}/public-key` | auth | `{publicKey}` |
-| GET | `/check-auth` | auth | Debug route (AUTH-13, removal planned); use `/api/auth/me` instead |
 | GET | `/{id}/comments` | auth | Paginated comments by that user. Another viewer gets signed comments only; the user sees all of their own (H-01a) |
 | GET | `/search?q=` | auth | User search |
 | GET | `/{id}/followers`, `/{id}/following` | public | Paginated follow lists |
@@ -125,25 +124,26 @@ Reads are public unless the row says auth/role. Writes require a session; manage
 | PUT/DELETE | `/{id}` | Owner/admin |
 | POST | `/{id}/join`, `/{id}/leave` | Membership |
 | POST | `/{id}/invite` | `{userId}` |
-| GET | `/{id}/members` | Public member list |
+| GET | `/{id}/members` | Member list; for a PRIVATE community, members only (400 "Community is private") |
 | GET | `/{id}/invites` | Auth + role |
 | GET | `/my`, `/invites` | Auth: own communities / pending invites |
 | POST | `/{id}/invites/{inviteId}/accept\|decline` | Invitee |
 | PUT | `/{id}/transfer-ownership/{userId}` | Owner |
 | PUT | `/{id}/members/{userId}/role` | Role change |
 | DELETE | `/{id}/members/{userId}` | Remove member |
-| GET/POST | `/{id}/rules` | List public; create role-checked |
+| GET/POST | `/{id}/rules` | List (PRIVATE: members only); create role-checked |
 | PUT/DELETE | `/{id}/rules/{ruleId}` | Role-checked |
 | GET | `/{id}/join-requests`, `/my-join-request` | Role-checked / own request |
 | POST | `/{id}/join-requests/{requestId}/approve\|reject` | Role-checked |
 | GET/POST | `/{id}/invite-links` | Role-checked |
 | DELETE | `/{id}/invite-links/{linkId}` | Role-checked |
 | POST | `/join-by-link/{code}` | Join with an invite code |
-| GET/POST | `/{id}/bans` | Role-checked: list/add bans |
+| GET | `/{id}/bans` | Role-checked: list bans |
+| POST | `/{id}/bans/{userId}` | Role-checked: ban a member (`{reason, duration}`); a ban blocks rejoining, commenting, voting and saving until it expires (H-01b) |
 | POST | `/{id}/unban/{userId}` | Role-checked |
 | GET | `/{id}/mod-log` | Role-checked |
 | GET | `/{id}/analytics` | Role-checked |
-| GET/POST | `/{id}/tags` | List public; create role-checked |
+| GET/POST | `/{id}/tags` | List (PRIVATE: members only); create role-checked |
 | DELETE | `/{id}/tags/{tagId}` | Role-checked |
 
 ---
@@ -155,10 +155,10 @@ Reads are public unless the row says auth/role. Writes require a session; manage
 | POST | `/` | auth | `CreatePostRequest` |
 | GET | `/` | public | Global feed; `?type=GENERAL\|ACHIEVEMENT\|PROJECT\|JOB` |
 | GET | `/communities/{communityId}/posts` | public | Community feed; `?type=&tagId=` |
-| GET | `/{id}` | public | Detail; anonymous author fields are `null` for non-authors |
+| GET | `/{id}` | public | Detail; anonymous author fields are `null` for non-authors. Drafts, scheduled posts and PRIVATE-community posts answer 400 "Post not found" to anyone but the author or a member (H-01b) |
 | PUT/DELETE | `/{id}` | auth (author) | Update/delete. `isAnonymous` may change only while the post is a **draft**; changing it on a published or scheduled post returns **400** (A-20). On a draft the toggle maintains `post_anonymous_map`. **Drafts are saved and published in place (W5-05):** while the post is a `DRAFT`, `communityId` and `mediaUrls` (when sent) follow the request, with the same membership/ban/restricted checks as create (also re-checked on publish); `saveAsDraft: false` publishes it, or schedules it when `scheduledAt` is set, and dates it now. A published or scheduled post keeps its community and media |
 | GET | `/user/{userId}` | public | Posts by user |
-| GET | `/user/{userId}/saved`, `/user/{userId}/upvoted` | public | Saved/upvoted lists |
+| GET | `/user/{userId}/saved`, `/user/{userId}/upvoted` | owner | Your own saved/upvoted lists; 403 for anyone else (H-01b) |
 | GET | `/drafts` | auth | Current user's drafts/scheduled posts |
 | POST/DELETE | `/{id}/save` | auth | Idempotent |
 | POST | `/{id}/vote` | auth | `{direction: 1 \| -1}`; same direction retracts |
@@ -254,6 +254,8 @@ Real-time: subscribe to `/topic/chat/{conversationId}` and `/user/queue/messages
 
 ## Search
 
+Results include only PUBLISHED posts outside PRIVATE communities, and no PRIVATE communities (H-01b).
+
 ```
 GET /api/search?q={query}&type={posts|users|communities|all}
 ```
@@ -266,10 +268,10 @@ Public. `all` is the default and unions posts, communities and users; `c/` and `
 
 | Method | Path | Access | Notes |
 |---|---|---|---|
-| POST | `/api/storage/upload` | auth | `multipart/form-data`: `file`, optional `prefix`; returns `{objectName, url}` |
+| POST | `/api/storage/upload` | auth | `multipart/form-data`: `file`, optional `prefix` (`avatars`, `banners`, `covers`, `posts`, `uploads`; anything else 400); the key is `prefix/<uuid>_<cleaned name>`; returns `{objectName, url}` |
 | GET | `/api/storage/download/{objectName}` | public | Streams bytes with a content type inferred from the extension |
-| GET | `/api/storage/url/{objectName}?expiry=3600` | auth | Presigned URL |
-| DELETE | `/api/storage/{objectName}` | auth | Deletes the object |
+
+**Media references (H-01b).** `mediaUrls` (at most 4), profile `avatarUrl`/`coverUrl` and community `avatarUrl`/`bannerUrl` must be our own download paths (`/api/storage/download/<prefix>/<uuid>_<name>`) or empty to clear; any other URL is 400. There is no delete or presigned-URL endpoint.
 
 ---
 

@@ -32,6 +32,7 @@ public class CommentService {
     private final UserProfileRepository userProfileRepository;
     private final NotificationService notificationService;
     private final CommentVoteRepository commentVoteRepository;
+    private final com.community.post.PostAccess postAccess;
 
     @Transactional
     public CommentResponse createComment(AuthPrincipal principal, UUID postId, CreateCommentRequest request) {
@@ -39,8 +40,8 @@ public class CommentService {
             throw new IllegalArgumentException("Authentication required to comment");
         }
 
-        Post post = postRepository.findById(postId)
-                .orElseThrow(() -> new IllegalArgumentException("Post not found"));
+        // Only on a post the commenter can see, and not while banned there (SEC-08, SEC-14).
+        Post post = postAccess.requireCanParticipate(postId, principal);
 
         User author = userRepository.findById(UUID.fromString(principal.userId()))
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
@@ -127,8 +128,7 @@ public class CommentService {
 
     @Transactional(readOnly = true)
     public java.util.List<CommentResponse> getComments(UUID postId, AuthPrincipal principal) {
-        Post post = postRepository.findById(postId)
-                .orElseThrow(() -> new IllegalArgumentException("Post not found"));
+        Post post = postAccess.requireViewable(postId, principal);
 
         java.util.List<Comment> rootComments = commentRepository.findByPostIdAndParentIdIsNullOrderByCreatedAtAsc(postId);
 
@@ -151,7 +151,7 @@ public class CommentService {
         boolean own = principal != null && principal.userId().equals(userId.toString());
         Page<Comment> comments = own
                 ? commentRepository.findByUserIdOrderByCreatedAtDesc(userId, pageable)
-                : commentRepository.findPublicByUserId(userId, pageable);
+                : commentRepository.findPublicByUserId(userId, principal != null ? UUID.fromString(principal.userId()) : null, pageable);
         return comments.map(comment -> {
             boolean isAuthor = principal != null && principal.userId().equals(comment.getUserId().toString());
             // For user comments view, we don't fetch replies eagerly

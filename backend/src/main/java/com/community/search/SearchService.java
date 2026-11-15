@@ -77,7 +77,10 @@ public class SearchService {
                 + "NULL as avatar_url, "
                 + "ts_rank(to_tsvector('english', p.title || ' ' || coalesce(p.content, '')), plainto_tsquery('english', ?1)) as rank "
                 + "FROM posts p "
-                + "WHERE to_tsvector('english', p.title || ' ' || coalesce(p.content, '')) @@ plainto_tsquery('english', ?1)";
+                + "WHERE to_tsvector('english', p.title || ' ' || coalesce(p.content, '')) @@ plainto_tsquery('english', ?1) "
+                // Published posts outside private communities only (H-01b, SEC-09).
+                + "AND p.status = 'PUBLISHED' "
+                + "AND (p.community_id IS NULL OR EXISTS (SELECT 1 FROM communities pc WHERE pc.id = p.community_id AND pc.visibility <> 'PRIVATE'))";
     }
 
     private String buildCommunityWhere() {
@@ -86,7 +89,8 @@ public class SearchService {
                 + "NULL as avatar_url, "
                 + "ts_rank(to_tsvector('english', c.name || ' ' || coalesce(c.description, '')), plainto_tsquery('english', ?1)) as rank "
                 + "FROM communities c "
-                + "WHERE to_tsvector('english', c.name || ' ' || coalesce(c.description, '')) @@ plainto_tsquery('english', ?1)";
+                + "WHERE to_tsvector('english', c.name || ' ' || coalesce(c.description, '')) @@ plainto_tsquery('english', ?1) "
+                + "AND c.visibility <> 'PRIVATE'";
     }
 
     private String buildUserWhere() {

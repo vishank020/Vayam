@@ -53,7 +53,7 @@ public class MinioStorageService implements FileStorageService {
             throw new IllegalArgumentException("File type not allowed: " + file.getContentType());
         }
 
-        String objectName = prefix + "/" + UUID.randomUUID() + "_" + file.getOriginalFilename();
+        String objectName = StoredMedia.objectName(prefix, file.getOriginalFilename());
         try (InputStream inputStream = file.getInputStream()) {
             minioClient.putObject(
                     PutObjectArgs.builder()

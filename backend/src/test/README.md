@@ -27,6 +27,8 @@ locally and on newer runners.
 | `TestEmailConfiguration` | Registers `RecordingEmailService` as the primary `EmailService`, so mail is recorded instead of sent to Brevo. |
 | `ApplicationContextTest` | Context-load smoke test: fails if any bean, migration or entity mapping is broken. |
 | `MigrationSmokeTest` | Pins the schema baseline: 52 applied migrations, nothing pending, exactly the 32 application tables. |
+| `isolation/VisibilityContractTest` | H-01b (SEC-08…16): private-community posts, comments, feed, members, rules, tags and search for members only; drafts and scheduled posts for the author only; email for its owner; saved/upvoted lists private; media URLs limited to our uploads; no storage delete/presigned/debug endpoints; known upload prefixes; bans hold until they expire (and the ban endpoint works); only owner/admin change visibility. |
+| `storage/StoredMediaTest` | Unit: stored-URL pattern, the 4-attachment limit and server-made object keys. |
 | `isolation/AnonymityLeakContractTest` | H-01a (SEC-01…07): someone else's profile post and comment lists, public counts, comments on anonymous posts (the author's own included, and as seen by the post author), notifications for anonymous comments and mute/block filtering never reveal an anonymous author; V52 repairs stored rows. |
 | `support/ApiTestSupport` | HTTP fixtures shared by every contract suite: unique verified users, cookies, JSON helpers, email-token lookup and direct `JdbcTemplate` access. Extend this rather than duplicating registration. |
 | `auth/AuthTestSupport` | Adds TOTP helpers (`newTotpSecret`, `totpCode`, `wrongTotpCode`, `enableTwoFactor`) on top of `ApiTestSupport`. |

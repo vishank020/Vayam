@@ -61,6 +61,7 @@ public class PostService {
     private final CommunityBanRepository communityBanRepository;
     private final JdbcTemplate jdbcTemplate;
     private final CommunityTagRepository communityTagRepository;
+    private final PostAccess postAccess;
 
     @Transactional
     public PostResponse createPost(AuthPrincipal principal, CreatePostRequest request) {
@@ -74,6 +75,8 @@ public class PostService {
             throw new IllegalArgumentException("Email address is not verified. Please verify your email to perform this action.");
         }
         checkPublishable(request);
+        // Attachments must be our own uploads, drafts included (H-01b, SEC-13).
+        com.community.storage.StoredMedia.requirePostMedia(request.mediaUrls());
 
         if (request.communityId() != null) {
             checkCanPostIn(request.communityId(), author.getId());
@@ -155,7 +158,7 @@ public class PostService {
         Community community = communityRepository.findById(communityId)
                 .orElseThrow(() -> new IllegalArgumentException("Community not found"));
 
-        if (communityBanRepository.existsByCommunityIdAndUserId(community.getId(), authorId)) {
+        if (communityBanRepository.existsActive(community.getId(), authorId, java.time.Instant.now())) {
             throw new IllegalArgumentException("You are banned from posting in this community");
         }
 
@@ -237,7 +240,9 @@ public class PostService {
 
     @Transactional(readOnly = true)
     public Page<FeedPostResponse> getCommunityFeed(UUID communityId, PostType type, UUID tagId, Pageable pageable, AuthPrincipal principal) {
-        List<UUID> excludedIds = new java.util.ArrayList<>(communityBanRepository.findBannedUserIdsByCommunityId(communityId));
+        // A private community's feed is for its members (H-01b, SEC-08).
+        postAccess.requireCommunityVisible(communityId, principal);
+        List<UUID> excludedIds = new java.util.ArrayList<>(communityBanRepository.findActiveBannedUserIds(communityId, java.time.Instant.now()));
         if (principal != null) {
             excludedIds.addAll(blockService.getBlockedUserIds(UUID.fromString(principal.userId())));
             excludedIds.addAll(muteService.getMutedUserIds(principal.userId()));
@@ -257,20 +262,29 @@ public class PostService {
         boolean own = principal != null && principal.userId().equals(userId.toString());
         Page<Post> posts = own
                 ? postRepository.findByUserIdOrderByCreatedAtDesc(userId, type, pageable)
-                : postRepository.findPublicByUserId(userId, type, pageable);
+                : postRepository.findPublicByUserId(userId, principal != null ? UUID.fromString(principal.userId()) : null, type, pageable);
         return posts.map(p -> toFeedPostResponse(p, principal));
     }
 
     @Transactional(readOnly = true)
     public Page<FeedPostResponse> getUserSavedPosts(UUID userId, Pageable pageable, AuthPrincipal principal) {
+        requireSelf(userId, principal, "saved");
         return postRepository.findSavedPostsByUserId(userId, pageable)
                 .map(p -> toFeedPostResponse(p, principal));
     }
 
     @Transactional(readOnly = true)
     public Page<FeedPostResponse> getUserUpvotedPosts(UUID userId, Pageable pageable, AuthPrincipal principal) {
+        requireSelf(userId, principal, "upvoted");
         return postRepository.findUpvotedPostsByUserId(userId, pageable)
                 .map(p -> toFeedPostResponse(p, principal));
+    }
+
+    /** Saved and upvoted lists are the owner's own (H-01b, SEC-12). */
+    private static void requireSelf(UUID userId, AuthPrincipal principal, String what) {
+        if (principal == null || !principal.userId().equals(userId.toString())) {
+            throw new org.springframework.security.access.AccessDeniedException("Only you can see your " + what + " posts");
+        }
     }
 
     @Transactional(readOnly = true)
@@ -286,6 +300,7 @@ public class PostService {
     @Transactional
     public void savePost(UUID postId, AuthPrincipal principal) {
         if (principal == null) throw new IllegalArgumentException("Must be logged in to save posts");
+        postAccess.requireCanParticipate(postId, principal);
         UUID userId = UUID.fromString(principal.userId());
         if (!postSaveRepository.existsByPostIdAndUserId(postId, userId)) {
             com.community.post.save.PostSave save = new com.community.post.save.PostSave();
@@ -305,14 +320,10 @@ public class PostService {
 
     @Transactional(readOnly = true)
     public PostResponse getPost(UUID postId, AuthPrincipal principal) {
-        Post post = postRepository.findById(postId)
-                .orElseThrow(() -> new IllegalArgumentException("Post not found"));
+        // Drafts, scheduled posts and private-community posts are for those allowed (SEC-08).
+        Post post = postAccess.requireViewable(postId, principal);
 
         boolean isAuthor = principal != null && principal.userId().equals(post.getUserId().toString());
-
-        if (post.getStatus() == PostStatus.DRAFT && !isAuthor) {
-            throw new IllegalArgumentException("Post not found");
-        }
 
         return toPostResponse(post, isAuthor, principal);
     }
@@ -337,6 +348,8 @@ public class PostService {
             throw new IllegalArgumentException("A post's anonymity cannot change after it is published or scheduled.");
         }
         checkPublishable(request);
+        // Attachments must be our own uploads, drafts included (H-01b, SEC-13).
+        com.community.storage.StoredMedia.requirePostMedia(request.mediaUrls());
 
         UUID userId = UUID.fromString(principal.userId());
         boolean wasDraft = post.getStatus() == PostStatus.DRAFT;

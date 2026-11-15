@@ -29,8 +29,9 @@ public interface PostRepository extends JpaRepository<Post, UUID> {
      * Someone else's profile list (H-01a, SEC-01): published and signed only. An anonymous
      * post listed under its author's profile would name the author.
      */
-    @Query("SELECT p FROM Post p WHERE p.userId = :userId AND p.status = 'PUBLISHED' AND p.isAnonymous = false AND (:type IS NULL OR p.postType = :type) ORDER BY p.createdAt DESC")
-    Page<Post> findPublicByUserId(@Param("userId") UUID userId, @Param("type") PostType type, Pageable pageable);
+    @Query("SELECT p FROM Post p WHERE p.userId = :userId AND p.status = 'PUBLISHED' AND p.isAnonymous = false AND (:type IS NULL OR p.postType = :type) "
+            + "AND (p.communityId IS NULL OR p.communityId IN (SELECT co.id FROM Community co WHERE co.visibility <> 'PRIVATE') OR p.communityId IN (SELECT m.community.id FROM CommunityMember m WHERE m.user.id = :viewerId)) ORDER BY p.createdAt DESC")
+    Page<Post> findPublicByUserId(@Param("userId") UUID userId, @Param("viewerId") UUID viewerId, @Param("type") PostType type, Pageable pageable);
 
     long countByUserId(UUID userId);
 

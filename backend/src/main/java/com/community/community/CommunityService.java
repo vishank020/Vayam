@@ -13,6 +13,7 @@ import com.community.user.UserProfileRepository;
 import com.community.user.UserRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -228,12 +229,18 @@ public class CommunityService {
             community.setDescription(request.description());
         }
         if (request.visibility() != null) {
+            // Opening a private community exposes its history: owner or admin only (SEC-15).
+            if (member.getRole() != CommunityRole.OWNER && member.getRole() != CommunityRole.ADMIN) {
+                throw new AccessDeniedException("Only the owner or an admin can change who can see this community");
+            }
             try {
                 community.setVisibility(CommunityVisibility.valueOf(request.visibility().toUpperCase()));
             } catch (IllegalArgumentException e) {
                 throw new IllegalArgumentException("Invalid visibility: must be PUBLIC, RESTRICTED, or PRIVATE");
             }
         }
+        com.community.storage.StoredMedia.requireStoredOrEmpty(request.avatarUrl(), "Community avatar");
+        com.community.storage.StoredMedia.requireStoredOrEmpty(request.bannerUrl(), "Community banner");
         if (request.avatarUrl() != null) {
             community.setAvatarUrl(request.avatarUrl().isEmpty() ? null : request.avatarUrl());
         }
@@ -265,6 +272,7 @@ public class CommunityService {
         if (memberRepository.existsByCommunityIdAndUserId(communityId, userId)) {
             throw new IllegalArgumentException("Already a member of this community");
         }
+        requireNotBanned(communityId, userId);
 
         if (community.getVisibility() == CommunityVisibility.PRIVATE) {
             if (joinRequestRepository.existsByCommunityIdAndUserIdAndStatus(communityId, userId, JoinRequestStatus.PENDING)) {
@@ -405,8 +413,9 @@ public class CommunityService {
     }
 
     @Transactional(readOnly = true)
-    public List<CommunityMemberResponse> getMembers(UUID communityId, String search, String roleFilter) {
+    public List<CommunityMemberResponse> getMembers(UUID communityId, String search, String roleFilter, AuthPrincipal principal) {
         Community community = findCommunityById(communityId);
+        requireVisible(community, principal);
         return memberRepository.findByCommunityId(communityId).stream()
                 .filter(m -> roleFilter == null || roleFilter.isEmpty() || m.getRole().name().equalsIgnoreCase(roleFilter))
                 .filter(m -> search == null || search.isEmpty() || m.getUser().getUsername().toLowerCase().contains(search.toLowerCase()))
@@ -511,7 +520,8 @@ public class CommunityService {
     // --- Rules ---
 
     @Transactional(readOnly = true)
-    public List<CommunityRuleResponse> getRules(UUID communityId) {
+    public List<CommunityRuleResponse> getRules(UUID communityId, AuthPrincipal principal) {
+        requireVisible(findCommunityById(communityId), principal);
         return ruleRepository.findByCommunityIdOrderByPositionAsc(communityId).stream()
                 .map(this::toRuleResponse)
                 .toList();
@@ -621,6 +631,7 @@ public class CommunityService {
             throw new IllegalArgumentException("Join request is no longer pending");
         }
 
+        requireNotBanned(communityId, joinRequest.getUser().getId());
         joinRequest.setStatus(JoinRequestStatus.APPROVED);
         joinRequestRepository.save(joinRequest);
 
@@ -752,6 +763,7 @@ public class CommunityService {
         if (memberRepository.existsByCommunityIdAndUserId(community.getId(), userId)) {
             throw new IllegalArgumentException("Already a member of this community");
         }
+        requireNotBanned(community.getId(), userId);
 
         User user = findUserById(principal.userId());
         CommunityMember member = new CommunityMember();
@@ -898,7 +910,24 @@ public class CommunityService {
 
     @Transactional(readOnly = true)
     public boolean isBanned(UUID communityId, UUID userId) {
-        return banRepository.existsByCommunityIdAndUserId(communityId, userId);
+        return banRepository.existsActive(communityId, userId, Instant.now());
+    }
+
+    /** Every way in checks for an active ban (H-01b, SEC-14). */
+    private void requireNotBanned(UUID communityId, UUID userId) {
+        if (banRepository.existsActive(communityId, userId, Instant.now())) {
+            throw new AccessDeniedException("You are banned from this community");
+        }
+    }
+
+    /** Members, rules and tags of a private community are for its members (SEC-08). */
+    private void requireVisible(Community community, AuthPrincipal principal) {
+        if (community.getVisibility() != CommunityVisibility.PRIVATE) {
+            return;
+        }
+        if (principal == null || !memberRepository.existsByCommunityIdAndUserId(community.getId(), UUID.fromString(principal.userId()))) {
+            throw new IllegalArgumentException("Community is private");
+        }
     }
 
     @Transactional(readOnly = true)
@@ -1069,7 +1098,8 @@ public class CommunityService {
     // --- Tags ---
 
     @Transactional(readOnly = true)
-    public List<CommunityTagResponse> getTags(UUID communityId) {
+    public List<CommunityTagResponse> getTags(UUID communityId, AuthPrincipal principal) {
+        requireVisible(findCommunityById(communityId), principal);
         return communityTagRepository.findByCommunityId(communityId).stream()
                 .map(this::toTagResponse)
                 .toList();

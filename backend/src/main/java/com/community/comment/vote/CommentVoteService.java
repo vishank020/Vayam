@@ -12,6 +12,8 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class CommentVoteService {
     private final CommentVoteRepository commentVoteRepository;
+    private final com.community.comment.CommentRepository commentRepository;
+    private final com.community.post.PostAccess postAccess;
 
     @Transactional
     public void vote(UUID commentId, UUID userId, VoteRequest request) {
@@ -21,6 +23,10 @@ public class CommentVoteService {
             existingOpt.ifPresent(commentVoteRepository::delete);
             return;
         }
+        // A vote needs a comment on a post the voter can see and is not banned from (SEC-08).
+        var comment = commentRepository.findById(commentId)
+                .orElseThrow(() -> new IllegalArgumentException("Comment not found"));
+        postAccess.requireCanParticipate(comment.getPostId(), userId);
 
         CommentVote vote = existingOpt.orElseGet(() -> {
             CommentVote v = new CommentVote();

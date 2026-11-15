@@ -62,26 +62,6 @@ public class UserController {
         return ResponseEntity.noContent().build();
     }
 
-    @GetMapping("/check-auth")
-    public ResponseEntity<Map<String, Object>> checkAuth(jakarta.servlet.http.HttpServletRequest req) {
-        var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
-        Cookie[] cookies = req.getCookies();
-        String cookieToken = null;
-        if (cookies != null) {
-            for (Cookie c : cookies) {
-                if ("access_token".equals(c.getName())) {
-                    cookieToken = c.getValue().substring(0, Math.min(20, c.getValue().length())) + "...";
-                }
-            }
-        }
-        return ResponseEntity.ok(java.util.Map.of(
-            "authPresent", auth != null,
-            "authName", auth != null ? auth.getName() : "null",
-            "authClass", auth != null ? auth.getClass().getSimpleName() : "null",
-            "cookieToken", cookieToken != null ? cookieToken : "null"
-        ));
-    }
-
     @PutMapping("/me/public-key")
     public ResponseEntity<Void> updatePublicKey(
             @AuthenticationPrincipal AuthPrincipal principal,

@@ -283,7 +283,7 @@ export class CommunityService {
   }
 
   banMember(id: string, userId: string, request: BanRequest): Observable<BanResponse> {
-    return this.http.post<BanResponse>(`${this.apiUrl}/${id}/bans`, request);
+    return this.http.post<BanResponse>(`${this.apiUrl}/${id}/bans/${userId}`, request);
   }
 
   unbanMember(id: string, userId: string): Observable<void> {

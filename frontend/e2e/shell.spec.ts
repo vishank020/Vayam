@@ -27,8 +27,13 @@ test.describe('sign-in pages', () => {
     await page.goto('/login');
     await expect(page.locator('app-bottom-nav')).toHaveCount(0);
     // In-app navigation, not a reload: the shell has to follow the route.
+    // The logo leads to the landing page, which has no tab bar either (W5-16, A-22) ...
     await page.locator('.navbar .logo').click();
     await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator('app-bottom-nav')).toHaveCount(0);
+    // ... and the feed, one tap on, has it again.
+    await page.getByRole('link', { name: 'Read the feed first' }).click();
+    await expect(page).toHaveURL(/\/feed$/);
     await expect(page.locator('.bottom-nav')).toBeVisible();
   });
 });

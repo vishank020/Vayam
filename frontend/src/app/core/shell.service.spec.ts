@@ -31,6 +31,11 @@ describe('route shells', () => {
     }
   });
 
+  it('gives the landing page its own chrome (A-22, W5-16)', () => {
+    expect(dataOf('')['chrome']).toBe('landing');
+    expect(shellOf(snapshot({ chrome: 'landing' })).chrome).toBe('landing');
+  });
+
   it('keeps the places in the app shell', () => {
     for (const path of ['feed', 'communities', 'questions', 'dm', 'posts/:id', 'search']) {
       expect(dataOf(path)['chrome']).withContext(path).toBeUndefined();

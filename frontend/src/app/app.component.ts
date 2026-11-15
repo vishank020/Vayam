@@ -22,8 +22,10 @@ import { ShellService, shellOf } from './core/shell.service';
   template: `
     <app-header></app-header>
     <div class="app-layout" [class.chrome-focus]="shell.current.chrome === 'focus'"
-         [class.chrome-auth]="shell.current.chrome === 'auth'" [class.flush]="shell.current.flush">
-      <app-sidebar *ngIf="shell.current.chrome !== 'auth'"></app-sidebar>
+         [class.chrome-auth]="shell.current.chrome === 'auth'" [class.chrome-landing]="shell.current.chrome === 'landing'"
+         [class.flush]="shell.current.flush">
+      <!-- The landing page sits in front of the app, so it has no app navigation (A-22, W5-16). -->
+      <app-sidebar *ngIf="shell.current.chrome === 'app' || shell.current.chrome === 'focus'"></app-sidebar>
       <main class="main-content">
         <router-outlet></router-outlet>
       </main>
@@ -71,8 +73,10 @@ import { ShellService, shellOf } from './core/shell.service';
       /* Focused tasks have no tab bar to clear, only the home indicator (W5-08). */
       .chrome-focus .main-content { padding-bottom: calc(var(--sp-md) + var(--safe-bottom)); }
     }
-    /* Sign-in pages: no sidebar or rail; the page centres its own card. */
-    .chrome-auth .main-content { margin-left: 0; padding: 0; }
+    /* Sign-in pages: no sidebar or rail; the page centres its own card.
+       The landing page is centred on the window and draws its own footer (W5-16, L-02). */
+    .chrome-auth .main-content,
+    .chrome-landing .main-content { margin-left: 0; padding: 0; }
     /* The route owns the whole area under the header (chat). */
     .flush .main-content { padding: 0; }
   `]

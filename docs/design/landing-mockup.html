@@ -1,0 +1,272 @@
+<!doctype html>
+<!--
+  Landing page design mockup for story W5-16 (docs/analysis/L_landing.md §4).
+  Static and self-contained: open it in a browser. Not part of the Angular build.
+  Token values are copied from frontend/src/styles.css; the build must use var(--*) tokens.
+  The "Recently written" rows are sample content standing in for GET /api/posts?size=3.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vayam landing mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #121814; --paper: #F1F2EE; --surface: #FBFBF8; --rule: #C7C6BC;
+    --muted: #5D6660; --signal: #B3123C; --on-signal: #FFFFFF; --hover: #EFEEE9;
+    --header-height: 60px; --container-wide: 1000px;
+    --sp-xs: .25rem; --sp-sm: .5rem; --sp-md: 1rem; --sp-lg: 1.5rem; --sp-xl: 2rem; --sp-2xl: 2.5rem; --sp-3xl: 4rem;
+    --fs-xs: .75rem; --fs-sm: .875rem; --fs-base: 1rem; --fs-lg: 1.125rem; --fs-xl: 1.5rem; --fs-2xl: 2rem; --fs-3xl: 2.5rem; --fs-4xl: 3.5rem; --fs-label: .8125rem;
+    --font-ui: 'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --font-read: 'Newsreader', 'Source Serif 4', Georgia, serif;
+    --lh-read: 1.65; --measure: 31.5em;
+    --r-flat: 0; --r-soft: 6px; --r-round: 999px;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --signal-strong: color-mix(in srgb, var(--signal) 78%, var(--ink));
+    --margin-col: 15rem;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ink: #F1F2EE; --paper: #121814; --surface: #1B221D; --rule: #343B35;
+      --muted: #A9B2AB; --signal: #FF6B8A; --on-signal: #121814; --hover: #232A25;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ink: #F1F2EE; --paper: #121814; --surface: #1B221D; --rule: #343B35;
+    --muted: #A9B2AB; --signal: #FF6B8A; --on-signal: #121814; --hover: #232A25;
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-ui); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+
+  /* Landing chrome: logo and one link. No sidebar, rail, tab bar or search (A-22). */
+  .bar {
+    height: var(--header-height);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 var(--sp-lg);
+    border-bottom: 1px solid var(--rule);
+  }
+  .logo { display: inline-flex; align-items: center; gap: var(--sp-sm); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; text-decoration: none; font-size: var(--fs-lg); }
+  .logo svg { width: 24px; height: 24px; }
+  .logo .dot { fill: var(--signal); }
+  .bar-link { font-size: var(--fs-sm); font-weight: 600; text-decoration: none; padding: var(--sp-sm) var(--sp-md); border-radius: var(--r-soft); }
+  .bar-link:hover { background: var(--hover); }
+
+  /* One axis for the whole page: a reading column and a margin column, centred on the viewport. */
+  .page { max-width: var(--container-wide); margin: 0 auto; padding: 0 var(--sp-lg); }
+  .spread {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--margin-col);
+    column-gap: var(--sp-3xl);
+  }
+  .margin { border-left: 1px solid var(--rule); padding-left: var(--sp-lg); }
+
+  /* Hero */
+  .hero { padding: var(--sp-3xl) 0 var(--sp-2xl); }
+  .title {
+    font-family: var(--font-read);
+    font-weight: 500;
+    font-size: clamp(var(--fs-3xl), 9vw, 6rem);
+    line-height: .95;
+    letter-spacing: -.02em;
+    margin: 0 0 var(--sp-xl);
+  }
+  .lede {
+    font-family: var(--font-read);
+    font-size: var(--fs-xl);
+    line-height: 1.45;
+    max-width: 30em;
+    margin: 0 0 var(--sp-2xl);
+  }
+
+  /* The specimen: one sentence in the reading column, its byline in the margin. */
+  .specimen, .specimen-text { margin: 0; }
+  .specimen { padding: var(--sp-xl) 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); align-items: start; }
+  .specimen-text {
+    font-family: var(--font-read);
+    font-size: var(--fs-2xl);
+    line-height: 1.3;
+    margin: 0;
+    max-width: 22em;
+  }
+  .byline { display: flex; align-items: center; gap: var(--sp-sm); font-size: var(--fs-sm); font-weight: 600; margin: var(--sp-xs) 0 var(--sp-sm); min-height: 28px; }
+  .mark { width: 28px; height: 28px; border-radius: var(--r-round); display: inline-flex; align-items: center; justify-content: center; font-size: var(--fs-xs); background: var(--ink); color: var(--paper); flex: none; }
+  .byline[data-mode="anon"] .mark { background: var(--rule); color: var(--muted); }
+  .byline[data-mode="anon"] .who { color: var(--muted); }
+  .byline-note { font-size: var(--fs-sm); line-height: 1.5; color: var(--muted); margin: 0 0 var(--sp-md); min-height: 4.5em; }
+
+  .switch { display: inline-flex; border: 1px solid var(--rule); border-radius: var(--r-soft); padding: 2px; background: var(--surface); }
+  .switch button {
+    font: inherit; font-size: var(--fs-label); font-weight: 600;
+    border: 0; background: transparent; color: var(--muted);
+    padding: var(--sp-sm) var(--sp-md); border-radius: var(--r-soft); cursor: pointer; min-height: 36px;
+  }
+  .switch button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-md) var(--sp-lg); padding: var(--sp-2xl) 0 var(--sp-3xl); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: var(--sp-sm) var(--sp-lg); border-radius: var(--r-soft); background: var(--signal); color: var(--on-signal); font-weight: 600; text-decoration: none; transition: background-color .15s; }
+  .btn:hover { background: var(--signal-strong); }
+  .text-link { font-weight: 600; text-underline-offset: 4px; min-height: 44px; display: inline-flex; align-items: center; }
+
+  /* Sections below the fold use the same two columns. */
+  .section { padding: var(--sp-2xl) 0; border-top: 1px solid var(--ink); }
+  .section-head { font-family: var(--font-read); font-weight: 500; font-size: var(--fs-xl); margin: 0 0 var(--sp-lg); }
+
+  .entry { padding: var(--sp-lg) 0; border-top: 1px solid var(--rule); }
+  .entry:first-of-type { border-top: 0; padding-top: 0; }
+  .entry h3 { font-family: var(--font-read); font-weight: 500; font-size: var(--fs-xl); line-height: 1.25; margin: 0 0 var(--sp-xs); }
+  .entry h3 a { text-decoration: none; }
+  .entry h3 a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .entry p { font-family: var(--font-read); font-size: var(--fs-lg); line-height: var(--lh-read); color: var(--muted); margin: 0; max-width: var(--measure); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .entry .margin { font-size: var(--fs-sm); line-height: 1.5; }
+  .entry .margin .byline { margin-top: 0; }
+  .entry .where, .entry .where-time { color: var(--muted); }
+  .entry .where { display: block; }
+
+  .places { list-style: none; margin: 0; padding: 0; }
+  .places li { padding: var(--sp-lg) 0; border-top: 1px solid var(--rule); }
+  .places li:first-child { border-top: 0; padding-top: 0; }
+  .places a { font-family: var(--font-read); font-size: var(--fs-2xl); font-weight: 500; text-decoration: none; }
+  .places a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .places .margin { font-size: var(--fs-base); line-height: 1.5; color: var(--muted); align-self: center; }
+
+  .foot { border-top: 1px solid var(--rule); padding: var(--sp-xl) 0 calc(var(--sp-xl) + var(--safe-bottom)); font-size: var(--fs-sm); color: var(--muted); }
+  .foot .spread { align-items: center; }
+  .foot nav { display: flex; flex-wrap: wrap; gap: var(--sp-sm) var(--sp-lg); }
+  .foot a { text-decoration: none; }
+  .foot a:hover { color: var(--ink); text-decoration: underline; }
+
+  /* Tablet and phone: the margin column becomes a byline row above or below its text. */
+  @media (max-width: 1023px) {
+    .spread { grid-template-columns: minmax(0, 1fr); row-gap: var(--sp-md); }
+    .margin { border-left: 0; padding-left: 0; }
+    .specimen .margin { border-top: 1px dashed var(--rule); padding-top: var(--sp-md); }
+    .entry .margin { order: -1; }
+    .entry .margin .byline { margin-bottom: 0; }
+    .entry .where { display: inline; }
+    .entry .where::before { content: "in "; }
+    .entry .margin { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--sp-sm); }
+  }
+  @media (max-width: 767px) {
+    .page, .bar { padding: 0 var(--sp-md); }
+    .hero { padding: var(--sp-2xl) 0 var(--sp-xl); }
+    .lede { font-size: var(--fs-lg); }
+    .specimen-text { font-size: var(--fs-xl); }
+    .byline-note { min-height: 3em; }
+    .actions { flex-direction: column; align-items: stretch; padding: var(--sp-xl) 0 var(--sp-2xl); }
+    .btn, .text-link { justify-content: center; }
+    .places a { font-size: var(--fs-xl); }
+    .switch { display: flex; }
+    .switch button { flex: 1; min-height: 44px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+  <header class="bar">
+    <a class="logo" href="#" aria-label="Vayam home">
+      <svg viewBox="10 10 46 44" aria-hidden="true"><path fill="currentColor" d="M10.8 14.2 L24.6 12.4 C27.6 21.8 30.4 30.8 33.2 39.4 L44.2 15.2 C45.8 12.4 50.4 11.2 54.2 12.2 C48.2 25 41.4 38.2 35.4 50.8 C34.4 52.8 31.8 52.8 30.8 50.6 C24.6 38.4 18 26.2 10.8 14.2 Z"/><circle cx="34.6" cy="19.6" r="4.4" class="dot"/></svg>
+      Vayam
+    </a>
+    <a class="bar-link" href="#">Sign in</a>
+  </header>
+
+  <main class="page">
+    <section class="hero" aria-labelledby="title">
+      <h1 id="title" class="title">Vayam means we.</h1>
+      <p class="lede">Students and developers write here: posts, questions and notes on what they are building. You decide whose name goes beside it.</p>
+
+      <figure class="specimen spread" aria-label="How a post is signed">
+        <blockquote class="specimen-text">I rewrote the whole parser twice before it made sense to me. Here is what finally worked.</blockquote>
+        <figcaption class="margin">
+          <div class="byline" id="byline" data-mode="signed">
+            <span class="mark" id="mark" aria-hidden="true">A</span>
+            <span class="who" id="who">Your name</span>
+          </div>
+          <p class="byline-note" id="note" aria-live="polite">Your name and profile sit beside the post.</p>
+          <div class="switch" role="group" aria-label="Post as">
+            <button type="button" aria-pressed="true" data-mode="signed">Signed</button>
+            <button type="button" aria-pressed="false" data-mode="anon">Anonymous</button>
+          </div>
+        </figcaption>
+      </figure>
+
+      <div class="actions">
+        <a class="btn" href="#">Join Vayam</a>
+        <a class="text-link" href="#">Read the feed first</a>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="recent">
+      <h2 id="recent" class="section-head">Recently written</h2>
+      <article class="entry spread">
+        <div>
+          <h3><a href="#">What I learned shipping my first Spring Boot API to a real server</a></h3>
+          <p>The tutorial ended at "it runs on localhost". Everything after that was cookies, CORS and one very long night with nginx.</p>
+        </div>
+        <div class="margin">
+          <div class="byline"><span class="mark" aria-hidden="true">RK</span><span class="who">Riya Kapoor</span></div>
+          <span class="where">Backend</span> <span class="where-time">2 hours ago</span>
+        </div>
+      </article>
+      <article class="entry spread">
+        <div>
+          <h3><a href="#">Is it normal to feel lost in the second year of a CS degree?</a></h3>
+          <p>Everyone around me seems to have a side project and an internship lined up. I have a lot of half-finished tutorials.</p>
+        </div>
+        <div class="margin">
+          <div class="byline" data-mode="anon"><span class="mark" aria-hidden="true">?</span><span class="who">Anonymous</span></div>
+          <span class="where">Campus life</span> <span class="where-time">5 hours ago</span>
+        </div>
+      </article>
+      <article class="entry spread">
+        <div>
+          <h3><a href="#">A tiny CLI that turns lecture slides into flashcards</a></h3>
+          <p>Built over a weekend with Python and a PDF parser. Source and a short write-up on what broke along the way.</p>
+        </div>
+        <div class="margin">
+          <div class="byline"><span class="mark" aria-hidden="true">DM</span><span class="who">Dev Mehra</span></div>
+          <span class="where">Projects</span> <span class="where-time">Yesterday</span>
+        </div>
+      </article>
+    </section>
+
+    <section class="section" aria-labelledby="places">
+      <h2 id="places" class="section-head">Where to start</h2>
+      <ul class="places">
+        <li class="spread"><a href="#">Feed</a><span class="margin">Everything posted across Vayam, newest first.</span></li>
+        <li class="spread"><a href="#">Questions</a><span class="margin">Ask something specific. Answers are voted on.</span></li>
+        <li class="spread"><a href="#">Communities</a><span class="margin">Groups for a college, a subject or a stack.</span></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="page spread">
+      <span>Vayam is Sanskrit for "we".</span>
+      <nav aria-label="Legal" class="margin"><a href="#">Privacy policy</a><a href="#">Terms and conditions</a><span>v1.0.0</span></nav>
+    </div>
+  </footer>
+
+  <script>
+    const copy = {
+      signed: { mark: 'A', who: 'Your name', note: 'Your name and profile sit beside the post.' },
+      anon: { mark: '?', who: 'Anonymous', note: 'Other members see "Anonymous". Once it is published, a post stays that way.' }
+    };
+    const byline = document.getElementById('byline');
+    document.querySelectorAll('.switch button').forEach(btn => btn.addEventListener('click', () => {
+      const mode = btn.dataset.mode;
+      document.querySelectorAll('.switch button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      byline.dataset.mode = mode;
+      document.getElementById('mark').textContent = copy[mode].mark;
+      document.getElementById('who').textContent = copy[mode].who;
+      document.getElementById('note').textContent = copy[mode].note;
+    }));
+  </script>
+</body>
+</html>

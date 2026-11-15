@@ -1,6 +1,6 @@
 # Vayam — Wave backlog
 
-**Version:** v1.3 · 2026-11-02 · Wave 5 added from [`../analysis/R_responsive.md`](../analysis/R_responsive.md) · v1.2 · 2026-10-27 · mirrors the IDs in [`../../TRACKER.md`](../../TRACKER.md) · frontend design remediation from [`frontend-audit.md`](../../frontend-audit.md); its P0 quality floor is Phase 0 work, not Wave 2
+**Version:** v1.4 · 2026-11-03 · W5-16 added from [`../analysis/L_landing.md`](../analysis/L_landing.md) · v1.3 · 2026-11-02 · Wave 5 added from [`../analysis/R_responsive.md`](../analysis/R_responsive.md) · v1.2 · 2026-10-27 · mirrors the IDs in [`../../TRACKER.md`](../../TRACKER.md) · frontend design remediation from [`frontend-audit.md`](../../frontend-audit.md); its P0 quality floor is Phase 0 work, not Wave 2
 
 The build broken into **stories**, wave by wave. Companion to [`../PLAN.md`](../PLAN.md) §11 (delivery and exit criteria) and [`../../TRACKER.md`](../../TRACKER.md) (what is done).
 
@@ -129,8 +129,9 @@ Screens/features: the app shell (header, tab bar, rail, sidebar), feed card and 
 | W5-13 | UI | **Overlays and settings.** `inset: 0` + `dvh` for every overlay; share-to-DM, project form and notifications as phone sheets; GIF picker clamped; settings as a list of sections with `/settings/:section` routes and back navigation. | overlays · `notification-bell` · `settings-page` · `app.routes.ts` | A-19; R-11, R-12 | M |
 | W5-14 | API/TEST | **Server-side post validation.** Bean validation on `CreatePostRequest` (non-blank title and body, lengths matching the columns); reject a past `scheduledAt`; specific 400 messages the composer can show. (Restricting `mediaUrls` to storage objects is H-01.) | `POST`/`PUT /api/posts` | R-31 | S |
 | W5-15 | UI | **Large-screen context column.** At ≥1280 the community About panel sits beside the posts, and post detail keeps the community card beside the article. No invented widgets. | `community-detail` · `post-detail` | R-13 | S |
+| W5-16 | UI/TEST | **Landing page without app chrome.** `/` gets `chrome: 'landing'` route data (extends W5-08's switch): no sidebar, rail, tab bar, hamburger or header search; header = logo + Sign in; footer with legal links and version. Rebuild `features/home` to `L_landing.md` §4: plain-ink headline, Signed/Anonymous specimen with the real anonymity rule, Join Vayam + Read the feed first, "Recently written" from `GET /api/posts?size=3` (hidden on error/empty), "Where to start" rows. Signed-in behaviour per Q-L01. Playwright: no sidebar and hero centred on `/` at 1440/1024/768/375, sidebar still on `/feed`; specs per §5. | `app.component` · `app-header` · `features/home` · `GET /api/posts` | A-22, A-15, A-20; L-01…L-09 | M |
 
-**Exit**: the Playwright overflow check is green in CI at 360/768/1024 on the main routes; no phone drawer, tab labels always visible, rail at 768–1023; every overlay closes on Escape and on back; Publish never fails silently and no draft is duplicated; login returns to `redirectUrl`; changing anonymity on a published post is rejected by a contract test; inputs ≥16px; keyboard and touch passes at 375/768/1024/1440 recorded in `TRACKER.md`.
+**Exit**: the Playwright overflow check is green in CI at 360/768/1024 on the main routes; no phone drawer, tab labels always visible, rail at 768–1023; every overlay closes on Escape and on back; Publish never fails silently and no draft is duplicated; login returns to `redirectUrl`; changing anonymity on a published post is rejected by a contract test; `/` renders without sidebar, rail or tab bar with its hero centred on the window; inputs ≥16px; keyboard and touch passes at 375/768/1024/1440 recorded in `TRACKER.md`.
 
 ---
 

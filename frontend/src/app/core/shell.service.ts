@@ -7,9 +7,13 @@ import { BehaviorSubject } from 'rxjs';
  * - `app`: header, sidebar/rail and the phone tab bar.
  * - `focus`: a task with its own way out (chat, composer): no tab bar.
  * - `auth`: sign-in pages: logo-only header, no sidebar, rail or tab bar.
+ * - `landing`: the guest landing page at `/` (A-22, W5-16): logo + Sign in, no search,
+ *   sidebar, rail or tab bar; the page draws its own footer.
  * `data.flush` drops the page padding so the route can own the whole area (chat).
  */
-export type Chrome = 'app' | 'focus' | 'auth';
+export type Chrome = 'app' | 'focus' | 'auth' | 'landing';
+
+const CHROMES: readonly Chrome[] = ['focus', 'auth', 'landing'];
 
 export interface ShellState {
   chrome: Chrome;
@@ -24,7 +28,7 @@ export function shellOf(root: ActivatedRouteSnapshot): ShellState {
   }
   const chrome = route.data['chrome'];
   return {
-    chrome: chrome === 'focus' || chrome === 'auth' ? chrome : 'app',
+    chrome: CHROMES.includes(chrome) ? chrome : 'app',
     flush: route.data['flush'] === true,
   };
 }

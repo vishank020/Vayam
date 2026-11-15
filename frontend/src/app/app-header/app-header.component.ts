@@ -21,7 +21,8 @@ import { ShellService } from '../core/shell.service';
     </div>
     <header class="navbar" [class.has-banner]="isAnonymousMode">
       <div class="navbar-left">
-        <a routerLink="/" class="logo" aria-label="Vayam home">
+        <!-- Members go to their feed; the landing page at / is for guests (Q-L01). -->
+        <a [routerLink]="(authService.currentUser$ | async) ? '/feed' : '/'" class="logo" aria-label="Vayam home">
           <!-- Mark: a broad-nib V (Sanskrit "we") — thick and thin strokes meeting, one signal dot. Source: public/favicon.svg -->
           <svg class="logo-mark" viewBox="10 10 46 44" aria-hidden="true">
             <path fill="currentColor" d="M10.8 14.2 L24.6 12.4 C27.6 21.8 30.4 30.8 33.2 39.4 L44.2 15.2 C45.8 12.4 50.4 11.2 54.2 12.2 C48.2 25 41.4 38.2 35.4 50.8 C34.4 52.8 31.8 52.8 30.8 50.6 C24.6 38.4 18 26.2 10.8 14.2 Z"/>
@@ -32,7 +33,12 @@ import { ShellService } from '../core/shell.service';
       </div>
 
       <!-- Sign-in pages get the logo only: the form is the task, the logo the way out (R-08). -->
-      <ng-container *ngIf="shell.current.chrome !== 'auth'">
+      <!-- The landing page: Sign in only. Its hero holds the one solid button, Join Vayam (L-04, W5-16). -->
+      <div class="navbar-right" *ngIf="shell.current.chrome === 'landing'">
+        <a routerLink="/login" class="nav-link">Sign in</a>
+      </div>
+
+      <ng-container *ngIf="shell.current.chrome !== 'auth' && shell.current.chrome !== 'landing'">
       <div class="navbar-center">
         <div class="search-bar">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

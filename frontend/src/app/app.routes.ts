@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { authGuard } from './core/auth.guard';
 import { unsavedChangesGuard } from './core/unsaved-changes.guard';
 import { adminGuard } from './core/admin.guard';
+import { guestHomeGuard } from './core/guest-home.guard';
 
 export const routes: Routes = [
   {
@@ -187,11 +188,13 @@ export const routes: Routes = [
     data: { title: 'Search | Vayam', description: 'Search across posts, communities, questions, and users on Vayam.' }
   },
   {
+    // The landing page is for people who have not joined; members go to their feed (Q-L01, A-22).
     path: '',
     pathMatch: 'full',
+    canActivate: [guestHomeGuard],
     loadComponent: () => import('./features/home/pages/home-page/home-page.component')
       .then(m => m.HomePageComponent),
-    data: { title: 'Vayam — we write here', description: 'Vayam is where students and developers write posts, ask questions and share projects, signed or anonymous.' }
+    data: { chrome: 'landing', title: 'Vayam — we write here', description: 'Vayam is where students and developers write posts, ask questions and share projects, signed or anonymous.' }
   },
   {
     path: '**',

@@ -10,7 +10,7 @@
 | **Stack** | Angular 18 (standalone, strict TS, plain CSS) · Spring Boot 3.2.5 (Java 17 source / 21 runtime, Maven) · PostgreSQL 16 + Flyway + pgcrypto · MinIO · STOMP/WebSocket |
 | **Data / source of truth** | PostgreSQL is the source of truth, built only by Flyway migrations **V1–V51** (32 tables). Media lives in MinIO. No production data in the repo; no seed dataset yet. |
 | **Open questions** | None blocking. Every gap is settled by an assumption in §3. |
-| **Plan version** | v1.3 · 2026-11-02 — **Wave 5 (phone, tablet and core flows)** added after Wave 4 from the responsive audit `docs/analysis/R_responsive.md`; anonymity is fixed at publish (A-20). v1.2 · 2026-10-27 — audit P0 quality floor moved from Wave 2 into Phase 0 (P0-05…P0-08) |
+| **Plan version** | v1.4 · 2026-11-03 — landing page audit `docs/analysis/L_landing.md`: no app chrome on `/` (A-22), story W5-16. v1.3 · 2026-11-02 — **Wave 5 (phone, tablet and core flows)** added after Wave 4 from the responsive audit `docs/analysis/R_responsive.md`; anonymity is fixed at publish (A-20). v1.2 · 2026-10-27 — audit P0 quality floor moved from Wave 2 into Phase 0 (P0-05…P0-08) |
 
 ### Document map
 
@@ -23,6 +23,7 @@
 | `docs/analysis/` | Analysis files (**[A] [B] …**), one per area; `_TEMPLATE_analysis.md` is the format |
 | `docs/source/` | Frozen source inputs and their manifest (snapshot `75406ea`) |
 | `frontend-audit.md` | Frontend design audit (2026-10-27): 18 findings, score 40/100, prioritized P0–P2 remediation; basis for §7.4 |
+| `docs/analysis/L_landing.md` | Landing page and sidebar audit (2026-11-03): 9 findings (L-01…L-09), the "no sidebar on `/`" decision and the landing design; mockup at `docs/design/landing-mockup.html`; basis for A-22 and W5-16 |
 | `docs/analysis/R_responsive.md` | Responsive and core-flow audit (2026-11-02): 31 findings (R-01…R-31) measured at 320–1440, navigation model, composer redesign; basis for Wave 5, A-19…A-21 and §7.3 |
 | `.claude/skills/frontend-design/SKILL.md` | Design benchmark used by the audit (typography, color, layout, quality floor) |
 | `AGENTS.md` | Code conventions, API gotchas, commands, production notes — authoritative for code |
@@ -102,6 +103,7 @@ Vayam is a web community platform. Users register, build a profile, join or crea
 | A-19 | Phone and tablet navigation | Below 768px a labelled tab bar (**Feed, Communities, Q&A, Messages, You**; guests get Feed, Communities, Q&A, Sign in) replaces the bottom-nav “Menu” tab, the header hamburger and the phone drawer. Search, notifications and create live in the header. 768–1023px uses a navigation rail; ≥1024px keeps the sidebar. Focused tasks (DM conversation, composer, auth pages) hide the tab bar. Overlays close on Escape and on the browser back gesture. | `R_responsive.md` §3, R-04, R-06, R-07 |
 | A-20 | Anonymity is fixed at publish | Whether a post is signed or anonymous is chosen in the composer and **cannot change once the post is published or scheduled**. A draft may still change, because nobody has read it. `PUT /api/posts/{id}` rejects a change to `isAnonymous` on a non-draft post with 400; the edit screen shows the choice read-only. Decided by the owner 2026-11-02. | Owner decision; `R_responsive.md` R-28 |
 | A-21 | Responsive authority | `docs/analysis/R_responsive.md` governs layout for phones and tablets the way `frontend-audit.md` governs the visual system: 0 horizontal overflow on the main routes at 320–1440, ≥16px form text, safe-area insets live (`viewport-fit=cover`), every fixed-bottom element clears the safe area and the tab bar. A Playwright overflow check enforces the first rule in CI (A-13 permits Playwright-driven Chromium). | `R_responsive.md` §0, §1, R-01, R-02, R-14 |
+| A-22 | Landing page has no app chrome | `/` is in front of the app, not part of it: no sidebar, rail, tab bar, hamburger or header search at any width. The header carries the logo and Sign in; a footer carries the legal links and version the sidebar used to hold. The page is centred on the window and uses the Margin two-column layout (writing left, authorship in the margin). Every other route keeps the A-19 shell. Signed-in members opening `/` go to `/feed`, and the header logo points to `/feed` for them (Q-L01, **confirmed by the owner 2026-11-15**). Proposed 2026-11-03; built in W5-16. | `L_landing.md` §1, §4; L-01…L-09 |
 
 ---
 
@@ -258,7 +260,7 @@ Avatars and post media go to MinIO; only URLs/keys are stored in PostgreSQL. Ver
 
 ### 7.1 Shell and routes
 
-Sticky header (search, notifications, user menu, hamburger ≤1023px), overlay sidebar with backdrop, bottom navigation on mobile, toast container. Routes: `/` (hero after W4-03; currently redirects to `/feed`), `/feed`, `/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email`, `/privacy-policy`, `/terms-and-conditions`, `/profile`, `/u/:username`, `/settings`, `/communities`, `/communities/new`, `/communities/:id`, `/communities/join/:code`, `/c/:slug`, `/questions`, `/questions/new`, `/questions/:id`, `/posts/new`, `/posts/:id`, `/posts/:id/edit`, `/dm`, `/dm/:id`, `/admin`, `/drafts`, `/search`, `** → /feed`.
+Sticky header (search, notifications, user menu, hamburger ≤1023px), overlay sidebar with backdrop, bottom navigation on mobile, toast container. The landing page `/` uses none of this shell (A-22, W5-16): logo + Sign in header, footer, no sidebar/rail/tab bar. Routes: `/` (landing page, W4-03; redesign in `docs/analysis/L_landing.md` §4), `/feed`, `/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email`, `/privacy-policy`, `/terms-and-conditions`, `/profile`, `/u/:username`, `/settings`, `/communities`, `/communities/new`, `/communities/:id`, `/communities/join/:code`, `/c/:slug`, `/questions`, `/questions/new`, `/questions/:id`, `/posts/new`, `/posts/:id`, `/posts/:id/edit`, `/dm`, `/dm/:id`, `/admin`, `/drafts`, `/search`, `** → /feed`.
 
 ### 7.2 Patterns
 

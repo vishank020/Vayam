@@ -4,6 +4,7 @@ import { RouterLink, RouterLinkActive, Router } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 import { DmService } from '../core/dm.service';
 import { Subscription } from 'rxjs';
+import { APP_VERSION } from '../core/version';
 
 @Component({
   selector: 'app-sidebar',
@@ -50,7 +51,7 @@ import { Subscription } from 'rxjs';
         <div class="legal-section">
           <a routerLink="/privacy-policy" class="legal-link">Privacy policy</a>
           <a routerLink="/terms-and-conditions" class="legal-link">Terms and conditions</a>
-          <span class="version">v1.0.0</span>
+          <span class="version">{{ version }}</span>
         </div>
       </nav>
     </aside>
@@ -179,6 +180,7 @@ import { Subscription } from 'rxjs';
   `]
 })
 export class AppSidebarComponent implements OnInit, OnDestroy {
+  readonly version = APP_VERSION;
   unreadDmCount = 0;
   private sub = new Subscription();
 

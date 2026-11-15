@@ -1,0 +1,7 @@
+# Keep host-built files out of the image: the builder installs its own Linux node_modules.
+node_modules
+dist
+.angular
+test-results
+playwright-report
+coverage

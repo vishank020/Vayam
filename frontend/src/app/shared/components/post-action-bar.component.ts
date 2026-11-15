@@ -26,21 +26,20 @@ export interface ActionBarPost {
  * Guests are asked to sign in; signed-in users get the share modal at the app root.
  */
 @Component({
-  selector: 'app-post-action-bar',
-  standalone: true,
-  imports: [CommonModule, RouterLink],
-  template: `
+    selector: 'app-post-action-bar',
+    imports: [CommonModule, RouterLink],
+    template: `
     <div class="action-bar">
       <div class="vote-pair">
         <button type="button" class="action-pill" [class.active-like]="post.userVote === 1" (click)="vote($event, 1)"
-                [attr.aria-pressed]="post.userVote === 1" [attr.aria-label]="'Like, ' + countLabel(post.upvoteCount, 'like')">
+          [attr.aria-pressed]="post.userVote === 1" [attr.aria-label]="'Like, ' + countLabel(post.upvoteCount, 'like')">
           <svg width="18" height="18" viewBox="0 0 24 24" [attr.fill]="post.userVote === 1 ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path>
           </svg>
           <span aria-hidden="true">{{ post.upvoteCount || 0 }}</span>
         </button>
         <button type="button" class="action-pill" [class.active-dislike]="post.userVote === -1" (click)="vote($event, -1)"
-                [attr.aria-pressed]="post.userVote === -1" [attr.aria-label]="'Dislike, ' + countLabel(post.downvoteCount, 'dislike')">
+          [attr.aria-pressed]="post.userVote === -1" [attr.aria-label]="'Dislike, ' + countLabel(post.downvoteCount, 'dislike')">
           <svg width="18" height="18" viewBox="0 0 24 24" [attr.fill]="post.userVote === -1 ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3"></path>
           </svg>
@@ -48,14 +47,18 @@ export interface ActionBarPost {
         </button>
       </div>
 
-      <a *ngIf="!commentsClick.observed" class="action-pill" [routerLink]="['/posts', post.id]" fragment="comments"
-         [attr.aria-label]="countLabel(comments, 'comment')">
-        <ng-container *ngTemplateOutlet="commentIcon"></ng-container>
-      </a>
-      <button *ngIf="commentsClick.observed" type="button" class="action-pill" (click)="commentsClick.emit()"
-              [attr.aria-label]="countLabel(comments, 'comment')">
-        <ng-container *ngTemplateOutlet="commentIcon"></ng-container>
-      </button>
+      @if (!commentsClick.observed) {
+        <a class="action-pill" [routerLink]="['/posts', post.id]" fragment="comments"
+          [attr.aria-label]="countLabel(comments, 'comment')">
+          <ng-container *ngTemplateOutlet="commentIcon"></ng-container>
+        </a>
+      }
+      @if (commentsClick.observed) {
+        <button type="button" class="action-pill" (click)="commentsClick.emit()"
+          [attr.aria-label]="countLabel(comments, 'comment')">
+          <ng-container *ngTemplateOutlet="commentIcon"></ng-container>
+        </button>
+      }
       <ng-template #commentIcon>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
@@ -64,7 +67,7 @@ export interface ActionBarPost {
       </ng-template>
 
       <button type="button" class="action-pill" [class.active-save]="post.isSaved" (click)="save($event)"
-              [attr.aria-pressed]="!!post.isSaved" aria-label="Save">
+        [attr.aria-pressed]="!!post.isSaved" aria-label="Save">
         <svg width="18" height="18" viewBox="0 0 24 24" [attr.fill]="post.isSaved ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
         </svg>
@@ -83,8 +86,8 @@ export interface ActionBarPost {
       </button>
     </div>
 
-  `,
-  styles: [`
+    `,
+    styles: [`
     /* Positioned without a z-index: it follows the card's title in the DOM, so it paints above
        the title's hit area without a stacking context. */
     :host { display: block; position: relative; }
@@ -106,7 +109,7 @@ export interface ActionBarPost {
       .action-pill { gap: var(--sp-xs); padding: var(--sp-xs); min-width: 40px; }
       .vote-pair { margin-right: auto; }
     }
-  `],
+  `]
 })
 export class PostActionBarComponent implements OnInit {
   @Input({ required: true }) post!: ActionBarPost;

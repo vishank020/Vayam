@@ -1,105 +1,127 @@
 import { Component } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { CommonModule } from '@angular/common';
+
 import { AuthService } from '../../../../core/auth.service';
 import { safeRedirectUrl } from '../../../../core/sign-in.service';
 
 @Component({
-  selector: 'app-login',
-  standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
-  template: `
+    selector: 'app-login',
+    imports: [FormsModule, RouterLink],
+    template: `
     <div class="login-container">
       <div class="login-card">
-        <h1 *ngIf="step === 'login'">Sign in</h1>
-        <p class="subtitle" *ngIf="step === 'login'">Welcome back.</p>
-        
-        <h1 *ngIf="step === '2fa'">Two-factor authentication</h1>
-        <p class="subtitle" *ngIf="step === '2fa'">Enter the 6-digit code from your authenticator app</p>
+        @if (step === 'login') {
+          <h1>Sign in</h1>
+        }
+        @if (step === 'login') {
+          <p class="subtitle">Welcome back.</p>
+        }
 
-        <form *ngIf="step === 'login'" (ngSubmit)="onSubmit()" #loginForm="ngForm">
-          <div class="form-group">
-            <label for="username">Username</label>
-            <input
-              id="username"
-              name="username"
-              [(ngModel)]="username"
-              required
-              #usernameInput="ngModel"
-              placeholder="Enter your username"
-            />
-            <small *ngIf="usernameInput.invalid && usernameInput.touched" class="error">
-              Username is required
-            </small>
-          </div>
+        @if (step === '2fa') {
+          <h1>Two-factor authentication</h1>
+        }
+        @if (step === '2fa') {
+          <p class="subtitle">Enter the 6-digit code from your authenticator app</p>
+        }
 
-          <div class="form-group">
-            <label for="password">Password</label>
-            <div class="password-field">
+        @if (step === 'login') {
+          <form (ngSubmit)="onSubmit()" #loginForm="ngForm">
+            <div class="form-group">
+              <label for="username">Username</label>
               <input
-                id="password"
-                name="password"
-                [type]="showPassword ? 'text' : 'password'"
-                [(ngModel)]="password"
+                id="username"
+                name="username"
+                [(ngModel)]="username"
                 required
-                #passwordInput="ngModel"
-                placeholder="Enter your password"
-                class="password-input"
-              />
-              <button type="button" (click)="showPassword = !showPassword"
-                      class="password-toggle">
-                <svg *ngIf="showPassword" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-                  <line x1="1" y1="1" x2="23" y2="23"></line>
-                </svg>
-                <svg *ngIf="!showPassword" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                  <circle cx="12" cy="12" r="3"></circle>
-                </svg>
-              </button>
+                #usernameInput="ngModel"
+                placeholder="Enter your username"
+                />
+              @if (usernameInput.invalid && usernameInput.touched) {
+                <small class="error">
+                  Username is required
+                </small>
+              }
             </div>
-            <small *ngIf="passwordInput.invalid && passwordInput.touched" class="error">
-              Password is required
-            </small>
-          </div>
+            <div class="form-group">
+              <label for="password">Password</label>
+              <div class="password-field">
+                <input
+                  id="password"
+                  name="password"
+                  [type]="showPassword ? 'text' : 'password'"
+                  [(ngModel)]="password"
+                  required
+                  #passwordInput="ngModel"
+                  placeholder="Enter your password"
+                  class="password-input"
+                  />
+                <button type="button" (click)="showPassword = !showPassword"
+                  class="password-toggle">
+                  @if (showPassword) {
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                      <line x1="1" y1="1" x2="23" y2="23"></line>
+                    </svg>
+                  }
+                  @if (!showPassword) {
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                      <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                  }
+                </button>
+              </div>
+              @if (passwordInput.invalid && passwordInput.touched) {
+                <small class="error">
+                  Password is required
+                </small>
+              }
+            </div>
+            @if (error) {
+              <div class="error-message">{{ error }}</div>
+            }
+            <button type="submit" [disabled]="loginForm.invalid || loading" class="btn-primary">
+              {{ loading ? 'Signing in...' : 'Sign in' }}
+            </button>
+          </form>
+        }
 
-          <div *ngIf="error" class="error-message">{{ error }}</div>
+        @if (step === '2fa') {
+          <form (ngSubmit)="onVerify()" #totpForm="ngForm">
+            <div class="form-group">
+              <label for="totpCode">Authenticator code</label>
+              <input
+                id="totpCode"
+                name="totpCode"
+                type="text"
+                [(ngModel)]="totpCode"
+                required
+                pattern="[0-9]{6}"
+                maxlength="6"
+                #codeInput="ngModel"
+                placeholder="123456"
+                />
+              @if (codeInput.invalid && codeInput.touched) {
+                <small class="error">
+                  Please enter a valid 6-digit code
+                </small>
+              }
+            </div>
+            @if (error) {
+              <div class="error-message">{{ error }}</div>
+            }
+            <button type="submit" [disabled]="totpForm.invalid || loading" class="btn-primary">
+              {{ loading ? 'Verifying...' : 'Verify' }}
+            </button>
+          </form>
+        }
 
-          <button type="submit" [disabled]="loginForm.invalid || loading" class="btn-primary">
-            {{ loading ? 'Signing in...' : 'Sign in' }}
-          </button>
-        </form>
-
-        <form *ngIf="step === '2fa'" (ngSubmit)="onVerify()" #totpForm="ngForm">
-          <div class="form-group">
-            <label for="totpCode">Authenticator code</label>
-            <input
-              id="totpCode"
-              name="totpCode"
-              type="text"
-              [(ngModel)]="totpCode"
-              required
-              pattern="[0-9]{6}"
-              maxlength="6"
-              #codeInput="ngModel"
-              placeholder="123456"
-            />
-            <small *ngIf="codeInput.invalid && codeInput.touched" class="error">
-              Please enter a valid 6-digit code
-            </small>
-          </div>
-
-          <div *ngIf="error" class="error-message">{{ error }}</div>
-
-          <button type="submit" [disabled]="totpForm.invalid || loading" class="btn-primary">
-            {{ loading ? 'Verifying...' : 'Verify' }}
-          </button>
-        </form>
-
-        <p class="footer-text" *ngIf="step === 'login'">
-          Don't have an account? <a routerLink="/register" [queryParams]="redirectUrl ? { redirectUrl: redirectUrl } : {}">Sign up</a>
-        </p>
+        @if (step === 'login') {
+          <p class="footer-text">
+            Don't have an account? <a routerLink="/register" [queryParams]="redirectUrl ? { redirectUrl: redirectUrl } : {}">Sign up</a>
+          </p>
+        }
 
         <div class="legal-links">
           <a href="/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy policy</a>
@@ -108,8 +130,8 @@ import { safeRedirectUrl } from '../../../../core/sign-in.service';
         </div>
       </div>
     </div>
-  `,
-  styles: [`
+    `,
+    styles: [`
     .login-container {
       display: flex;
       justify-content: center;

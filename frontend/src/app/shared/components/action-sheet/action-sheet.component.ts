@@ -1,7 +1,7 @@
 import {
   Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, SimpleChanges, ViewChild,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 
 /**
  * One menu surface for post and comment actions (W5-03, R-03, R-11).
@@ -16,19 +16,18 @@ import { CommonModule } from '@angular/common';
  * its history entry instead of going back, so a navigating item is not undone.
  */
 @Component({
-  selector: 'app-action-sheet',
-  standalone: true,
-  imports: [CommonModule],
-  template: `
-    <ng-container *ngIf="open">
+    selector: 'app-action-sheet',
+    imports: [],
+    template: `
+    @if (open) {
       <div class="sheet-scrim" (click)="dismiss()" aria-hidden="true"></div>
       <div #panel class="sheet" role="menu" [attr.aria-label]="label" (click)="$event.stopPropagation()">
         <ng-content></ng-content>
         <button type="button" class="sheet-cancel" (click)="dismiss()">Cancel</button>
       </div>
-    </ng-container>
-  `,
-  styles: [`
+    }
+    `,
+    styles: [`
     :host { display: contents; }
     .sheet-scrim { display: none; }
     .sheet {
@@ -58,7 +57,7 @@ import { CommonModule } from '@angular/common';
       }
       .sheet-cancel:hover { background: var(--hover); }
     }
-  `],
+  `]
 })
 export class ActionSheetComponent implements OnChanges, OnDestroy {
   @Input() open = false;

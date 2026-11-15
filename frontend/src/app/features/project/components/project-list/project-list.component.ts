@@ -1,43 +1,70 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { ProjectService, ProjectResponse } from '../../../../core/project.service';
 import { PostSkeletonComponent } from '../../../../shared/components/post-skeleton.component';
 
 @Component({
-  selector: 'app-project-list',
-  standalone: true,
-  imports: [CommonModule, FormsModule, PostSkeletonComponent],
-  template: `
-    <div class="project-list" *ngIf="projects.length > 0">
-      <div class="project-card" *ngFor="let project of projects">
-        <div class="project-header">
-          <h3 class="project-title">{{ project.title }}</h3>
-          <div class="project-dates" *ngIf="project.startDate || project.endDate">
-            {{ project.startDate || '?' }} – {{ project.endDate || 'Present' }}
+    selector: 'app-project-list',
+    imports: [FormsModule, PostSkeletonComponent],
+    template: `
+    @if (projects.length > 0) {
+      <div class="project-list">
+        @for (project of projects; track project) {
+          <div class="project-card">
+            <div class="project-header">
+              <h3 class="project-title">{{ project.title }}</h3>
+              @if (project.startDate || project.endDate) {
+                <div class="project-dates">
+                  {{ project.startDate || '?' }} – {{ project.endDate || 'Present' }}
+                </div>
+              }
+              @if (editable) {
+                <div class="project-actions">
+                  <button class="btn-sm btn-edit" (click)="edit.emit(project)">Edit</button>
+                  <button class="btn-sm btn-delete" (click)="delete.emit(project)">Delete</button>
+                </div>
+              }
+            </div>
+            @if (project.description) {
+              <p class="project-description">{{ project.description }}</p>
+            }
+            @if (project.techStack) {
+              <div class="project-tech">
+                @for (tech of parseTech(project.techStack); track tech) {
+                  <span class="tech-tag">{{ tech }}</span>
+                }
+              </div>
+            }
+            @if (project.repoUrl || project.liveUrl) {
+              <div class="project-links">
+                @if (project.repoUrl) {
+                  <a [href]="project.repoUrl" target="_blank" class="project-link">Repo</a>
+                }
+                @if (project.liveUrl) {
+                  <a [href]="project.liveUrl" target="_blank" class="project-link">Live</a>
+                }
+              </div>
+            }
           </div>
-          <div class="project-actions" *ngIf="editable">
-            <button class="btn-sm btn-edit" (click)="edit.emit(project)">Edit</button>
-            <button class="btn-sm btn-delete" (click)="delete.emit(project)">Delete</button>
-          </div>
-        </div>
-        <p class="project-description" *ngIf="project.description">{{ project.description }}</p>
-        <div class="project-tech" *ngIf="project.techStack">
-          <span class="tech-tag" *ngFor="let tech of parseTech(project.techStack)">{{ tech }}</span>
-        </div>
-        <div class="project-links" *ngIf="project.repoUrl || project.liveUrl">
-          <a *ngIf="project.repoUrl" [href]="project.repoUrl" target="_blank" class="project-link">Repo</a>
-          <a *ngIf="project.liveUrl" [href]="project.liveUrl" target="_blank" class="project-link">Live</a>
-        </div>
+        }
       </div>
-    </div>
-    <div class="empty" *ngIf="projects.length === 0 && !loading">
-      <p *ngIf="!editable">No projects yet.</p>
-      <p *ngIf="editable">No projects yet. Add your first project.</p>
-    </div>
-    <app-post-skeleton *ngIf="loading" [count]="3"></app-post-skeleton>
-  `,
-  styles: [`
+    }
+    @if (projects.length === 0 && !loading) {
+      <div class="empty">
+        @if (!editable) {
+          <p>No projects yet.</p>
+        }
+        @if (editable) {
+          <p>No projects yet. Add your first project.</p>
+        }
+      </div>
+    }
+    @if (loading) {
+      <app-post-skeleton [count]="3"></app-post-skeleton>
+    }
+    `,
+    styles: [`
     .project-list { display: flex; flex-direction: column; gap: var(--sp-md); }
     .project-card {
       background: var(--paper);

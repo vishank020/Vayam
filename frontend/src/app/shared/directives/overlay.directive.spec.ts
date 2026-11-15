@@ -1,16 +1,19 @@
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { CommonModule } from '@angular/common';
+
 import { Router, provideRouter } from '@angular/router';
 import { OverlayDirective } from './overlay.directive';
 
 @Component({
-  standalone: true,
-  imports: [CommonModule, OverlayDirective],
-  template: `
-    <div class="a" *ngIf="a" appOverlay (appOverlayClose)="a = false; closedA = closedA + 1"></div>
-    <div class="b" *ngIf="b" appOverlay (appOverlayClose)="b = false; closedB = closedB + 1"></div>
-  `,
+    imports: [OverlayDirective],
+    template: `
+    @if (a) {
+      <div class="a" appOverlay (appOverlayClose)="a = false; closedA = closedA + 1"></div>
+    }
+    @if (b) {
+      <div class="b" appOverlay (appOverlayClose)="b = false; closedB = closedB + 1"></div>
+    }
+    `
 })
 class HostComponent {
   a = false;

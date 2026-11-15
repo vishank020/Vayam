@@ -1,14 +1,13 @@
 import { Component } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { CommonModule } from '@angular/common';
+
 import { CommunityService } from '../../../../core/community.service';
 
 @Component({
-  selector: 'app-create-community',
-  standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
-  template: `
+    selector: 'app-create-community',
+    imports: [FormsModule, RouterLink],
+    template: `
     <div class="container">
       <div class="card">
         <h1>Create community</h1>
@@ -26,10 +25,12 @@ import { CommunityService } from '../../../../core/community.service';
               minlength="2"
               #nameInput="ngModel"
               placeholder="e.g. React Developers"
-            />
-            <small *ngIf="nameInput.invalid && nameInput.touched" class="error">
-              Name must be at least 2 characters
-            </small>
+              />
+            @if (nameInput.invalid && nameInput.touched) {
+              <small class="error">
+                Name must be at least 2 characters
+              </small>
+            }
           </div>
 
           <div class="form-group">
@@ -43,7 +44,7 @@ import { CommunityService } from '../../../../core/community.service';
                 (ngModelChange)="onSlugChange($event)"
                 required
                 placeholder="react-developers"
-              />
+                />
             </div>
             <small class="slug-preview">
               URL preview: <strong>c/{{ slug || 'your-slug' }}</strong>
@@ -81,7 +82,9 @@ import { CommunityService } from '../../../../core/community.service';
             </div>
           </div>
 
-          <div *ngIf="error" class="error-message">{{ error }}</div>
+          @if (error) {
+            <div class="error-message">{{ error }}</div>
+          }
 
           <button type="submit" [disabled]="form.invalid || loading" class="btn-primary">
             {{ loading ? 'Creating...' : 'Create community' }}
@@ -93,8 +96,8 @@ import { CommunityService } from '../../../../core/community.service';
         </p>
       </div>
     </div>
-  `,
-  styles: [`
+    `,
+    styles: [`
     .container {
       display: flex; justify-content: center; align-items: center; min-height: 100vh; background: var(--paper);
     }

@@ -10,55 +10,74 @@ import { AuthService } from '../../../../core/auth.service';
 import { SignInService } from '../../../../core/sign-in.service';
 
 @Component({
-  selector: 'app-search-page',
-  standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, PostSkeletonComponent, SentenceCasePipe],
-  template: `
+    selector: 'app-search-page',
+    imports: [CommonModule, FormsModule, RouterLink, PostSkeletonComponent, SentenceCasePipe],
+    template: `
     <div class="search-page">
-      <app-post-skeleton *ngIf="loading" [count]="5"></app-post-skeleton>
+      @if (loading) {
+        <app-post-skeleton [count]="5"></app-post-skeleton>
+      }
 
-      <div class="no-results" *ngIf="!loading && searched && results.length === 0">
-        No results found for "{{ initialQuery }}"
-      </div>
-
-      <div class="results" *ngIf="results.length > 0">
-        <div class="result-card" *ngFor="let result of results">
-          <div class="result-card-header">
-            <span class="result-type" [ngClass]="'type--' + result.type.toLowerCase()">
-              {{ result.type | sentenceCase }}
-            </span>
-          </div>
-          <div class="result-content-row">
-            <div *ngIf="result.type === 'USER'" class="result-avatar">
-              <div *ngIf="result.avatarUrl" class="img-wrapper search-avatar-wrapper">
-                <div class="skeleton skeleton-overlay" *ngIf="!isImageLoaded(result.avatarUrl)"></div>
-                <img [src]="result.avatarUrl" (load)="onImageLoaded(result.avatarUrl)" class="search-avatar-img" alt="avatar" />
-              </div>
-              <div *ngIf="!result.avatarUrl" class="search-avatar-initials">
-                {{ (result.title || '?')[0] | uppercase }}
-              </div>
-            </div>
-            <div class="result-text">
-              <a [routerLink]="result.url" class="result-title">{{ result.title }}</a>
-              <p class="result-desc">{{ result.description }}</p>
-            </div>
-            <div *ngIf="result.type === 'USER' && result.id !== currentUserId" class="result-actions">
-              <button class="follow-btn" (click)="toggleFollow($event, result)" [class.following]="followedUsers[result.id]">
-                {{ followedUsers[result.id] ? 'Following' : 'Follow' }}
-              </button>
-            </div>
-          </div>
+      @if (!loading && searched && results.length === 0) {
+        <div class="no-results">
+          No results found for "{{ initialQuery }}"
         </div>
-      </div>
+      }
 
-      <div class="pagination" *ngIf="totalPages > 1">
-        <button [disabled]="page === 0" (click)="goToPage(page - 1)">Previous</button>
-        <span>Page {{ page + 1 }} of {{ totalPages }}</span>
-        <button [disabled]="page >= totalPages - 1" (click)="goToPage(page + 1)">Next</button>
-      </div>
+      @if (results.length > 0) {
+        <div class="results">
+          @for (result of results; track result) {
+            <div class="result-card">
+              <div class="result-card-header">
+                <span class="result-type" [ngClass]="'type--' + result.type.toLowerCase()">
+                  {{ result.type | sentenceCase }}
+                </span>
+              </div>
+              <div class="result-content-row">
+                @if (result.type === 'USER') {
+                  <div class="result-avatar">
+                    @if (result.avatarUrl) {
+                      <div class="img-wrapper search-avatar-wrapper">
+                        @if (!isImageLoaded(result.avatarUrl)) {
+                          <div class="skeleton skeleton-overlay"></div>
+                        }
+                        <img [src]="result.avatarUrl" (load)="onImageLoaded(result.avatarUrl)" class="search-avatar-img" alt="avatar" />
+                      </div>
+                    }
+                    @if (!result.avatarUrl) {
+                      <div class="search-avatar-initials">
+                        {{ (result.title || '?')[0] | uppercase }}
+                      </div>
+                    }
+                  </div>
+                }
+                <div class="result-text">
+                  <a [routerLink]="result.url" class="result-title">{{ result.title }}</a>
+                  <p class="result-desc">{{ result.description }}</p>
+                </div>
+                @if (result.type === 'USER' && result.id !== currentUserId) {
+                  <div class="result-actions">
+                    <button class="follow-btn" (click)="toggleFollow($event, result)" [class.following]="followedUsers[result.id]">
+                      {{ followedUsers[result.id] ? 'Following' : 'Follow' }}
+                    </button>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      @if (totalPages > 1) {
+        <div class="pagination">
+          <button [disabled]="page === 0" (click)="goToPage(page - 1)">Previous</button>
+          <span>Page {{ page + 1 }} of {{ totalPages }}</span>
+          <button [disabled]="page >= totalPages - 1" (click)="goToPage(page + 1)">Next</button>
+        </div>
+      }
     </div>
-  `,
-  styles: [`
+    `,
+    styles: [`
     .search-page {
       max-width: var(--container-feed);
       margin: var(--sp-xl) auto;
@@ -161,7 +180,7 @@ import { SignInService } from '../../../../core/sign-in.service';
     .pagination button:disabled { opacity: 0.5; cursor: not-allowed; }
     .pagination button:hover:not(:disabled) { background: var(--hover); border-color: var(--ink); }
     .pagination span { font-size: var(--fs-sm); color: var(--muted); font-weight: 600; }
-    
+
     .result-actions {
       flex-shrink: 0;
     }

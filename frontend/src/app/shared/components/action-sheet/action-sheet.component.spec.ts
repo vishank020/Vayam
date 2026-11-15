@@ -3,12 +3,11 @@ import { TestBed } from '@angular/core/testing';
 import { ActionSheetComponent } from './action-sheet.component';
 
 @Component({
-  standalone: true,
-  imports: [ActionSheetComponent],
-  template: `
+    imports: [ActionSheetComponent],
+    template: `
     <app-action-sheet [open]="open" (dismissed)="open = false; dismissals = dismissals + 1">
       <button class="item" (click)="open = false">Choose</button>
-    </app-action-sheet>`,
+    </app-action-sheet>`
 })
 class HostComponent {
   open = false;

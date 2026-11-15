@@ -1,23 +1,30 @@
 import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ToastService, Toast } from '../../core/toast.service';
 
 @Component({
-  selector: 'app-toast-container',
-  standalone: true,
-  imports: [CommonModule],
-  template: `
-    <div class="toast-container" *ngIf="toastService.toasts.length > 0">
-      <div *ngFor="let toast of toastService.toasts" class="toast" [class.toast--success]="toast.type === 'success'" [class.toast--error]="toast.type === 'error'" [class.toast--undo]="toast.type === 'undo'">
-        <span class="toast-message">{{ toast.message }}</span>
-        <button *ngIf="toast.hasUndo" class="btn-undo" (click)="undo(toast)">Undo</button>
-        <button *ngIf="!toast.hasUndo" class="btn-close" (click)="toastService.remove(toast.id)">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"></path></svg>
-        </button>
+    selector: 'app-toast-container',
+    imports: [],
+    template: `
+    @if (toastService.toasts.length > 0) {
+      <div class="toast-container">
+        @for (toast of toastService.toasts; track toast) {
+          <div class="toast" [class.toast--success]="toast.type === 'success'" [class.toast--error]="toast.type === 'error'" [class.toast--undo]="toast.type === 'undo'">
+            <span class="toast-message">{{ toast.message }}</span>
+            @if (toast.hasUndo) {
+              <button class="btn-undo" (click)="undo(toast)">Undo</button>
+            }
+            @if (!toast.hasUndo) {
+              <button class="btn-close" (click)="toastService.remove(toast.id)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+              </button>
+            }
+          </div>
+        }
       </div>
-    </div>
-  `,
-  styles: [`
+    }
+    `,
+    styles: [`
     .toast-container {
       position: fixed;
       bottom: 2rem;
@@ -29,7 +36,7 @@ import { ToastService, Toast } from '../../core/toast.service';
       gap: var(--sp-md);
       pointer-events: none;
     }
-    
+
     .toast {
       background-color: var(--ink);
       color: var(--paper);
@@ -63,7 +70,7 @@ import { ToastService, Toast } from '../../core/toast.service';
       transition: opacity 0.2s;
     }
     .btn-undo:hover { opacity: 0.7; }
-    
+
     .btn-close {
       background: transparent;
       border: none;

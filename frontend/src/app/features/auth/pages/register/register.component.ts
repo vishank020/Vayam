@@ -1,15 +1,14 @@
 import { Component } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { CommonModule } from '@angular/common';
+
 import { AuthService } from '../../../../core/auth.service';
 import { safeRedirectUrl } from '../../../../core/sign-in.service';
 
 @Component({
-  selector: 'app-register',
-  standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
-  template: `
+    selector: 'app-register',
+    imports: [FormsModule, RouterLink],
+    template: `
     <div class="register-container">
       <div class="register-card">
         <h1>Sign up</h1>
@@ -26,10 +25,12 @@ import { safeRedirectUrl } from '../../../../core/sign-in.service';
               minlength="3"
               #usernameInput="ngModel"
               placeholder="Choose a username"
-            />
-            <small *ngIf="usernameInput.invalid && usernameInput.touched" class="error">
-              Username must be at least 3 characters
-            </small>
+              />
+            @if (usernameInput.invalid && usernameInput.touched) {
+              <small class="error">
+                Username must be at least 3 characters
+              </small>
+            }
           </div>
 
           <div class="form-group">
@@ -43,10 +44,12 @@ import { safeRedirectUrl } from '../../../../core/sign-in.service';
               email
               #emailInput="ngModel"
               placeholder="Enter your email"
-            />
-            <small *ngIf="emailInput.invalid && emailInput.touched" class="error">
-              A valid email is required
-            </small>
+              />
+            @if (emailInput.invalid && emailInput.touched) {
+              <small class="error">
+                A valid email is required
+              </small>
+            }
           </div>
 
           <div class="form-group">
@@ -62,22 +65,28 @@ import { safeRedirectUrl } from '../../../../core/sign-in.service';
                 #passwordInput="ngModel"
                 placeholder="Create a password"
                 class="password-input"
-              />
+                />
               <button type="button" (click)="showPassword = !showPassword"
-                      class="password-toggle">
-                <svg *ngIf="showPassword" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-                  <line x1="1" y1="1" x2="23" y2="23"></line>
-                </svg>
-                <svg *ngIf="!showPassword" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                  <circle cx="12" cy="12" r="3"></circle>
-                </svg>
+                class="password-toggle">
+                @if (showPassword) {
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                  </svg>
+                }
+                @if (!showPassword) {
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                }
               </button>
             </div>
-            <small *ngIf="passwordInput.invalid && passwordInput.touched" class="error">
-              Password must be 8-100 characters and contain at least one uppercase, lowercase, digit, and special character (&#64;$!%*?&._#-).
-            </small>
+            @if (passwordInput.invalid && passwordInput.touched) {
+              <small class="error">
+                Password must be 8-100 characters and contain at least one uppercase, lowercase, digit, and special character (&#64;$!%*?&._#-).
+              </small>
+            }
           </div>
 
           <div class="form-group">
@@ -87,7 +96,7 @@ import { safeRedirectUrl } from '../../../../core/sign-in.service';
               name="displayName"
               [(ngModel)]="displayName"
               placeholder="How others see you"
-            />
+              />
           </div>
 
           <div class="legal-consent">
@@ -98,7 +107,7 @@ import { safeRedirectUrl } from '../../../../core/sign-in.service';
                 [(ngModel)]="acceptedTerms"
                 #acceptedTermsInput="ngModel"
                 required
-              />
+                />
               <span>
                 I have read and agree to the
                 <a href="/terms-and-conditions" target="_blank" rel="noopener noreferrer" (click)="$event.stopPropagation()">Terms and conditions</a>
@@ -106,9 +115,11 @@ import { safeRedirectUrl } from '../../../../core/sign-in.service';
                 <a href="/privacy-policy" target="_blank" rel="noopener noreferrer" (click)="$event.stopPropagation()">Privacy policy</a>
               </span>
             </label>
-            <small *ngIf="showConsentError" class="error">
-              Please accept the terms and conditions and the privacy policy to continue.
-            </small>
+            @if (showConsentError) {
+              <small class="error">
+                Please accept the terms and conditions and the privacy policy to continue.
+              </small>
+            }
           </div>
 
           <p class="legal-disclaimer">
@@ -118,7 +129,9 @@ import { safeRedirectUrl } from '../../../../core/sign-in.service';
             <a href="/privacy-policy" target="_blank" rel="noopener noreferrer">privacy policy</a>.
           </p>
 
-          <div *ngIf="error" class="error-message">{{ error }}</div>
+          @if (error) {
+            <div class="error-message">{{ error }}</div>
+          }
 
           <button type="submit" [disabled]="registerForm.invalid || loading || !acceptedTerms" class="btn-primary">
             {{ loading ? 'Signing up…' : 'Sign up' }}
@@ -130,8 +143,8 @@ import { safeRedirectUrl } from '../../../../core/sign-in.service';
         </p>
       </div>
     </div>
-  `,
-  styles: [`
+    `,
+    styles: [`
     .register-container {
       display: flex;
       justify-content: center;

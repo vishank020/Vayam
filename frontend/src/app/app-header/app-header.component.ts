@@ -9,16 +9,17 @@ import { NotificationBellComponent } from '../features/notification/notification
 import { ShellService } from '../core/shell.service';
 
 @Component({
-  selector: 'app-header',
-  standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule, NotificationBellComponent],
-  template: `
-    <div class="anon-banner" *ngIf="isAnonymousMode">
-      <div class="anon-banner-content">
-        <span>👤 Anonymous browsing is on</span>
-        <button class="btn-disable-anon" (click)="toggleAnonymousMode()">Disable</button>
+    selector: 'app-header',
+    imports: [CommonModule, RouterLink, FormsModule, NotificationBellComponent],
+    template: `
+    @if (isAnonymousMode) {
+      <div class="anon-banner">
+        <div class="anon-banner-content">
+          <span>👤 Anonymous browsing is on</span>
+          <button class="btn-disable-anon" (click)="toggleAnonymousMode()">Disable</button>
+        </div>
       </div>
-    </div>
+    }
     <header class="navbar" [class.has-banner]="isAnonymousMode">
       <div class="navbar-left">
         <!-- Members go to their feed; the landing page at / is for guests (Q-L01). -->
@@ -34,93 +35,94 @@ import { ShellService } from '../core/shell.service';
 
       <!-- Sign-in pages get the logo only: the form is the task, the logo the way out (R-08). -->
       <!-- The landing page: Sign in only. Its hero holds the one solid button, Join Vayam (L-04, W5-16). -->
-      <div class="navbar-right" *ngIf="shell.current.chrome === 'landing'">
-        <a routerLink="/login" class="nav-link">Sign in</a>
-      </div>
-
-      <ng-container *ngIf="shell.current.chrome !== 'auth' && shell.current.chrome !== 'landing'">
-      <div class="navbar-center">
-        <div class="search-bar">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-          <input 
-            type="text" 
-            placeholder="Search posts, communities, users..." 
-            [(ngModel)]="searchQuery" 
-            (keyup.enter)="onSearch()"
-          />
+      @if (shell.current.chrome === 'landing') {
+        <div class="navbar-right">
+          <a routerLink="/login" class="nav-link">Sign in</a>
         </div>
-      </div>
+      }
 
-      <div class="navbar-right">
-        <!-- Below 1024 search is a task one tap away, not a squeezed field (R-08). -->
-        <a routerLink="/search" class="icon-link search-link" aria-label="Search">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-        </a>
-        <ng-container *ngIf="authService.currentUser$ | async as user; else unauth">
-          <button class="btn-create-post" (click)="onCreatePostClick()" aria-label="Create post">
+      @if (shell.current.chrome !== 'auth' && shell.current.chrome !== 'landing') {
+        <div class="navbar-center">
+          <div class="search-bar">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <line x1="12" y1="5" x2="12" y2="19"></line>
-              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
-            <span>Create post</span>
-          </button>
-
-          <app-notification-bell></app-notification-bell>
-
-          <div class="avatar-container" (keydown.escape)="dropdownOpen = false">
-            <button
-              type="button"
-              class="avatar-trigger"
-              (click)="toggleDropdown($event)"
-              aria-label="Account menu"
-              aria-haspopup="menu"
-              [attr.aria-expanded]="dropdownOpen"
-            >
-              <ng-container *ngIf="isAnonymousMode; else normalAvatar">
-                <span class="avatar-circle anon-avatar">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                </span>
-              </ng-container>
-              <ng-template #normalAvatar>
-                <img *ngIf="user.avatarUrl" [src]="user.avatarUrl" class="avatar-img" alt="User avatar" />
-                <span *ngIf="!user.avatarUrl" class="avatar-circle">
-                  {{ getInitials(user.displayName || user.username) }}
-                </span>
-              </ng-template>
-            </button>
-
-            <div class="dropdown-menu" *ngIf="dropdownOpen" role="menu">
-              <a routerLink="/profile" class="dropdown-item" role="menuitem">Profile</a>
-              <a routerLink="/settings" class="dropdown-item" role="menuitem">Settings</a>
-              <a routerLink="/drafts" class="dropdown-item" role="menuitem">Drafts</a>
-              <button type="button" class="dropdown-item" role="menuitem" (click)="toggleAnonymousMode()">
-                {{ isAnonymousMode ? 'Turn off anonymous' : 'Turn on anonymous' }}
-              </button>
-              <div class="dropdown-divider"></div>
-              <!-- Below 1024 the rail and tab bar have no room for the sidebar's legal links. -->
-              <a routerLink="/privacy-policy" class="dropdown-item dropdown-item--legal" role="menuitem">Privacy policy</a>
-              <a routerLink="/terms-and-conditions" class="dropdown-item dropdown-item--legal" role="menuitem">Terms and conditions</a>
-              <div class="dropdown-divider dropdown-item--legal"></div>
-              <button type="button" class="dropdown-item text-danger" role="menuitem" (click)="logout()">Sign out</button>
+            <input
+              type="text"
+              placeholder="Search posts, communities, users..."
+              [(ngModel)]="searchQuery"
+              (keyup.enter)="onSearch()"
+              />
             </div>
           </div>
-        </ng-container>
-
-        <ng-template #unauth>
-          <a routerLink="/login" [queryParams]="{ redirectUrl: router.url }" class="nav-link">Sign in</a>
-          <a routerLink="/register" class="btn-primary">Sign up</a>
-        </ng-template>
-      </div>
-      </ng-container>
-    </header>
-  `,
-  styles: [`
+          <div class="navbar-right">
+            <!-- Below 1024 search is a task one tap away, not a squeezed field (R-08). -->
+            <a routerLink="/search" class="icon-link search-link" aria-label="Search">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </a>
+            @if (authService.currentUser$ | async; as user) {
+              <button class="btn-create-post" (click)="onCreatePostClick()" aria-label="Create post">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <span>Create post</span>
+              </button>
+              <app-notification-bell></app-notification-bell>
+              <div class="avatar-container" (keydown.escape)="dropdownOpen = false">
+                <button
+                  type="button"
+                  class="avatar-trigger"
+                  (click)="toggleDropdown($event)"
+                  aria-label="Account menu"
+                  aria-haspopup="menu"
+                  [attr.aria-expanded]="dropdownOpen"
+                  >
+                  @if (isAnonymousMode) {
+                    <span class="avatar-circle anon-avatar">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                    </span>
+                  } @else {
+                    @if (user.avatarUrl) {
+                      <img [src]="user.avatarUrl" class="avatar-img" alt="User avatar" />
+                    }
+                    @if (!user.avatarUrl) {
+                      <span class="avatar-circle">
+                        {{ getInitials(user.displayName || user.username) }}
+                      </span>
+                    }
+                  }
+                </button>
+                @if (dropdownOpen) {
+                  <div class="dropdown-menu" role="menu">
+                    <a routerLink="/profile" class="dropdown-item" role="menuitem">Profile</a>
+                    <a routerLink="/settings" class="dropdown-item" role="menuitem">Settings</a>
+                    <a routerLink="/drafts" class="dropdown-item" role="menuitem">Drafts</a>
+                    <button type="button" class="dropdown-item" role="menuitem" (click)="toggleAnonymousMode()">
+                      {{ isAnonymousMode ? 'Turn off anonymous' : 'Turn on anonymous' }}
+                    </button>
+                    <div class="dropdown-divider"></div>
+                    <!-- Below 1024 the rail and tab bar have no room for the sidebar's legal links. -->
+                    <a routerLink="/privacy-policy" class="dropdown-item dropdown-item--legal" role="menuitem">Privacy policy</a>
+                    <a routerLink="/terms-and-conditions" class="dropdown-item dropdown-item--legal" role="menuitem">Terms and conditions</a>
+                    <div class="dropdown-divider dropdown-item--legal"></div>
+                    <button type="button" class="dropdown-item text-danger" role="menuitem" (click)="logout()">Sign out</button>
+                  </div>
+                }
+              </div>
+            } @else {
+              <a routerLink="/login" [queryParams]="{ redirectUrl: router.url }" class="nav-link">Sign in</a>
+              <a routerLink="/register" class="btn-primary">Sign up</a>
+            }
+          </div>
+        }
+      </header>
+    `,
+    styles: [`
     .anon-banner {
       width: 100%;
       background-color: var(--ink);

@@ -7,10 +7,9 @@ import { Subscription } from 'rxjs';
 import { APP_VERSION } from '../core/version';
 
 @Component({
-  selector: 'app-sidebar',
-  standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive],
-  template: `
+    selector: 'app-sidebar',
+    imports: [CommonModule, RouterLink, RouterLinkActive],
+    template: `
     <aside class="sidebar">
       <nav class="sidebar-nav" aria-label="Main">
         <a routerLink="/feed" routerLinkActive="active" ariaCurrentWhenActive="page" class="nav-item" (click)="onFeedClick($event)">
@@ -26,25 +25,25 @@ import { APP_VERSION } from '../core/version';
           <span class="nav-label">Q&amp;A</span>
         </a>
         <!-- Messages, profile and settings only for signed-in users: for guests they lead to the sign-in page (R-04). -->
-        <ng-container *ngIf="authService.currentUser$ | async">
+        @if (authService.currentUser$ | async) {
           <a routerLink="/dm" routerLinkActive="active" ariaCurrentWhenActive="page" class="nav-item"
-             [attr.aria-label]="unreadDmCount > 0 ? 'Messages, ' + unreadDmCount + ' unread' : null">
+            [attr.aria-label]="unreadDmCount > 0 ? 'Messages, ' + unreadDmCount + ' unread' : null">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
             <span class="nav-label">Messages</span>
-            <span class="dm-badge" *ngIf="unreadDmCount > 0" aria-hidden="true">{{ unreadDmCount }}</span>
+            @if (unreadDmCount > 0) {
+              <span class="dm-badge" aria-hidden="true">{{ unreadDmCount }}</span>
+            }
           </a>
           <a routerLink="/profile" routerLinkActive="active" ariaCurrentWhenActive="page" class="nav-item">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
             <span class="nav-label">You</span>
           </a>
-
           <div class="nav-divider"></div>
-
           <a routerLink="/settings" routerLinkActive="active" ariaCurrentWhenActive="page" class="nav-item nav-item--desktop">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
             <span class="nav-label">Settings</span>
           </a>
-        </ng-container>
+        }
 
         <div class="nav-spacer"></div>
 
@@ -55,8 +54,8 @@ import { APP_VERSION } from '../core/version';
         </div>
       </nav>
     </aside>
-  `,
-  styles: [`
+    `,
+    styles: [`
     .sidebar {
       width: var(--sidebar-width);
       height: var(--shell-height);

@@ -1,15 +1,14 @@
 import { Component } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { CommonModule } from '@angular/common';
+
 import { QnaService } from '../../../../core/qna.service';
 import { MarkdownEditorComponent } from '../../../shared/markdown-editor/markdown-editor.component';
 
 @Component({
-  selector: 'app-ask-question',
-  standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, MarkdownEditorComponent],
-  template: `
+    selector: 'app-ask-question',
+    imports: [FormsModule, RouterLink, MarkdownEditorComponent],
+    template: `
     <div class="container">
       <div class="card">
         <h1>Ask a question</h1>
@@ -26,21 +25,27 @@ import { MarkdownEditorComponent } from '../../../shared/markdown-editor/markdow
               minlength="5"
               #titleInput="ngModel"
               placeholder="What's your question?"
-            />
-            <small *ngIf="titleInput.invalid && titleInput.touched" class="error">
-              Title must be at least 5 characters
-            </small>
+              />
+            @if (titleInput.invalid && titleInput.touched) {
+              <small class="error">
+                Title must be at least 5 characters
+              </small>
+            }
           </div>
 
           <div class="form-group">
             <label for="body">Details</label>
             <app-markdown-editor [(value)]="body" [rows]="6" placeholder="Provide details about your question..."></app-markdown-editor>
-            <small *ngIf="body.length === 0" class="error">
-              Body is required
-            </small>
+            @if (body.length === 0) {
+              <small class="error">
+                Body is required
+              </small>
+            }
           </div>
 
-          <div *ngIf="error" class="error-message">{{ error }}</div>
+          @if (error) {
+            <div class="error-message">{{ error }}</div>
+          }
 
           <button type="submit" [disabled]="form.invalid || !body.trim() || loading" class="btn-primary">
             {{ loading ? 'Posting...' : 'Ask question' }}
@@ -52,8 +57,8 @@ import { MarkdownEditorComponent } from '../../../shared/markdown-editor/markdow
         </p>
       </div>
     </div>
-  `,
-  styles: [`
+    `,
+    styles: [`
     /* a focused task inside the shell: no second 100vh, which made the page always scroll (W5-08) */
     .container { display: flex; justify-content: center; align-items: flex-start; background: var(--paper); }
     .card { background: var(--paper); padding: var(--sp-2xl); border-radius: var(--r-soft); width: 100%; max-width: 600px; }

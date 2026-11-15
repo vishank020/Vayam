@@ -1,33 +1,44 @@
 import { Component, ElementRef, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../environments/environment';
 import { OverlayDirective } from '../../../shared/directives/overlay.directive';
 
 @Component({
-  selector: 'app-gif-picker',
-  standalone: true,
-  imports: [CommonModule, FormsModule, OverlayDirective],
-  template: `
-    <div class="gif-picker-overlay" *ngIf="visible" appOverlay (appOverlayClose)="close()">
-      <div class="backdrop" (click)="close()"></div>
-      <div class="gif-picker" role="dialog" aria-label="Choose a GIF">
-        <div class="picker-header">
-          <input type="text" [(ngModel)]="searchTerm" (keyup.enter)="search()" placeholder="Search Giphy..." aria-label="Search GIFs" />
-          <button (click)="search()">Search</button>
+    selector: 'app-gif-picker',
+    imports: [FormsModule, OverlayDirective],
+    template: `
+    @if (visible) {
+      <div class="gif-picker-overlay" appOverlay (appOverlayClose)="close()">
+        <div class="backdrop" (click)="close()"></div>
+        <div class="gif-picker" role="dialog" aria-label="Choose a GIF">
+          <div class="picker-header">
+            <input type="text" [(ngModel)]="searchTerm" (keyup.enter)="search()" placeholder="Search Giphy..." aria-label="Search GIFs" />
+            <button (click)="search()">Search</button>
+          </div>
+          @if (gifs.length > 0) {
+            <div class="gif-grid">
+              @for (gif of gifs; track gif) {
+                <img [src]="gif.images.fixed_height.url" (click)="selectGif(gif)" alt="gif" />
+              }
+            </div>
+          }
+          @if (loading) {
+            <div class="gif-grid-skeleton">
+              @for (_ of [].constructor(4); track _) {
+                <div class="skeleton skeleton-media gif-skeleton"></div>
+              }
+            </div>
+          }
+          @if (!loading && gifs.length === 0 && hasSearched) {
+            <div class="empty">No GIFs found</div>
+          }
         </div>
-        <div class="gif-grid" *ngIf="gifs.length > 0">
-          <img *ngFor="let gif of gifs" [src]="gif.images.fixed_height.url" (click)="selectGif(gif)" alt="gif" />
-        </div>
-        <div *ngIf="loading" class="gif-grid-skeleton">
-          <div class="skeleton skeleton-media gif-skeleton" *ngFor="let _ of [].constructor(4)"></div>
-        </div>
-        <div *ngIf="!loading && gifs.length === 0 && hasSearched" class="empty">No GIFs found</div>
       </div>
-    </div>
-  `,
-  styles: [`
+    }
+    `,
+    styles: [`
     .gif-picker-overlay { position: relative; }
     .backdrop { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 1000; }
     /* Never wider than the screen: in an indented reply it used to start off the left edge (R-20). */

@@ -1,5 +1,5 @@
 import { Component, OnInit, HostListener } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -21,524 +21,680 @@ import { textOn } from '../../../../core/theme.service';
 import { OverlayDirective } from '../../../../shared/directives/overlay.directive';
 
 @Component({
-  selector: 'app-community-detail',
-  standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, PostCardComponent, ImageCropperComponent, CommunitySkeletonComponent, PostSkeletonComponent, SentenceCasePipe, OverlayDirective],
-  template: `
+    selector: 'app-community-detail',
+    imports: [CommonModule, FormsModule, PostCardComponent, ImageCropperComponent, CommunitySkeletonComponent, PostSkeletonComponent, SentenceCasePipe, OverlayDirective],
+    template: `
     <div class="container">
-      <app-community-skeleton *ngIf="loading && !error"></app-community-skeleton>
-      <div *ngIf="error" class="error-message">{{ error }}</div>
+      @if (loading && !error) {
+        <app-community-skeleton></app-community-skeleton>
+      }
+      @if (error) {
+        <div class="error-message">{{ error }}</div>
+      }
 
-      <div *ngIf="community && !loading">
-        <div class="banner img-wrapper" [class.banner--empty]="!community.bannerUrl">
-          <div class="skeleton skeleton-overlay" *ngIf="community.bannerUrl && !isImageLoaded(community.bannerUrl)"></div>
-          <img *ngIf="community.bannerUrl" [src]="community.bannerUrl" (load)="onImageLoaded(community.bannerUrl)" alt="banner" class="banner-img">
-          <div *ngIf="!community.bannerUrl" class="banner-fallback"></div>
-        </div>
-
-        <div class="header">
-          <div class="header-left">
-            <div class="avatar img-wrapper" *ngIf="community.avatarUrl">
-              <div class="skeleton skeleton-overlay" *ngIf="!isImageLoaded(community.avatarUrl)"></div>
-              <img [src]="community.avatarUrl" (load)="onImageLoaded(community.avatarUrl)" alt="avatar" class="avatar-img">
-            </div>
-            <div class="avatar avatar-fallback" *ngIf="!community.avatarUrl">
-              {{ community.name.charAt(0).toUpperCase() }}
-            </div>
-            <div>
-              <h1>{{ community.name }}</h1>
-              <div class="community-slug">c/{{ community.slug }}</div>
-              <div class="header-meta">
+      @if (community && !loading) {
+        <div>
+          <div class="banner img-wrapper" [class.banner--empty]="!community.bannerUrl">
+            @if (community.bannerUrl && !isImageLoaded(community.bannerUrl)) {
+              <div class="skeleton skeleton-overlay"></div>
+            }
+            @if (community.bannerUrl) {
+              <img [src]="community.bannerUrl" (load)="onImageLoaded(community.bannerUrl)" alt="banner" class="banner-img">
+            }
+            @if (!community.bannerUrl) {
+              <div class="banner-fallback"></div>
+            }
+          </div>
+          <div class="header">
+            <div class="header-left">
+              @if (community.avatarUrl) {
+                <div class="avatar img-wrapper">
+                  @if (!isImageLoaded(community.avatarUrl)) {
+                    <div class="skeleton skeleton-overlay"></div>
+                  }
+                  <img [src]="community.avatarUrl" (load)="onImageLoaded(community.avatarUrl)" alt="avatar" class="avatar-img">
+                </div>
+              }
+              @if (!community.avatarUrl) {
+                <div class="avatar avatar-fallback">
+                  {{ community.name.charAt(0).toUpperCase() }}
+                </div>
+              }
+              <div>
+                <h1>{{ community.name }}</h1>
+                <div class="community-slug">c/{{ community.slug }}</div>
+                <div class="header-meta">
                 <span class="badge" [ngClass]="{
                   'public': community.visibility === 'PUBLIC',
                   'restricted': community.visibility === 'RESTRICTED',
                   'private': community.visibility === 'PRIVATE'
                 }">
-                  {{ community.visibility === 'PUBLIC' ? 'Public' : (community.visibility === 'RESTRICTED' ? 'Restricted' : 'Private') }}
-                </span>
-                <span class="role-badge" *ngIf="community.role !== 'NONE'">{{ community.role | sentenceCase }}</span>
-                <span class="stat">{{ community.memberCount }} {{ community.memberCount === 1 ? 'member' : 'members' }}</span>
-              </div>
-            </div>
-          </div>
-          <div class="actions">
-            <button *ngIf="!community.isMember && (community.visibility === 'PUBLIC' || community.visibility === 'RESTRICTED')" class="btn-primary" (click)="joinCommunity()">Join</button>
-            <button *ngIf="!community.isMember && community.visibility === 'PRIVATE' && !myJoinRequest" class="btn-primary" (click)="joinCommunity()">Request to join</button>
-            <button *ngIf="!community.isMember && community.visibility === 'PRIVATE' && myJoinRequest?.status === 'PENDING'" class="btn-secondary" disabled>Request pending</button>
-
-            <button *ngIf="canCreatePost()" class="btn-primary" (click)="navigateToCreatePost()">Create post</button>
-            <button *ngIf="canCreatePost()" class="btn-secondary" disabled>Create poll (coming soon)</button>
-
-            <button *ngIf="community.isMember && community.role !== 'OWNER'" class="btn-danger-outline" (click)="leaveCommunity()">Leave</button>
-          </div>
-        </div>
-
-        <p class="description">{{ community.description || 'No description' }}</p>
-        <p class="meta-text">Created by u/{{ community.ownerUsername }} &middot; {{ community.createdAt | date:'mediumDate' }}</p>
-
-        <div class="tabs">
-          <button class="tab-about" [class.active]="activeTab === 'about'" (click)="activeTab = 'about'">About</button>
-          <button [class.active]="activeTab === 'posts'" (click)="switchToPosts()">Posts</button>
-          <button [class.active]="activeTab === 'members'" (click)="switchToMembers()">Members</button>
-          <button *ngIf="canManage()" [class.active]="activeTab === 'settings'" (click)="activeTab = 'settings'">Settings</button>
-          <button *ngIf="community.role === 'OWNER' || community.role === 'ADMIN'" [class.active]="activeTab === 'analytics'" (click)="activeTab = 'analytics'">Analytics</button>
-        </div>
-
-        <div class="with-context" [class.has-context]="activeTab === 'posts'">
-        <div class="tab-content" *ngIf="activeTab === 'posts'">
-          <div class="post-type-filters">
-            <button class="filter-pill" [class.active]="selectedPostTypeFilter === ''" (click)="setPostTypeFilter('')">All</button>
-            <button class="filter-pill" [class.active]="selectedPostTypeFilter === 'GENERAL'" (click)="setPostTypeFilter('GENERAL')">General</button>
-            <button class="filter-pill" [class.active]="selectedPostTypeFilter === 'ACHIEVEMENT'" (click)="setPostTypeFilter('ACHIEVEMENT')">Achievement</button>
-            <button class="filter-pill" [class.active]="selectedPostTypeFilter === 'PROJECT'" (click)="setPostTypeFilter('PROJECT')">Project</button>
-            <button class="filter-pill" [class.active]="selectedPostTypeFilter === 'JOB'" (click)="setPostTypeFilter('JOB')">Job</button>
-          </div>
-
-          <div class="post-type-filters tag-filters" *ngIf="communityTags && communityTags.length > 0">
-            <button class="filter-pill" [class.active]="selectedTagIdFilter === null" (click)="setTagIdFilter(null)">
-              All tags
-            </button>
-            <button class="filter-pill" *ngFor="let tag of communityTags"
-                    [class.active]="selectedTagIdFilter === tag.id"
-                    (click)="setTagIdFilter(tag.id)"
-                    [style.border-color]="tag.color"
-                    [style.color]="selectedTagIdFilter === tag.id ? tagTextColor(tag.color) : tag.color"
-                    [style.background-color]="selectedTagIdFilter === tag.id ? tag.color : 'transparent'">
-              {{ tag.name }}
-            </button>
-          </div>
-
-          <app-post-skeleton *ngIf="postsLoading" [count]="3"></app-post-skeleton>
-          <div *ngIf="!postsLoading && posts.length === 0" class="empty-section">No posts in this community yet.</div>
-
-          <div class="post-list" *ngIf="!postsLoading">
-            <app-post-card
-              *ngFor="let post of posts; trackBy: trackPostById"
-              [post]="post"
-              [showCommunity]="false"
-              (deleteRequested)="onPostDeleted(post)"
-              (hidden)="onPostHidden(post)">
-            </app-post-card>
-          </div>
-
-          <div class="show-more" *ngIf="!postsLoading && postsPage < postsTotalPages - 1">
-            <button type="button" (click)="showMorePosts()" [disabled]="postsLoadingMore">{{ postsLoadingMore ? 'Loading…' : 'Show more' }}</button>
-          </div>
-        </div>
-
-        <!-- ≥1280: About sits beside the posts instead of behind a tab (R-13). -->
-        <aside class="context-column" *ngIf="activeTab === 'posts'" aria-label="About this community">
-          <h3>About</h3>
-          <p class="context-meta">{{ community.memberCount }} {{ community.memberCount === 1 ? 'member' : 'members' }} &middot; since {{ community.createdAt | date:'MMM yyyy' }}</p>
-          <ng-container *ngTemplateOutlet="rulesBlock"></ng-container>
-        </aside>
-        </div>
-
-        <div class="tab-content" *ngIf="activeTab === 'about'">
-          <ng-container *ngTemplateOutlet="rulesBlock"></ng-container>
-        </div>
-
-        <ng-template #rulesBlock>
-          <div class="section" *ngIf="rules.length > 0">
-            <h3>Rules</h3>
-            <div class="rules-list">
-              <div class="rule" *ngFor="let r of rules; let i = index">
-                <span class="rule-num">{{ i + 1 }}.</span>
-                <div>
-                  <strong>{{ r.title }}</strong>
-                  <p *ngIf="r.description">{{ r.description }}</p>
+                    {{ community.visibility === 'PUBLIC' ? 'Public' : (community.visibility === 'RESTRICTED' ? 'Restricted' : 'Private') }}
+                  </span>
+                  @if (community.role !== 'NONE') {
+                    <span class="role-badge">{{ community.role | sentenceCase }}</span>
+                  }
+                  <span class="stat">{{ community.memberCount }} {{ community.memberCount === 1 ? 'member' : 'members' }}</span>
                 </div>
               </div>
             </div>
-          </div>
-        </ng-template>
-
-        <div class="tab-content" *ngIf="activeTab === 'members'">
-          <div class="section">
-            <div class="member-toolbar">
-              <input type="text" placeholder="Search members..." [(ngModel)]="memberSearch" (input)="searchMembers()" class="search-input">
-              <select [(ngModel)]="memberRoleFilter" (change)="searchMembers()" class="filter-select">
-                <option value="">All roles</option>
-                <option value="OWNER">Owner</option>
-                <option value="ADMIN">Admins</option>
-                <option value="MOD">Moderators</option>
-                <option value="MEMBER">Members</option>
-              </select>
-              <button *ngIf="canInvite()" class="btn-primary" (click)="showInviteModal = true">Invite</button>
+            <div class="actions">
+              @if (!community.isMember && (community.visibility === 'PUBLIC' || community.visibility === 'RESTRICTED')) {
+                <button class="btn-primary" (click)="joinCommunity()">Join</button>
+              }
+              @if (!community.isMember && community.visibility === 'PRIVATE' && !myJoinRequest) {
+                <button class="btn-primary" (click)="joinCommunity()">Request to join</button>
+              }
+              @if (!community.isMember && community.visibility === 'PRIVATE' && myJoinRequest?.status === 'PENDING') {
+                <button class="btn-secondary" disabled>Request pending</button>
+              }
+              @if (canCreatePost()) {
+                <button class="btn-primary" (click)="navigateToCreatePost()">Create post</button>
+              }
+              @if (canCreatePost()) {
+                <button class="btn-secondary" disabled>Create poll (coming soon)</button>
+              }
+              @if (community.isMember && community.role !== 'OWNER') {
+                <button class="btn-danger-outline" (click)="leaveCommunity()">Leave</button>
+              }
             </div>
-            <div class="member-list">
-              <div class="member" *ngFor="let m of filteredMembers">
-                <div class="member-info">
-                  <div class="member-avatar" *ngIf="m.avatarUrl">
-                    <img [src]="m.avatarUrl" alt="" class="member-avatar-img">
-                  </div>
-                  <div class="member-avatar member-avatar-fallback" *ngIf="!m.avatarUrl">
-                    {{ m.username.charAt(0).toUpperCase() }}
-                  </div>
-                  <div>
-                    <span class="member-username">&#64;{{ m.username }}</span>
-                    <span class="role-tag" [class.owner]="m.role === 'OWNER'" [class.admin]="m.role === 'ADMIN'" [class.mod]="m.role === 'MOD'">{{ m.role | sentenceCase }}</span>
-                  </div>
+          </div>
+          <p class="description">{{ community.description || 'No description' }}</p>
+          <p class="meta-text">Created by u/{{ community.ownerUsername }} &middot; {{ community.createdAt | date:'mediumDate' }}</p>
+          <div class="tabs">
+            <button class="tab-about" [class.active]="activeTab === 'about'" (click)="activeTab = 'about'">About</button>
+            <button [class.active]="activeTab === 'posts'" (click)="switchToPosts()">Posts</button>
+            <button [class.active]="activeTab === 'members'" (click)="switchToMembers()">Members</button>
+            @if (canManage()) {
+              <button [class.active]="activeTab === 'settings'" (click)="activeTab = 'settings'">Settings</button>
+            }
+            @if (community.role === 'OWNER' || community.role === 'ADMIN') {
+              <button [class.active]="activeTab === 'analytics'" (click)="activeTab = 'analytics'">Analytics</button>
+            }
+          </div>
+          <div class="with-context" [class.has-context]="activeTab === 'posts'">
+            @if (activeTab === 'posts') {
+              <div class="tab-content">
+                <div class="post-type-filters">
+                  <button class="filter-pill" [class.active]="selectedPostTypeFilter === ''" (click)="setPostTypeFilter('')">All</button>
+                  <button class="filter-pill" [class.active]="selectedPostTypeFilter === 'GENERAL'" (click)="setPostTypeFilter('GENERAL')">General</button>
+                  <button class="filter-pill" [class.active]="selectedPostTypeFilter === 'ACHIEVEMENT'" (click)="setPostTypeFilter('ACHIEVEMENT')">Achievement</button>
+                  <button class="filter-pill" [class.active]="selectedPostTypeFilter === 'PROJECT'" (click)="setPostTypeFilter('PROJECT')">Project</button>
+                  <button class="filter-pill" [class.active]="selectedPostTypeFilter === 'JOB'" (click)="setPostTypeFilter('JOB')">Job</button>
                 </div>
-                <div class="member-actions" *ngIf="canManage() && m.userId !== currentUserId">
-                  <div class="member-menu-container">
-                    <button class="member-menu-trigger" (click)="toggleMemberMenu(m, $event)" title="Member actions">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="5" r="1.5"></circle>
-                        <circle cx="12" cy="12" r="1.5"></circle>
-                        <circle cx="12" cy="19" r="1.5"></circle>
-                      </svg>
+                @if (communityTags && communityTags.length > 0) {
+                  <div class="post-type-filters tag-filters">
+                    <button class="filter-pill" [class.active]="selectedTagIdFilter === null" (click)="setTagIdFilter(null)">
+                      All tags
                     </button>
-
-                    <div class="member-dropdown" *ngIf="openMemberMenuId === m.userId" (click)="stopPropagation($event)">
-                      <button *ngIf="canPromoteMember(m, 'ADMIN')" class="menu-item" (click)="demoteOrPromoteMember(m, 'ADMIN'); closeMemberMenu()">
-                        Promote to admin
+                    @for (tag of communityTags; track tag) {
+                      <button class="filter-pill"
+                        [class.active]="selectedTagIdFilter === tag.id"
+                        (click)="setTagIdFilter(tag.id)"
+                        [style.border-color]="tag.color"
+                        [style.color]="selectedTagIdFilter === tag.id ? tagTextColor(tag.color) : tag.color"
+                        [style.background-color]="selectedTagIdFilter === tag.id ? tag.color : 'transparent'">
+                        {{ tag.name }}
                       </button>
-                      <button *ngIf="canPromoteMember(m, 'MOD')" class="menu-item" (click)="demoteOrPromoteMember(m, 'MOD'); closeMemberMenu()">
-                        {{ getRoleRank(m.role) > getRoleRank('MOD') ? 'Demote to moderator' : 'Promote to moderator' }}
-                      </button>
-                      <button *ngIf="canPromoteMember(m, 'MEMBER')" class="menu-item" (click)="demoteOrPromoteMember(m, 'MEMBER'); closeMemberMenu()">
-                        Demote to member
-                      </button>
-
-                      <div class="menu-divider" *ngIf="(canPromoteMember(m, 'ADMIN') || canPromoteMember(m, 'MOD') || canPromoteMember(m, 'MEMBER')) && (canRemoveMember(m) || canBanMember(m))"></div>
-
-                      <button *ngIf="canRemoveMember(m)" class="menu-item text-danger" (click)="removeMember(m); closeMemberMenu()">
-                        Remove from community
-                      </button>
-                      <button *ngIf="canBanMember(m)" class="menu-item text-danger" (click)="openBanModal(m); closeMemberMenu()">
-                        Ban from community
-                      </button>
+                    }
+                  </div>
+                }
+                @if (postsLoading) {
+                  <app-post-skeleton [count]="3"></app-post-skeleton>
+                }
+                @if (!postsLoading && posts.length === 0) {
+                  <div class="empty-section">No posts in this community yet.</div>
+                }
+                @if (!postsLoading) {
+                  <div class="post-list">
+                    @for (post of posts; track trackPostById($index, post)) {
+                      <app-post-card
+                        [post]="post"
+                        [showCommunity]="false"
+                        (deleteRequested)="onPostDeleted(post)"
+                        (hidden)="onPostHidden(post)">
+                      </app-post-card>
+                    }
+                  </div>
+                }
+                @if (!postsLoading && postsPage < postsTotalPages - 1) {
+                  <div class="show-more">
+                    <button type="button" (click)="showMorePosts()" [disabled]="postsLoadingMore">{{ postsLoadingMore ? 'Loading…' : 'Show more' }}</button>
+                  </div>
+                }
+              </div>
+            }
+            <!-- ≥1280: About sits beside the posts instead of behind a tab (R-13). -->
+            @if (activeTab === 'posts') {
+              <aside class="context-column" aria-label="About this community">
+                <h3>About</h3>
+                <p class="context-meta">{{ community.memberCount }} {{ community.memberCount === 1 ? 'member' : 'members' }} &middot; since {{ community.createdAt | date:'MMM yyyy' }}</p>
+                <ng-container *ngTemplateOutlet="rulesBlock"></ng-container>
+              </aside>
+            }
+          </div>
+          @if (activeTab === 'about') {
+            <div class="tab-content">
+              <ng-container *ngTemplateOutlet="rulesBlock"></ng-container>
+            </div>
+          }
+          <ng-template #rulesBlock>
+            @if (rules.length > 0) {
+              <div class="section">
+                <h3>Rules</h3>
+                <div class="rules-list">
+                  @for (r of rules; track r; let i = $index) {
+                    <div class="rule">
+                      <span class="rule-num">{{ i + 1 }}.</span>
+                      <div>
+                        <strong>{{ r.title }}</strong>
+                        @if (r.description) {
+                          <p>{{ r.description }}</p>
+                        }
+                      </div>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          </ng-template>
+          @if (activeTab === 'members') {
+            <div class="tab-content">
+              <div class="section">
+                <div class="member-toolbar">
+                  <input type="text" placeholder="Search members..." [(ngModel)]="memberSearch" (input)="searchMembers()" class="search-input">
+                  <select [(ngModel)]="memberRoleFilter" (change)="searchMembers()" class="filter-select">
+                    <option value="">All roles</option>
+                    <option value="OWNER">Owner</option>
+                    <option value="ADMIN">Admins</option>
+                    <option value="MOD">Moderators</option>
+                    <option value="MEMBER">Members</option>
+                  </select>
+                  @if (canInvite()) {
+                    <button class="btn-primary" (click)="showInviteModal = true">Invite</button>
+                  }
+                </div>
+                <div class="member-list">
+                  @for (m of filteredMembers; track m) {
+                    <div class="member">
+                      <div class="member-info">
+                        @if (m.avatarUrl) {
+                          <div class="member-avatar">
+                            <img [src]="m.avatarUrl" alt="" class="member-avatar-img">
+                          </div>
+                        }
+                        @if (!m.avatarUrl) {
+                          <div class="member-avatar member-avatar-fallback">
+                            {{ m.username.charAt(0).toUpperCase() }}
+                          </div>
+                        }
+                        <div>
+                          <span class="member-username">&#64;{{ m.username }}</span>
+                          <span class="role-tag" [class.owner]="m.role === 'OWNER'" [class.admin]="m.role === 'ADMIN'" [class.mod]="m.role === 'MOD'">{{ m.role | sentenceCase }}</span>
+                        </div>
+                      </div>
+                      @if (canManage() && m.userId !== currentUserId) {
+                        <div class="member-actions">
+                          <div class="member-menu-container">
+                            <button class="member-menu-trigger" (click)="toggleMemberMenu(m, $event)" title="Member actions">
+                              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="5" r="1.5"></circle>
+                                <circle cx="12" cy="12" r="1.5"></circle>
+                                <circle cx="12" cy="19" r="1.5"></circle>
+                              </svg>
+                            </button>
+                            @if (openMemberMenuId === m.userId) {
+                              <div class="member-dropdown" (click)="stopPropagation($event)">
+                                @if (canPromoteMember(m, 'ADMIN')) {
+                                  <button class="menu-item" (click)="demoteOrPromoteMember(m, 'ADMIN'); closeMemberMenu()">
+                                    Promote to admin
+                                  </button>
+                                }
+                                @if (canPromoteMember(m, 'MOD')) {
+                                  <button class="menu-item" (click)="demoteOrPromoteMember(m, 'MOD'); closeMemberMenu()">
+                                    {{ getRoleRank(m.role) > getRoleRank('MOD') ? 'Demote to moderator' : 'Promote to moderator' }}
+                                  </button>
+                                }
+                                @if (canPromoteMember(m, 'MEMBER')) {
+                                  <button class="menu-item" (click)="demoteOrPromoteMember(m, 'MEMBER'); closeMemberMenu()">
+                                    Demote to member
+                                  </button>
+                                }
+                                @if ((canPromoteMember(m, 'ADMIN') || canPromoteMember(m, 'MOD') || canPromoteMember(m, 'MEMBER')) && (canRemoveMember(m) || canBanMember(m))) {
+                                  <div class="menu-divider"></div>
+                                }
+                                @if (canRemoveMember(m)) {
+                                  <button class="menu-item text-danger" (click)="removeMember(m); closeMemberMenu()">
+                                    Remove from community
+                                  </button>
+                                }
+                                @if (canBanMember(m)) {
+                                  <button class="menu-item text-danger" (click)="openBanModal(m); closeMemberMenu()">
+                                    Ban from community
+                                  </button>
+                                }
+                              </div>
+                            }
+                          </div>
+                        </div>
+                      }
+                    </div>
+                  }
+                </div>
+              </div>
+              @if (canManage()) {
+                <div class="section">
+                  <h3>Pending join requests ({{ joinRequests.length }})</h3>
+                  @if (joinRequests.length === 0) {
+                    <div class="empty-section">No pending requests.</div>
+                  }
+                  @if (joinRequests.length > 0) {
+                    <div class="request-list">
+                      @for (req of joinRequests; track req) {
+                        <div class="request">
+                          <span>&#64;{{ req.username }}</span>
+                          <div class="request-actions">
+                            <button class="btn-sm btn-success" (click)="approveRequest(req.id)">Approve</button>
+                            <button class="btn-sm btn-danger" (click)="rejectRequest(req.id)">Reject</button>
+                          </div>
+                        </div>
+                      }
+                    </div>
+                  }
+                </div>
+              }
+              @if (canInvite()) {
+                <div class="section">
+                  <h3>Pending invites</h3>
+                  @if (invites.length === 0) {
+                    <div class="empty-section">No pending invites.</div>
+                  }
+                  @if (invites.length > 0) {
+                    <div class="invite-list">
+                      @for (inv of invites; track inv) {
+                        <div class="invite">
+                          <span>&#64;{{ inv.inviteeUsername }}</span>
+                          <span class="invite-status">{{ inv.status }}</span>
+                        </div>
+                      }
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          }
+          @if (activeTab === 'analytics') {
+            <div class="tab-content">
+              <div class="analytics-grid">
+                <div class="analytics-card">
+                  <span class="analytics-value">{{ analytics.totalMembers }}</span>
+                  <span class="analytics-label">Members</span>
+                </div>
+                <div class="analytics-card">
+                  <span class="analytics-value">{{ analytics.totalPosts }}</span>
+                  <span class="analytics-label">Posts</span>
+                </div>
+                <div class="analytics-card">
+                  <span class="analytics-value">{{ analytics.totalComments }}</span>
+                  <span class="analytics-label">Comments</span>
+                </div>
+                <div class="analytics-card">
+                  <span class="analytics-value">{{ analytics.activeAuthors }}</span>
+                  <span class="analytics-label">Active authors</span>
+                </div>
+              </div>
+            </div>
+          }
+          @if (activeTab === 'settings') {
+            <div class="tab-content">
+              @if (canManage()) {
+                <div class="section branding-section">
+                  <h3>Branding</h3>
+                  <div class="branding-grid">
+                    <div class="branding-item">
+                      <label>Community avatar</label>
+                      <div class="branding-preview">
+                        @if (editAvatarUrl) {
+                          <div class="avatar avatar-lg">
+                            <img [src]="editAvatarUrl" alt="" class="avatar-img-lg">
+                          </div>
+                        }
+                        @if (!editAvatarUrl) {
+                          <div class="avatar avatar-lg avatar-fallback">
+                            {{ community.name.charAt(0).toUpperCase() }}
+                          </div>
+                        }
+                      </div>
+                      <div class="branding-actions">
+                        <button class="btn-primary btn-sm" type="button" (click)="avatarInput.click()">Change avatar</button>
+                        @if (editAvatarUrl) {
+                          <button class="btn-danger-outline btn-sm" type="button" (click)="removeAvatar()">Remove</button>
+                        }
+                      </div>
+                      <input #avatarInput type="file" accept="image/jpeg,image/png,image/gif,image/webp" (change)="onAvatarSelected($event)" hidden>
+                    </div>
+                    <div class="branding-item">
+                      <label>Community banner</label>
+                      <div class="branding-preview branding-preview--banner">
+                        @if (editBannerUrl) {
+                          <img [src]="editBannerUrl" alt="" class="banner-preview-img">
+                        }
+                        @if (!editBannerUrl) {
+                          <div class="banner-preview-fallback"></div>
+                        }
+                      </div>
+                      <div class="branding-actions">
+                        <button class="btn-primary btn-sm" type="button" (click)="bannerInput.click()">Change banner</button>
+                        @if (editBannerUrl) {
+                          <button class="btn-danger-outline btn-sm" type="button" (click)="removeBanner()">Remove</button>
+                        }
+                      </div>
+                      <input #bannerInput type="file" accept="image/jpeg,image/png,image/webp" (change)="onBannerSelected($event)" hidden>
                     </div>
                   </div>
                 </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="section" *ngIf="canManage()">
-            <h3>Pending join requests ({{ joinRequests.length }})</h3>
-            <div *ngIf="joinRequests.length === 0" class="empty-section">No pending requests.</div>
-            <div class="request-list" *ngIf="joinRequests.length > 0">
-              <div class="request" *ngFor="let req of joinRequests">
-                <span>&#64;{{ req.username }}</span>
-                <div class="request-actions">
-                  <button class="btn-sm btn-success" (click)="approveRequest(req.id)">Approve</button>
-                  <button class="btn-sm btn-danger" (click)="rejectRequest(req.id)">Reject</button>
+              }
+              <div class="section">
+                <h3>Community settings</h3>
+                <div class="form-group">
+                  <label for="editName">Name</label>
+                  <input id="editName" [(ngModel)]="editName" class="form-input">
                 </div>
+                <div class="form-group">
+                  <label for="editDesc">Description</label>
+                  <textarea id="editDesc" [(ngModel)]="editDescription" rows="3" class="form-input"></textarea>
+                </div>
+                <div class="form-group">
+                  <label for="editVis">Visibility</label>
+                  <select id="editVis" [(ngModel)]="editVisibility" class="form-input">
+                    <option value="PUBLIC">Public</option>
+                    <option value="RESTRICTED">Restricted</option>
+                    <option value="PRIVATE">Private</option>
+                  </select>
+                </div>
+                <button class="btn-primary" (click)="saveSettings()" [disabled]="saving">{{ saving ? 'Saving...' : 'Save settings' }}</button>
               </div>
-            </div>
-          </div>
-
-          <div class="section" *ngIf="canInvite()">
-            <h3>Pending invites</h3>
-            <div *ngIf="invites.length === 0" class="empty-section">No pending invites.</div>
-            <div class="invite-list" *ngIf="invites.length > 0">
-              <div class="invite" *ngFor="let inv of invites">
-                <span>&#64;{{ inv.inviteeUsername }}</span>
-                <span class="invite-status">{{ inv.status }}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="tab-content" *ngIf="activeTab === 'analytics'">
-          <div class="analytics-grid">
-            <div class="analytics-card">
-              <span class="analytics-value">{{ analytics.totalMembers }}</span>
-              <span class="analytics-label">Members</span>
-            </div>
-            <div class="analytics-card">
-              <span class="analytics-value">{{ analytics.totalPosts }}</span>
-              <span class="analytics-label">Posts</span>
-            </div>
-            <div class="analytics-card">
-              <span class="analytics-value">{{ analytics.totalComments }}</span>
-              <span class="analytics-label">Comments</span>
-            </div>
-            <div class="analytics-card">
-              <span class="analytics-value">{{ analytics.activeAuthors }}</span>
-              <span class="analytics-label">Active authors</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="tab-content" *ngIf="activeTab === 'settings'">
-          <div class="section branding-section" *ngIf="canManage()">
-            <h3>Branding</h3>
-            <div class="branding-grid">
-              <div class="branding-item">
-                <label>Community avatar</label>
-                <div class="branding-preview">
-                  <div class="avatar avatar-lg" *ngIf="editAvatarUrl">
-                    <img [src]="editAvatarUrl" alt="" class="avatar-img-lg">
+              @if (canManage()) {
+                <div class="section">
+                  <h3>Rules</h3>
+                  <div class="rule-form">
+                    <input [(ngModel)]="newRuleTitle" placeholder="Rule title" class="form-input">
+                    <input [(ngModel)]="newRuleDesc" placeholder="Description (optional)" class="form-input">
+                    <button class="btn-primary btn-sm" (click)="addRule()">Add rule</button>
                   </div>
-                  <div class="avatar avatar-lg avatar-fallback" *ngIf="!editAvatarUrl">
-                    {{ community.name.charAt(0).toUpperCase() }}
+                  @if (rules.length > 0) {
+                    <div class="rules-list">
+                      @for (r of rules; track r; let i = $index) {
+                        <div class="rule">
+                          <span class="rule-num">{{ i + 1 }}.</span>
+                          <div>
+                            <strong>{{ r.title }}</strong>
+                            @if (r.description) {
+                              <p>{{ r.description }}</p>
+                            }
+                          </div>
+                          <button class="btn-danger btn-sm" (click)="deleteRule(r.id)">&times;</button>
+                        </div>
+                      }
+                    </div>
+                  }
+                </div>
+              }
+              @if (canManage()) {
+                <div class="section">
+                  <h3>Tags ({{ communityTags.length }}/50)</h3>
+                  <div class="rule-form">
+                    <input [(ngModel)]="newTagName" placeholder="Tag name (e.g. Project)" class="form-input tag-name-input">
+                    <select [(ngModel)]="newTagColor" class="form-input tag-color-input">
+                      <option value="#3B82F6">Blue</option>
+                      <option value="#8B5CF6">Purple</option>
+                      <option value="#22C55E">Green</option>
+                      <option value="#F97316">Orange</option>
+                      <option value="#EF4444">Red</option>
+                      <option value="#EC4899">Pink</option>
+                      <option value="#64748B">Grey</option>
+                    </select>
+                    <button class="btn-primary btn-sm" (click)="createTag()" [disabled]="creatingTag">Add tag</button>
                   </div>
+                  @if (communityTags.length > 0) {
+                    <div class="rules-list rules-list--spaced">
+                      @for (t of communityTags; track t) {
+                        <div class="rule rule--tag">
+                          <div class="rule-body">
+                            <span class="rule-swatch" [style.background-color]="t.color"></span>
+                            <strong [style.color]="t.color">{{ t.name }}</strong>
+                          </div>
+                          <button class="rule-remove" (click)="deleteTag(t.id)">&times;</button>
+                        </div>
+                      }
+                    </div>
+                  }
                 </div>
-                <div class="branding-actions">
-                  <button class="btn-primary btn-sm" type="button" (click)="avatarInput.click()">Change avatar</button>
-                  <button class="btn-danger-outline btn-sm" type="button" *ngIf="editAvatarUrl" (click)="removeAvatar()">Remove</button>
+              }
+              @if (canInvite()) {
+                <div class="section">
+                  <h3>Invite links</h3>
+                  <div class="form-group">
+                    <label>Expires in (optional)</label>
+                    <select [(ngModel)]="newLinkExpires" class="form-input">
+                      <option value="">Never</option>
+                      <option value="3600">1 hour</option>
+                      <option value="86400">24 hours</option>
+                      <option value="604800">7 days</option>
+                      <option value="2592000">30 days</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>Max uses (optional)</label>
+                    <input type="number" [(ngModel)]="newLinkMaxUses" placeholder="Unlimited" class="form-input">
+                  </div>
+                  <button class="btn-primary btn-sm" (click)="createInviteLink()" [disabled]="creatingLink">Generate link</button>
+                  @if (inviteLinks.length > 0) {
+                    <div class="invite-links">
+                      @for (l of inviteLinks; track l) {
+                        <div class="invite-link">
+                          <code>{{ getInviteUrl(l.code) }}</code>
+                          <span class="link-stats">{{ l.useCount }}{{ l.maxUses ? '/' + l.maxUses : '' }} uses</span>
+                          <span class="link-status" [class.active]="l.active" [class.revoked]="!l.active">{{ l.active ? 'Active' : 'Revoked' }}</span>
+                          @if (l.active) {
+                            <button class="btn-danger btn-sm" (click)="revokeLink(l.id)">Revoke</button>
+                          }
+                        </div>
+                      }
+                    </div>
+                  }
                 </div>
-                <input #avatarInput type="file" accept="image/jpeg,image/png,image/gif,image/webp" (change)="onAvatarSelected($event)" hidden>
-              </div>
-              <div class="branding-item">
-                <label>Community banner</label>
-                <div class="branding-preview branding-preview--banner">
-                  <img *ngIf="editBannerUrl" [src]="editBannerUrl" alt="" class="banner-preview-img">
-                  <div *ngIf="!editBannerUrl" class="banner-preview-fallback"></div>
+              }
+              @if (community.role === 'OWNER') {
+                <div class="section">
+                  <h3>Transfer ownership</h3>
+                  <div class="form-group">
+                    <label>Select new owner</label>
+                    <select [(ngModel)]="transferTargetId" class="form-input">
+                      <option value="">Choose a member...</option>
+                      @for (m of members; track m) {
+                        <option [value]="m.userId" [disabled]="m.role === 'OWNER'">&#64;{{ m.username }} ({{ m.role | sentenceCase }})</option>
+                      }
+                    </select>
+                  </div>
+                  <button class="btn-danger" (click)="transferOwnership()" [disabled]="!transferTargetId">Transfer ownership</button>
                 </div>
-                <div class="branding-actions">
-                  <button class="btn-primary btn-sm" type="button" (click)="bannerInput.click()">Change banner</button>
-                  <button class="btn-danger-outline btn-sm" type="button" *ngIf="editBannerUrl" (click)="removeBanner()">Remove</button>
+              }
+              @if (canManage()) {
+                <div class="section">
+                  <h3>Banned users</h3>
+                  @if (bans.length === 0) {
+                    <div class="empty-section">No banned users.</div>
+                  }
+                  @if (bans.length > 0) {
+                    <div class="ban-list">
+                      @for (b of bans; track b) {
+                        <div class="ban-item">
+                          <div class="ban-info">
+                            <span>&#64;{{ b.username }}</span>
+                            @if (b.reason) {
+                              <span class="ban-reason">{{ b.reason }}</span>
+                            }
+                            @if (b.expiresAt && b.active) {
+                              <span class="ban-expires">Expires {{ b.expiresAt | date:'short' }}</span>
+                            }
+                            @if (!b.active) {
+                              <span class="ban-expires expired">Expired</span>
+                            }
+                          </div>
+                          @if (b.active) {
+                            <button class="btn-sm btn-secondary" (click)="unbanMember(b.userId)">Unban</button>
+                          }
+                        </div>
+                      }
+                    </div>
+                  }
                 </div>
-                <input #bannerInput type="file" accept="image/jpeg,image/png,image/webp" (change)="onBannerSelected($event)" hidden>
-              </div>
-            </div>
-          </div>
-
-          <div class="section">
-            <h3>Community settings</h3>
-            <div class="form-group">
-              <label for="editName">Name</label>
-              <input id="editName" [(ngModel)]="editName" class="form-input">
-            </div>
-            <div class="form-group">
-              <label for="editDesc">Description</label>
-              <textarea id="editDesc" [(ngModel)]="editDescription" rows="3" class="form-input"></textarea>
-            </div>
-            <div class="form-group">
-              <label for="editVis">Visibility</label>
-              <select id="editVis" [(ngModel)]="editVisibility" class="form-input">
-                <option value="PUBLIC">Public</option>
-                <option value="RESTRICTED">Restricted</option>
-                <option value="PRIVATE">Private</option>
-              </select>
-            </div>
-            <button class="btn-primary" (click)="saveSettings()" [disabled]="saving">{{ saving ? 'Saving...' : 'Save settings' }}</button>
-          </div>
-
-          <div class="section" *ngIf="canManage()">
-            <h3>Rules</h3>
-            <div class="rule-form">
-              <input [(ngModel)]="newRuleTitle" placeholder="Rule title" class="form-input">
-              <input [(ngModel)]="newRuleDesc" placeholder="Description (optional)" class="form-input">
-              <button class="btn-primary btn-sm" (click)="addRule()">Add rule</button>
-            </div>
-            <div class="rules-list" *ngIf="rules.length > 0">
-              <div class="rule" *ngFor="let r of rules; let i = index">
-                <span class="rule-num">{{ i + 1 }}.</span>
-                <div>
-                  <strong>{{ r.title }}</strong>
-                  <p *ngIf="r.description">{{ r.description }}</p>
+              }
+              @if (canManage()) {
+                <div class="section">
+                  <h3>Moderation log</h3>
+                  @if (modLog.length === 0) {
+                    <div class="empty-section">No moderation events.</div>
+                  }
+                  @if (modLog.length > 0) {
+                    <div class="mod-log-list">
+                      @for (l of modLog; track l) {
+                        <div class="mod-log-item">
+                          <span class="mod-action-tag" [class.banned]="l.action === 'MEMBER_BANNED'" [class.unbanned]="l.action === 'MEMBER_UNBANNED'" [class.removed]="l.action === 'MEMBER_REMOVED'" [class.role]="l.action === 'ROLE_CHANGED'">{{ l.action }}</span>
+                          <span class="mod-log-details">{{ l.details }}</span>
+                          <span class="mod-log-actor">by &#64;{{ l.actorUsername }}</span>
+                          <span class="mod-log-time">{{ l.createdAt | date:'short' }}</span>
+                        </div>
+                      }
+                    </div>
+                  }
                 </div>
-                <button class="btn-danger btn-sm" (click)="deleteRule(r.id)">&times;</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="section" *ngIf="canManage()">
-            <h3>Tags ({{ communityTags.length }}/50)</h3>
-            <div class="rule-form">
-              <input [(ngModel)]="newTagName" placeholder="Tag name (e.g. Project)" class="form-input tag-name-input">
-              <select [(ngModel)]="newTagColor" class="form-input tag-color-input">
-                <option value="#3B82F6">Blue</option>
-                <option value="#8B5CF6">Purple</option>
-                <option value="#22C55E">Green</option>
-                <option value="#F97316">Orange</option>
-                <option value="#EF4444">Red</option>
-                <option value="#EC4899">Pink</option>
-                <option value="#64748B">Grey</option>
-              </select>
-              <button class="btn-primary btn-sm" (click)="createTag()" [disabled]="creatingTag">Add tag</button>
-            </div>
-            <div class="rules-list rules-list--spaced" *ngIf="communityTags.length > 0">
-              <div class="rule rule--tag" *ngFor="let t of communityTags">
-                <div class="rule-body">
-                  <span class="rule-swatch" [style.background-color]="t.color"></span>
-                  <strong [style.color]="t.color">{{ t.name }}</strong>
+              }
+              @if (community.role === 'OWNER') {
+                <div class="section">
+                  <h3 class="danger-zone">Danger zone</h3>
+                  <p class="text-muted">Delete this community permanently. This cannot be undone.</p>
+                  <button class="btn-danger" (click)="deleteCommunity()">Delete community</button>
                 </div>
-                <button class="rule-remove" (click)="deleteTag(t.id)">&times;</button>
-              </div>
+              }
             </div>
+          }
+        </div>
+      }
+    </div>
+
+    @if (showBanModal) {
+      <div class="modal-backdrop" appOverlay (appOverlayClose)="closeBanModal()" (click)="closeBanModal()">
+        <div class="modal" (click)="$event.stopPropagation()">
+          <h3>Ban &#64;{{ banTarget?.username }}</h3>
+          <div class="form-group">
+            <label>Reason (optional)</label>
+            <input [(ngModel)]="banReason" placeholder="Why is this user being banned?" class="form-input">
           </div>
-
-          <div class="section" *ngIf="canInvite()">
-            <h3>Invite links</h3>
-            <div class="form-group">
-              <label>Expires in (optional)</label>
-              <select [(ngModel)]="newLinkExpires" class="form-input">
-                <option value="">Never</option>
-                <option value="3600">1 hour</option>
-                <option value="86400">24 hours</option>
-                <option value="604800">7 days</option>
-                <option value="2592000">30 days</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>Max uses (optional)</label>
-              <input type="number" [(ngModel)]="newLinkMaxUses" placeholder="Unlimited" class="form-input">
-            </div>
-            <button class="btn-primary btn-sm" (click)="createInviteLink()" [disabled]="creatingLink">Generate link</button>
-
-            <div class="invite-links" *ngIf="inviteLinks.length > 0">
-              <div class="invite-link" *ngFor="let l of inviteLinks">
-                <code>{{ getInviteUrl(l.code) }}</code>
-                <span class="link-stats">{{ l.useCount }}{{ l.maxUses ? '/' + l.maxUses : '' }} uses</span>
-                <span class="link-status" [class.active]="l.active" [class.revoked]="!l.active">{{ l.active ? 'Active' : 'Revoked' }}</span>
-                <button *ngIf="l.active" class="btn-danger btn-sm" (click)="revokeLink(l.id)">Revoke</button>
-              </div>
-            </div>
+          <div class="form-group">
+            <label>Duration</label>
+            <select [(ngModel)]="banDuration" class="form-input">
+              <option value="">Permanent</option>
+              <option value="86400">24 hours</option>
+              <option value="604800">7 days</option>
+              <option value="2592000">30 days</option>
+            </select>
           </div>
-
-          <div class="section" *ngIf="community.role === 'OWNER'">
-            <h3>Transfer ownership</h3>
-            <div class="form-group">
-              <label>Select new owner</label>
-              <select [(ngModel)]="transferTargetId" class="form-input">
-                <option value="">Choose a member...</option>
-                <option *ngFor="let m of members" [value]="m.userId" [disabled]="m.role === 'OWNER'">&#64;{{ m.username }} ({{ m.role | sentenceCase }})</option>
-              </select>
-            </div>
-            <button class="btn-danger" (click)="transferOwnership()" [disabled]="!transferTargetId">Transfer ownership</button>
-          </div>
-
-          <div class="section" *ngIf="canManage()">
-            <h3>Banned users</h3>
-            <div *ngIf="bans.length === 0" class="empty-section">No banned users.</div>
-            <div class="ban-list" *ngIf="bans.length > 0">
-              <div class="ban-item" *ngFor="let b of bans">
-                <div class="ban-info">
-                  <span>&#64;{{ b.username }}</span>
-                  <span class="ban-reason" *ngIf="b.reason">{{ b.reason }}</span>
-                  <span class="ban-expires" *ngIf="b.expiresAt && b.active">Expires {{ b.expiresAt | date:'short' }}</span>
-                  <span class="ban-expires expired" *ngIf="!b.active">Expired</span>
-                </div>
-                <button *ngIf="b.active" class="btn-sm btn-secondary" (click)="unbanMember(b.userId)">Unban</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="section" *ngIf="canManage()">
-            <h3>Moderation log</h3>
-            <div *ngIf="modLog.length === 0" class="empty-section">No moderation events.</div>
-            <div class="mod-log-list" *ngIf="modLog.length > 0">
-              <div class="mod-log-item" *ngFor="let l of modLog">
-                <span class="mod-action-tag" [class.banned]="l.action === 'MEMBER_BANNED'" [class.unbanned]="l.action === 'MEMBER_UNBANNED'" [class.removed]="l.action === 'MEMBER_REMOVED'" [class.role]="l.action === 'ROLE_CHANGED'">{{ l.action }}</span>
-                <span class="mod-log-details">{{ l.details }}</span>
-                <span class="mod-log-actor">by &#64;{{ l.actorUsername }}</span>
-                <span class="mod-log-time">{{ l.createdAt | date:'short' }}</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="section" *ngIf="community.role === 'OWNER'">
-            <h3 class="danger-zone">Danger zone</h3>
-            <p class="text-muted">Delete this community permanently. This cannot be undone.</p>
-            <button class="btn-danger" (click)="deleteCommunity()">Delete community</button>
+          <div class="modal-actions">
+            <button class="btn-secondary" (click)="closeBanModal()">Cancel</button>
+            <button class="btn-danger" (click)="confirmBan()" [disabled]="banning">Ban</button>
           </div>
         </div>
       </div>
-    </div>
+    }
 
-    <div class="modal-backdrop" *ngIf="showBanModal" appOverlay (appOverlayClose)="closeBanModal()" (click)="closeBanModal()">
-      <div class="modal" (click)="$event.stopPropagation()">
-        <h3>Ban &#64;{{ banTarget?.username }}</h3>
-        <div class="form-group">
-          <label>Reason (optional)</label>
-          <input [(ngModel)]="banReason" placeholder="Why is this user being banned?" class="form-input">
-        </div>
-        <div class="form-group">
-          <label>Duration</label>
-          <select [(ngModel)]="banDuration" class="form-input">
-            <option value="">Permanent</option>
-            <option value="86400">24 hours</option>
-            <option value="604800">7 days</option>
-            <option value="2592000">30 days</option>
-          </select>
-        </div>
-        <div class="modal-actions">
-          <button class="btn-secondary" (click)="closeBanModal()">Cancel</button>
-          <button class="btn-danger" (click)="confirmBan()" [disabled]="banning">Ban</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="modal-backdrop" *ngIf="showInviteModal" appOverlay (appOverlayClose)="showInviteModal = false" (click)="showInviteModal = false">
-      <div class="modal" (click)="$event.stopPropagation()">
-        <h3>Invite user</h3>
-        <div class="form-group">
-          <input [(ngModel)]="inviteUsername" placeholder="Enter username" class="form-input" (input)="searchUserForInvite()">
-          <div class="user-search-results" *ngIf="userSearchResults.length > 0">
-            <div class="user-search-item" *ngFor="let u of userSearchResults" (click)="selectUserForInvite(u)">
-              <span>&#64;{{ u.username }}</span>
+    @if (showInviteModal) {
+      <div class="modal-backdrop" appOverlay (appOverlayClose)="showInviteModal = false" (click)="showInviteModal = false">
+        <div class="modal" (click)="$event.stopPropagation()">
+          <h3>Invite user</h3>
+          <div class="form-group">
+            <input [(ngModel)]="inviteUsername" placeholder="Enter username" class="form-input" (input)="searchUserForInvite()">
+            @if (userSearchResults.length > 0) {
+              <div class="user-search-results">
+                @for (u of userSearchResults; track u) {
+                  <div class="user-search-item" (click)="selectUserForInvite(u)">
+                    <span>&#64;{{ u.username }}</span>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+          @if (selectedInviteUser) {
+            <div class="selected-user">
+              <span>Invite &#64;{{ selectedInviteUser.username }}</span>
             </div>
+          }
+          <div class="modal-actions">
+            <button class="btn-secondary" (click)="showInviteModal = false">Cancel</button>
+            <button class="btn-primary" (click)="sendInvite()" [disabled]="!selectedInviteUser">Send invite</button>
           </div>
         </div>
-        <div class="selected-user" *ngIf="selectedInviteUser">
-          <span>Invite &#64;{{ selectedInviteUser.username }}</span>
-        </div>
-        <div class="modal-actions">
-          <button class="btn-secondary" (click)="showInviteModal = false">Cancel</button>
-          <button class="btn-primary" (click)="sendInvite()" [disabled]="!selectedInviteUser">Send invite</button>
-        </div>
       </div>
-    </div>
+    }
 
     <!-- Avatar Crop Modal -->
-    <div class="modal-backdrop" *ngIf="showAvatarCrop" appOverlay (appOverlayClose)="cancelAvatarCrop()">
-      <div class="modal crop-modal" (click)="$event.stopPropagation()">
-        <h3>Adjust community avatar</h3>
-        <div class="crop-area">
-          <image-cropper
-            [imageChangedEvent]="avatarChangedEvent"
-            [maintainAspectRatio]="true"
-            [aspectRatio]="1 / 1"
-            format="jpeg"
-            [transform]="avatarTransform"
-            (imageCropped)="avatarCropped($event)"
-            (loadImageFailed)="avatarLoadFailed()">
-          </image-cropper>
-        </div>
-        <div class="zoom-control">
-          <label>Zoom</label>
-          <input type="range" min="1" max="3" step="0.1" [(ngModel)]="avatarScale" (ngModelChange)="updateAvatarScale()">
-        </div>
-        <div class="modal-actions">
-          <button class="btn-secondary" (click)="cancelAvatarCrop()">Cancel</button>
-          <button class="btn-primary" (click)="saveAvatarCrop()" [disabled]="saving">{{ saving ? 'Saving...' : 'Save' }}</button>
+    @if (showAvatarCrop) {
+      <div class="modal-backdrop" appOverlay (appOverlayClose)="cancelAvatarCrop()">
+        <div class="modal crop-modal" (click)="$event.stopPropagation()">
+          <h3>Adjust community avatar</h3>
+          <div class="crop-area">
+            <image-cropper
+              [imageChangedEvent]="avatarChangedEvent"
+              [maintainAspectRatio]="true"
+              [aspectRatio]="1 / 1"
+              format="jpeg"
+              [transform]="avatarTransform"
+              (imageCropped)="avatarCropped($event)"
+              (loadImageFailed)="avatarLoadFailed()">
+            </image-cropper>
+          </div>
+          <div class="zoom-control">
+            <label>Zoom</label>
+            <input type="range" min="1" max="3" step="0.1" [(ngModel)]="avatarScale" (ngModelChange)="updateAvatarScale()">
+          </div>
+          <div class="modal-actions">
+            <button class="btn-secondary" (click)="cancelAvatarCrop()">Cancel</button>
+            <button class="btn-primary" (click)="saveAvatarCrop()" [disabled]="saving">{{ saving ? 'Saving...' : 'Save' }}</button>
+          </div>
         </div>
       </div>
-    </div>
+    }
 
     <!-- Banner Crop Modal -->
-    <div class="modal-backdrop" *ngIf="showBannerCrop" appOverlay (appOverlayClose)="cancelBannerCrop()">
-      <div class="modal crop-modal" (click)="$event.stopPropagation()">
-        <h3>Adjust community banner</h3>
-        <div class="crop-area crop-area--banner">
-          <image-cropper
-            [imageChangedEvent]="bannerChangedEvent"
-            [maintainAspectRatio]="true"
-            [aspectRatio]="16 / 9"
-            format="jpeg"
-            [transform]="bannerTransform"
-            (imageCropped)="bannerCropped($event)"
-            (loadImageFailed)="bannerLoadFailed()">
-          </image-cropper>
-        </div>
-        <div class="zoom-control">
-          <label>Zoom</label>
-          <input type="range" min="1" max="3" step="0.1" [(ngModel)]="bannerScale" (ngModelChange)="updateBannerScale()">
-        </div>
-        <div class="modal-actions">
-          <button class="btn-secondary" (click)="cancelBannerCrop()">Cancel</button>
-          <button class="btn-primary" (click)="saveBannerCrop()" [disabled]="saving">{{ saving ? 'Saving...' : 'Save' }}</button>
+    @if (showBannerCrop) {
+      <div class="modal-backdrop" appOverlay (appOverlayClose)="cancelBannerCrop()">
+        <div class="modal crop-modal" (click)="$event.stopPropagation()">
+          <h3>Adjust community banner</h3>
+          <div class="crop-area crop-area--banner">
+            <image-cropper
+              [imageChangedEvent]="bannerChangedEvent"
+              [maintainAspectRatio]="true"
+              [aspectRatio]="16 / 9"
+              format="jpeg"
+              [transform]="bannerTransform"
+              (imageCropped)="bannerCropped($event)"
+              (loadImageFailed)="bannerLoadFailed()">
+            </image-cropper>
+          </div>
+          <div class="zoom-control">
+            <label>Zoom</label>
+            <input type="range" min="1" max="3" step="0.1" [(ngModel)]="bannerScale" (ngModelChange)="updateBannerScale()">
+          </div>
+          <div class="modal-actions">
+            <button class="btn-secondary" (click)="cancelBannerCrop()">Cancel</button>
+            <button class="btn-primary" (click)="saveBannerCrop()" [disabled]="saving">{{ saving ? 'Saving...' : 'Save' }}</button>
+          </div>
         </div>
       </div>
-    </div>
-  `,
-  styles: [`
+    }
+    `,
+    styles: [`
     .container { max-width: var(--container-max-width); margin: var(--sp-xl) auto; padding: 0 var(--sp-md); }
     .back-link { color: var(--signal); text-decoration: none; font-size: var(--fs-sm); display: inline-block; margin-bottom: var(--sp-md); }
     .back-link:hover { opacity: 0.8; }
@@ -924,8 +1080,8 @@ export class CommunityDetailComponent implements OnInit {
     this.closeMemberMenu();
   }
 
-  @HostListener('document:keydown.escape', ['$event'])
-  onEscapePress(event: KeyboardEvent): void {
+  @HostListener('document:keydown.escape')
+  onEscapePress(): void {
     this.closeMemberMenu();
   }
 

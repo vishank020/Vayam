@@ -6,43 +6,52 @@ import { QnaService, AnswerResponse } from '../../../../core/qna.service';
 import { PostSkeletonComponent } from '../../../../shared/components/post-skeleton.component';
 
 @Component({
-  selector: 'app-drafts-page',
-  standalone: true,
-  imports: [CommonModule, RouterLink, PostSkeletonComponent],
-  template: `
+    selector: 'app-drafts-page',
+    imports: [CommonModule, RouterLink, PostSkeletonComponent],
+    template: `
     <div class="drafts-page">
       <h1>Drafts</h1>
 
-      <app-post-skeleton *ngIf="loading" [count]="4"></app-post-skeleton>
+      @if (loading) {
+        <app-post-skeleton [count]="4"></app-post-skeleton>
+      }
 
-      <ng-container *ngIf="!loading">
-        <section class="draft-section" *ngIf="postDrafts.length > 0">
-          <h2>Post drafts</h2>
-          <div class="draft-item" *ngFor="let d of postDrafts">
-            <div class="draft-info">
-              <a [routerLink]="['/posts', d.id, 'edit']" class="draft-title">{{ d.title || 'Untitled' }}</a>
-              <span class="draft-meta">{{ d.updatedAt | date:'short' }}</span>
-            </div>
+      @if (!loading) {
+        @if (postDrafts.length > 0) {
+          <section class="draft-section">
+            <h2>Post drafts</h2>
+            @for (d of postDrafts; track d) {
+              <div class="draft-item">
+                <div class="draft-info">
+                  <a [routerLink]="['/posts', d.id, 'edit']" class="draft-title">{{ d.title || 'Untitled' }}</a>
+                  <span class="draft-meta">{{ d.updatedAt | date:'short' }}</span>
+                </div>
+              </div>
+            }
+          </section>
+        }
+        @if (answerDrafts.length > 0) {
+          <section class="draft-section">
+            <h2>Answer drafts</h2>
+            @for (d of answerDrafts; track d) {
+              <div class="draft-item">
+                <div class="draft-info">
+                  <a [routerLink]="['/questions', d.questionId]" class="draft-title">{{ d.body | slice:0:80 }}{{ d.body.length > 80 ? '...' : '' }}</a>
+                  <span class="draft-meta">{{ d.updatedAt | date:'short' }}</span>
+                </div>
+              </div>
+            }
+          </section>
+        }
+        @if (postDrafts.length === 0 && answerDrafts.length === 0) {
+          <div class="empty">
+            No drafts yet.
           </div>
-        </section>
-
-        <section class="draft-section" *ngIf="answerDrafts.length > 0">
-          <h2>Answer drafts</h2>
-          <div class="draft-item" *ngFor="let d of answerDrafts">
-            <div class="draft-info">
-              <a [routerLink]="['/questions', d.questionId]" class="draft-title">{{ d.body | slice:0:80 }}{{ d.body.length > 80 ? '...' : '' }}</a>
-              <span class="draft-meta">{{ d.updatedAt | date:'short' }}</span>
-            </div>
-          </div>
-        </section>
-
-        <div *ngIf="postDrafts.length === 0 && answerDrafts.length === 0" class="empty">
-          No drafts yet.
-        </div>
-      </ng-container>
+        }
+      }
     </div>
-  `,
-  styles: [`
+    `,
+    styles: [`
     .drafts-page { max-width: var(--container-feed); margin: var(--sp-xl) auto; padding: 0 var(--sp-md); }
     h1 { margin-bottom: var(--sp-lg); font-size: var(--fs-xl); }
     .loading { text-align: center; color: var(--muted); padding: var(--sp-xl); }

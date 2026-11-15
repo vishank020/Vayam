@@ -1,11 +1,10 @@
 import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 
 @Component({
-  selector: 'app-admin-skeleton',
-  standalone: true,
-  imports: [CommonModule],
-  template: `
+    selector: 'app-admin-skeleton',
+    imports: [],
+    template: `
     <div class="admin-skeleton">
       <div class="skeleton skeleton-text-lg skeleton-title"></div>
       <div class="skeleton-toolbar">
@@ -21,18 +20,20 @@ import { CommonModule } from '@angular/common';
           <div class="skeleton skeleton-text-sm skeleton-cell--lg"></div>
           <div class="skeleton skeleton-text-sm skeleton-cell--md"></div>
         </div>
-        <div class="skeleton-table-row" *ngFor="let _ of [].constructor(5); let i = index" [style.animation-delay]="(i % 5) * 0.05 + 's'">
-          <div class="skeleton skeleton-text-sm skeleton-cell--xs"></div>
-          <div class="skeleton skeleton-text-sm skeleton-cell--sm"></div>
-          <div class="skeleton skeleton-text-sm skeleton-cell--xl"></div>
-          <div class="skeleton skeleton-text-sm skeleton-cell--lg"></div>
-          <div class="skeleton skeleton-text-sm skeleton-cell--sm"></div>
-          <div class="skeleton skeleton-action-button"></div>
-        </div>
+        @for (_ of [].constructor(5); track _; let i = $index) {
+          <div class="skeleton-table-row" [style.animation-delay]="(i % 5) * 0.05 + 's'">
+            <div class="skeleton skeleton-text-sm skeleton-cell--xs"></div>
+            <div class="skeleton skeleton-text-sm skeleton-cell--sm"></div>
+            <div class="skeleton skeleton-text-sm skeleton-cell--xl"></div>
+            <div class="skeleton skeleton-text-sm skeleton-cell--lg"></div>
+            <div class="skeleton skeleton-text-sm skeleton-cell--sm"></div>
+            <div class="skeleton skeleton-action-button"></div>
+          </div>
+        }
       </div>
     </div>
-  `,
-  styles: [`
+    `,
+    styles: [`
     .admin-skeleton {
       max-width: var(--container-wide);
       margin: 0 auto;

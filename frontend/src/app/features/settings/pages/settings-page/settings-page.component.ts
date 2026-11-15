@@ -21,498 +21,529 @@ export const SETTINGS_SECTIONS = [
 export type SettingsSection = typeof SETTINGS_SECTIONS[number]['key'];
 
 @Component({
-  selector: 'app-settings-page',
-  standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, SettingsSkeletonComponent],
-  template: `
+    selector: 'app-settings-page',
+    imports: [CommonModule, FormsModule, RouterLink, SettingsSkeletonComponent],
+    template: `
     <div class="settings-container" [class.has-section]="hasSection">
       <div class="settings-sidebar">
         <h2>Settings</h2>
         <!-- Each section has its own URL (R-12): on phones /settings is this list and a
-             section is its own screen; wider screens show both side by side. -->
+        section is its own screen; wider screens show both side by side. -->
         <nav class="settings-nav" aria-label="Settings sections">
-          <a *ngFor="let sec of SECTIONS" [routerLink]="['/settings', sec.key]" [class.active]="activeSection === sec.key"
-             [attr.aria-current]="hasSection && activeSection === sec.key ? 'page' : null">{{ sec.label }}</a>
+          @for (sec of SECTIONS; track sec) {
+            <a [routerLink]="['/settings', sec.key]" [class.active]="activeSection === sec.key"
+            [attr.aria-current]="hasSection && activeSection === sec.key ? 'page' : null">{{ sec.label }}</a>
+          }
         </nav>
       </div>
 
-      <app-settings-skeleton *ngIf="settingsLoading"></app-settings-skeleton>
+      @if (settingsLoading) {
+        <app-settings-skeleton></app-settings-skeleton>
+      }
 
-      <div class="settings-content" *ngIf="!settingsLoading && settings">
-        <a routerLink="/settings" class="settings-back">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
-          Settings
-        </a>
-
-        <!-- Appearance -->
-        <div class="settings-section" *ngIf="activeSection === 'appearance'">
-          <h3>Appearance</h3>
-          <p class="section-description">Customize how the application looks to you.</p>
-
-          <div class="setting-item">
-            <div class="setting-info">
-              <label>Theme</label>
-              <p>Select your preferred color theme.</p>
-            </div>
-            <div class="setting-control">
-              <select [(ngModel)]="settings.theme" (ngModelChange)="onThemeChange()">
-                <option value="system">System default</option>
-                <option value="light">Light</option>
-                <option value="dark">Dark</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="setting-item">
-            <div class="setting-info">
-              <label for="accent-color">Accent color</label>
-              <p>Colours links, the primary button, active states and the focus ring.</p>
-              <p class="accent-warning" *ngIf="accentContrast !== null && accentContrast < 4.5" role="status">
-                This colour is {{ accentContrast | number:'1.1-1' }}:1 against the page; text in it may be hard to read (4.5:1 recommended).
-              </p>
-            </div>
-            <div class="setting-control color-picker-control">
-              <input id="accent-color" type="color" [ngModel]="accentPickerValue" (ngModelChange)="onAccentInput($event)" class="color-picker" />
-              <button type="button" class="btn-secondary btn-inline" *ngIf="hasCustomAccent" (click)="resetAccentColor()">Use theme color</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Notifications -->
-        <div class="settings-section" *ngIf="activeSection === 'notifications'">
-          <h3>Notifications</h3>
-          <p class="section-description">Manage what events trigger a notification.</p>
-
-          <div class="setting-item">
-            <div class="setting-info">
-              <label>Comments</label>
-              <p>Get notified when someone comments on your post.</p>
-            </div>
-            <div class="setting-control">
-              <label class="switch">
-                <input type="checkbox" aria-label="Comments" [(ngModel)]="settings.notifyComments" (ngModelChange)="onToggleChange('notifyComments', $event)">
-                <span class="slider"></span>
-              </label>
-            </div>
-          </div>
-
-          <div class="setting-item">
-            <div class="setting-info">
-              <label>Replies</label>
-              <p>Get notified when someone replies to your comment.</p>
-            </div>
-            <div class="setting-control">
-              <label class="switch">
-                <input type="checkbox" aria-label="Replies" [(ngModel)]="settings.notifyReplies" (ngModelChange)="onToggleChange('notifyReplies', $event)">
-                <span class="slider"></span>
-              </label>
-            </div>
-          </div>
-
-          <div class="setting-item">
-            <div class="setting-info">
-              <label>Mentions</label>
-              <p>Get notified when you are &#64;mentioned.</p>
-            </div>
-            <div class="setting-control">
-              <label class="switch">
-                <input type="checkbox" aria-label="Mentions" [(ngModel)]="settings.notifyMentions" (ngModelChange)="onToggleChange('notifyMentions', $event)">
-                <span class="slider"></span>
-              </label>
-            </div>
-          </div>
-
-          <div class="setting-item">
-            <div class="setting-info">
-              <label>New followers</label>
-              <p>Get notified when someone follows you.</p>
-            </div>
-            <div class="setting-control">
-              <label class="switch">
-                <input type="checkbox" aria-label="New followers" [(ngModel)]="settings.notifyFollows" (ngModelChange)="onToggleChange('notifyFollows', $event)">
-                <span class="slider"></span>
-              </label>
-            </div>
-          </div>
-
-          <div class="setting-item">
-            <div class="setting-info">
-              <label>System notifications</label>
-              <p>Receive notifications about account activity, security alerts, and platform updates.</p>
-            </div>
-            <div class="setting-control">
-              <label class="switch">
-                <input type="checkbox" aria-label="System notifications" [(ngModel)]="settings.notifySystem" (ngModelChange)="onToggleChange('notifySystem', $event)">
-                <span class="slider"></span>
-              </label>
-            </div>
-          </div>
-        </div>
-
-        <!-- Privacy and safety -->
-        <div class="settings-section" *ngIf="activeSection === 'privacy'">
-          <h3>Privacy and safety</h3>
-          <p class="section-description">Control what information is visible on your profile.</p>
-
-          <div class="setting-item">
-            <div class="setting-info">
-              <label>Show location</label>
-              <p>Display your location on your public profile.</p>
-            </div>
-            <div class="setting-control">
-              <label class="switch">
-                <input type="checkbox" aria-label="Show location" [(ngModel)]="settings.showLocation" (ngModelChange)="onToggleChange('showLocation', $event)">
-                <span class="slider"></span>
-              </label>
-            </div>
-          </div>
-
-          <div class="setting-item">
-            <div class="setting-info">
-              <label>Show website</label>
-              <p>Display your website link on your public profile.</p>
-            </div>
-            <div class="setting-control">
-              <label class="switch">
-                <input type="checkbox" aria-label="Show website" [(ngModel)]="settings.showWebsite" (ngModelChange)="onToggleChange('showWebsite', $event)">
-                <span class="slider"></span>
-              </label>
-            </div>
-          </div>
-
-          <div class="setting-item">
-            <div class="setting-info">
-              <label>Allow follow requests</label>
-              <p>Other users can send you follow requests.</p>
-            </div>
-            <div class="setting-control">
-              <label class="switch">
-                <input type="checkbox" aria-label="Allow follow requests" [(ngModel)]="settings.allowFollowRequests" (ngModelChange)="onToggleChange('allowFollowRequests', $event)">
-                <span class="slider"></span>
-              </label>
-            </div>
-          </div>
-
-          <div class="setting-item">
-            <div class="setting-info">
-              <label>Anonymous browsing</label>
-              <p>Browse without creating new activity in this browser. Posting, commenting and other identity-required actions are paused while this is on.</p>
-            </div>
-            <div class="setting-control">
-              <label class="switch">
-                <input type="checkbox" aria-label="Anonymous browsing" [ngModel]="isAnonymousMode" (ngModelChange)="toggleAnonymousMode($event)">
-                <span class="slider"></span>
-              </label>
-            </div>
-          </div>
-
-          <div class="setting-item">
-            <div class="setting-info">
-              <label>Show email on profile</label>
-              <p>Your email address will be visible on your public profile.</p>
-            </div>
-            <div class="setting-control">
-              <label class="switch">
-                <input type="checkbox" aria-label="Show email on profile" [(ngModel)]="settings.showEmail" (ngModelChange)="onToggleChange('showEmail', $event)">
-                <span class="slider"></span>
-              </label>
-            </div>
-          </div>
-
-          <div class="setting-item">
-            <div class="setting-info">
-              <label>Allow profile discovery</label>
-              <p>Your profile can appear in search results and suggestions.</p>
-            </div>
-            <div class="setting-control">
-              <label class="switch">
-                <input type="checkbox" aria-label="Allow profile discovery" [(ngModel)]="settings.allowDiscovery" (ngModelChange)="onToggleChange('allowDiscovery', $event)">
-                <span class="slider"></span>
-              </label>
-            </div>
-          </div>
-        </div>
-
-        <!-- Account -->
-        <div class="settings-section" *ngIf="activeSection === 'account'">
-          <h3>Account</h3>
-          <p class="section-description">Update your username and email address.</p>
-
-          <div class="setting-item setting-item--stacked">
-            <div class="setting-info">
-              <label>Username</label>
-              <p>Current: <strong>{{ currentUser?.username }}</strong></p>
-            </div>
-            <div class="setting-control setting-control--wide">
-              <input type="text" [(ngModel)]="newUsername" placeholder="New username" class="settings-input" />
-              <div class="password-field">
-                <input [type]="showUsernamePassword ? 'text' : 'password'" [(ngModel)]="usernamePassword" placeholder="Current password" class="settings-input password-input" />
-                <button type="button" (click)="showUsernamePassword = !showUsernamePassword"
-                        class="password-toggle">
-                  <svg *ngIf="showUsernamePassword" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-                    <line x1="1" y1="1" x2="23" y2="23"></line>
-                  </svg>
-                  <svg *ngIf="!showUsernamePassword" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                    <circle cx="12" cy="12" r="3"></circle>
-                  </svg>
-                </button>
+      @if (!settingsLoading && settings) {
+        <div class="settings-content">
+          <a routerLink="/settings" class="settings-back">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            Settings
+          </a>
+          <!-- Appearance -->
+          @if (activeSection === 'appearance') {
+            <div class="settings-section">
+              <h3>Appearance</h3>
+              <p class="section-description">Customize how the application looks to you.</p>
+              <div class="setting-item">
+                <div class="setting-info">
+                  <label>Theme</label>
+                  <p>Select your preferred color theme.</p>
+                </div>
+                <div class="setting-control">
+                  <select [(ngModel)]="settings.theme" (ngModelChange)="onThemeChange()">
+                    <option value="system">System default</option>
+                    <option value="light">Light</option>
+                    <option value="dark">Dark</option>
+                  </select>
+                </div>
               </div>
-              <button class="btn-primary" [disabled]="!newUsername || newUsername.length < 3 || !usernamePassword || usernameLoading" (click)="changeUsername()">{{ usernameLoading ? 'Updating...' : 'Update username' }}</button>
-              <div *ngIf="usernameError" class="error-msg">{{ usernameError }}</div>
-            </div>
-          </div>
-
-          <div class="setting-item setting-item--stacked">
-            <div class="setting-info setting-info--full">
-              <label>Email</label>
-              <div class="setting-inline">
-                <p class="setting-value">Current: <strong>{{ currentUser?.email || 'Not set' }}</strong></p>
-                <span *ngIf="currentUser?.email"
-                      [ngClass]="currentUser?.emailVerified ? 'badge-success' : 'badge-danger'"
-                      class="verification-badge">
-                  {{ currentUser?.emailVerified ? 'Verified' : 'Unverified' }}
-                </span>
+              <div class="setting-item">
+                <div class="setting-info">
+                  <label for="accent-color">Accent color</label>
+                  <p>Colours links, the primary button, active states and the focus ring.</p>
+                  @if (accentContrast !== null && accentContrast < 4.5) {
+                    <p class="accent-warning" role="status">
+                      This colour is {{ accentContrast | number:'1.1-1' }}:1 against the page; text in it may be hard to read (4.5:1 recommended).
+                    </p>
+                  }
+                </div>
+                <div class="setting-control color-picker-control">
+                  <input id="accent-color" type="color" [ngModel]="accentPickerValue" (ngModelChange)="onAccentInput($event)" class="color-picker" />
+                  @if (hasCustomAccent) {
+                    <button type="button" class="btn-secondary btn-inline" (click)="resetAccentColor()">Use theme color</button>
+                  }
+                </div>
               </div>
-              <p>Current email is used for account-related notifications.</p>
-              <div *ngIf="currentUser && currentUser.email && !currentUser.emailVerified" class="verify-email-row">
-                <button class="btn-secondary btn-inline"
+            </div>
+          }
+          <!-- Notifications -->
+          @if (activeSection === 'notifications') {
+            <div class="settings-section">
+              <h3>Notifications</h3>
+              <p class="section-description">Manage what events trigger a notification.</p>
+              <div class="setting-item">
+                <div class="setting-info">
+                  <label>Comments</label>
+                  <p>Get notified when someone comments on your post.</p>
+                </div>
+                <div class="setting-control">
+                  <label class="switch">
+                    <input type="checkbox" aria-label="Comments" [(ngModel)]="settings.notifyComments" (ngModelChange)="onToggleChange('notifyComments', $event)">
+                    <span class="slider"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="setting-item">
+                <div class="setting-info">
+                  <label>Replies</label>
+                  <p>Get notified when someone replies to your comment.</p>
+                </div>
+                <div class="setting-control">
+                  <label class="switch">
+                    <input type="checkbox" aria-label="Replies" [(ngModel)]="settings.notifyReplies" (ngModelChange)="onToggleChange('notifyReplies', $event)">
+                    <span class="slider"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="setting-item">
+                <div class="setting-info">
+                  <label>Mentions</label>
+                  <p>Get notified when you are &#64;mentioned.</p>
+                </div>
+                <div class="setting-control">
+                  <label class="switch">
+                    <input type="checkbox" aria-label="Mentions" [(ngModel)]="settings.notifyMentions" (ngModelChange)="onToggleChange('notifyMentions', $event)">
+                    <span class="slider"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="setting-item">
+                <div class="setting-info">
+                  <label>New followers</label>
+                  <p>Get notified when someone follows you.</p>
+                </div>
+                <div class="setting-control">
+                  <label class="switch">
+                    <input type="checkbox" aria-label="New followers" [(ngModel)]="settings.notifyFollows" (ngModelChange)="onToggleChange('notifyFollows', $event)">
+                    <span class="slider"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="setting-item">
+                <div class="setting-info">
+                  <label>System notifications</label>
+                  <p>Receive notifications about account activity, security alerts, and platform updates.</p>
+                </div>
+                <div class="setting-control">
+                  <label class="switch">
+                    <input type="checkbox" aria-label="System notifications" [(ngModel)]="settings.notifySystem" (ngModelChange)="onToggleChange('notifySystem', $event)">
+                    <span class="slider"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          }
+          <!-- Privacy and safety -->
+          @if (activeSection === 'privacy') {
+            <div class="settings-section">
+              <h3>Privacy and safety</h3>
+              <p class="section-description">Control what information is visible on your profile.</p>
+              <div class="setting-item">
+                <div class="setting-info">
+                  <label>Show location</label>
+                  <p>Display your location on your public profile.</p>
+                </div>
+                <div class="setting-control">
+                  <label class="switch">
+                    <input type="checkbox" aria-label="Show location" [(ngModel)]="settings.showLocation" (ngModelChange)="onToggleChange('showLocation', $event)">
+                    <span class="slider"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="setting-item">
+                <div class="setting-info">
+                  <label>Show website</label>
+                  <p>Display your website link on your public profile.</p>
+                </div>
+                <div class="setting-control">
+                  <label class="switch">
+                    <input type="checkbox" aria-label="Show website" [(ngModel)]="settings.showWebsite" (ngModelChange)="onToggleChange('showWebsite', $event)">
+                    <span class="slider"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="setting-item">
+                <div class="setting-info">
+                  <label>Allow follow requests</label>
+                  <p>Other users can send you follow requests.</p>
+                </div>
+                <div class="setting-control">
+                  <label class="switch">
+                    <input type="checkbox" aria-label="Allow follow requests" [(ngModel)]="settings.allowFollowRequests" (ngModelChange)="onToggleChange('allowFollowRequests', $event)">
+                    <span class="slider"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="setting-item">
+                <div class="setting-info">
+                  <label>Anonymous browsing</label>
+                  <p>Browse without creating new activity in this browser. Posting, commenting and other identity-required actions are paused while this is on.</p>
+                </div>
+                <div class="setting-control">
+                  <label class="switch">
+                    <input type="checkbox" aria-label="Anonymous browsing" [ngModel]="isAnonymousMode" (ngModelChange)="toggleAnonymousMode($event)">
+                    <span class="slider"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="setting-item">
+                <div class="setting-info">
+                  <label>Show email on profile</label>
+                  <p>Your email address will be visible on your public profile.</p>
+                </div>
+                <div class="setting-control">
+                  <label class="switch">
+                    <input type="checkbox" aria-label="Show email on profile" [(ngModel)]="settings.showEmail" (ngModelChange)="onToggleChange('showEmail', $event)">
+                    <span class="slider"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="setting-item">
+                <div class="setting-info">
+                  <label>Allow profile discovery</label>
+                  <p>Your profile can appear in search results and suggestions.</p>
+                </div>
+                <div class="setting-control">
+                  <label class="switch">
+                    <input type="checkbox" aria-label="Allow profile discovery" [(ngModel)]="settings.allowDiscovery" (ngModelChange)="onToggleChange('allowDiscovery', $event)">
+                    <span class="slider"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          }
+          <!-- Account -->
+          @if (activeSection === 'account') {
+            <div class="settings-section">
+              <h3>Account</h3>
+              <p class="section-description">Update your username and email address.</p>
+              <div class="setting-item setting-item--stacked">
+                <div class="setting-info">
+                  <label>Username</label>
+                  <p>Current: <strong>{{ currentUser?.username }}</strong></p>
+                </div>
+                <div class="setting-control setting-control--wide">
+                  <input type="text" [(ngModel)]="newUsername" placeholder="New username" class="settings-input" />
+                  <div class="password-field">
+                    <input [type]="showUsernamePassword ? 'text' : 'password'" [(ngModel)]="usernamePassword" placeholder="Current password" class="settings-input password-input" />
+                    <button type="button" (click)="showUsernamePassword = !showUsernamePassword"
+                      class="password-toggle">
+                      @if (showUsernamePassword) {
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                          <line x1="1" y1="1" x2="23" y2="23"></line>
+                        </svg>
+                      }
+                      @if (!showUsernamePassword) {
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                          <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                      }
+                    </button>
+                  </div>
+                  <button class="btn-primary" [disabled]="!newUsername || newUsername.length < 3 || !usernamePassword || usernameLoading" (click)="changeUsername()">{{ usernameLoading ? 'Updating...' : 'Update username' }}</button>
+                  @if (usernameError) {
+                    <div class="error-msg">{{ usernameError }}</div>
+                  }
+                </div>
+              </div>
+              <div class="setting-item setting-item--stacked">
+                <div class="setting-info setting-info--full">
+                  <label>Email</label>
+                  <div class="setting-inline">
+                    <p class="setting-value">Current: <strong>{{ currentUser?.email || 'Not set' }}</strong></p>
+                    @if (currentUser?.email) {
+                      <span
+                        [ngClass]="currentUser?.emailVerified ? 'badge-success' : 'badge-danger'"
+                        class="verification-badge">
+                        {{ currentUser?.emailVerified ? 'Verified' : 'Unverified' }}
+                      </span>
+                    }
+                  </div>
+                  <p>Current email is used for account-related notifications.</p>
+                  @if (currentUser && currentUser.email && !currentUser.emailVerified) {
+                    <div class="verify-email-row">
+                      <button class="btn-secondary btn-inline"
                         [disabled]="resendLoading" (click)="resendVerificationEmail()">
-                  {{ resendLoading ? 'Sending link...' : 'Verify email' }}
-                </button>
-              </div>
-            </div>
-            <div class="setting-control setting-control--wide">
-              <input type="email" [(ngModel)]="newEmail" placeholder="New email address" class="settings-input" />
-              <div class="password-field">
-                <input [type]="showEmailPassword ? 'text' : 'password'" [(ngModel)]="emailPassword" placeholder="Current password" class="settings-input password-input" />
-                <button type="button" (click)="showEmailPassword = !showEmailPassword"
-                        class="password-toggle">
-                  <svg *ngIf="showEmailPassword" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-                    <line x1="1" y1="1" x2="23" y2="23"></line>
-                  </svg>
-                  <svg *ngIf="!showEmailPassword" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                    <circle cx="12" cy="12" r="3"></circle>
-                  </svg>
-                </button>
-              </div>
-              <button class="btn-primary" [disabled]="!newEmail || !emailPassword || emailLoading" (click)="changeEmail()">{{ emailLoading ? 'Updating...' : 'Update email' }}</button>
-              <div *ngIf="emailError" class="error-msg">{{ emailError }}</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Security -->
-        <div class="settings-section" *ngIf="activeSection === 'security'">
-          <h3>Security</h3>
-          <p class="section-description">Manage your password and account access.</p>
-
-          <div class="setting-item setting-item--stacked">
-            <div class="setting-info">
-              <label>Change password</label>
-            </div>
-            <div class="setting-control setting-control--wide">
-              <div class="password-field">
-                <input [type]="showCurrentPassword ? 'text' : 'password'" [(ngModel)]="currentPassword" placeholder="Current password" class="settings-input password-input" />
-                <button type="button" (click)="showCurrentPassword = !showCurrentPassword"
-                        class="password-toggle">
-                  <svg *ngIf="showCurrentPassword" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-                    <line x1="1" y1="1" x2="23" y2="23"></line>
-                  </svg>
-                  <svg *ngIf="!showCurrentPassword" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                    <circle cx="12" cy="12" r="3"></circle>
-                  </svg>
-                </button>
-              </div>
-
-              <div class="password-field">
-                <input [type]="showNewPassword ? 'text' : 'password'" [(ngModel)]="newPassword" placeholder="New password" class="settings-input password-input" />
-                <button type="button" (click)="showNewPassword = !showNewPassword"
-                        class="password-toggle">
-                  <svg *ngIf="showNewPassword" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-                    <line x1="1" y1="1" x2="23" y2="23"></line>
-                  </svg>
-                  <svg *ngIf="!showNewPassword" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                    <circle cx="12" cy="12" r="3"></circle>
-                  </svg>
-                </button>
-              </div>
-              <small *ngIf="newPassword && !PASSWORD_PATTERN.test(newPassword)" class="field-error">
-                Password must be 8-100 characters and contain at least one uppercase, lowercase, digit, and special character (&#64;$!%*?&._#-).
-              </small>
-
-              <div class="password-field">
-                <input [type]="showConfirmPassword ? 'text' : 'password'" [(ngModel)]="confirmPassword" placeholder="Confirm new password" class="settings-input password-input" />
-                <button type="button" (click)="showConfirmPassword = !showConfirmPassword"
-                        class="password-toggle">
-                  <svg *ngIf="showConfirmPassword" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-                    <line x1="1" y1="1" x2="23" y2="23"></line>
-                  </svg>
-                  <svg *ngIf="!showConfirmPassword" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                    <circle cx="12" cy="12" r="3"></circle>
-                  </svg>
-                </button>
-              </div>
-              <small *ngIf="confirmPassword && newPassword !== confirmPassword" class="field-error">
-                Passwords do not match.
-              </small>
-
-              <button class="btn-primary" [disabled]="!canChangePassword() || passwordLoading" (click)="changePassword()">{{ passwordLoading ? 'Updating...' : 'Update password' }}</button>
-              <div *ngIf="passwordError" class="error-msg">{{ passwordError }}</div>
-            </div>
-          </div>
-
-          <div class="setting-item setting-item--stacked">
-            <div class="setting-info">
-              <label>Two-factor authentication (2FA)</label>
-              <p>Protect your account with an extra layer of security using an authenticator app.</p>
-            </div>
-
-            <div class="setting-control setting-control--full">
-              <div *ngIf="!currentUser?.isTotpEnabled && !is2faSetup">
-                <button class="btn-primary" (click)="start2faSetup()">Turn on 2FA</button>
-              </div>
-
-              <div *ngIf="is2faSetup && !currentUser?.isTotpEnabled" class="totp-setup">
-                <p class="totp-hint">Scan this QR code with your authenticator app (e.g. Google Authenticator, Authy).</p>
-                <img *ngIf="qrCodeImage" [src]="qrCodeImage" alt="QR code" class="totp-qr" />
-                <p class="totp-secret">Secret: {{ totpSecret }}</p>
-                <div class="totp-code-form">
-                  <input type="text" [(ngModel)]="totpCode" placeholder="Enter 6-digit code" class="settings-input" maxlength="6" />
-                  <button class="btn-primary" [disabled]="totpCode.length !== 6" (click)="enable2fa()">Verify and enable</button>
-                  <button class="btn-danger" (click)="is2faSetup = false">Cancel</button>
-                  <div *ngIf="twoFactorError" class="error-msg">{{ twoFactorError }}</div>
+                        {{ resendLoading ? 'Sending link...' : 'Verify email' }}
+                      </button>
+                    </div>
+                  }
+                </div>
+                <div class="setting-control setting-control--wide">
+                  <input type="email" [(ngModel)]="newEmail" placeholder="New email address" class="settings-input" />
+                  <div class="password-field">
+                    <input [type]="showEmailPassword ? 'text' : 'password'" [(ngModel)]="emailPassword" placeholder="Current password" class="settings-input password-input" />
+                    <button type="button" (click)="showEmailPassword = !showEmailPassword"
+                      class="password-toggle">
+                      @if (showEmailPassword) {
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                          <line x1="1" y1="1" x2="23" y2="23"></line>
+                        </svg>
+                      }
+                      @if (!showEmailPassword) {
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                          <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                      }
+                    </button>
+                  </div>
+                  <button class="btn-primary" [disabled]="!newEmail || !emailPassword || emailLoading" (click)="changeEmail()">{{ emailLoading ? 'Updating...' : 'Update email' }}</button>
+                  @if (emailError) {
+                    <div class="error-msg">{{ emailError }}</div>
+                  }
                 </div>
               </div>
-
-              <div *ngIf="currentUser?.isTotpEnabled" class="totp-enabled">
-                <p class="totp-enabled-note">2FA is currently enabled.</p>
-                <div class="totp-disable-row">
-                  <input type="text" [(ngModel)]="totpCode" placeholder="Enter 6-digit code to disable" class="settings-input totp-code-input" maxlength="6" />
-                  <button class="btn-danger" [disabled]="totpCode.length !== 6" (click)="disable2fa()">Disable</button>
+            </div>
+          }
+          <!-- Security -->
+          @if (activeSection === 'security') {
+            <div class="settings-section">
+              <h3>Security</h3>
+              <p class="section-description">Manage your password and account access.</p>
+              <div class="setting-item setting-item--stacked">
+                <div class="setting-info">
+                  <label>Change password</label>
                 </div>
-                <div *ngIf="twoFactorError" class="error-msg">{{ twoFactorError }}</div>
+                <div class="setting-control setting-control--wide">
+                  <div class="password-field">
+                    <input [type]="showCurrentPassword ? 'text' : 'password'" [(ngModel)]="currentPassword" placeholder="Current password" class="settings-input password-input" />
+                    <button type="button" (click)="showCurrentPassword = !showCurrentPassword"
+                      class="password-toggle">
+                      @if (showCurrentPassword) {
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                          <line x1="1" y1="1" x2="23" y2="23"></line>
+                        </svg>
+                      }
+                      @if (!showCurrentPassword) {
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                          <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                      }
+                    </button>
+                  </div>
+                  <div class="password-field">
+                    <input [type]="showNewPassword ? 'text' : 'password'" [(ngModel)]="newPassword" placeholder="New password" class="settings-input password-input" />
+                    <button type="button" (click)="showNewPassword = !showNewPassword"
+                      class="password-toggle">
+                      @if (showNewPassword) {
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                          <line x1="1" y1="1" x2="23" y2="23"></line>
+                        </svg>
+                      }
+                      @if (!showNewPassword) {
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                          <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                      }
+                    </button>
+                  </div>
+                  @if (newPassword && !PASSWORD_PATTERN.test(newPassword)) {
+                    <small class="field-error">
+                      Password must be 8-100 characters and contain at least one uppercase, lowercase, digit, and special character (&#64;$!%*?&._#-).
+                    </small>
+                  }
+                  <div class="password-field">
+                    <input [type]="showConfirmPassword ? 'text' : 'password'" [(ngModel)]="confirmPassword" placeholder="Confirm new password" class="settings-input password-input" />
+                    <button type="button" (click)="showConfirmPassword = !showConfirmPassword"
+                      class="password-toggle">
+                      @if (showConfirmPassword) {
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                          <line x1="1" y1="1" x2="23" y2="23"></line>
+                        </svg>
+                      }
+                      @if (!showConfirmPassword) {
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                          <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                      }
+                    </button>
+                  </div>
+                  @if (confirmPassword && newPassword !== confirmPassword) {
+                    <small class="field-error">
+                      Passwords do not match.
+                    </small>
+                  }
+                  <button class="btn-primary" [disabled]="!canChangePassword() || passwordLoading" (click)="changePassword()">{{ passwordLoading ? 'Updating...' : 'Update password' }}</button>
+                  @if (passwordError) {
+                    <div class="error-msg">{{ passwordError }}</div>
+                  }
+                </div>
+              </div>
+              <div class="setting-item setting-item--stacked">
+                <div class="setting-info">
+                  <label>Two-factor authentication (2FA)</label>
+                  <p>Protect your account with an extra layer of security using an authenticator app.</p>
+                </div>
+                <div class="setting-control setting-control--full">
+                  @if (!currentUser?.isTotpEnabled && !is2faSetup) {
+                    <div>
+                      <button class="btn-primary" (click)="start2faSetup()">Turn on 2FA</button>
+                    </div>
+                  }
+                  @if (is2faSetup && !currentUser?.isTotpEnabled) {
+                    <div class="totp-setup">
+                      <p class="totp-hint">Scan this QR code with your authenticator app (e.g. Google Authenticator, Authy).</p>
+                      @if (qrCodeImage) {
+                        <img [src]="qrCodeImage" alt="QR code" class="totp-qr" />
+                      }
+                      <p class="totp-secret">Secret: {{ totpSecret }}</p>
+                      <div class="totp-code-form">
+                        <input type="text" [(ngModel)]="totpCode" placeholder="Enter 6-digit code" class="settings-input" maxlength="6" />
+                        <button class="btn-primary" [disabled]="totpCode.length !== 6" (click)="enable2fa()">Verify and enable</button>
+                        <button class="btn-danger" (click)="is2faSetup = false">Cancel</button>
+                        @if (twoFactorError) {
+                          <div class="error-msg">{{ twoFactorError }}</div>
+                        }
+                      </div>
+                    </div>
+                  }
+                  @if (currentUser?.isTotpEnabled) {
+                    <div class="totp-enabled">
+                      <p class="totp-enabled-note">2FA is currently enabled.</p>
+                      <div class="totp-disable-row">
+                        <input type="text" [(ngModel)]="totpCode" placeholder="Enter 6-digit code to disable" class="settings-input totp-code-input" maxlength="6" />
+                        <button class="btn-danger" [disabled]="totpCode.length !== 6" (click)="disable2fa()">Disable</button>
+                      </div>
+                      @if (twoFactorError) {
+                        <div class="error-msg">{{ twoFactorError }}</div>
+                      }
+                    </div>
+                  }
+                </div>
+              </div>
+              <div class="setting-item">
+                <div class="setting-info">
+                  <label>Sign out</label>
+                  <p>Sign out of your account on this device.</p>
+                </div>
+                <div class="setting-control">
+                  <button class="btn-danger" (click)="logout()">Sign out</button>
+                </div>
+              </div>
+              <div class="setting-item">
+                <div class="setting-info">
+                  <label>Sign out everywhere</label>
+                  <p>Sign out on every device, this one included. Use this if you think someone else is signed in.</p>
+                </div>
+                <div class="setting-control">
+                  <button class="btn-danger" (click)="logoutEverywhere()">Sign out everywhere</button>
+                </div>
               </div>
             </div>
-          </div>
-
-          <div class="setting-item">
-            <div class="setting-info">
-              <label>Sign out</label>
-              <p>Sign out of your account on this device.</p>
+          }
+          <!-- Danger zone -->
+          @if (activeSection === 'danger') {
+            <div class="settings-section">
+              <h3>Danger zone</h3>
+              <p class="section-description">Permanently delete your account and everything you own.</p>
+              <div class="danger-zone">
+                <h4>Delete account</h4>
+                <p>
+                  This removes your profile, posts, comments, questions, answers, communities you own,
+                  direct messages and settings. It cannot be undone.
+                </p>
+                <div class="danger-field">
+                  <label for="delete-confirmation">Type <strong>{{ currentUser?.username }}</strong> to confirm</label>
+                  <input id="delete-confirmation" type="text" [(ngModel)]="deleteConfirmation"
+                    class="settings-input" autocomplete="off" />
+                </div>
+                <div class="danger-field">
+                  <label for="delete-password">Current password</label>
+                  <input id="delete-password" type="password" [(ngModel)]="deletePassword"
+                    class="settings-input" autocomplete="current-password" />
+                </div>
+                @if (deleteError) {
+                  <div class="error-msg">{{ deleteError }}</div>
+                }
+                <button type="button" class="btn-danger" [disabled]="!canDeleteAccount()" (click)="deleteAccount()">
+                  {{ deleteLoading ? 'Deleting…' : 'Permanently delete my account' }}
+                </button>
+              </div>
             </div>
-            <div class="setting-control">
-              <button class="btn-danger" (click)="logout()">Sign out</button>
+          }
+          <!-- About -->
+          @if (activeSection === 'about') {
+            <div class="settings-section">
+              <h3>About</h3>
+              <p class="section-description">Application information and legal documents.</p>
+              <div class="setting-item">
+                <div class="setting-info">
+                  <label>Version</label>
+                  <p>Current application version.</p>
+                </div>
+                <div class="setting-control">
+                  <span class="version-label">v1.0.0</span>
+                </div>
+              </div>
+              <div class="setting-item">
+                <div class="setting-info">
+                  <label>Build</label>
+                  <p>Build information.</p>
+                </div>
+                <div class="setting-control">
+                  <span class="version-label">2026.1</span>
+                </div>
+              </div>
+              <div class="setting-item">
+                <div class="setting-info">
+                  <label>Privacy policy</label>
+                  <p>How we handle your data.</p>
+                </div>
+                <div class="setting-control">
+                  <a href="/privacy-policy" target="_blank" rel="noopener noreferrer" class="legal-link">Read</a>
+                </div>
+              </div>
+              <div class="setting-item">
+                <div class="setting-info">
+                  <label>Terms and conditions</label>
+                  <p>Rules for using the platform.</p>
+                </div>
+                <div class="setting-control">
+                  <a href="/terms-and-conditions" target="_blank" rel="noopener noreferrer" class="legal-link">Read</a>
+                </div>
+              </div>
             </div>
-          </div>
-
-          <div class="setting-item">
-            <div class="setting-info">
-              <label>Sign out everywhere</label>
-              <p>Sign out on every device, this one included. Use this if you think someone else is signed in.</p>
-            </div>
-            <div class="setting-control">
-              <button class="btn-danger" (click)="logoutEverywhere()">Sign out everywhere</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Danger zone -->
-        <div class="settings-section" *ngIf="activeSection === 'danger'">
-          <h3>Danger zone</h3>
-          <p class="section-description">Permanently delete your account and everything you own.</p>
-
-          <div class="danger-zone">
-            <h4>Delete account</h4>
-            <p>
-              This removes your profile, posts, comments, questions, answers, communities you own,
-              direct messages and settings. It cannot be undone.
-            </p>
-
-            <div class="danger-field">
-              <label for="delete-confirmation">Type <strong>{{ currentUser?.username }}</strong> to confirm</label>
-              <input id="delete-confirmation" type="text" [(ngModel)]="deleteConfirmation"
-                     class="settings-input" autocomplete="off" />
-            </div>
-
-            <div class="danger-field">
-              <label for="delete-password">Current password</label>
-              <input id="delete-password" type="password" [(ngModel)]="deletePassword"
-                     class="settings-input" autocomplete="current-password" />
-            </div>
-
-            <div *ngIf="deleteError" class="error-msg">{{ deleteError }}</div>
-
-            <button type="button" class="btn-danger" [disabled]="!canDeleteAccount()" (click)="deleteAccount()">
-              {{ deleteLoading ? 'Deleting…' : 'Permanently delete my account' }}
-            </button>
-          </div>
-        </div>
-
-        <!-- About -->
-        <div class="settings-section" *ngIf="activeSection === 'about'">
-          <h3>About</h3>
-          <p class="section-description">Application information and legal documents.</p>
-
-          <div class="setting-item">
-            <div class="setting-info">
-              <label>Version</label>
-              <p>Current application version.</p>
-            </div>
-            <div class="setting-control">
-              <span class="version-label">v1.0.0</span>
-            </div>
-          </div>
-
-          <div class="setting-item">
-            <div class="setting-info">
-              <label>Build</label>
-              <p>Build information.</p>
-            </div>
-            <div class="setting-control">
-              <span class="version-label">2026.1</span>
-            </div>
-          </div>
-
-          <div class="setting-item">
-            <div class="setting-info">
-              <label>Privacy policy</label>
-              <p>How we handle your data.</p>
-            </div>
-            <div class="setting-control">
-              <a href="/privacy-policy" target="_blank" rel="noopener noreferrer" class="legal-link">Read</a>
-            </div>
-          </div>
-
-          <div class="setting-item">
-            <div class="setting-info">
-              <label>Terms and conditions</label>
-              <p>Rules for using the platform.</p>
-            </div>
-            <div class="setting-control">
-              <a href="/terms-and-conditions" target="_blank" rel="noopener noreferrer" class="legal-link">Read</a>
-            </div>
+          }
+          <div role="status" aria-live="polite">
+            @if (saveStatus) {
+              <div class="save-status">
+                {{ saveStatus }}
+              </div>
+            }
           </div>
         </div>
-
-        <div role="status" aria-live="polite">
-          <div class="save-status" *ngIf="saveStatus">
-            {{ saveStatus }}
-          </div>
-        </div>
-      </div>
+      }
     </div>
-  `,
-  styles: [`
+    `,
+    styles: [`
     .settings-container {
       max-width: var(--container-wide);
       margin: var(--sp-xl) auto;

@@ -18,34 +18,44 @@ import { PostCardComponent } from '../../../shared/components/post-card.componen
 import { ProjectListComponent } from '../../project/components/project-list/project-list.component';
 
 @Component({
-  selector: 'app-profile',
-  standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, ImageCropperComponent, PostCardComponent, ProjectListComponent, SentenceCasePipe, OverlayDirective],
-  template: `
+    selector: 'app-profile',
+    imports: [CommonModule, FormsModule, RouterLink, ImageCropperComponent, PostCardComponent, ProjectListComponent, SentenceCasePipe, OverlayDirective],
+    template: `
     <div class="profile-container">
       <div class="profile-header-card">
-        <div class="cover-container" *ngIf="profile">
-          <img *ngIf="profile.coverUrl" [src]="profile.coverUrl" class="cover-image" alt="Cover" />
-          <div *ngIf="!profile.coverUrl" class="cover-placeholder"></div>
-          <button class="btn-edit-cover" (click)="coverInput.click()" title="Change cover">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-          </button>
-          <button class="btn-remove-cover" *ngIf="profile.coverUrl" (click)="removeCover()" title="Remove cover">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"></path></svg>
-          </button>
-          <input #coverInput type="file" accept="image/jpeg,image/png,image/webp" (change)="onCoverSelect($event)" hidden />
-        </div>
+        @if (profile) {
+          <div class="cover-container">
+            @if (profile.coverUrl) {
+              <img [src]="profile.coverUrl" class="cover-image" alt="Cover" />
+            }
+            @if (!profile.coverUrl) {
+              <div class="cover-placeholder"></div>
+            }
+            <button class="btn-edit-cover" (click)="coverInput.click()" title="Change cover">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            </button>
+            @if (profile.coverUrl) {
+              <button class="btn-remove-cover" (click)="removeCover()" title="Remove cover">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+              </button>
+            }
+            <input #coverInput type="file" accept="image/jpeg,image/png,image/webp" (change)="onCoverSelect($event)" hidden />
+          </div>
+        }
 
         <div class="profile-header-top">
           <div class="avatar-container">
-            <img *ngIf="profile?.avatarUrl; else avatarPlaceholder"
-                 [src]="profile!.avatarUrl" alt="Avatar" class="avatar-image" />
-            <ng-template #avatarPlaceholder>
+            @if (profile?.avatarUrl) {
+              <img
+                [src]="profile!.avatarUrl" alt="Avatar" class="avatar-image" />
+            } @else {
               <div class="avatar-fallback">{{ initials }}</div>
-            </ng-template>
-            <button class="btn-remove-avatar" *ngIf="profile?.avatarUrl" (click)="removeAvatar()" title="Remove avatar">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"></path></svg>
-            </button>
+            }
+            @if (profile?.avatarUrl) {
+              <button class="btn-remove-avatar" (click)="removeAvatar()" title="Remove avatar">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+              </button>
+            }
             <button class="btn-edit-avatar" (click)="avatarInput.click()" title="Change avatar">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
             </button>
@@ -53,69 +63,88 @@ import { ProjectListComponent } from '../../project/components/project-list/proj
           </div>
 
           <div class="profile-actions">
-            <button class="btn-secondary" *ngIf="!isEditing" (click)="shareProfile()">Share Profile</button>
-            <button class="btn-secondary" *ngIf="!isEditing" (click)="startEditing()">Edit profile</button>
-            <button class="btn-primary" *ngIf="isEditing" (click)="saveProfile()" [disabled]="saving">Save</button>
-            <button class="btn-secondary" *ngIf="isEditing" (click)="cancelEditing()">Cancel</button>
+            @if (!isEditing) {
+              <button class="btn-secondary" (click)="shareProfile()">Share Profile</button>
+            }
+            @if (!isEditing) {
+              <button class="btn-secondary" (click)="startEditing()">Edit profile</button>
+            }
+            @if (isEditing) {
+              <button class="btn-primary" (click)="saveProfile()" [disabled]="saving">Save</button>
+            }
+            @if (isEditing) {
+              <button class="btn-secondary" (click)="cancelEditing()">Cancel</button>
+            }
             <button class="btn-icon" routerLink="/settings" title="Settings">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
             </button>
           </div>
         </div>
 
-        <div class="profile-info" *ngIf="!isEditing">
-          <h1 class="display-name">{{ profile?.displayName || profile?.username }}</h1>
-          <p class="username">u/{{ profile?.username }}</p>
-          <div class="badges">
-            <span class="role-badge">{{ profile?.role | sentenceCase }}</span>
+        @if (!isEditing) {
+          <div class="profile-info">
+            <h1 class="display-name">{{ profile?.displayName || profile?.username }}</h1>
+            <p class="username">u/{{ profile?.username }}</p>
+            <div class="badges">
+              <span class="role-badge">{{ profile?.role | sentenceCase }}</span>
+            </div>
+            @if (profile?.bio) {
+              <p class="bio">{{ profile?.bio }}</p>
+            }
+            <div class="metadata-row">
+              @if (profile?.location) {
+                <div class="meta-item">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                  <span>{{ profile?.location }}</span>
+                </div>
+              }
+              @if (profile?.website) {
+                <div class="meta-item">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                  <a [href]="profile?.website" target="_blank">{{ profile?.website }}</a>
+                </div>
+              }
+              <div class="meta-item">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                <span>Joined {{ profile?.createdAt | date:'MMMM yyyy' }}</span>
+              </div>
+            </div>
+            @if (profile) {
+              <div class="follow-stats">
+                <div class="stat"><strong>{{ profile.followingCount }}</strong> <span>Following</span></div>
+                <div class="stat"><strong>{{ profile.followerCount }}</strong> <span>Followers</span></div>
+                <div class="stat"><strong>{{ profile.postCount || 0 }}</strong> <span>Posts</span></div>
+                <div class="stat"><strong>{{ profile.commentCount || 0 }}</strong> <span>Comments</span></div>
+              </div>
+            }
           </div>
+        }
 
-          <p class="bio" *ngIf="profile?.bio">{{ profile?.bio }}</p>
-
-          <div class="metadata-row">
-            <div class="meta-item" *ngIf="profile?.location">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-              <span>{{ profile?.location }}</span>
+        @if (isEditing) {
+          <div class="profile-edit-form">
+            <div class="form-group">
+              <label>Display name</label>
+              <input [(ngModel)]="editData.displayName" placeholder="Your display name" />
             </div>
-            <div class="meta-item" *ngIf="profile?.website">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
-              <a [href]="profile?.website" target="_blank">{{ profile?.website }}</a>
+            <div class="form-group">
+              <label>Bio</label>
+              <textarea [(ngModel)]="editData.bio" placeholder="Tell us about yourself" rows="3"></textarea>
             </div>
-            <div class="meta-item">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-              <span>Joined {{ profile?.createdAt | date:'MMMM yyyy' }}</span>
+            <div class="form-row">
+              <div class="form-group half">
+                <label>Location</label>
+                <input [(ngModel)]="editData.location" placeholder="City, country" />
+              </div>
+              <div class="form-group half">
+                <label>Website</label>
+                <input [(ngModel)]="editData.website" placeholder="https://..." />
+              </div>
             </div>
+            @if (uploadError) {
+              <div class="upload-error">{{ uploadError }}</div>
+            }
           </div>
-
-          <div class="follow-stats" *ngIf="profile">
-            <div class="stat"><strong>{{ profile.followingCount }}</strong> <span>Following</span></div>
-            <div class="stat"><strong>{{ profile.followerCount }}</strong> <span>Followers</span></div>
-            <div class="stat"><strong>{{ profile.postCount || 0 }}</strong> <span>Posts</span></div>
-            <div class="stat"><strong>{{ profile.commentCount || 0 }}</strong> <span>Comments</span></div>
-          </div>
-        </div>
-
-        <div class="profile-edit-form" *ngIf="isEditing">
-          <div class="form-group">
-            <label>Display name</label>
-            <input [(ngModel)]="editData.displayName" placeholder="Your display name" />
-          </div>
-          <div class="form-group">
-            <label>Bio</label>
-            <textarea [(ngModel)]="editData.bio" placeholder="Tell us about yourself" rows="3"></textarea>
-          </div>
-          <div class="form-row">
-            <div class="form-group half">
-              <label>Location</label>
-              <input [(ngModel)]="editData.location" placeholder="City, country" />
-            </div>
-            <div class="form-group half">
-              <label>Website</label>
-              <input [(ngModel)]="editData.website" placeholder="https://..." />
-            </div>
-          </div>
-          <div class="upload-error" *ngIf="uploadError">{{ uploadError }}</div>
-        </div>
+        }
       </div>
 
       <div class="activity-section">
@@ -127,81 +156,100 @@ import { ProjectListComponent } from '../../project/components/project-list/proj
           <button [class.active]="activeTab === 'projects'" (click)="setTab('projects')">Projects</button>
         </div>
 
-        <div class="tab-content" [ngSwitch]="activeTab">
-          <div *ngSwitchCase="'projects'">
-            <app-project-list *ngIf="profile" [userId]="profile.id" [editable]="true"></app-project-list>
-          </div>
-
-          <div *ngSwitchDefault>
-            <div *ngIf="loadingTab" class="loading">Loading...</div>
-
-            <div *ngIf="!loadingTab && activeTab === 'comments' && tabComments.length === 0" class="empty-state">
-              <p>No comments found.</p>
-            </div>
-
-            <div *ngIf="!loadingTab && activeTab !== 'comments' && tabPosts.length === 0" class="empty-state">
-              <p>Nothing to see here yet.</p>
-            </div>
-
-            <div *ngIf="!loadingTab && activeTab === 'comments'" class="comment-list">
-              <div *ngFor="let comment of tabComments" class="comment-card">
-                <div class="comment-header">
-                  <a [routerLink]="['/posts', comment.postId]" class="post-link">
-                    Commented on post {{ comment.postId.split('-')[0] }}...
-                  </a>
-                  <span class="comment-date">{{ timeAgo(comment.createdAt) }}</span>
-                </div>
-                <div class="comment-body">
-                  {{ comment.content }}
-                </div>
+        <div class="tab-content">
+          @switch (activeTab) {
+            @case ('projects') {
+              <div>
+                @if (profile) {
+                  <app-project-list [userId]="profile.id" [editable]="true"></app-project-list>
+                }
               </div>
-            </div>
-
-            <div *ngIf="!loadingTab && activeTab !== 'comments'" class="feed-posts">
-              <app-post-card
-                *ngFor="let post of tabPosts; trackBy: trackPostById"
-                [post]="post"
-                (deleteRequested)="onPostDeleted(post)"
-                (hidden)="onPostHidden(post)"
-                (savedChange)="onSavedChange(post, $event)">
-              </app-post-card>
-            </div>
-
-            <div class="show-more" *ngIf="!loadingTab && page < totalPages - 1">
-              <button type="button" (click)="showMore()" [disabled]="loadingMore">{{ loadingMore ? 'Loading…' : 'Show more' }}</button>
-            </div>
-          </div>
+            }
+            @default {
+              <div>
+                @if (loadingTab) {
+                  <div class="loading">Loading...</div>
+                }
+                @if (!loadingTab && activeTab === 'comments' && tabComments.length === 0) {
+                  <div class="empty-state">
+                    <p>No comments found.</p>
+                  </div>
+                }
+                @if (!loadingTab && activeTab !== 'comments' && tabPosts.length === 0) {
+                  <div class="empty-state">
+                    <p>Nothing to see here yet.</p>
+                  </div>
+                }
+                @if (!loadingTab && activeTab === 'comments') {
+                  <div class="comment-list">
+                    @for (comment of tabComments; track comment) {
+                      <div class="comment-card">
+                        <div class="comment-header">
+                          <a [routerLink]="['/posts', comment.postId]" class="post-link">
+                            Commented on post {{ comment.postId.split('-')[0] }}...
+                          </a>
+                          <span class="comment-date">{{ timeAgo(comment.createdAt) }}</span>
+                        </div>
+                        <div class="comment-body">
+                          {{ comment.content }}
+                        </div>
+                      </div>
+                    }
+                  </div>
+                }
+                @if (!loadingTab && activeTab !== 'comments') {
+                  <div class="feed-posts">
+                    @for (post of tabPosts; track trackPostById($index, post)) {
+                      <app-post-card
+                        [post]="post"
+                        (deleteRequested)="onPostDeleted(post)"
+                        (hidden)="onPostHidden(post)"
+                        (savedChange)="onSavedChange(post, $event)">
+                      </app-post-card>
+                    }
+                  </div>
+                }
+                @if (!loadingTab && page < totalPages - 1) {
+                  <div class="show-more">
+                    <button type="button" (click)="showMore()" [disabled]="loadingMore">{{ loadingMore ? 'Loading…' : 'Show more' }}</button>
+                  </div>
+                }
+              </div>
+            }
+          }
         </div>
       </div>
     </div>
 
     <!-- Crop Modal -->
-    <div class="modal-overlay" *ngIf="showCropModal" appOverlay (appOverlayClose)="cancelCrop()">
-      <div class="modal-content crop-modal" role="dialog" aria-modal="true" aria-labelledby="crop-title">
-        <h3 id="crop-title">Adjust profile picture</h3>
-        <div class="crop-area">
-          <image-cropper
-            [imageChangedEvent]="imageChangedEvent"
-            [maintainAspectRatio]="true"
-            [aspectRatio]="1 / 1"
-            format="jpeg"
-            [transform]="transform"
-            (imageCropped)="imageCropped($event)"
-            (loadImageFailed)="loadImageFailed()">
-          </image-cropper>
-        </div>
-        <div class="zoom-control">
-          <label>Zoom</label>
-          <input type="range" min="1" max="3" step="0.1" [(ngModel)]="scale" (ngModelChange)="updateScale()">
-        </div>
-        <div class="modal-actions">
-          <button class="btn-secondary" (click)="cancelCrop()">Cancel</button>
-          <button class="btn-primary" (click)="saveCrop()">Save crop</button>
+    @if (showCropModal) {
+      <div class="modal-overlay" appOverlay (appOverlayClose)="cancelCrop()">
+        <div class="modal-content crop-modal" role="dialog" aria-modal="true" aria-labelledby="crop-title">
+          <h3 id="crop-title">Adjust profile picture</h3>
+          <div class="crop-area">
+            <image-cropper
+              [imageChangedEvent]="imageChangedEvent"
+              [maintainAspectRatio]="true"
+              [aspectRatio]="1 / 1"
+              format="jpeg"
+              [transform]="transform"
+              (imageCropped)="imageCropped($event)"
+              (loadImageFailed)="loadImageFailed()">
+            </image-cropper>
+          </div>
+          <div class="zoom-control">
+            <label>Zoom</label>
+            <input type="range" min="1" max="3" step="0.1" [(ngModel)]="scale" (ngModelChange)="updateScale()">
+          </div>
+          <div class="modal-actions">
+            <button class="btn-secondary" (click)="cancelCrop()">Cancel</button>
+            <button class="btn-primary" (click)="saveCrop()">Save crop</button>
+          </div>
         </div>
       </div>
-    </div>
-  `,
-  styles: [`
+    }
+    `,
+    styles: [`
     .profile-container { max-width: var(--container-wide); margin: 0 auto; padding: var(--sp-xl) var(--sp-md); }
 
     .profile-header-card { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r-soft); margin-bottom: var(--sp-xl); overflow: hidden; }

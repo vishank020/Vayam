@@ -8,60 +8,72 @@ import { AuthService } from '../../../../core/auth.service';
 import { CommentSkeletonComponent } from '../../../../shared/components/comment-skeleton.component';
 
 @Component({
-  selector: 'app-dm-list',
-  standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule, CommentSkeletonComponent],
-  template: `
+    selector: 'app-dm-list',
+    imports: [CommonModule, RouterLink, FormsModule, CommentSkeletonComponent],
+    template: `
     <div class="dm-page">
       <div class="dm-top">
-      <div class="dm-header">
-        <h1>Messages</h1>
+        <div class="dm-header">
+          <h1>Messages</h1>
+        </div>
+
+        <div class="new-conversation">
+          <input
+            [(ngModel)]="searchUsername"
+            placeholder="Search user by username..."
+            (keyup.enter)="startConversation()"
+            />
+          <button (click)="startConversation()" [disabled]="!searchUsername.trim()">Chat</button>
+        </div>
       </div>
 
-      <div class="new-conversation">
-        <input
-          [(ngModel)]="searchUsername"
-          placeholder="Search user by username..."
-          (keyup.enter)="startConversation()"
-        />
-        <button (click)="startConversation()" [disabled]="!searchUsername.trim()">Chat</button>
-      </div>
-      </div>
+      @if (loading) {
+        <app-comment-skeleton [count]="5"></app-comment-skeleton>
+      }
+      @if (!loading && conversations.length === 0) {
+        <div class="empty">
+          No conversations yet. Search for a user to start chatting.
+        </div>
+      }
 
-      <app-comment-skeleton *ngIf="loading" [count]="5"></app-comment-skeleton>
-      <div *ngIf="!loading && conversations.length === 0" class="empty">
-        No conversations yet. Search for a user to start chatting.
-      </div>
-
-      <div class="conversation-list" *ngIf="!loading">
-        <a
-          *ngFor="let c of conversations"
-          [routerLink]="['/dm', c.id]"
-          class="conversation-card"
-        >
-          <div class="conversation-avatar">
-            {{ (c.otherParticipantDisplayName || c.otherParticipantUsername || '?').charAt(0).toUpperCase() }}
-          </div>
-          <div class="conversation-info">
-            <div class="conversation-name-row">
-              <div class="conversation-name">
-                {{ c.otherParticipantDisplayName || c.otherParticipantUsername }}
+      @if (!loading) {
+        <div class="conversation-list">
+          @for (c of conversations; track c) {
+            <a
+              [routerLink]="['/dm', c.id]"
+              class="conversation-card"
+              >
+              <div class="conversation-avatar">
+                {{ (c.otherParticipantDisplayName || c.otherParticipantUsername || '?').charAt(0).toUpperCase() }}
               </div>
-              <span class="unread-badge" *ngIf="c.unreadCount > 0">{{ c.unreadCount }}</span>
-            </div>
-            <div class="conversation-preview" *ngIf="c.lastMessage">
-              {{ c.lastMessage }}
-            </div>
-            <div class="conversation-time" *ngIf="c.lastMessageAt">
-              {{ c.lastMessageAt | date:'MMM d, h:mm a' }}
-            </div>
-          </div>
-        </a>
-      </div>
+              <div class="conversation-info">
+                <div class="conversation-name-row">
+                  <div class="conversation-name">
+                    {{ c.otherParticipantDisplayName || c.otherParticipantUsername }}
+                  </div>
+                  @if (c.unreadCount > 0) {
+                    <span class="unread-badge">{{ c.unreadCount }}</span>
+                  }
+                </div>
+                @if (c.lastMessage) {
+                  <div class="conversation-preview">
+                    {{ c.lastMessage }}
+                  </div>
+                }
+                @if (c.lastMessageAt) {
+                  <div class="conversation-time">
+                    {{ c.lastMessageAt | date:'MMM d, h:mm a' }}
+                  </div>
+                }
+              </div>
+            </a>
+          }
+        </div>
+      }
       <button class="fab" (click)="startConversation()" title="New conversation">+</button>
     </div>
-  `,
-  styles: [`
+    `,
+    styles: [`
     .dm-page {
       max-width: var(--container-feed);
       margin: 0 auto;

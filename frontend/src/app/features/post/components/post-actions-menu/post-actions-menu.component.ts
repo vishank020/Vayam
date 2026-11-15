@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter, HostListener, ElementRef, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../../core/auth.service';
@@ -12,10 +12,9 @@ import { OverlayDirective } from '../../../../shared/directives/overlay.directiv
 import { ActionSheetComponent } from '../../../../shared/components/action-sheet/action-sheet.component';
 
 @Component({
-  selector: 'app-post-actions-menu',
-  standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, ActionSheetComponent, OverlayDirective],
-  template: `
+    selector: 'app-post-actions-menu',
+    imports: [FormsModule, RouterLink, ActionSheetComponent, OverlayDirective],
+    template: `
     <div class="menu-container">
       <button type="button" class="trigger-btn" (click)="toggleMenu($event)" aria-label="More options" aria-haspopup="menu" [attr.aria-expanded]="isOpen">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -28,7 +27,7 @@ import { ActionSheetComponent } from '../../../../shared/components/action-sheet
       <app-action-sheet [open]="isOpen" label="Post actions" (dismissed)="isOpen = false">
 
         <!-- OWNER MENU -->
-        <ng-container *ngIf="isOwner">
+        @if (isOwner) {
           <a [routerLink]="['/posts', postId, 'edit']" class="menu-item" (click)="closeMenu()">
             Edit post
           </a>
@@ -44,26 +43,28 @@ import { ActionSheetComponent } from '../../../../shared/components/action-sheet
           <button class="menu-item disabled" disabled>
             View insights <span class="badge">Soon</span>
           </button>
-        </ng-container>
+        }
 
         <!-- GUEST MENU -->
-        <ng-container *ngIf="!isLoggedIn">
+        @if (!isLoggedIn) {
           <button class="menu-item" (click)="copyLink()">
             Copy link
           </button>
           <a class="menu-item" routerLink="/login" [queryParams]="{ redirectUrl: currentUrl }" (click)="closeMenu()">
             Sign in to save, follow or report
           </a>
-        </ng-container>
+        }
 
         <!-- VIEWER MENU -->
-        <ng-container *ngIf="isLoggedIn && !isOwner">
+        @if (isLoggedIn && !isOwner) {
           <button class="menu-item" (click)="followPost()">
             Follow post
           </button>
-          <button class="menu-item" *ngIf="authorId" (click)="toggleFollowAuthor()">
-            {{ isFollowingAuthor ? 'Unfollow author' : 'Follow author' }}
-          </button>
+          @if (authorId) {
+            <button class="menu-item" (click)="toggleFollowAuthor()">
+              {{ isFollowingAuthor ? 'Unfollow author' : 'Follow author' }}
+            </button>
+          }
           <button class="menu-item" (click)="notInterested()">
             Not interested
           </button>
@@ -73,42 +74,43 @@ import { ActionSheetComponent } from '../../../../shared/components/action-sheet
           <button class="menu-item" (click)="openReportModal()">
             Report post
           </button>
-
           <div class="menu-divider"></div>
-
           <button class="menu-item disabled" disabled>
             Add to collection <span class="badge">Soon</span>
           </button>
-        </ng-container>
+        }
 
       </app-action-sheet>
     </div>
 
     <!-- Report Modal -->
-    <div class="modal-overlay" *ngIf="showReportModal" appOverlay (appOverlayClose)="closeReportModal()" (click)="closeReportModal()">
-      <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="report-post-title" (click)="$event.stopPropagation()">
-        <h3 id="report-post-title">Report post</h3>
-        <p class="modal-subtitle">Help us understand what's happening.</p>
-
-        <div class="report-options">
-          <label class="radio-label" *ngFor="let reason of reportReasons">
-            <input type="radio" name="reportReason" [value]="reason" [(ngModel)]="selectedReason">
-            <span>{{ reason }}</span>
-          </label>
-        </div>
-
-        <div class="custom-reason" *ngIf="selectedReason === 'Other'">
-          <textarea [(ngModel)]="customReason" placeholder="Please provide more details..." rows="3"></textarea>
-        </div>
-
-        <div class="modal-actions">
-          <button class="btn-cancel" (click)="closeReportModal()">Cancel</button>
-          <button class="btn-submit" (click)="submitReport()" [disabled]="!canSubmitReport()">Submit</button>
+    @if (showReportModal) {
+      <div class="modal-overlay" appOverlay (appOverlayClose)="closeReportModal()" (click)="closeReportModal()">
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="report-post-title" (click)="$event.stopPropagation()">
+          <h3 id="report-post-title">Report post</h3>
+          <p class="modal-subtitle">Help us understand what's happening.</p>
+          <div class="report-options">
+            @for (reason of reportReasons; track reason) {
+              <label class="radio-label">
+                <input type="radio" name="reportReason" [value]="reason" [(ngModel)]="selectedReason">
+                <span>{{ reason }}</span>
+              </label>
+            }
+          </div>
+          @if (selectedReason === 'Other') {
+            <div class="custom-reason">
+              <textarea [(ngModel)]="customReason" placeholder="Please provide more details..." rows="3"></textarea>
+            </div>
+          }
+          <div class="modal-actions">
+            <button class="btn-cancel" (click)="closeReportModal()">Cancel</button>
+            <button class="btn-submit" (click)="submitReport()" [disabled]="!canSubmitReport()">Submit</button>
+          </div>
         </div>
       </div>
-    </div>
-  `,
-  styles: [`
+    }
+    `,
+    styles: [`
     .menu-container { position: relative; display: inline-block; }
 
     .trigger-btn { background: transparent; border: none; color: var(--muted); cursor: pointer; padding: var(--sp-sm); border-radius: var(--r-round); display: flex; align-items: center; justify-content: center; transition: background-color 0.15s, color 0.15s; width: 36px; height: 36px; }

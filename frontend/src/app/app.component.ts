@@ -1,5 +1,5 @@
 import { Component, OnInit, Inject, PLATFORM_ID } from '@angular/core';
-import { isPlatformBrowser, CommonModule } from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
 import { RouterOutlet, NavigationEnd, Router, ActivatedRoute } from '@angular/router';
 import { AppHeaderComponent } from './app-header/app-header.component';
 import { AppSidebarComponent } from './app-sidebar/app-sidebar.component';
@@ -16,32 +16,36 @@ import { SeoService } from './core/seo.service';
 import { ShellService, shellOf } from './core/shell.service';
 
 @Component({
-  selector: 'app-root',
-  standalone: true,
-  imports: [CommonModule, RouterOutlet, AppHeaderComponent, AppSidebarComponent, ToastContainerComponent, AnonymousExitModalComponent, BottomNavComponent, SignInSheetComponent, ShareDmModalComponent],
-  template: `
+    selector: 'app-root',
+    imports: [RouterOutlet, AppHeaderComponent, AppSidebarComponent, ToastContainerComponent, AnonymousExitModalComponent, BottomNavComponent, SignInSheetComponent, ShareDmModalComponent],
+    template: `
     <app-header></app-header>
     <div class="app-layout" [class.chrome-focus]="shell.current.chrome === 'focus'"
-         [class.chrome-auth]="shell.current.chrome === 'auth'" [class.chrome-landing]="shell.current.chrome === 'landing'"
-         [class.flush]="shell.current.flush">
+      [class.chrome-auth]="shell.current.chrome === 'auth'" [class.chrome-landing]="shell.current.chrome === 'landing'"
+      [class.flush]="shell.current.flush">
       <!-- The landing page sits in front of the app, so it has no app navigation (A-22, W5-16). -->
-      <app-sidebar *ngIf="shell.current.chrome === 'app' || shell.current.chrome === 'focus'"></app-sidebar>
+      @if (shell.current.chrome === 'app' || shell.current.chrome === 'focus') {
+        <app-sidebar></app-sidebar>
+      }
       <main class="main-content">
         <router-outlet></router-outlet>
       </main>
     </div>
     <app-toast-container></app-toast-container>
     <app-anonymous-exit-modal></app-anonymous-exit-modal>
-    <app-bottom-nav *ngIf="shell.current.chrome === 'app'"></app-bottom-nav>
+    @if (shell.current.chrome === 'app') {
+      <app-bottom-nav></app-bottom-nav>
+    }
     <app-sign-in-sheet></app-sign-in-sheet>
-    <app-share-dm-modal
-      *ngIf="shareService.messageShare as s"
-      [postId]="s.postId"
-      [postTitle]="s.title"
-      (close)="shareService.closeMessageShare()"
-    ></app-share-dm-modal>
-  `,
-  styles: [`
+    @if (shareService.messageShare; as s) {
+      <app-share-dm-modal
+        [postId]="s.postId"
+        [postTitle]="s.title"
+        (close)="shareService.closeMessageShare()"
+      ></app-share-dm-modal>
+    }
+    `,
+    styles: [`
     :host { display: block; }
     .app-layout {
       display: flex;

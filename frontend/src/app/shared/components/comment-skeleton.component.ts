@@ -1,25 +1,26 @@
 import { Component, Input } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 
 @Component({
-  selector: 'app-comment-skeleton',
-  standalone: true,
-  imports: [CommonModule],
-  template: `
-    <div class="comment-skeleton-item" *ngFor="let _ of [].constructor(count); let i = index" [style.animation-delay]="(i % 4) * 0.08 + 's'">
-      <div class="skeleton-row">
-        <div class="skeleton skeleton-round skeleton-avatar"></div>
-        <div class="skeleton-body">
-          <div class="skeleton skeleton-text-sm skeleton-author"></div>
-          <div class="skeleton skeleton-text skeleton-time"></div>
-          <div class="skeleton skeleton-text skeleton-line"></div>
-          <div class="skeleton skeleton-text skeleton-line--short"></div>
-          <div class="skeleton skeleton-text-sm skeleton-action"></div>
+    selector: 'app-comment-skeleton',
+    imports: [],
+    template: `
+    @for (_ of [].constructor(count); track _; let i = $index) {
+      <div class="comment-skeleton-item" [style.animation-delay]="(i % 4) * 0.08 + 's'">
+        <div class="skeleton-row">
+          <div class="skeleton skeleton-round skeleton-avatar"></div>
+          <div class="skeleton-body">
+            <div class="skeleton skeleton-text-sm skeleton-author"></div>
+            <div class="skeleton skeleton-text skeleton-time"></div>
+            <div class="skeleton skeleton-text skeleton-line"></div>
+            <div class="skeleton skeleton-text skeleton-line--short"></div>
+            <div class="skeleton skeleton-text-sm skeleton-action"></div>
+          </div>
         </div>
       </div>
-    </div>
-  `,
-  styles: [`
+    }
+    `,
+    styles: [`
     .comment-skeleton-item {
       padding: var(--sp-md) 0;
       border-bottom: 1px solid var(--rule);

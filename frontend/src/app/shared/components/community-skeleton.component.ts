@@ -1,11 +1,10 @@
 import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 
 @Component({
-  selector: 'app-community-skeleton',
-  standalone: true,
-  imports: [CommonModule],
-  template: `
+    selector: 'app-community-skeleton',
+    imports: [],
+    template: `
     <div class="community-skeleton">
       <div class="skeleton skeleton-text-sm skeleton-breadcrumb"></div>
       <div class="skeleton skeleton-banner"></div>
@@ -37,29 +36,31 @@ import { CommonModule } from '@angular/common';
         <div class="skeleton skeleton-action-pill skeleton-pill-sm"></div>
         <div class="skeleton skeleton-action-pill skeleton-pill-xs"></div>
       </div>
-      <div class="post-skeleton-item" *ngFor="let _ of [].constructor(3); let i = index" [style.animation-delay]="(i % 3) * 0.08 + 's'">
-        <div class="skeleton-meta">
-          <div class="skeleton skeleton-round skeleton-avatar-round"></div>
-          <div class="skeleton-meta-body">
-            <div class="skeleton skeleton-text-sm skeleton-meta-name"></div>
-            <div class="skeleton skeleton-text skeleton-meta-time"></div>
+      @for (_ of [].constructor(3); track _; let i = $index) {
+        <div class="post-skeleton-item" [style.animation-delay]="(i % 3) * 0.08 + 's'">
+          <div class="skeleton-meta">
+            <div class="skeleton skeleton-round skeleton-avatar-round"></div>
+            <div class="skeleton-meta-body">
+              <div class="skeleton skeleton-text-sm skeleton-meta-name"></div>
+              <div class="skeleton skeleton-text skeleton-meta-time"></div>
+            </div>
+            <div class="skeleton skeleton-action-pill"></div>
           </div>
-          <div class="skeleton skeleton-action-pill"></div>
+          <div class="skeleton skeleton-text-lg skeleton-post-title"></div>
+          <div class="skeleton skeleton-text skeleton-post-line"></div>
+          <div class="skeleton skeleton-text skeleton-post-line--short"></div>
+          <div class="skeleton skeleton-action-bar">
+            <div class="skeleton skeleton-action-pill"></div>
+            <div class="skeleton skeleton-action-pill"></div>
+            <div class="skeleton skeleton-action-pill"></div>
+            <div class="skeleton skeleton-action-pill skeleton-pill-lg"></div>
+            <div class="skeleton skeleton-action-pill skeleton-pill-lg"></div>
+          </div>
         </div>
-        <div class="skeleton skeleton-text-lg skeleton-post-title"></div>
-        <div class="skeleton skeleton-text skeleton-post-line"></div>
-        <div class="skeleton skeleton-text skeleton-post-line--short"></div>
-        <div class="skeleton skeleton-action-bar">
-          <div class="skeleton skeleton-action-pill"></div>
-          <div class="skeleton skeleton-action-pill"></div>
-          <div class="skeleton skeleton-action-pill"></div>
-          <div class="skeleton skeleton-action-pill skeleton-pill-lg"></div>
-          <div class="skeleton skeleton-action-pill skeleton-pill-lg"></div>
-        </div>
-      </div>
+      }
     </div>
-  `,
-  styles: [`
+    `,
+    styles: [`
     .community-skeleton {
       max-width: var(--container-max-width);
       margin: var(--sp-xl) auto;

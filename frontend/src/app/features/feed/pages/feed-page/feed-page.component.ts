@@ -10,52 +10,65 @@ import { AuthService } from '../../../../core/auth.service';
 import { POST_TYPES } from '../../../../core/post-types';
 
 @Component({
-  selector: 'app-feed-page',
-  standalone: true,
-  imports: [CommonModule, RouterLink, PostSkeletonComponent, PostCardComponent],
-  template: `
+    selector: 'app-feed-page',
+    imports: [CommonModule, RouterLink, PostSkeletonComponent, PostCardComponent],
+    template: `
     <div class="feed-page">
       <!-- The way into the composer from the feed (R-24); guests are asked to sign in first. -->
-      <a *ngIf="authService.currentUser$ | async as user; else guestPrompt" routerLink="/posts/new" class="compose-prompt">
-        <span class="compose-avatar" aria-hidden="true">{{ (user.displayName || user.username || '?').charAt(0).toUpperCase() }}</span>
-        <span>Share something with your communities…</span>
-      </a>
-      <ng-template #guestPrompt>
+      @if (authService.currentUser$ | async; as user) {
+        <a routerLink="/posts/new" class="compose-prompt">
+          <span class="compose-avatar" aria-hidden="true">{{ (user.displayName || user.username || '?').charAt(0).toUpperCase() }}</span>
+          <span>Share something with your communities…</span>
+        </a>
+      } @else {
         <a routerLink="/login" [queryParams]="{ redirectUrl: '/feed' }" class="compose-prompt compose-prompt--guest">Sign in to post</a>
-      </ng-template>
+      }
 
       <!-- Type filter on the API's ?type= (R-23). Links, so the choice lives in the URL. -->
       <nav class="type-filter" aria-label="Post type">
         <a class="type-chip" routerLink="/feed" [queryParams]="{ type: null }" [class.selected]="!type" [attr.aria-current]="!type ? 'page' : null">All</a>
-        <a *ngFor="let t of POST_TYPES" class="type-chip" routerLink="/feed" [queryParams]="{ type: t.value.toLowerCase() }"
-           [class.selected]="type === t.value" [attr.aria-current]="type === t.value ? 'page' : null">{{ t.label }}</a>
+        @for (t of POST_TYPES; track t) {
+          <a class="type-chip" routerLink="/feed" [queryParams]="{ type: t.value.toLowerCase() }"
+          [class.selected]="type === t.value" [attr.aria-current]="type === t.value ? 'page' : null">{{ t.label }}</a>
+        }
       </nav>
 
-      <app-post-skeleton *ngIf="loading" [count]="8"></app-post-skeleton>
-      <div *ngIf="!loading && posts.length === 0 && !feedError" class="empty">
-        {{ typeLabel ? 'No ' + typeLabel + ' posts yet.' : 'No posts yet.' }}
-      </div>
+      @if (loading) {
+        <app-post-skeleton [count]="8"></app-post-skeleton>
+      }
+      @if (!loading && posts.length === 0 && !feedError) {
+        <div class="empty">
+          {{ typeLabel ? 'No ' + typeLabel + ' posts yet.' : 'No posts yet.' }}
+        </div>
+      }
 
-      <div *ngIf="feedError" class="feed-error">
-        <p>Could not load posts.</p>
-        <button (click)="loadFeed()">Try again</button>
-      </div>
+      @if (feedError) {
+        <div class="feed-error">
+          <p>Could not load posts.</p>
+          <button (click)="loadFeed()">Try again</button>
+        </div>
+      }
 
-      <div class="post-list" *ngIf="!loading && !feedError">
-        <app-post-card
-          *ngFor="let post of posts; trackBy: trackById"
-          [post]="post"
-          (deleteRequested)="onPostDeleted(post)"
-          (hidden)="onPostHidden(post)">
-        </app-post-card>
-      </div>
+      @if (!loading && !feedError) {
+        <div class="post-list">
+          @for (post of posts; track trackById($index, post)) {
+            <app-post-card
+              [post]="post"
+              (deleteRequested)="onPostDeleted(post)"
+              (hidden)="onPostHidden(post)">
+            </app-post-card>
+          }
+        </div>
+      }
 
-      <div class="show-more" *ngIf="!loading && !feedError && page < totalPages - 1">
-        <button type="button" (click)="showMore()" [disabled]="loadingMore">{{ loadingMore ? 'Loading…' : 'Show more' }}</button>
-      </div>
+      @if (!loading && !feedError && page < totalPages - 1) {
+        <div class="show-more">
+          <button type="button" (click)="showMore()" [disabled]="loadingMore">{{ loadingMore ? 'Loading…' : 'Show more' }}</button>
+        </div>
+      }
     </div>
-  `,
-  styles: [`
+    `,
+    styles: [`
     .feed-page { max-width: var(--container-feed); margin: 0 auto; padding: var(--sp-lg) var(--sp-md); }
 
     .loading, .empty { color: var(--muted); font-size: var(--fs-base); padding: var(--sp-2xl) 0; text-align: center; }

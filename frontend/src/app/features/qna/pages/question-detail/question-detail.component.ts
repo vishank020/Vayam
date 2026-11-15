@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { CommonModule } from '@angular/common';
+import { ActivatedRoute, Router } from '@angular/router';
+
 import { FormsModule } from '@angular/forms';
 import { marked } from 'marked';
 import { QnaService, QuestionResponse, AnswerResponse } from '../../../../core/qna.service';
@@ -10,97 +10,112 @@ import { PostDetailSkeletonComponent } from '../../../../shared/components/post-
 import { timeAgo } from '../../../../core/time-ago';
 
 @Component({
-  selector: 'app-question-detail',
-  standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, PostDetailSkeletonComponent],
-  template: `
+    selector: 'app-question-detail',
+    imports: [FormsModule, PostDetailSkeletonComponent],
+    template: `
     <div class="container">
-      <app-post-detail-skeleton *ngIf="loading"></app-post-detail-skeleton>
-      <div *ngIf="error" class="error-message">{{ error }}</div>
+      @if (loading) {
+        <app-post-detail-skeleton></app-post-detail-skeleton>
+      }
+      @if (error) {
+        <div class="error-message">{{ error }}</div>
+      }
 
-      <div *ngIf="!loading && question" class="detail">
-        <div class="question-header">
-          <div *ngIf="!isEditingQuestion">
-            <h1>{{ question.title }}</h1>
-          </div>
-          <div *ngIf="isEditingQuestion">
-            <input [(ngModel)]="qEditTitle" class="edit-title-input" placeholder="Question title" />
-          </div>
-          <div class="meta">
-            <span>Asked by &#64;{{ question.authorUsername }}</span>
-            <span>{{ timeAgo(question.createdAt) }}</span>
-            <span>{{ question.answerCount }} {{ question.answerCount === 1 ? 'answer' : 'answers' }}</span>
-          </div>
-          <div class="question-actions">
-            <button *ngIf="question.isAuthor && !isEditingQuestion" class="btn-edit" (click)="startEditQuestion()">Edit</button>
-            <button *ngIf="question.isAuthor && !isEditingQuestion" class="btn-danger" (click)="deleteQuestion()">Delete</button>
-          </div>
-          <div *ngIf="isEditingQuestion" class="edit-actions">
-            <button class="btn-primary" (click)="saveEditQuestion()" [disabled]="!qEditTitle.trim() || !qEditBody.trim()">Save</button>
-            <button class="btn-draft" (click)="cancelEditQuestion()">Cancel</button>
-          </div>
-        </div>
-
-        <div class="question-content">
-          <div class="vote-col">
-            <button class="vote-btn upvote" aria-label="Upvote" [class.voted]="question.currentUserVote === 1" [disabled]="question.isAuthor" (click)="voteQuestion(1)">&#9650;</button>
-            <span class="vote-count">{{ question.voteCount }}</span>
-            <button class="vote-btn downvote" aria-label="Downvote" [class.voted]="question.currentUserVote === -1" [disabled]="question.isAuthor" (click)="voteQuestion(-1)">&#9660;</button>
-          </div>
-          <div class="question-body-col">
-            <div *ngIf="!isEditingQuestion" class="question-body" [innerHTML]="renderMarkdown(question.body)"></div>
-            <div *ngIf="isEditingQuestion" class="question-body-edit">
-              <textarea [(ngModel)]="qEditBody" rows="6" placeholder="Question body"></textarea>
+      @if (!loading && question) {
+        <div class="detail">
+          <div class="question-header">
+            @if (!isEditingQuestion) {
+              <div>
+                <h1>{{ question.title }}</h1>
+              </div>
+            }
+            @if (isEditingQuestion) {
+              <div>
+                <input [(ngModel)]="qEditTitle" class="edit-title-input" placeholder="Question title" />
+              </div>
+            }
+            <div class="meta">
+              <span>Asked by &#64;{{ question.authorUsername }}</span>
+              <span>{{ timeAgo(question.createdAt) }}</span>
+              <span>{{ question.answerCount }} {{ question.answerCount === 1 ? 'answer' : 'answers' }}</span>
             </div>
+            <div class="question-actions">
+              @if (question.isAuthor && !isEditingQuestion) {
+                <button class="btn-edit" (click)="startEditQuestion()">Edit</button>
+              }
+              @if (question.isAuthor && !isEditingQuestion) {
+                <button class="btn-danger" (click)="deleteQuestion()">Delete</button>
+              }
+            </div>
+            @if (isEditingQuestion) {
+              <div class="edit-actions">
+                <button class="btn-primary" (click)="saveEditQuestion()" [disabled]="!qEditTitle.trim() || !qEditBody.trim()">Save</button>
+                <button class="btn-draft" (click)="cancelEditQuestion()">Cancel</button>
+              </div>
+            }
           </div>
-        </div>
-
-        <div class="answers-section">
-          <h3>{{ question.answers.length }} {{ question.answers.length === 1 ? 'Answer' : 'Answers' }}</h3>
-
-          <div *ngIf="question.answers.length === 0" class="empty-section">No answers yet.</div>
-
-          <div class="answer" *ngFor="let a of question.answers" [class.accepted]="a.isAccepted">
+          <div class="question-content">
             <div class="vote-col">
-              <button class="vote-btn upvote" aria-label="Upvote" [class.voted]="a.currentUserVote === 1" [disabled]="a.isAuthor" (click)="voteOnAnswer(a.id, 1)">&#9650;</button>
-              <span class="vote-count">{{ a.voteCount }}</span>
-              <button class="vote-btn downvote" aria-label="Downvote" [class.voted]="a.currentUserVote === -1" [disabled]="a.isAuthor" (click)="voteOnAnswer(a.id, -1)">&#9660;</button>
+              <button class="vote-btn upvote" aria-label="Upvote" [class.voted]="question.currentUserVote === 1" [disabled]="question.isAuthor" (click)="voteQuestion(1)">&#9650;</button>
+              <span class="vote-count">{{ question.voteCount }}</span>
+              <button class="vote-btn downvote" aria-label="Downvote" [class.voted]="question.currentUserVote === -1" [disabled]="question.isAuthor" (click)="voteQuestion(-1)">&#9660;</button>
             </div>
-            <div class="answer-body-col">
-              <div class="answer-body" *ngIf="editingAnswerId !== a.id" [innerHTML]="renderMarkdown(a.body)"></div>
-              <div class="answer-edit" *ngIf="editingAnswerId === a.id">
-                <textarea [(ngModel)]="editBody" rows="4"></textarea>
-                <div class="edit-actions">
-                  <button class="btn-primary" (click)="saveEditAnswer(a.id)" [disabled]="!editBody.trim()">Save</button>
-                  <button class="btn-draft" (click)="cancelEditAnswer()">Cancel</button>
+            <div class="question-body-col">
+              @if (!isEditingQuestion) {
+                <div class="question-body" [innerHTML]="renderMarkdown(question.body)"></div>
+              }
+              @if (isEditingQuestion) {
+                <div class="question-body-edit">
+                  <textarea [(ngModel)]="qEditBody" rows="6" placeholder="Question body"></textarea>
+                </div>
+              }
+            </div>
+          </div>
+          <div class="answers-section">
+            <h3>{{ question.answers.length }} {{ question.answers.length === 1 ? 'Answer' : 'Answers' }}</h3>
+            @if (question.answers.length === 0) {
+              <div class="empty-section">No answers yet.</div>
+            }
+            @for (a of question.answers; track a) {
+              <div class="answer" [class.accepted]="a.isAccepted">
+                <div class="vote-col">
+                  <button class="vote-btn upvote" aria-label="Upvote" [class.voted]="a.currentUserVote === 1" [disabled]="a.isAuthor" (click)="voteOnAnswer(a.id, 1)">&#9650;</button>
+                  <span class="vote-count">{{ a.voteCount }}</span>
+                  <button class="vote-btn downvote" aria-label="Downvote" [class.voted]="a.currentUserVote === -1" [disabled]="a.isAuthor" (click)="voteOnAnswer(a.id, -1)">&#9660;</button>
+                </div>
+                <div class="answer-body-col">
+                  @if (editingAnswerId !== a.id) {
+                    <div class="answer-body" [innerHTML]="renderMarkdown(a.body)"></div>
+                  }
+                  @if (editingAnswerId === a.id) {
+                    <div class="answer-edit">
+                      <textarea [(ngModel)]="editBody" rows="4"></textarea>
+                      <div class="edit-actions">
+                        <button class="btn-primary" (click)="saveEditAnswer(a.id)" [disabled]="!editBody.trim()">Save</button>
+                        <button class="btn-draft" (click)="cancelEditAnswer()">Cancel</button>
+                      </div>
+                    </div>
+                  }
+                  <div class="answer-meta">
+                    <span>Answered by &#64;{{ a.authorUsername }}</span>
+                    <span>{{ timeAgo(a.createdAt) }}</span>
+                    @if (a.isAccepted) {
+                      <span class="accepted-badge">Accepted</span>
+                    }
+                    @if (question.isAuthor && !a.isAccepted) {
+                      <button class="btn-accept" (click)="acceptAnswer(a.id)">Accept</button>
+                    }
+                    @if (a.isAuthor && editingAnswerId !== a.id) {
+                      <button class="btn-edit" (click)="startEditAnswer(a)">Edit</button>
+                    }
+                    @if (a.isAuthor) {
+                      <button class="btn-danger" (click)="deleteAnswer(a.id)">Delete</button>
+                    }
+                  </div>
                 </div>
               </div>
-              <div class="answer-meta">
-                <span>Answered by &#64;{{ a.authorUsername }}</span>
-                <span>{{ timeAgo(a.createdAt) }}</span>
-                <span *ngIf="a.isAccepted" class="accepted-badge">Accepted</span>
-                <button *ngIf="question.isAuthor && !a.isAccepted" class="btn-accept" (click)="acceptAnswer(a.id)">Accept</button>
-                <button *ngIf="a.isAuthor && editingAnswerId !== a.id" class="btn-edit" (click)="startEditAnswer(a)">Edit</button>
-                <button *ngIf="a.isAuthor" class="btn-danger" (click)="deleteAnswer(a.id)">Delete</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="your-answer your-answer-desktop">
-            <h4>Your answer</h4>
-            <textarea [(ngModel)]="answerBody" placeholder="Write your answer..." rows="4"></textarea>
-            <div class="answer-actions">
-              <button class="btn-draft" (click)="saveAnswerDraft()" [disabled]="submitting">
-                {{ submitting ? 'Saving...' : 'Save draft' }}
-              </button>
-              <button class="btn-primary" (click)="submitAnswer()" [disabled]="!answerBody.trim() || submitting">
-                {{ submitting ? 'Posting...' : 'Post answer' }}
-              </button>
-            </div>
-          </div>
-          <div class="your-answer your-answer-mobile">
-            <button *ngIf="!showAnswerForm" class="btn-toggle-answer" (click)="showAnswerForm = true">Write an answer</button>
-            <div *ngIf="showAnswerForm">
+            }
+            <div class="your-answer your-answer-desktop">
               <h4>Your answer</h4>
               <textarea [(ngModel)]="answerBody" placeholder="Write your answer..." rows="4"></textarea>
               <div class="answer-actions">
@@ -112,12 +127,31 @@ import { timeAgo } from '../../../../core/time-ago';
                 </button>
               </div>
             </div>
+            <div class="your-answer your-answer-mobile">
+              @if (!showAnswerForm) {
+                <button class="btn-toggle-answer" (click)="showAnswerForm = true">Write an answer</button>
+              }
+              @if (showAnswerForm) {
+                <div>
+                  <h4>Your answer</h4>
+                  <textarea [(ngModel)]="answerBody" placeholder="Write your answer..." rows="4"></textarea>
+                  <div class="answer-actions">
+                    <button class="btn-draft" (click)="saveAnswerDraft()" [disabled]="submitting">
+                      {{ submitting ? 'Saving...' : 'Save draft' }}
+                    </button>
+                    <button class="btn-primary" (click)="submitAnswer()" [disabled]="!answerBody.trim() || submitting">
+                      {{ submitting ? 'Posting...' : 'Post answer' }}
+                    </button>
+                  </div>
+                </div>
+              }
+            </div>
           </div>
         </div>
-      </div>
+      }
     </div>
-  `,
-  styles: [`
+    `,
+    styles: [`
     .container { max-width: var(--container-feed); margin: var(--sp-xl) auto; padding: 0 var(--sp-md); }
     .back-link { color: var(--signal); text-decoration: none; font-size: var(--fs-sm); display: inline-block; margin-bottom: var(--sp-md); }
     .back-link:hover { text-decoration: underline; }

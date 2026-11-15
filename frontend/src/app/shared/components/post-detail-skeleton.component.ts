@@ -1,11 +1,10 @@
 import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 
 @Component({
-  selector: 'app-post-detail-skeleton',
-  standalone: true,
-  imports: [CommonModule],
-  template: `
+    selector: 'app-post-detail-skeleton',
+    imports: [],
+    template: `
     <div class="post-detail-skeleton">
       <div class="skeleton skeleton-text-sm skeleton-back"></div>
       <div class="skeleton-meta">
@@ -32,21 +31,23 @@ import { CommonModule } from '@angular/common';
       <div class="skeleton-divider">
         <div class="skeleton skeleton-rule"></div>
       </div>
-      <div class="comment-skeleton" *ngFor="let _ of [].constructor(3); let i = index" [style.animation-delay]="(i % 3) * 0.1 + 's'">
-        <div class="skeleton-meta">
-          <div class="skeleton skeleton-round skeleton-avatar-sm"></div>
-          <div>
-            <div class="skeleton skeleton-text-sm skeleton-comment-author"></div>
-            <div class="skeleton skeleton-text skeleton-comment-time"></div>
+      @for (_ of [].constructor(3); track _; let i = $index) {
+        <div class="comment-skeleton" [style.animation-delay]="(i % 3) * 0.1 + 's'">
+          <div class="skeleton-meta">
+            <div class="skeleton skeleton-round skeleton-avatar-sm"></div>
+            <div>
+              <div class="skeleton skeleton-text-sm skeleton-comment-author"></div>
+              <div class="skeleton skeleton-text skeleton-comment-time"></div>
+            </div>
           </div>
+          <div class="skeleton skeleton-text skeleton-comment-line"></div>
+          <div class="skeleton skeleton-text skeleton-comment-line--short"></div>
+          <div class="skeleton skeleton-text-sm skeleton-comment-action"></div>
         </div>
-        <div class="skeleton skeleton-text skeleton-comment-line"></div>
-        <div class="skeleton skeleton-text skeleton-comment-line--short"></div>
-        <div class="skeleton skeleton-text-sm skeleton-comment-action"></div>
-      </div>
+      }
     </div>
-  `,
-  styles: [`
+    `,
+    styles: [`
     .post-detail-skeleton {
       max-width: var(--container-feed);
       margin: 0 auto;

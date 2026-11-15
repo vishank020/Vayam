@@ -1,102 +1,116 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { CommonModule } from '@angular/common';
+
 import { AuthService } from '../../../../core/auth.service';
 
 @Component({
-  selector: 'app-reset-password',
-  standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
-  template: `
+    selector: 'app-reset-password',
+    imports: [FormsModule, RouterLink],
+    template: `
     <div class="reset-container">
       <div class="reset-card">
         <h1>Reset password</h1>
         <p class="subtitle">Choose a new password for your account</p>
 
-        <div *ngIf="!submitted">
-          <form (ngSubmit)="onSubmit()" #resetForm="ngForm">
-            <div class="form-group">
-              <label for="newPassword">New password</label>
-              <div class="password-field">
-                <input
-                  id="newPassword"
-                  name="newPassword"
-                  [type]="showNewPassword ? 'text' : 'password'"
-                  [(ngModel)]="newPassword"
-                  required
-                  pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&._#\\\\-]).{8,100}$"
-                  #newPasswordInput="ngModel"
-                  placeholder="At least 8 characters"
-                  class="password-input"
-                />
-                <button type="button" (click)="showNewPassword = !showNewPassword"
-                        class="password-toggle">
-                  <svg *ngIf="showNewPassword" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-                    <line x1="1" y1="1" x2="23" y2="23"></line>
-                  </svg>
-                  <svg *ngIf="!showNewPassword" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                    <circle cx="12" cy="12" r="3"></circle>
-                  </svg>
-                </button>
+        @if (!submitted) {
+          <div>
+            <form (ngSubmit)="onSubmit()" #resetForm="ngForm">
+              <div class="form-group">
+                <label for="newPassword">New password</label>
+                <div class="password-field">
+                  <input
+                    id="newPassword"
+                    name="newPassword"
+                    [type]="showNewPassword ? 'text' : 'password'"
+                    [(ngModel)]="newPassword"
+                    required
+                    pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&._#\\\\-]).{8,100}$"
+                    #newPasswordInput="ngModel"
+                    placeholder="At least 8 characters"
+                    class="password-input"
+                    />
+                  <button type="button" (click)="showNewPassword = !showNewPassword"
+                    class="password-toggle">
+                    @if (showNewPassword) {
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                        <line x1="1" y1="1" x2="23" y2="23"></line>
+                      </svg>
+                    }
+                    @if (!showNewPassword) {
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                      </svg>
+                    }
+                  </button>
+                </div>
+                @if (newPasswordInput.invalid && newPasswordInput.touched) {
+                  <small class="error">
+                    Password must be 8-100 characters and contain at least one uppercase, lowercase, digit, and special character (&#64;$!%*?&._#-).
+                  </small>
+                }
               </div>
-              <small *ngIf="newPasswordInput.invalid && newPasswordInput.touched" class="error">
-                Password must be 8-100 characters and contain at least one uppercase, lowercase, digit, and special character (&#64;$!%*?&._#-).
-              </small>
-            </div>
-
-            <div class="form-group">
-              <label for="confirmPassword">Confirm password</label>
-              <div class="password-field">
-                <input
-                  id="confirmPassword"
-                  name="confirmPassword"
-                  [type]="showConfirmPassword ? 'text' : 'password'"
-                  [(ngModel)]="confirmPassword"
-                  required
-                  #confirmPasswordInput="ngModel"
-                  placeholder="Re-enter your password"
-                  class="password-input"
-                />
-                <button type="button" (click)="showConfirmPassword = !showConfirmPassword"
-                        class="password-toggle">
-                  <svg *ngIf="showConfirmPassword" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-                    <line x1="1" y1="1" x2="23" y2="23"></line>
-                  </svg>
-                  <svg *ngIf="!showConfirmPassword" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                    <circle cx="12" cy="12" r="3"></circle>
-                  </svg>
-                </button>
+              <div class="form-group">
+                <label for="confirmPassword">Confirm password</label>
+                <div class="password-field">
+                  <input
+                    id="confirmPassword"
+                    name="confirmPassword"
+                    [type]="showConfirmPassword ? 'text' : 'password'"
+                    [(ngModel)]="confirmPassword"
+                    required
+                    #confirmPasswordInput="ngModel"
+                    placeholder="Re-enter your password"
+                    class="password-input"
+                    />
+                  <button type="button" (click)="showConfirmPassword = !showConfirmPassword"
+                    class="password-toggle">
+                    @if (showConfirmPassword) {
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                        <line x1="1" y1="1" x2="23" y2="23"></line>
+                      </svg>
+                    }
+                    @if (!showConfirmPassword) {
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                      </svg>
+                    }
+                  </button>
+                </div>
+                @if (confirmPasswordInput.touched && newPassword !== confirmPassword) {
+                  <small class="error">
+                    Passwords do not match
+                  </small>
+                }
               </div>
-              <small *ngIf="confirmPasswordInput.touched && newPassword !== confirmPassword" class="error">
-                Passwords do not match
-              </small>
-            </div>
+              @if (error) {
+                <div class="error-message">{{ error }}</div>
+              }
+              <button type="submit" [disabled]="resetForm.invalid || loading || newPassword !== confirmPassword" class="btn-primary">
+                {{ loading ? 'Resetting...' : 'Reset password' }}
+              </button>
+            </form>
+          </div>
+        }
 
-            <div *ngIf="error" class="error-message">{{ error }}</div>
-
-            <button type="submit" [disabled]="resetForm.invalid || loading || newPassword !== confirmPassword" class="btn-primary">
-              {{ loading ? 'Resetting...' : 'Reset password' }}
-            </button>
-          </form>
-        </div>
-
-        <div *ngIf="submitted" class="success-message">
-          Password reset successfully!
-          <a routerLink="/login" class="success-link">Sign in with your new password</a>
-        </div>
+        @if (submitted) {
+          <div class="success-message">
+            Password reset successfully!
+            <a routerLink="/login" class="success-link">Sign in with your new password</a>
+          </div>
+        }
 
         <p class="footer-text">
           <a routerLink="/login">&larr; Back to sign in</a>
         </p>
       </div>
     </div>
-  `,
-  styles: [`
+    `,
+    styles: [`
     .reset-container {
       display: flex;
       justify-content: center;

@@ -8,66 +8,85 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
 import { OverlayDirective } from '../../../shared/directives/overlay.directive';
 
 @Component({
-  selector: 'app-notification-bell',
-  standalone: true,
-  imports: [CommonModule, RouterLink, CommentSkeletonComponent, OverlayDirective],
-  template: `
+    selector: 'app-notification-bell',
+    imports: [CommonModule, RouterLink, CommentSkeletonComponent, OverlayDirective],
+    template: `
     <div class="notification-wrapper">
       <button class="bell-button" (click)="toggleDropdown()" aria-haspopup="dialog" [attr.aria-expanded]="open" [attr.aria-label]="'Notifications' + (unreadCount > 0 ? ', ' + unreadCount + ' unread' : '')">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
           <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
         </svg>
-        <span class="badge" *ngIf="unreadCount > 0">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
+        @if (unreadCount > 0) {
+          <span class="badge">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
+        }
       </button>
 
-      <div class="dropdown" *ngIf="open" appOverlay (appOverlayClose)="close()" role="dialog" aria-label="Notifications">
-        <div class="dropdown-header">
-          <h4>Notifications</h4>
-          <button class="btn-mark-read" *ngIf="unreadCount > 0" (click)="markAllRead()">Mark all read</button>
-        </div>
-
-        <div class="notifications-list">
-          <app-comment-skeleton *ngIf="loading" [count]="5"></app-comment-skeleton>
-          <div *ngIf="!loading && notifications.length === 0" class="empty">No notifications yet</div>
-
-          <div
-            class="notification-item"
-            *ngFor="let n of notifications"
-            [class.unread]="!n.isRead"
-            (click)="clickNotification(n)"
-          >
-            <a class="notification-avatar" *ngIf="n.actorUsername; else noActor" [routerLink]="['/u', n.actorUsername]" (click)="$event.stopPropagation(); close()">
-              <div *ngIf="n.actorAvatarUrl" class="img-wrapper notif-avatar-wrapper">
-                <div class="skeleton skeleton-overlay" *ngIf="!isImageLoaded(n.actorAvatarUrl)"></div>
-                <img [src]="n.actorAvatarUrl" (load)="onImageLoaded(n.actorAvatarUrl)" class="notif-avatar-img" alt="avatar" />
+      @if (open) {
+        <div class="dropdown" appOverlay (appOverlayClose)="close()" role="dialog" aria-label="Notifications">
+          <div class="dropdown-header">
+            <h4>Notifications</h4>
+            @if (unreadCount > 0) {
+              <button class="btn-mark-read" (click)="markAllRead()">Mark all read</button>
+            }
+          </div>
+          <div class="notifications-list">
+            @if (loading) {
+              <app-comment-skeleton [count]="5"></app-comment-skeleton>
+            }
+            @if (!loading && notifications.length === 0) {
+              <div class="empty">No notifications yet</div>
+            }
+            @for (n of notifications; track n) {
+              <div
+                class="notification-item"
+                [class.unread]="!n.isRead"
+                (click)="clickNotification(n)"
+                >
+                @if (n.actorUsername) {
+                  <a class="notification-avatar" [routerLink]="['/u', n.actorUsername]" (click)="$event.stopPropagation(); close()">
+                    @if (n.actorAvatarUrl) {
+                      <div class="img-wrapper notif-avatar-wrapper">
+                        @if (!isImageLoaded(n.actorAvatarUrl)) {
+                          <div class="skeleton skeleton-overlay"></div>
+                        }
+                        <img [src]="n.actorAvatarUrl" (load)="onImageLoaded(n.actorAvatarUrl)" class="notif-avatar-img" alt="avatar" />
+                      </div>
+                    }
+                    @if (!n.actorAvatarUrl) {
+                      <div class="notif-avatar-initials">
+                        {{ n.actorUsername[0] | uppercase }}
+                      </div>
+                    }
+                  </a>
+                } @else {
+                  <span class="notification-avatar" aria-hidden="true"><span class="notif-avatar-initials">?</span></span>
+                }
+                <!-- An anonymous comment notifies with no actor (H-01a, SEC-03): no profile to link to. -->
+                <div class="item-content">
+                  <div class="item-type">{{ typeLabel(n.type) }}</div>
+                  <p class="item-message">{{ n.message }}</p>
+                  <span class="item-time">{{ n.createdAt | date:'short' }}</span>
+                </div>
+                @if (!n.isRead) {
+                  <button class="btn-mark-single-read" (click)="markSingleAsRead(n, $event)" title="Mark as read">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M20 6L9 17l-5-5"/>
+                    </svg>
+                  </button>
+                }
               </div>
-              <div *ngIf="!n.actorAvatarUrl" class="notif-avatar-initials">
-                {{ n.actorUsername[0] | uppercase }}
-              </div>
-            </a>
-            <!-- An anonymous comment notifies with no actor (H-01a, SEC-03): no profile to link to. -->
-            <ng-template #noActor>
-              <span class="notification-avatar" aria-hidden="true"><span class="notif-avatar-initials">?</span></span>
-            </ng-template>
-            <div class="item-content">
-              <div class="item-type">{{ typeLabel(n.type) }}</div>
-              <p class="item-message">{{ n.message }}</p>
-              <span class="item-time">{{ n.createdAt | date:'short' }}</span>
-            </div>
-            <button class="btn-mark-single-read" *ngIf="!n.isRead" (click)="markSingleAsRead(n, $event)" title="Mark as read">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M20 6L9 17l-5-5"/>
-              </svg>
-            </button>
+            }
           </div>
         </div>
-      </div>
+      }
 
-      <div class="backdrop" *ngIf="open" (click)="close()"></div>
+      @if (open) {
+        <div class="backdrop" (click)="close()"></div>
+      }
     </div>
-  `,
-  styles: [`
+    `,
+    styles: [`
     .notification-wrapper {
       position: relative;
     }

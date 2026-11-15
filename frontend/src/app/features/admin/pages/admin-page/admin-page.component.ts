@@ -7,10 +7,9 @@ import { ToastService } from '../../../../core/toast.service';
 import { AdminSkeletonComponent } from '../../../../shared/components/admin-skeleton.component';
 
 @Component({
-  selector: 'app-admin-page',
-  standalone: true,
-  imports: [CommonModule, FormsModule, AdminSkeletonComponent, SentenceCasePipe],
-  template: `
+    selector: 'app-admin-page',
+    imports: [CommonModule, FormsModule, AdminSkeletonComponent, SentenceCasePipe],
+    template: `
     <div class="admin-container">
       <div class="admin-header">
         <h1>Admin</h1>
@@ -21,97 +20,119 @@ import { AdminSkeletonComponent } from '../../../../shared/components/admin-skel
       </div>
 
       <!-- Reports queue Tab -->
-      <div class="tab-content" *ngIf="activeTab === 'reports'">
-        <div class="filter-bar">
-          <button class="filter-btn" [class.active]="reportFilter === 'OPEN'" (click)="reportFilter = 'OPEN'; loadReports()">Open</button>
-          <button class="filter-btn" [class.active]="reportFilter === 'RESOLVED'" (click)="reportFilter = 'RESOLVED'; loadReports()">Resolved</button>
+      @if (activeTab === 'reports') {
+        <div class="tab-content">
+          <div class="filter-bar">
+            <button class="filter-btn" [class.active]="reportFilter === 'OPEN'" (click)="reportFilter = 'OPEN'; loadReports()">Open</button>
+            <button class="filter-btn" [class.active]="reportFilter === 'RESOLVED'" (click)="reportFilter = 'RESOLVED'; loadReports()">Resolved</button>
+          </div>
+          @if (reportsLoading) {
+            <app-admin-skeleton></app-admin-skeleton>
+          }
+          @if (!reportsLoading && reports.length > 0) {
+            <div class="table-wrapper">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Reporter</th>
+                    <th>Reported user</th>
+                    <th>Reason</th>
+                    <th>Post</th>
+                    <th>Date</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (report of reports; track report) {
+                    <tr>
+                      <td>{{ report.reporter?.username || '-' }}</td>
+                      <td>{{ report.reportedUser?.username || '-' }}</td>
+                      <td class="reason-cell">{{ report.reason }}</td>
+                      <td>{{ report.reportedPost?.title || '-' }}</td>
+                      <td class="date-cell">{{ report.createdAt | date:'short' }}</td>
+                      <td>
+                        @if (report.status === 'OPEN') {
+                          <button class="btn-resolve" (click)="resolveReport(report)" [disabled]="resolvingId === report.id">
+                            {{ resolvingId === report.id ? 'Resolving...' : 'Resolve' }}
+                          </button>
+                        }
+                        @if (report.status !== 'OPEN') {
+                          <span class="resolved-badge">Resolved</span>
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+              @if (reports.length < reportsTotal) {
+                <button class="btn-load-more" (click)="loadMoreReports()">Load more</button>
+              }
+            </div>
+          }
+          @if (!reportsLoading && reports.length === 0) {
+            <div class="empty-state">
+              <p>No {{ reportFilter.toLowerCase() }} reports.</p>
+            </div>
+          }
         </div>
-
-        <app-admin-skeleton *ngIf="reportsLoading"></app-admin-skeleton>
-
-        <div class="table-wrapper" *ngIf="!reportsLoading && reports.length > 0">
-          <table class="admin-table">
-            <thead>
-              <tr>
-                <th>Reporter</th>
-                <th>Reported user</th>
-                <th>Reason</th>
-                <th>Post</th>
-                <th>Date</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let report of reports">
-                <td>{{ report.reporter?.username || '-' }}</td>
-                <td>{{ report.reportedUser?.username || '-' }}</td>
-                <td class="reason-cell">{{ report.reason }}</td>
-                <td>{{ report.reportedPost?.title || '-' }}</td>
-                <td class="date-cell">{{ report.createdAt | date:'short' }}</td>
-                <td>
-                  <button class="btn-resolve" *ngIf="report.status === 'OPEN'" (click)="resolveReport(report)" [disabled]="resolvingId === report.id">
-                    {{ resolvingId === report.id ? 'Resolving...' : 'Resolve' }}
-                  </button>
-                  <span class="resolved-badge" *ngIf="report.status !== 'OPEN'">Resolved</span>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-          <button class="btn-load-more" *ngIf="reports.length < reportsTotal" (click)="loadMoreReports()">Load more</button>
-        </div>
-
-        <div *ngIf="!reportsLoading && reports.length === 0" class="empty-state">
-          <p>No {{ reportFilter.toLowerCase() }} reports.</p>
-        </div>
-      </div>
+      }
 
       <!-- User lookup Tab -->
-      <div class="tab-content" *ngIf="activeTab === 'users'">
-        <div class="search-bar">
-          <input type="text" [(ngModel)]="userQuery" placeholder="Search by username..." class="search-input" (keydown.enter)="searchUsers()" />
-          <button class="btn-search" (click)="searchUsers()" [disabled]="!userQuery.trim()">Search</button>
+      @if (activeTab === 'users') {
+        <div class="tab-content">
+          <div class="search-bar">
+            <input type="text" [(ngModel)]="userQuery" placeholder="Search by username..." class="search-input" (keydown.enter)="searchUsers()" />
+            <button class="btn-search" (click)="searchUsers()" [disabled]="!userQuery.trim()">Search</button>
+          </div>
+          @if (usersLoading) {
+            <app-admin-skeleton></app-admin-skeleton>
+          }
+          @if (!usersLoading && users.length > 0) {
+            <div class="table-wrapper">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Username</th>
+                    <th>Display name</th>
+                    <th>Role</th>
+                    <th>Open reports</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (user of users; track user) {
+                    <tr>
+                      <td>{{ user.username }}</td>
+                      <td>{{ user.displayName }}</td>
+                      <td><span class="role-tag" [class.admin]="user.role === 'ADMIN'">{{ user.role | sentenceCase }}</span></td>
+                      <td>{{ user.openReportCount }}</td>
+                      <td>
+                        <button class="btn-action" (click)="viewUserReports(user)">
+                          View reports
+                        </button>
+                        <button class="btn-action" [class.muted]="user._muted" (click)="toggleMuteUser(user)" [disabled]="mutingId === user.id">
+                          {{ mutingId === user.id ? '...' : (user._muted ? 'Unmute' : 'Mute') }}
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+              @if (users.length < usersTotal) {
+                <button class="btn-load-more" (click)="loadMoreUsers()">Load more</button>
+              }
+            </div>
+          }
+          @if (!usersLoading && users.length === 0 && searched) {
+            <div class="empty-state">
+              <p>No users found.</p>
+            </div>
+          }
         </div>
-
-        <app-admin-skeleton *ngIf="usersLoading"></app-admin-skeleton>
-
-        <div class="table-wrapper" *ngIf="!usersLoading && users.length > 0">
-          <table class="admin-table">
-            <thead>
-              <tr>
-                <th>Username</th>
-                <th>Display name</th>
-                <th>Role</th>
-                <th>Open reports</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let user of users">
-                <td>{{ user.username }}</td>
-                <td>{{ user.displayName }}</td>
-                <td><span class="role-tag" [class.admin]="user.role === 'ADMIN'">{{ user.role | sentenceCase }}</span></td>
-                <td>{{ user.openReportCount }}</td>
-                <td>
-                  <button class="btn-action" (click)="viewUserReports(user)">
-                    View reports
-                  </button>
-                  <button class="btn-action" [class.muted]="user._muted" (click)="toggleMuteUser(user)" [disabled]="mutingId === user.id">
-                    {{ mutingId === user.id ? '...' : (user._muted ? 'Unmute' : 'Mute') }}
-                  </button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-          <button class="btn-load-more" *ngIf="users.length < usersTotal" (click)="loadMoreUsers()">Load more</button>
-        </div>
-
-        <div *ngIf="!usersLoading && users.length === 0 && searched" class="empty-state">
-          <p>No users found.</p>
-        </div>
-      </div>
+      }
     </div>
-  `,
-  styles: [`
+    `,
+    styles: [`
     .admin-container { max-width: var(--container-wide); margin: var(--sp-xl) auto; padding: 0 var(--sp-md); }
     .admin-header { margin-bottom: var(--sp-xl); }
     .admin-header h1 { margin: 0 0 var(--sp-md); font-size: var(--fs-xl); font-weight: 800; color: var(--ink); }

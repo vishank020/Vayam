@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-10-27 · process entry point (status lives in [`TRACKER.md`](TRACKER.md))
 
-Community platform for college students and developers: communities, posts (including anonymous posts), Q&A, project portfolios, direct messages, notifications and search. Spring Boot 3.2 API + Angular 18 SPA + PostgreSQL 16, with MinIO object storage and STOMP/WebSocket realtime.
+Community platform for college students and developers: communities, posts (including anonymous posts), Q&A, project portfolios, direct messages, notifications and search. Spring Boot 3.5 API + Angular 21 SPA + PostgreSQL 16, with MinIO object storage and STOMP/WebSocket realtime.
 
 - **Start every session by reading [`TRACKER.md`](TRACKER.md).** It holds the current phase, next up, deviations and known issues. Update it before you finish.
 - Plan: [`docs/PLAN.md`](docs/PLAN.md) — assumptions A-01… in §3; frontend design direction in §7.4. Backlog: [`docs/plan/waves.md`](docs/plan/waves.md). API status: [`docs/plan/api-catalogue.md`](docs/plan/api-catalogue.md). Data map: [`docs/plan/schema-usage.md`](docs/plan/schema-usage.md).

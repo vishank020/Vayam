@@ -11,10 +11,9 @@ import { Subscription } from 'rxjs';
  * Messages and You, which would only lead to the sign-in page.
  */
 @Component({
-  selector: 'app-bottom-nav',
-  standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive],
-  template: `
+    selector: 'app-bottom-nav',
+    imports: [CommonModule, RouterLink, RouterLinkActive],
+    template: `
     <nav class="bottom-nav" aria-label="Main">
       <a routerLink="/feed" routerLinkActive="active" ariaCurrentWhenActive="page" class="nav-tab">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -41,14 +40,16 @@ import { Subscription } from 'rxjs';
         <span class="tab-label">Q&amp;A</span>
       </a>
 
-      <ng-container *ngIf="authService.currentUser$ | async; else guestTab">
+      @if (authService.currentUser$ | async) {
         <a routerLink="/dm" routerLinkActive="active" ariaCurrentWhenActive="page" class="nav-tab"
-           [attr.aria-label]="unreadDmCount > 0 ? 'Messages, ' + unreadDmCount + ' unread' : null">
+          [attr.aria-label]="unreadDmCount > 0 ? 'Messages, ' + unreadDmCount + ' unread' : null">
           <span class="tab-icon">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
             </svg>
-            <span class="tab-badge" *ngIf="unreadDmCount > 0" aria-hidden="true">{{ unreadDmCount > 99 ? '99+' : unreadDmCount }}</span>
+            @if (unreadDmCount > 0) {
+              <span class="tab-badge" aria-hidden="true">{{ unreadDmCount > 99 ? '99+' : unreadDmCount }}</span>
+            }
           </span>
           <span class="tab-label">Messages</span>
         </a>
@@ -59,8 +60,7 @@ import { Subscription } from 'rxjs';
           </svg>
           <span class="tab-label">You</span>
         </a>
-      </ng-container>
-      <ng-template #guestTab>
+      } @else {
         <a routerLink="/login" [queryParams]="{ redirectUrl: router.url }" routerLinkActive="active" class="nav-tab">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
@@ -69,10 +69,10 @@ import { Subscription } from 'rxjs';
           </svg>
           <span class="tab-label">Sign in</span>
         </a>
-      </ng-template>
+      }
     </nav>
-  `,
-  styles: [`
+    `,
+    styles: [`
     .bottom-nav {
       position: fixed;
       bottom: 0;

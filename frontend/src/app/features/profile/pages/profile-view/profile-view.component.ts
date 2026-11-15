@@ -19,193 +19,240 @@ import { ProfileSkeletonComponent } from '../../../../shared/components/profile-
 import { PostSkeletonComponent } from '../../../../shared/components/post-skeleton.component';
 
 @Component({
-  selector: 'app-profile-view',
-  standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, ProjectListComponent, PostCardComponent, ProfileSkeletonComponent, PostSkeletonComponent, SentenceCasePipe],
-  template: `
-    <app-profile-skeleton *ngIf="!profile && !error && !isBlocked"></app-profile-skeleton>
-    <div class="profile-container" *ngIf="profile && !isBlocked">
-      <div class="profile-header-card">
-        <div class="cover-container img-wrapper">
-          <ng-container *ngIf="profile.coverUrl; else coverPlaceholder">
-            <div class="skeleton skeleton-overlay" *ngIf="!isImageLoaded(profile.coverUrl)"></div>
-            <img [src]="profile.coverUrl" (load)="onImageLoaded(profile.coverUrl)" class="cover-image" alt="Cover" />
-          </ng-container>
-          <ng-template #coverPlaceholder>
-            <div class="cover-placeholder"></div>
-          </ng-template>
-        </div>
-        <div class="profile-header-top">
-          <div class="avatar-container img-wrapper">
-            <div class="skeleton skeleton-overlay" *ngIf="profile.avatarUrl && !isImageLoaded(profile.avatarUrl)"></div>
-            <img *ngIf="profile.avatarUrl; else avatarPlaceholder"
-                 [src]="profile.avatarUrl" (load)="onImageLoaded(profile.avatarUrl)" alt="Avatar" class="avatar-image" />
-            <ng-template #avatarPlaceholder>
-              <div class="avatar-fallback">{{ initials }}</div>
-            </ng-template>
+    selector: 'app-profile-view',
+    imports: [CommonModule, FormsModule, RouterLink, ProjectListComponent, PostCardComponent, ProfileSkeletonComponent, PostSkeletonComponent, SentenceCasePipe],
+    template: `
+    @if (!profile && !error && !isBlocked) {
+      <app-profile-skeleton></app-profile-skeleton>
+    }
+    @if (profile && !isBlocked) {
+      <div class="profile-container">
+        <div class="profile-header-card">
+          <div class="cover-container img-wrapper">
+            @if (profile.coverUrl) {
+              @if (!isImageLoaded(profile.coverUrl)) {
+                <div class="skeleton skeleton-overlay"></div>
+              }
+              <img [src]="profile.coverUrl" (load)="onImageLoaded(profile.coverUrl)" class="cover-image" alt="Cover" />
+            } @else {
+              <div class="cover-placeholder"></div>
+            }
           </div>
-          
-          <!-- Guests get one sign-in link, not Follow and Message that bounce to the login wall (R-10). -->
-          <div class="profile-actions" *ngIf="!isOwnProfile && !currentUser">
-            <a class="btn-secondary guest-prompt" routerLink="/login" [queryParams]="{ redirectUrl: '/u/' + profile.username }">Sign in to follow or message</a>
-          </div>
-          <div class="profile-actions" *ngIf="!isOwnProfile && currentUser">
-            <button class="btn-primary" *ngIf="!profile.isFollowing" (click)="follow()">Follow</button>
-            <button class="btn-secondary unfollow" *ngIf="profile.isFollowing" (click)="unfollow()">Unfollow</button>
-            <button class="btn-secondary" (click)="message()" [disabled]="messageLoading">Message</button>
-            
-            <div class="dropdown-wrapper">
-              <div class="dropdown" *ngIf="currentUser && currentUser.id !== profile.id" #dropdown>
-                <button class="btn-secondary" (click)="toggleDropdown()">&#x22EE;</button>
-                <div class="dropdown-menu" *ngIf="showDropdown">
-                  <button class="dropdown-item" (click)="copyLink()">Copy link</button>
-                  <button class="dropdown-item" (click)="toggleMute()">{{ profile.isMuted ? 'Unmute user' : 'Mute user' }}</button>
-                  <button class="dropdown-item text-danger" (click)="block()">Block user</button>
-                  <button class="dropdown-item text-danger" (click)="openReport()">Report user</button>
+          <div class="profile-header-top">
+            <div class="avatar-container img-wrapper">
+              @if (profile.avatarUrl && !isImageLoaded(profile.avatarUrl)) {
+                <div class="skeleton skeleton-overlay"></div>
+              }
+              @if (profile.avatarUrl) {
+                <img
+                  [src]="profile.avatarUrl" (load)="onImageLoaded(profile.avatarUrl)" alt="Avatar" class="avatar-image" />
+              } @else {
+                <div class="avatar-fallback">{{ initials }}</div>
+              }
+            </div>
+            <!-- Guests get one sign-in link, not Follow and Message that bounce to the login wall (R-10). -->
+            @if (!isOwnProfile && !currentUser) {
+              <div class="profile-actions">
+                <a class="btn-secondary guest-prompt" routerLink="/login" [queryParams]="{ redirectUrl: '/u/' + profile.username }">Sign in to follow or message</a>
+              </div>
+            }
+            @if (!isOwnProfile && currentUser) {
+              <div class="profile-actions">
+                @if (!profile.isFollowing) {
+                  <button class="btn-primary" (click)="follow()">Follow</button>
+                }
+                @if (profile.isFollowing) {
+                  <button class="btn-secondary unfollow" (click)="unfollow()">Unfollow</button>
+                }
+                <button class="btn-secondary" (click)="message()" [disabled]="messageLoading">Message</button>
+                <div class="dropdown-wrapper">
+                  @if (currentUser && currentUser.id !== profile.id) {
+                    <div class="dropdown" #dropdown>
+                      <button class="btn-secondary" (click)="toggleDropdown()">&#x22EE;</button>
+                      @if (showDropdown) {
+                        <div class="dropdown-menu">
+                          <button class="dropdown-item" (click)="copyLink()">Copy link</button>
+                          <button class="dropdown-item" (click)="toggleMute()">{{ profile.isMuted ? 'Unmute user' : 'Mute user' }}</button>
+                          <button class="dropdown-item text-danger" (click)="block()">Block user</button>
+                          <button class="dropdown-item text-danger" (click)="openReport()">Report user</button>
+                        </div>
+                      }
+                    </div>
+                  }
                 </div>
               </div>
-            </div>
+            }
           </div>
-        </div>
-
-        <div class="profile-info">
-          <h1 class="display-name">{{ profile.displayName || profile.username }}</h1>
-          <p class="username">u/{{ profile.username }}</p>
-          <div class="badges">
-            <span class="role-badge">{{ profile.role | sentenceCase }}</span>
-          </div>
-          
-          <p class="bio" *ngIf="profile.bio">{{ profile.bio }}</p>
-          
-          <div class="metadata-row">
-            <div class="meta-item" *ngIf="profile.location">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-              <span>{{ profile.location }}</span>
+          <div class="profile-info">
+            <h1 class="display-name">{{ profile.displayName || profile.username }}</h1>
+            <p class="username">u/{{ profile.username }}</p>
+            <div class="badges">
+              <span class="role-badge">{{ profile.role | sentenceCase }}</span>
             </div>
-            <div class="meta-item" *ngIf="profile.website">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
-              <a [href]="profile.website" target="_blank">{{ profile.website }}</a>
-            </div>
-            <div class="meta-item">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-              <span>Joined {{ profile.createdAt | date:'MMMM yyyy' }}</span>
-            </div>
-          </div>
-          
-          <div class="follow-stats">
-            <div class="stat"><strong>{{ profile.followingCount }}</strong> <span>Following</span></div>
-            <div class="stat"><strong>{{ profile.followerCount }}</strong> <span>Followers</span></div>
-            <div class="stat"><strong>{{ profile.postCount || 0 }}</strong> <span>Posts</span></div>
-            <div class="stat"><strong>{{ profile.commentCount || 0 }}</strong> <span>Comments</span></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="report-form" *ngIf="showReport">
-        <h3>Report {{ profile.username }}</h3>
-        <textarea [(ngModel)]="reportReason" placeholder="Why are you reporting this user?" rows="3"></textarea>
-        <div class="report-actions">
-          <button class="btn-secondary" (click)="showReport = false; reportReason = ''">Cancel</button>
-          <button class="btn-primary danger" (click)="report()" [disabled]="!reportReason.trim()">Send report</button>
-        </div>
-      </div>
-
-      <div class="report-success" *ngIf="reportSuccess">
-        <p>Report submitted. Thank you.</p>
-      </div>
-
-      <div class="activity-section">
-        <div class="tabs">
-          <button [class.active]="activeTab === 'posts'" (click)="setTab('posts')">Posts</button>
-          <button [class.active]="activeTab === 'comments'" (click)="setTab('comments')">Comments</button>
-          <button [class.active]="activeTab === 'projects'" (click)="setTab('projects')">Projects</button>
-        </div>
-
-        <div class="tab-content" [ngSwitch]="activeTab">
-          <div *ngSwitchCase="'posts'">
-            <app-post-skeleton *ngIf="loadingTab" [count]="3"></app-post-skeleton>
-            <div *ngIf="!loadingTab && tabPosts.length === 0" class="empty-state">
-              <p>No public posts available.</p>
-            </div>
-            <div class="post-list" *ngIf="!loadingTab && tabPosts.length > 0">
-              <app-post-card
-                *ngFor="let post of tabPosts; trackBy: trackPostById"
-                [post]="post"
-                (deleteRequested)="onPostDeleted(post)"
-                (hidden)="onPostHidden(post)">
-              </app-post-card>
-              <div class="show-more" *ngIf="page < totalPages - 1">
-                <button type="button" (click)="showMore()" [disabled]="loadingMore">{{ loadingMore ? 'Loading…' : 'Show more' }}</button>
-              </div>
-            </div>
-          </div>
-
-          <div *ngSwitchCase="'comments'">
-            <app-post-skeleton *ngIf="loadingTab" [count]="3"></app-post-skeleton>
-            <div *ngIf="!loadingTab && tabComments.length === 0" class="empty-state">
-              <p>No comments found.</p>
-            </div>
-            <div class="comment-list" *ngIf="!loadingTab && tabComments.length > 0">
-              <div *ngFor="let comment of tabComments" class="comment-card">
-                <div class="comment-header">
-                  <a [routerLink]="['/posts', comment.postId]" class="post-link">
-                    Commented on post {{ comment.postId.split('-')[0] }}...
-                  </a>
-                  <span class="comment-date">{{ timeAgo(comment.createdAt) }}</span>
+            @if (profile.bio) {
+              <p class="bio">{{ profile.bio }}</p>
+            }
+            <div class="metadata-row">
+              @if (profile.location) {
+                <div class="meta-item">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                  <span>{{ profile.location }}</span>
                 </div>
-                <div class="comment-body">
-                  {{ comment.content }}
+              }
+              @if (profile.website) {
+                <div class="meta-item">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                  <a [href]="profile.website" target="_blank">{{ profile.website }}</a>
                 </div>
-              </div>
-              
-              <div class="show-more" *ngIf="page < totalPages - 1">
-                <button type="button" (click)="showMore()" [disabled]="loadingMore">{{ loadingMore ? 'Loading…' : 'Show more' }}</button>
+              }
+              <div class="meta-item">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                <span>Joined {{ profile.createdAt | date:'MMMM yyyy' }}</span>
               </div>
             </div>
+            <div class="follow-stats">
+              <div class="stat"><strong>{{ profile.followingCount }}</strong> <span>Following</span></div>
+              <div class="stat"><strong>{{ profile.followerCount }}</strong> <span>Followers</span></div>
+              <div class="stat"><strong>{{ profile.postCount || 0 }}</strong> <span>Posts</span></div>
+              <div class="stat"><strong>{{ profile.commentCount || 0 }}</strong> <span>Comments</span></div>
+            </div>
           </div>
-
-          <div *ngSwitchCase="'projects'">
-            <app-project-list [userId]="profile.id" [editable]="false"></app-project-list>
+        </div>
+        @if (showReport) {
+          <div class="report-form">
+            <h3>Report {{ profile.username }}</h3>
+            <textarea [(ngModel)]="reportReason" placeholder="Why are you reporting this user?" rows="3"></textarea>
+            <div class="report-actions">
+              <button class="btn-secondary" (click)="showReport = false; reportReason = ''">Cancel</button>
+              <button class="btn-primary danger" (click)="report()" [disabled]="!reportReason.trim()">Send report</button>
+            </div>
+          </div>
+        }
+        @if (reportSuccess) {
+          <div class="report-success">
+            <p>Report submitted. Thank you.</p>
+          </div>
+        }
+        <div class="activity-section">
+          <div class="tabs">
+            <button [class.active]="activeTab === 'posts'" (click)="setTab('posts')">Posts</button>
+            <button [class.active]="activeTab === 'comments'" (click)="setTab('comments')">Comments</button>
+            <button [class.active]="activeTab === 'projects'" (click)="setTab('projects')">Projects</button>
+          </div>
+          <div class="tab-content">
+            @switch (activeTab) {
+              @case ('posts') {
+                <div>
+                  @if (loadingTab) {
+                    <app-post-skeleton [count]="3"></app-post-skeleton>
+                  }
+                  @if (!loadingTab && tabPosts.length === 0) {
+                    <div class="empty-state">
+                      <p>No public posts available.</p>
+                    </div>
+                  }
+                  @if (!loadingTab && tabPosts.length > 0) {
+                    <div class="post-list">
+                      @for (post of tabPosts; track trackPostById($index, post)) {
+                        <app-post-card
+                          [post]="post"
+                          (deleteRequested)="onPostDeleted(post)"
+                          (hidden)="onPostHidden(post)">
+                        </app-post-card>
+                      }
+                      @if (page < totalPages - 1) {
+                        <div class="show-more">
+                          <button type="button" (click)="showMore()" [disabled]="loadingMore">{{ loadingMore ? 'Loading…' : 'Show more' }}</button>
+                        </div>
+                      }
+                    </div>
+                  }
+                </div>
+              }
+              @case ('comments') {
+                <div>
+                  @if (loadingTab) {
+                    <app-post-skeleton [count]="3"></app-post-skeleton>
+                  }
+                  @if (!loadingTab && tabComments.length === 0) {
+                    <div class="empty-state">
+                      <p>No comments found.</p>
+                    </div>
+                  }
+                  @if (!loadingTab && tabComments.length > 0) {
+                    <div class="comment-list">
+                      @for (comment of tabComments; track comment) {
+                        <div class="comment-card">
+                          <div class="comment-header">
+                            <a [routerLink]="['/posts', comment.postId]" class="post-link">
+                              Commented on post {{ comment.postId.split('-')[0] }}...
+                            </a>
+                            <span class="comment-date">{{ timeAgo(comment.createdAt) }}</span>
+                          </div>
+                          <div class="comment-body">
+                            {{ comment.content }}
+                          </div>
+                        </div>
+                      }
+                      @if (page < totalPages - 1) {
+                        <div class="show-more">
+                          <button type="button" (click)="showMore()" [disabled]="loadingMore">{{ loadingMore ? 'Loading…' : 'Show more' }}</button>
+                        </div>
+                      }
+                    </div>
+                  }
+                </div>
+              }
+              @case ('projects') {
+                <div>
+                  <app-project-list [userId]="profile.id" [editable]="false"></app-project-list>
+                </div>
+              }
+            }
           </div>
         </div>
       </div>
-    </div>
+    }
 
-    <div class="blocked-overlay" *ngIf="profile && isBlocked">
-      <div class="profile-header-card text-center blocked-card">
-        <h3>User blocked</h3>
-        <p>You cannot view this user's profile.</p>
-        <button class="btn-primary danger" (click)="unblock()">Unblock user</button>
+    @if (profile && isBlocked) {
+      <div class="blocked-overlay">
+        <div class="profile-header-card text-center blocked-card">
+          <h3>User blocked</h3>
+          <p>You cannot view this user's profile.</p>
+          <button class="btn-primary danger" (click)="unblock()">Unblock user</button>
+        </div>
       </div>
-    </div>
+    }
 
-    <div class="error-container" *ngIf="error">
-      <div class="profile-header-card text-center">
-        <h3>{{ error }}</h3>
-        <a routerLink="/feed" class="btn-secondary btn-back">Back to feed</a>
+    @if (error) {
+      <div class="error-container">
+        <div class="profile-header-card text-center">
+          <h3>{{ error }}</h3>
+          <a routerLink="/feed" class="btn-secondary btn-back">Back to feed</a>
+        </div>
       </div>
-    </div>
-  `,
-  styles: [`
+    }
+    `,
+    styles: [`
     .profile-container { max-width: var(--container-wide); margin: 0 auto; padding: var(--sp-xl) var(--sp-md); }
-    
+
     .profile-header-card { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r-soft); margin-bottom: var(--sp-xl); overflow: hidden; }
-    
+
     .cover-container { position: relative; width: 100%; height: 200px; background: var(--hover); }
     .cover-image { width: 100%; height: 100%; object-fit: cover; }
     .cover-placeholder { width: 100%; height: 100%; background: var(--hover); }
-    
+
     .profile-header-top { display: flex; justify-content: space-between; align-items: flex-start; padding: 0 var(--sp-xl); margin-top: -70px; margin-bottom: var(--sp-lg); position: relative; z-index: 1; }
-    
+
     .avatar-container { position: relative; width: 140px; height: 140px; border-radius: var(--r-round); }
     .avatar-image { width: 140px; height: 140px; border-radius: var(--r-round); object-fit: cover; border: 4px solid var(--surface); }
     .avatar-fallback { width: 140px; height: 140px; border-radius: var(--r-round); background: var(--ink); color: var(--paper); display: flex; align-items: center; justify-content: center; font-size: var(--fs-4xl); font-weight: 800; border: 4px solid var(--surface); }
-    
+
     .profile-actions { display: flex; gap: var(--sp-sm); align-items: center; }
     button.btn-primary { background: var(--signal) !important; color: var(--on-signal) !important; border: 1px solid var(--signal) !important; padding: var(--sp-sm) var(--sp-md); border-radius: var(--r-soft); font-weight: 600; font-size: var(--fs-label); cursor: pointer; transition: opacity 0.2s; }
     button.btn-primary:hover { opacity: 0.8; }
     button.btn-primary.danger { background: var(--danger) !important; border-color: var(--danger); }
-    
+
     .btn-secondary,
     button.btn-secondary { background: transparent !important; color: var(--ink) !important; border: 1px solid var(--rule) !important; padding: var(--sp-sm) var(--sp-md); border-radius: var(--r-soft); font-weight: 600; font-size: var(--fs-label); cursor: pointer; transition: background 0.2s; }
     .guest-prompt { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--sp-md); border: 1px solid var(--rule); border-radius: var(--r-soft); color: var(--ink); font-weight: 600; font-size: var(--fs-label); text-decoration: none; }
@@ -216,7 +263,7 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
     button.btn-secondary.unfollow { color: var(--danger); border-color: var(--danger); }
     .btn-secondary.unfollow:hover,
     button.btn-secondary.unfollow:hover { background: var(--danger); color: var(--on-danger); }
-    
+
     .btn-icon { background: transparent; color: var(--muted); border: 1px solid var(--rule); padding: var(--sp-sm); border-radius: var(--r-soft); cursor: pointer; transition: background-color 0.2s, color 0.2s, border-color 0.2s, opacity 0.2s; display: flex; align-items: center; justify-content: center; }
     .btn-icon:hover { color: var(--ink); background: var(--hover); }
 
@@ -236,17 +283,17 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
     .profile-info { padding: 0 var(--sp-xl) var(--sp-xl); }
     .display-name { font-size: var(--fs-2xl); font-weight: 800; margin: 0; color: var(--ink); }
     .profile-info .username { margin: 0 0 var(--sp-md); font-size: var(--fs-base); color: var(--muted); }
-    
+
     .badges { margin-bottom: var(--sp-md); }
     .role-badge { display: inline-flex; background: var(--hover); color: var(--ink); padding: var(--sp-xs) var(--sp-sm); border-radius: var(--r-soft); font-size: var(--fs-label); font-weight: 600; border: 1px solid var(--rule); }
-    
+
     .bio { margin: 0 0 var(--sp-lg); font-size: var(--fs-base); line-height: 1.6; color: var(--ink); white-space: pre-wrap; }
-    
+
     .metadata-row { display: flex; flex-wrap: wrap; gap: var(--sp-lg); margin-bottom: var(--sp-lg); }
     .meta-item { display: flex; align-items: center; gap: var(--sp-sm); color: var(--muted); font-size: var(--fs-sm); }
     .meta-item a { color: var(--ink); text-decoration: none; font-weight: 500; }
     .meta-item a:hover { text-decoration: underline; }
-    
+
     .follow-stats { display: flex; gap: var(--sp-lg); }
     .stat { display: flex; align-items: baseline; gap: var(--sp-sm); font-size: var(--fs-base); }
     .stat strong { color: var(--ink); font-weight: 800; font-size: var(--fs-lg); }
@@ -325,9 +372,9 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
     .report-form h3 { margin: 0 0 var(--sp-md); font-size: var(--fs-lg); color: var(--danger); font-weight: 800; }
     .report-form textarea { width: 100%; padding: var(--sp-md); border: 1px solid var(--rule); border-radius: var(--r-soft); font-size: var(--fs-base); box-sizing: border-box; resize: vertical; background: var(--paper); color: var(--ink); font-family: inherit; }
     .report-actions { display: flex; gap: var(--sp-md); margin-top: var(--sp-md); justify-content: flex-end; }
-    
+
     .report-success { background: var(--surface); color: var(--ink); padding: var(--sp-md); border-radius: var(--r-soft); border: 1px solid var(--rule); margin-bottom: var(--sp-lg); font-weight: 700; text-align: center; }
-    
+
     .text-center { text-align: center; }
     .error-container { max-width: var(--container-max-width); margin: var(--sp-xl) auto; padding: 0 var(--sp-md); }
   `]
@@ -493,7 +540,7 @@ export class ProfileViewComponent implements OnInit {
     }
     if (!this.profile) return;
     this.showDropdown = false;
-    
+
     if (this.profile.isMuted) {
       this.userService.unmuteUser(this.profile.id).subscribe({
         next: () => {

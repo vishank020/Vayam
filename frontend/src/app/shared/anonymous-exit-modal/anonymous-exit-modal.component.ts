@@ -1,32 +1,33 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { OverlayDirective } from '../directives/overlay.directive';
 import { AnonymousBrowsingService } from '../../core/anonymous-browsing.service';
 import { Subscription } from 'rxjs';
 
 @Component({
-  selector: 'app-anonymous-exit-modal',
-  standalone: true,
-  imports: [CommonModule, OverlayDirective],
-  template: `
-    <div class="modal-overlay" *ngIf="isOpen" appOverlay (appOverlayClose)="close()" (click)="close()">
-      <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="anon-exit-title" (click)="$event.stopPropagation()">
-        <div class="modal-header">
-          <h3 id="anon-exit-title">Action unavailable</h3>
-          <button class="close-btn" (click)="close()" aria-label="Close">&times;</button>
-        </div>
-        <div class="modal-body">
-          <p>This action requires your normal account identity.</p>
-          <p class="text-muted">You are currently browsing anonymously.</p>
-        </div>
-        <div class="modal-footer">
-          <button class="btn-secondary" (click)="close()">Cancel</button>
-          <button class="btn-primary" (click)="disableAnonymousMode()">Turn off anonymous browsing</button>
+    selector: 'app-anonymous-exit-modal',
+    imports: [OverlayDirective],
+    template: `
+    @if (isOpen) {
+      <div class="modal-overlay" appOverlay (appOverlayClose)="close()" (click)="close()">
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="anon-exit-title" (click)="$event.stopPropagation()">
+          <div class="modal-header">
+            <h3 id="anon-exit-title">Action unavailable</h3>
+            <button class="close-btn" (click)="close()" aria-label="Close">&times;</button>
+          </div>
+          <div class="modal-body">
+            <p>This action requires your normal account identity.</p>
+            <p class="text-muted">You are currently browsing anonymously.</p>
+          </div>
+          <div class="modal-footer">
+            <button class="btn-secondary" (click)="close()">Cancel</button>
+            <button class="btn-primary" (click)="disableAnonymousMode()">Turn off anonymous browsing</button>
+          </div>
         </div>
       </div>
-    </div>
-  `,
-  styles: [`
+    }
+    `,
+    styles: [`
     .modal-overlay {
       position: fixed;
       inset: 0;

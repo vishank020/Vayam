@@ -16,41 +16,51 @@ import { PostActionBarComponent } from './post-action-bar.component';
  * opens the post (R-19). The meta row is one line: author, time, community.
  */
 @Component({
-  selector: 'app-post-card',
-  standalone: true,
-  imports: [CommonModule, RouterLink, SentenceCasePipe, PostActionsMenuComponent, PostActionBarComponent],
-  template: `
+    selector: 'app-post-card',
+    imports: [CommonModule, RouterLink, SentenceCasePipe, PostActionsMenuComponent, PostActionBarComponent],
+    template: `
     <article class="post-item">
       <div class="post-meta">
-        <a class="avatar" *ngIf="!post.isAnonymous && post.authorUsername; else anonAvatar" [routerLink]="['/u', post.authorUsername]"
-           [attr.aria-label]="'View profile of ' + post.authorUsername">
-          <img *ngIf="post.authorAvatarUrl" [src]="post.authorAvatarUrl" alt="" class="avatar-img">
-          <span *ngIf="!post.authorAvatarUrl" class="avatar-initials">{{ ((post.authorDisplayName || post.authorUsername || '?')[0]) | uppercase }}</span>
-        </a>
-        <ng-template #anonAvatar>
+        @if (!post.isAnonymous && post.authorUsername) {
+          <a class="avatar" [routerLink]="['/u', post.authorUsername]"
+            [attr.aria-label]="'View profile of ' + post.authorUsername">
+            @if (post.authorAvatarUrl) {
+              <img [src]="post.authorAvatarUrl" alt="" class="avatar-img">
+            }
+            @if (!post.authorAvatarUrl) {
+              <span class="avatar-initials">{{ ((post.authorDisplayName || post.authorUsername || '?')[0]) | uppercase }}</span>
+            }
+          </a>
+        } @else {
           <span class="avatar" aria-hidden="true"><span class="avatar-initials avatar-anon">A</span></span>
-        </ng-template>
+        }
 
         <div class="meta-line">
-          <a *ngIf="!post.isAnonymous && post.authorUsername" [routerLink]="['/u', post.authorUsername]" class="meta-author">u/{{ post.authorUsername }}</a>
-          <span *ngIf="post.isAnonymous || !post.authorUsername" class="meta-author">Anonymous</span>
+          @if (!post.isAnonymous && post.authorUsername) {
+            <a [routerLink]="['/u', post.authorUsername]" class="meta-author">u/{{ post.authorUsername }}</a>
+          }
+          @if (post.isAnonymous || !post.authorUsername) {
+            <span class="meta-author">Anonymous</span>
+          }
           <span class="meta-sep" aria-hidden="true">·</span>
           <time class="meta-time" [attr.datetime]="post.createdAt">{{ timeLabel }}</time>
-          <ng-container *ngIf="showCommunity && post.communityId">
+          @if (showCommunity && post.communityId) {
             <span class="meta-sep" aria-hidden="true">·</span>
             <a [routerLink]="['/c', post.communitySlug || post.communityId]" class="meta-community">c/{{ post.communitySlug || post.communityName }}</a>
-          </ng-container>
+          }
         </div>
 
         <span class="flair" [ngClass]="'flair--' + post.postType.toLowerCase()">{{ post.postType | sentenceCase }}</span>
-        <span class="post-tag" *ngIf="post.tagName"
-              [style.color]="post.tagColor || 'var(--muted)'" [style.border-color]="post.tagColor || 'var(--rule)'">{{ post.tagName }}</span>
+        @if (post.tagName) {
+          <span class="post-tag"
+          [style.color]="post.tagColor || 'var(--muted)'" [style.border-color]="post.tagColor || 'var(--rule)'">{{ post.tagName }}</span>
+        }
       </div>
 
       <h2 class="title-heading"><a [routerLink]="['/posts', post.id]" class="title">{{ post.title }}</a></h2>
 
       <!-- After the title in the DOM so it paints above the title's hit area without a
-           z-index: a stacking context here would trap the phone sheet under later cards. -->
+      z-index: a stacking context here would trap the phone sheet under later cards. -->
       <div class="post-actions-slot">
         <app-post-actions-menu
           [postId]="post.id"
@@ -61,14 +71,18 @@ import { PostActionBarComponent } from './post-action-bar.component';
         </app-post-actions-menu>
       </div>
 
-      <img *ngIf="image" [src]="image" class="feed-media-preview" alt="" loading="lazy" />
+      @if (image) {
+        <img [src]="image" class="feed-media-preview" alt="" loading="lazy" />
+      }
 
-      <p class="body-preview" *ngIf="preview">{{ preview }}</p>
+      @if (preview) {
+        <p class="body-preview">{{ preview }}</p>
+      }
 
       <app-post-action-bar [post]="post" (savedChange)="savedChange.emit($event)"></app-post-action-bar>
     </article>
-  `,
-  styles: [`
+    `,
+    styles: [`
     :host { display: block; }
     .post-item {
       position: relative;
@@ -142,7 +156,7 @@ import { PostActionBarComponent } from './post-action-bar.component';
     @media (max-width: 479px) {
       .post-tag { display: none; }
     }
-  `],
+  `]
 })
 export class PostCardComponent implements OnChanges {
   @Input({ required: true }) post!: FeedPostResponse;

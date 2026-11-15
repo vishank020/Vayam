@@ -1,11 +1,10 @@
 import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 
 @Component({
-  selector: 'app-settings-skeleton',
-  standalone: true,
-  imports: [CommonModule],
-  template: `
+    selector: 'app-settings-skeleton',
+    imports: [],
+    template: `
     <div class="settings-skeleton">
       <div class="skeleton-sidebar">
         <div class="skeleton skeleton-text-lg skeleton-menu-title"></div>
@@ -18,17 +17,19 @@ import { CommonModule } from '@angular/common';
       <div class="skeleton-content">
         <div class="skeleton skeleton-text-lg skeleton-section-title"></div>
         <div class="skeleton skeleton-text skeleton-section-description"></div>
-        <div class="setting-row" *ngFor="let _ of [].constructor(4); let i = index" [style.animation-delay]="(i % 4) * 0.05 + 's'">
-          <div class="setting-row-info">
-            <div class="skeleton skeleton-text skeleton-setting-label"></div>
-            <div class="skeleton skeleton-text-sm skeleton-setting-hint"></div>
+        @for (_ of [].constructor(4); track _; let i = $index) {
+          <div class="setting-row" [style.animation-delay]="(i % 4) * 0.05 + 's'">
+            <div class="setting-row-info">
+              <div class="skeleton skeleton-text skeleton-setting-label"></div>
+              <div class="skeleton skeleton-text-sm skeleton-setting-hint"></div>
+            </div>
+            <div class="skeleton skeleton-toggle"></div>
           </div>
-          <div class="skeleton skeleton-toggle"></div>
-        </div>
+        }
       </div>
     </div>
-  `,
-  styles: [`
+    `,
+    styles: [`
     .settings-skeleton {
       display: flex;
       gap: var(--sp-xl);

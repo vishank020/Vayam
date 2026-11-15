@@ -1,37 +1,44 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { CommonModule } from '@angular/common';
+
 import { AuthService } from '../../../../core/auth.service';
 
 @Component({
-  selector: 'app-verify-email',
-  standalone: true,
-  imports: [CommonModule, RouterLink],
-  template: `
+    selector: 'app-verify-email',
+    imports: [RouterLink],
+    template: `
     <div class="verify-container">
       <div class="verify-card">
         <h1>Verify email</h1>
 
-        <div *ngIf="loading" class="loading-state">
-          <div class="spinner"></div>
-          <p>Verifying your email...</p>
-        </div>
+        @if (loading) {
+          <div class="loading-state">
+            <div class="spinner"></div>
+            <p>Verifying your email...</p>
+          </div>
+        }
 
-        <div *ngIf="!loading && verified" class="success-message">
-          Email verified!
-          <a routerLink="/login" class="success-link">Welcome back.</a>
-          <a routerLink="/feed" class="success-link">Browse the community</a>
-        </div>
+        @if (!loading && verified) {
+          <div class="success-message">
+            Email verified!
+            <a routerLink="/login" class="success-link">Welcome back.</a>
+            <a routerLink="/feed" class="success-link">Browse the community</a>
+          </div>
+        }
 
-        <div *ngIf="!loading && error" class="error-message">{{ error }}</div>
+        @if (!loading && error) {
+          <div class="error-message">{{ error }}</div>
+        }
 
-        <p class="footer-text" *ngIf="!loading">
-          <a routerLink="/login">&larr; Back to sign in</a>
-        </p>
+        @if (!loading) {
+          <p class="footer-text">
+            <a routerLink="/login">&larr; Back to sign in</a>
+          </p>
+        }
       </div>
     </div>
-  `,
-  styles: [`
+    `,
+    styles: [`
     .verify-container {
       display: flex;
       justify-content: center;

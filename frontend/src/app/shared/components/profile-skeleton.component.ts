@@ -1,11 +1,10 @@
 import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 
 @Component({
-  selector: 'app-profile-skeleton',
-  standalone: true,
-  imports: [CommonModule],
-  template: `
+    selector: 'app-profile-skeleton',
+    imports: [],
+    template: `
     <div class="profile-skeleton">
       <div class="skeleton-card">
         <div class="skeleton skeleton-banner"></div>
@@ -75,7 +74,7 @@ import { CommonModule } from '@angular/common';
       </div>
     </div>
   `,
-  styles: [`
+    styles: [`
     .profile-skeleton {
       max-width: var(--container-wide);
       margin: 0 auto;

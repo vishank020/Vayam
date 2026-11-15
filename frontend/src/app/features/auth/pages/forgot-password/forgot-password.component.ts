@@ -1,57 +1,62 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { CommonModule } from '@angular/common';
+
 import { AuthService } from '../../../../core/auth.service';
 
 @Component({
-  selector: 'app-forgot-password',
-  standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
-  template: `
+    selector: 'app-forgot-password',
+    imports: [FormsModule, RouterLink],
+    template: `
     <div class="forgot-container">
       <div class="forgot-card">
         <h1>Forgot password</h1>
         <p class="subtitle">Enter your email and we'll send you a reset link</p>
 
-        <div *ngIf="!submitted">
-          <form (ngSubmit)="onSubmit()" #forgotForm="ngForm">
-            <div class="form-group">
-              <label for="email">Email</label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                [(ngModel)]="email"
-                required
-                email
-                #emailInput="ngModel"
-                placeholder="Enter your email"
-              />
-              <small *ngIf="emailInput.invalid && emailInput.touched" class="error">
-                A valid email is required
-              </small>
-            </div>
+        @if (!submitted) {
+          <div>
+            <form (ngSubmit)="onSubmit()" #forgotForm="ngForm">
+              <div class="form-group">
+                <label for="email">Email</label>
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  [(ngModel)]="email"
+                  required
+                  email
+                  #emailInput="ngModel"
+                  placeholder="Enter your email"
+                  />
+                @if (emailInput.invalid && emailInput.touched) {
+                  <small class="error">
+                    A valid email is required
+                  </small>
+                }
+              </div>
+              @if (error) {
+                <div class="error-message">{{ error }}</div>
+              }
+              <button type="submit" [disabled]="forgotForm.invalid || loading" class="btn-primary">
+                {{ loading ? 'Sending...' : 'Send reset link' }}
+              </button>
+            </form>
+          </div>
+        }
 
-            <div *ngIf="error" class="error-message">{{ error }}</div>
-
-            <button type="submit" [disabled]="forgotForm.invalid || loading" class="btn-primary">
-              {{ loading ? 'Sending...' : 'Send reset link' }}
-            </button>
-          </form>
-        </div>
-
-        <div *ngIf="submitted" class="success-message">
-          If an account exists with that email, we've sent a reset link.
-        </div>
+        @if (submitted) {
+          <div class="success-message">
+            If an account exists with that email, we've sent a reset link.
+          </div>
+        }
 
         <p class="footer-text">
           <a routerLink="/login">&larr; Back to sign in</a>
         </p>
       </div>
     </div>
-  `,
-  styles: [`
+    `,
+    styles: [`
     .forgot-container {
       display: flex;
       justify-content: center;

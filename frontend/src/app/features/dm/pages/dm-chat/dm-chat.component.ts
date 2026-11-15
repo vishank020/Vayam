@@ -9,65 +9,79 @@ import { WebSocketService } from '../../../../core/websocket.service';
 import { SeoService } from '../../../../core/seo.service';
 
 @Component({
-  selector: 'app-dm-chat',
-  standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule],
-  template: `
+    selector: 'app-dm-chat',
+    imports: [CommonModule, RouterLink, FormsModule],
+    template: `
     <div class="chat-page">
       <a routerLink="/dm" class="back-link">&larr; Back to messages</a>
 
-      <div *ngIf="loading" class="chat-skeleton">
-        <div class="skeleton skeleton-text-sm chat-skeleton-title"></div>
-        <div class="skeleton chat-bubble chat-bubble--start chat-bubble--w60"></div>
-        <div class="skeleton chat-bubble chat-bubble--end chat-bubble--w45"></div>
-        <div class="skeleton chat-bubble chat-bubble--start chat-bubble--w70"></div>
-        <div class="skeleton chat-bubble chat-bubble--end chat-bubble--w50"></div>
-        <div class="skeleton chat-bubble chat-bubble--start chat-bubble--w55"></div>
-      </div>
-
-      <div class="message-list" #messageList *ngIf="!loading">
-        <div
-          *ngFor="let msg of messages"
-          class="message-wrapper"
-          [ngClass]="{'own': msg.senderId === currentUserId}"
-        >
-          <div class="message" [ngClass]="{'own-bubble': msg.senderId === currentUserId}">
-            <!-- Edit Mode -->
-            <div *ngIf="editingMessageId === msg.id" class="edit-mode">
-              <input [(ngModel)]="editingText" (keyup.enter)="saveEdit(msg)" class="edit-input" />
-              <div class="edit-actions">
-                <button (click)="saveEdit(msg)">Save</button>
-                <button (click)="cancelEdit()">Cancel</button>
-              </div>
-            </div>
-            
-            <!-- Normal Mode -->
-            <div *ngIf="editingMessageId !== msg.id">
-              <div class="message-body">
-                {{ msg.body }}
-                <span *ngIf="msg.isEdited && !msg.isDeleted" class="edited-label">(edited)</span>
-              </div>
-              <div class="message-time">
-                <span>{{ msg.sentAt | date:'h:mm a' }}</span>
-                <span *ngIf="msg.senderId === currentUserId && msg.readAt" class="read-indicator"> ✓✓</span>
-              </div>
-            </div>
-
-            <!-- Hover menu for own messages -->
-            <div class="hover-menu" *ngIf="msg.senderId === currentUserId && !msg.isDeleted && editingMessageId !== msg.id">
-              <button class="menu-btn" (click)="startEdit(msg)" title="Edit">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
-              </button>
-              <button class="menu-btn danger" (click)="deleteMsg(msg)" title="Delete for everyone">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-              </button>
-            </div>
-          </div>
+      @if (loading) {
+        <div class="chat-skeleton">
+          <div class="skeleton skeleton-text-sm chat-skeleton-title"></div>
+          <div class="skeleton chat-bubble chat-bubble--start chat-bubble--w60"></div>
+          <div class="skeleton chat-bubble chat-bubble--end chat-bubble--w45"></div>
+          <div class="skeleton chat-bubble chat-bubble--start chat-bubble--w70"></div>
+          <div class="skeleton chat-bubble chat-bubble--end chat-bubble--w50"></div>
+          <div class="skeleton chat-bubble chat-bubble--start chat-bubble--w55"></div>
         </div>
-        <div *ngIf="messages.length === 0" class="empty">
-          No messages yet. Send the first one below.
+      }
+
+      @if (!loading) {
+        <div class="message-list" #messageList>
+          @for (msg of messages; track msg) {
+            <div
+              class="message-wrapper"
+              [ngClass]="{'own': msg.senderId === currentUserId}"
+              >
+              <div class="message" [ngClass]="{'own-bubble': msg.senderId === currentUserId}">
+                <!-- Edit Mode -->
+                @if (editingMessageId === msg.id) {
+                  <div class="edit-mode">
+                    <input [(ngModel)]="editingText" (keyup.enter)="saveEdit(msg)" class="edit-input" />
+                    <div class="edit-actions">
+                      <button (click)="saveEdit(msg)">Save</button>
+                      <button (click)="cancelEdit()">Cancel</button>
+                    </div>
+                  </div>
+                }
+                <!-- Normal Mode -->
+                @if (editingMessageId !== msg.id) {
+                  <div>
+                    <div class="message-body">
+                      {{ msg.body }}
+                      @if (msg.isEdited && !msg.isDeleted) {
+                        <span class="edited-label">(edited)</span>
+                      }
+                    </div>
+                    <div class="message-time">
+                      <span>{{ msg.sentAt | date:'h:mm a' }}</span>
+                      @if (msg.senderId === currentUserId && msg.readAt) {
+                        <span class="read-indicator"> ✓✓</span>
+                      }
+                    </div>
+                  </div>
+                }
+                <!-- Hover menu for own messages -->
+                @if (msg.senderId === currentUserId && !msg.isDeleted && editingMessageId !== msg.id) {
+                  <div class="hover-menu">
+                    <button class="menu-btn" (click)="startEdit(msg)" title="Edit">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                    </button>
+                    <button class="menu-btn danger" (click)="deleteMsg(msg)" title="Delete for everyone">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                    </button>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+          @if (messages.length === 0) {
+            <div class="empty">
+              No messages yet. Send the first one below.
+            </div>
+          }
         </div>
-      </div>
+      }
 
       <div class="message-form">
         <input
@@ -75,15 +89,15 @@ import { SeoService } from '../../../../core/seo.service';
           placeholder="Type a message..."
           (keyup.enter)="send()"
           [disabled]="sending"
-        />
+          />
         <button class="send-btn" (click)="send()" [disabled]="!newMessage.trim() || sending">
           <span class="send-text">{{ sending ? '...' : 'Send' }}</span>
           <svg class="send-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
         </button>
       </div>
     </div>
-  `,
-  styles: [`
+    `,
+    styles: [`
     .chat-page {
       max-width: var(--container-feed);
       margin: 0 auto;

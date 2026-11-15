@@ -1,5 +1,5 @@
 import { Component, Input, OnInit, OnDestroy, Output, EventEmitter, ViewChild } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Subject, Subscription } from 'rxjs';
@@ -16,96 +16,116 @@ import { AnonymousBrowsingService } from '../../../core/anonymous-browsing.servi
 import { CommentSkeletonComponent } from '../../../shared/components/comment-skeleton.component';
 
 @Component({
-  selector: 'app-comment-list',
-  standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, CommentComponent, GifPickerComponent, MarkdownEditorComponent, CommentSkeletonComponent],
-  template: `
+    selector: 'app-comment-list',
+    imports: [FormsModule, RouterLink, CommentComponent, GifPickerComponent, MarkdownEditorComponent, CommentSkeletonComponent],
+    template: `
     <div class="comments-section">
       <h3>Comments</h3>
 
       <!-- Phones: one line until tapped, so the thread starts above the fold (R-20). -->
-      <div class="comment-form" [class.open]="composerOpen || !!newComment" *ngIf="isLoggedIn; else loginPrompt">
-        <button type="button" class="composer-collapsed" (click)="openComposer()">Add a comment</button>
-        <div class="comment-editor-row">
-          <div *ngIf="currentUser?.avatarUrl" class="img-wrapper comment-avatar-wrapper">
-            <div class="skeleton skeleton-overlay" *ngIf="!isImageLoaded(currentUser.avatarUrl)"></div>
-            <img [src]="currentUser.avatarUrl" (load)="onImageLoaded(currentUser.avatarUrl)" class="comment-avatar" alt="Your avatar" />
-          </div>
-          <div *ngIf="!currentUser?.avatarUrl" class="comment-avatar comment-avatar--placeholder">{{ (currentUser?.displayName ?? currentUser?.username ?? '?')[0] }}</div>
-          <div class="comment-editor-body">
-            <div class="textarea-container">
-              <app-markdown-editor
-                [(value)]="newComment"
-                (valueChange)="onValueChange()"
-                (editorKeydown)="onKeydown($event)"
-                placeholder="Write a comment..."
-                [rows]="3">
-              </app-markdown-editor>
-
-              <div class="mention-dropdown" *ngIf="showMentions">
-                <div class="mention-item" *ngFor="let u of mentionResults; let i = index" 
-                     [class.active]="i === mentionSelectedIndex"
-                     (click)="selectMention(u.username)">
-                  <div class="img-wrapper mention-avatar">
-                    <div class="skeleton skeleton-overlay" *ngIf="u.avatarUrl && !isImageLoaded(u.avatarUrl)"></div>
-                    <img [src]="u.avatarUrl || 'assets/default-avatar.png'" (load)="u.avatarUrl && onImageLoaded(u.avatarUrl)" alt="avatar" />
-                  </div>
-                  <span>{{ u.username }}</span>
-                </div>
-                <div class="mention-loading" *ngIf="mentionLoading">Searching...</div>
+      @if (isLoggedIn) {
+        <div class="comment-form" [class.open]="composerOpen || !!newComment">
+          <button type="button" class="composer-collapsed" (click)="openComposer()">Add a comment</button>
+          <div class="comment-editor-row">
+            @if (currentUser?.avatarUrl) {
+              <div class="img-wrapper comment-avatar-wrapper">
+                @if (!isImageLoaded(currentUser.avatarUrl)) {
+                  <div class="skeleton skeleton-overlay"></div>
+                }
+                <img [src]="currentUser.avatarUrl" (load)="onImageLoaded(currentUser.avatarUrl)" class="comment-avatar" alt="Your avatar" />
               </div>
-            </div>
-
-            <div class="form-actions">
-              <button class="btn-submit" [disabled]="!newComment.trim() || submitting" (click)="addComment()">
-                {{ submitting ? 'Posting…' : 'Post comment' }}
-              </button>
-              <button type="button" class="btn-gif" (click)="showGifPicker = !showGifPicker" aria-haspopup="dialog" [attr.aria-expanded]="showGifPicker">GIF</button>
-              <button type="button" class="btn-collapse" *ngIf="!newComment" (click)="composerOpen = false">Cancel</button>
-              
-              <app-gif-picker 
-                [visible]="showGifPicker" 
-                (gifSelected)="onGifSelected($event)"
-                (closed)="showGifPicker = false">
-              </app-gif-picker>
+            }
+            @if (!currentUser?.avatarUrl) {
+              <div class="comment-avatar comment-avatar--placeholder">{{ (currentUser?.displayName ?? currentUser?.username ?? '?')[0] }}</div>
+            }
+            <div class="comment-editor-body">
+              <div class="textarea-container">
+                <app-markdown-editor
+                  [(value)]="newComment"
+                  (valueChange)="onValueChange()"
+                  (editorKeydown)="onKeydown($event)"
+                  placeholder="Write a comment..."
+                  [rows]="3">
+                </app-markdown-editor>
+                @if (showMentions) {
+                  <div class="mention-dropdown">
+                    @for (u of mentionResults; track u; let i = $index) {
+                      <div class="mention-item"
+                        [class.active]="i === mentionSelectedIndex"
+                        (click)="selectMention(u.username)">
+                        <div class="img-wrapper mention-avatar">
+                          @if (u.avatarUrl && !isImageLoaded(u.avatarUrl)) {
+                            <div class="skeleton skeleton-overlay"></div>
+                          }
+                          <img [src]="u.avatarUrl || 'assets/default-avatar.png'" (load)="u.avatarUrl && onImageLoaded(u.avatarUrl)" alt="avatar" />
+                        </div>
+                        <span>{{ u.username }}</span>
+                      </div>
+                    }
+                    @if (mentionLoading) {
+                      <div class="mention-loading">Searching...</div>
+                    }
+                  </div>
+                }
+              </div>
+              <div class="form-actions">
+                <button class="btn-submit" [disabled]="!newComment.trim() || submitting" (click)="addComment()">
+                  {{ submitting ? 'Posting…' : 'Post comment' }}
+                </button>
+                <button type="button" class="btn-gif" (click)="showGifPicker = !showGifPicker" aria-haspopup="dialog" [attr.aria-expanded]="showGifPicker">GIF</button>
+                @if (!newComment) {
+                  <button type="button" class="btn-collapse" (click)="composerOpen = false">Cancel</button>
+                }
+                <app-gif-picker
+                  [visible]="showGifPicker"
+                  (gifSelected)="onGifSelected($event)"
+                  (closed)="showGifPicker = false">
+                </app-gif-picker>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-      
-      <ng-template #loginPrompt>
+      } @else {
         <p class="login-prompt">
           <a routerLink="/login" [queryParams]="{ redirectUrl: currentUrl }">Sign in</a>
           to join the conversation.
         </p>
-      </ng-template>
+      }
 
-      <app-comment-skeleton *ngIf="loading"></app-comment-skeleton>
-      <div *ngIf="!loading && comments.length === 0" class="empty">
-        No comments yet. Be the first to comment.
-      </div>
 
-      <div class="comment-list" *ngIf="!loading">
-        <app-comment 
-          *ngFor="let c of comments" 
-          [comment]="c" 
-          [depth]="0"
-          [postId]="postId"
-          [isLoggedIn]="isLoggedIn"
-          [postAuthorId]="postAuthorId"
-          (commentDeleted)="onCommentDeleted($event)"
-          (replyAdded)="onRootReplyAdded(c, $event)">
-        </app-comment>
-      </div>
+      @if (loading) {
+        <app-comment-skeleton></app-comment-skeleton>
+      }
+      @if (!loading && comments.length === 0) {
+        <div class="empty">
+          No comments yet. Be the first to comment.
+        </div>
+      }
+
+      @if (!loading) {
+        <div class="comment-list">
+          @for (c of comments; track c) {
+            <app-comment
+              [comment]="c"
+              [depth]="0"
+              [postId]="postId"
+              [isLoggedIn]="isLoggedIn"
+              [postAuthorId]="postAuthorId"
+              (commentDeleted)="onCommentDeleted($event)"
+              (replyAdded)="onRootReplyAdded(c, $event)">
+            </app-comment>
+          }
+        </div>
+      }
     </div>
-  `,
-  styles: [`
+    `,
+    styles: [`
     .comments-section { margin-top: var(--sp-lg); padding-top: var(--sp-lg); border-top: 1px solid var(--rule); }
     h3 { margin: 0 0 var(--sp-md); font-size: var(--fs-lg); color: var(--ink); font-weight: 600; }
-    
+
     .comment-form { margin-bottom: var(--sp-lg); position: relative; }
     .textarea-container { position: relative; }
-    
+
     /* Opens under the field and never wider or taller than the screen allows, so it does
        not run up under the fixed header (R-20). */
     .mention-dropdown { position: absolute; top: 100%; left: 0; background: var(--paper); border: 1px solid var(--rule); border-radius: var(--r-soft); box-shadow: var(--shadow-overlay); width: min(250px, 100%); max-height: min(200px, 40dvh); overflow-y: auto; z-index: 1000; margin-top: var(--sp-xs); }
@@ -115,7 +135,7 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
     .mention-item img { width: 24px; height: 24px; border-radius: var(--r-round); object-fit: cover; }
     .mention-item span { font-size: var(--fs-sm); color: var(--ink); font-weight: 500; }
     .mention-loading { padding: var(--sp-sm); text-align: center; color: var(--muted); font-size: var(--fs-sm); }
-    
+
     .form-actions { display: flex; align-items: center; gap: var(--sp-sm); margin-top: var(--sp-sm); position: relative; }
     .btn-submit { padding: var(--sp-sm) var(--sp-md); background: var(--signal); color: var(--on-signal); border: none; border-radius: var(--r-soft); font-size: var(--fs-sm); font-weight: 500; cursor: pointer; transition: background-color 0.2s ease; }
     .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
@@ -135,10 +155,10 @@ import { CommentSkeletonComponent } from '../../../shared/components/comment-ske
       .comment-avatar, .comment-avatar-wrapper { display: none; }
       .btn-submit, .btn-gif, .btn-collapse { min-height: 44px; }
     }
-    
+
     .loading, .empty { color: var(--muted); font-size: var(--fs-sm); padding: var(--sp-sm) 0; text-align: center; }
     .comment-list { display: flex; flex-direction: column; }
-    
+
     .login-prompt { color: var(--muted); font-size: var(--fs-sm); padding: var(--sp-sm) 0; }
     .login-prompt a { color: var(--signal); font-weight: 500; text-decoration: none; }
     .login-prompt a:hover { text-decoration: underline; }
@@ -155,7 +175,7 @@ export class CommentListComponent implements OnInit, OnDestroy {
   @Input() postAuthorId?: string | null = null;
   @Output() totalCount = new EventEmitter<number>();
   comments: CommentResponse[] = [];
-  
+
   newComment = '';
   submitting = false;
   loading = false;
@@ -176,7 +196,7 @@ export class CommentListComponent implements OnInit, OnDestroy {
   showGifPicker = false;
   /** Phones only: the composer is a one-line prompt until it is opened. */
   composerOpen = false;
-  
+
   showMentions = false;
   mentionResults: any[] = [];
   mentionLoading = false;
@@ -262,10 +282,10 @@ export class CommentListComponent implements OnInit, OnDestroy {
   onValueChange(): void {
     const val = this.newComment;
     const cursorPos = this.markdownEditor?.cursorPos ?? val.length;
-    
+
     const textBeforeCursor = val.substring(0, cursorPos);
     const mentionMatch = textBeforeCursor.match(/@(\w*)$/);
-    
+
     if (mentionMatch) {
       this.showMentions = true;
       this.mentionSearchTerm = mentionMatch[1];

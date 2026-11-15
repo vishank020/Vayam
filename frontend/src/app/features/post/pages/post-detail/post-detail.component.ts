@@ -17,91 +17,131 @@ import { SeoService } from '../../../../core/seo.service';
 import { CommunityService, CommunityResponse } from '../../../../core/community.service';
 
 @Component({
-  selector: 'app-post-detail',
-  standalone: true,
-  imports: [CommonModule, RouterLink, CommentListComponent, SafePipe, PostActionsMenuComponent, PostDetailSkeletonComponent, PostActionBarComponent, SentenceCasePipe],
-  template: `
+    selector: 'app-post-detail',
+    imports: [CommonModule, RouterLink, CommentListComponent, SafePipe, PostActionsMenuComponent, PostDetailSkeletonComponent, PostActionBarComponent, SentenceCasePipe],
+    template: `
     <div class="post-detail-page" [class.has-context]="!!community">
-      <app-post-detail-skeleton *ngIf="loading"></app-post-detail-skeleton>
-      <div *ngIf="error" class="error">{{ error }}</div>
+      @if (loading) {
+        <app-post-detail-skeleton></app-post-detail-skeleton>
+      }
+      @if (error) {
+        <div class="error">{{ error }}</div>
+      }
 
-      <div class="post-article" *ngIf="!loading && post">
-        <div class="post-meta">
-          <a class="avatar" *ngIf="!post.isAnonymous" [routerLink]="['/u', post.authorUsername]" [attr.aria-label]="'View profile of ' + post.authorUsername">
-            <div class="skeleton skeleton-overlay" *ngIf="post.authorAvatarUrl && !isImageLoaded(post.authorAvatarUrl)"></div>
-            <img *ngIf="post.authorAvatarUrl" [src]="post.authorAvatarUrl" (load)="onImageLoaded(post.authorAvatarUrl)" [attr.alt]="post.authorUsername + ' avatar'" class="avatar-img">
-            <span *ngIf="!post.authorAvatarUrl" class="avatar-initials">{{ (post.authorDisplayName || '?')[0] | uppercase }}</span>
-          </a>
-          <span class="avatar" *ngIf="post.isAnonymous">
-            <span class="avatar-initials avatar-anon">A</span>
-          </span>
-          <a *ngIf="!post.isAnonymous && post.authorUsername"
-             [routerLink]="['/u', post.authorUsername]"
-             class="post-author">u/{{ post.authorUsername }}</a>
-          <span *ngIf="post.isAnonymous" class="post-author">Anonymous</span>
-          <span class="separator" aria-hidden="true">·</span>
-          <span class="post-time" *ngIf="!post.isEdited">{{ postLabel }}</span>
-          <span class="edited-badge" *ngIf="post.isEdited">{{ postLabel }}</span>
-
-          <div class="post-actions-slot">
+      @if (!loading && post) {
+        <div class="post-article">
+          <div class="post-meta">
+            @if (!post.isAnonymous) {
+              <a class="avatar" [routerLink]="['/u', post.authorUsername]" [attr.aria-label]="'View profile of ' + post.authorUsername">
+                @if (post.authorAvatarUrl && !isImageLoaded(post.authorAvatarUrl)) {
+                  <div class="skeleton skeleton-overlay"></div>
+                }
+                @if (post.authorAvatarUrl) {
+                  <img [src]="post.authorAvatarUrl" (load)="onImageLoaded(post.authorAvatarUrl)" [attr.alt]="post.authorUsername + ' avatar'" class="avatar-img">
+                }
+                @if (!post.authorAvatarUrl) {
+                  <span class="avatar-initials">{{ (post.authorDisplayName || '?')[0] | uppercase }}</span>
+                }
+              </a>
+            }
+            @if (post.isAnonymous) {
+              <span class="avatar">
+                <span class="avatar-initials avatar-anon">A</span>
+              </span>
+            }
+            @if (!post.isAnonymous && post.authorUsername) {
+              <a
+                [routerLink]="['/u', post.authorUsername]"
+              class="post-author">u/{{ post.authorUsername }}</a>
+            }
+            @if (post.isAnonymous) {
+              <span class="post-author">Anonymous</span>
+            }
+            <span class="separator" aria-hidden="true">·</span>
+            @if (!post.isEdited) {
+              <span class="post-time">{{ postLabel }}</span>
+            }
+            @if (post.isEdited) {
+              <span class="edited-badge">{{ postLabel }}</span>
+            }
+            <div class="post-actions-slot">
               <app-post-actions-menu
                 [postId]="post.id"
                 [authorId]="post.authorId"
                 [authorUsername]="post.authorUsername"
                 (deleteRequested)="onPostDeleted()">
               </app-post-actions-menu>
-          </div>
-        </div>
-
-        <div class="post-detail-context" *ngIf="post.communityId">
-          <a [routerLink]="['/c', post.communitySlug || post.communityId]" class="context-community">c/{{ post.communitySlug || post.communityName }}</a>
-          <span class="context-separator" *ngIf="post.tagName"> &bull; </span>
-          <span class="context-tag" *ngIf="post.tagName"
-                [style.color]="post.tagColor || 'var(--muted)'"
-                [style.border-color]="post.tagColor || 'var(--rule)'">
-            {{ post.tagName }}
-          </span>
-        </div>
-
-        <h1 class="post-title">{{ post.title }}</h1>
-        <div class="flair" [ngClass]="'flair--' + post.postType.toLowerCase()">
-          {{ post.postType | sentenceCase }}
-        </div>
-
-        <div class="post-content" [innerHTML]="renderedContent"></div>
-
-        <div class="post-media" *ngIf="post.mediaUrls?.length">
-          <ng-container *ngFor="let url of post.mediaUrls">
-            <div *ngIf="isImage(url)" class="img-wrapper post-media-wrapper">
-              <div class="skeleton skeleton-overlay" *ngIf="!isImageLoaded(url)"></div>
-              <img [src]="url" (load)="onImageLoaded(url)" class="post-media-image" alt="post image" />
             </div>
-            <video *ngIf="isVideo(url)" [src]="url" controls class="post-media-video"></video>
-            <ng-container *ngIf="getYouTubeEmbedUrl(url) as embedUrl">
-              <iframe [src]="embedUrl | safe" class="post-media-iframe" frameborder="0" allowfullscreen></iframe>
-            </ng-container>
-            <a *ngIf="!isImage(url) && !isVideo(url) && !isYouTube(url)" [href]="url" target="_blank" rel="noopener" class="post-media-link">{{ url }}</a>
-          </ng-container>
+          </div>
+          @if (post.communityId) {
+            <div class="post-detail-context">
+              <a [routerLink]="['/c', post.communitySlug || post.communityId]" class="context-community">c/{{ post.communitySlug || post.communityName }}</a>
+              @if (post.tagName) {
+                <span class="context-separator"> &bull; </span>
+              }
+              @if (post.tagName) {
+                <span class="context-tag"
+                  [style.color]="post.tagColor || 'var(--muted)'"
+                  [style.border-color]="post.tagColor || 'var(--rule)'">
+                  {{ post.tagName }}
+                </span>
+              }
+            </div>
+          }
+          <h1 class="post-title">{{ post.title }}</h1>
+          <div class="flair" [ngClass]="'flair--' + post.postType.toLowerCase()">
+            {{ post.postType | sentenceCase }}
+          </div>
+          <div class="post-content" [innerHTML]="renderedContent"></div>
+          @if (post.mediaUrls?.length) {
+            <div class="post-media">
+              @for (url of post.mediaUrls; track url) {
+                @if (isImage(url)) {
+                  <div class="img-wrapper post-media-wrapper">
+                    @if (!isImageLoaded(url)) {
+                      <div class="skeleton skeleton-overlay"></div>
+                    }
+                    <img [src]="url" (load)="onImageLoaded(url)" class="post-media-image" alt="post image" />
+                  </div>
+                }
+                @if (isVideo(url)) {
+                  <video [src]="url" controls class="post-media-video"></video>
+                }
+                @if (getYouTubeEmbedUrl(url); as embedUrl) {
+                  <iframe [src]="embedUrl | safe" class="post-media-iframe" frameborder="0" allowfullscreen></iframe>
+                }
+                @if (!isImage(url) && !isVideo(url) && !isYouTube(url)) {
+                  <a [href]="url" target="_blank" rel="noopener" class="post-media-link">{{ url }}</a>
+                }
+              }
+            </div>
+          }
+          <app-post-action-bar class="detail-actions" [post]="post" [commentCount]="commentCount" (commentsClick)="goToComments()"></app-post-action-bar>
         </div>
-        <app-post-action-bar class="detail-actions" [post]="post" [commentCount]="commentCount" (commentsClick)="goToComments()"></app-post-action-bar>
-      </div>
+      }
 
-      <div #commentsSection id="comments" class="comments-section" *ngIf="postId && post">
-        <app-comment-list [postId]="postId" [postAuthorId]="post.authorId" (totalCount)="commentCount = $event"></app-comment-list>
-      </div>
+      @if (postId && post) {
+        <div #commentsSection id="comments" class="comments-section">
+          <app-comment-list [postId]="postId" [postAuthorId]="post.authorId" (totalCount)="commentCount = $event"></app-comment-list>
+        </div>
+      }
 
       <!-- ≥1280: the post's community beside the article, from data the page has (R-13). -->
-      <aside class="context-column" *ngIf="community" aria-label="Community">
-        <a class="context-card" [routerLink]="['/c', community.slug]">
-          <span class="context-name">{{ community.name }}</span>
-          <span class="context-slug">c/{{ community.slug }}</span>
-        </a>
-        <p class="context-description" *ngIf="community.description">{{ community.description }}</p>
-        <p class="context-meta">{{ community.memberCount }} {{ community.memberCount === 1 ? 'member' : 'members' }}</p>
-      </aside>
+      @if (community) {
+        <aside class="context-column" aria-label="Community">
+          <a class="context-card" [routerLink]="['/c', community.slug]">
+            <span class="context-name">{{ community.name }}</span>
+            <span class="context-slug">c/{{ community.slug }}</span>
+          </a>
+          @if (community.description) {
+            <p class="context-description">{{ community.description }}</p>
+          }
+          <p class="context-meta">{{ community.memberCount }} {{ community.memberCount === 1 ? 'member' : 'members' }}</p>
+        </aside>
+      }
     </div>
-  `,
-  styles: [`
+    `,
+    styles: [`
     .post-detail-page { max-width: var(--container-feed); margin: 0 auto; padding: var(--sp-xl) var(--sp-md) var(--sp-3xl); }
 
     .context-column { display: none; }

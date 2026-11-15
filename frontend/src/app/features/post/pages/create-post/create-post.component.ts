@@ -53,10 +53,9 @@ interface Autosave {
  * since `saveAsDraft` would unpublish it.
  */
 @Component({
-  selector: 'app-create-post',
-  standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, MarkdownEditorComponent],
-  template: `
+    selector: 'app-create-post',
+    imports: [CommonModule, FormsModule, RouterLink, MarkdownEditorComponent],
+    template: `
     <div class="composer" [class.typing]="typing">
       <!-- Cancel · title · drafts: the composer is a focused task with one way out (W5-09). -->
       <div class="composer-head">
@@ -65,220 +64,288 @@ interface Autosave {
           Cancel
         </button>
         <h1>{{ heading }}</h1>
-        <button type="button" class="btn-link drafts-jump" *ngIf="mode === 'create' && drafts.length > 0" (click)="showDrafts()">
-          Drafts {{ drafts.length }}
-        </button>
+        @if (mode === 'create' && drafts.length > 0) {
+          <button type="button" class="btn-link drafts-jump" (click)="showDrafts()">
+            Drafts {{ drafts.length }}
+          </button>
+        }
       </div>
 
-      <div *ngIf="!authenticated" class="login-prompt">
-        You must <a routerLink="/login" [queryParams]="{ redirectUrl: '/posts/new' }">sign in</a> to create a post.
-      </div>
-      <div *ngIf="notFound" class="login-prompt">Post not found.</div>
-
-      <div class="form-card" *ngIf="authenticated && !notFound && !loadingPost">
-        <div class="restore-banner" *ngIf="restorable" role="status">
-          <span>You have an unsaved post from {{ restorable.savedAt | date:'short' }}.</span>
-          <span class="restore-actions">
-            <button type="button" class="btn-link" (click)="restore()">Restore</button>
-            <button type="button" class="btn-link" (click)="discardAutosave()">Discard</button>
-          </span>
+      @if (!authenticated) {
+        <div class="login-prompt">
+          You must <a routerLink="/login" [queryParams]="{ redirectUrl: '/posts/new' }">sign in</a> to create a post.
         </div>
+      }
+      @if (notFound) {
+        <div class="login-prompt">Post not found.</div>
+      }
 
-        <form (ngSubmit)="submit()" novalidate>
-          <!-- To and type first: where it goes and what kind of post it is (R-30). -->
-          <div class="form-row form-row--to">
-            <div class="form-group" *ngIf="!communityFixed">
-              <label for="community">To</label>
-              <select id="community" name="community" [(ngModel)]="request.communityId" (ngModelChange)="onCommunityChange($event); onEdited(); formError = ''">
-                <option [ngValue]="null">Everyone (no community)</option>
-                <optgroup label="Your communities" *ngIf="myCommunities.length > 0">
-                  <option *ngFor="let c of myCommunities" [ngValue]="c.id" [disabled]="!canPostIn(c)">
-                    {{ c.name }}{{ canPostIn(c) ? '' : ' (moderators only)' }}
-                  </option>
-                </optgroup>
-                <optgroup label="Join to post" *ngIf="otherCommunities.length > 0">
-                  <option *ngFor="let c of otherCommunities" [ngValue]="c.id">{{ c.name }}</option>
-                </optgroup>
-              </select>
-              <div class="join-notice" *ngIf="joinTarget as c" role="status">
-                <span>Join c/{{ c.slug }} to post there.</span>
-                <button type="button" class="btn-link" (click)="joinTargetCommunity()" [disabled]="joining">
-                  {{ joining ? 'Joining…' : 'Join to post' }}
+      @if (authenticated && !notFound && !loadingPost) {
+        <div class="form-card">
+          @if (restorable) {
+            <div class="restore-banner" role="status">
+              <span>You have an unsaved post from {{ restorable.savedAt | date:'short' }}.</span>
+              <span class="restore-actions">
+                <button type="button" class="btn-link" (click)="restore()">Restore</button>
+                <button type="button" class="btn-link" (click)="discardAutosave()">Discard</button>
+              </span>
+            </div>
+          }
+          <form (ngSubmit)="submit()" novalidate>
+            <!-- To and type first: where it goes and what kind of post it is (R-30). -->
+            <div class="form-row form-row--to">
+              @if (!communityFixed) {
+                <div class="form-group">
+                  <label for="community">To</label>
+                  <select id="community" name="community" [(ngModel)]="request.communityId" (ngModelChange)="onCommunityChange($event); onEdited(); formError = ''">
+                    <option [ngValue]="null">Everyone (no community)</option>
+                    @if (myCommunities.length > 0) {
+                      <optgroup label="Your communities">
+                        @for (c of myCommunities; track c) {
+                          <option [ngValue]="c.id" [disabled]="!canPostIn(c)">
+                            {{ c.name }}{{ canPostIn(c) ? '' : ' (moderators only)' }}
+                          </option>
+                        }
+                      </optgroup>
+                    }
+                    @if (otherCommunities.length > 0) {
+                      <optgroup label="Join to post">
+                        @for (c of otherCommunities; track c) {
+                          <option [ngValue]="c.id">{{ c.name }}</option>
+                        }
+                      </optgroup>
+                    }
+                  </select>
+                  @if (joinTarget; as c) {
+                    <div class="join-notice" role="status">
+                      <span>Join c/{{ c.slug }} to post there.</span>
+                      <button type="button" class="btn-link" (click)="joinTargetCommunity()" [disabled]="joining">
+                        {{ joining ? 'Joining…' : 'Join to post' }}
+                      </button>
+                    </div>
+                  }
+                </div>
+              }
+              @if (communityFixed) {
+                <div class="form-group">
+                  <span class="field-label">To</span>
+                  <div class="locked-community-display">
+                    <span class="community-name">{{ fixedCommunityName }}</span>
+                    @if (fixedCommunitySlug) {
+                      <span class="community-slug">c/{{ fixedCommunitySlug }}</span>
+                    }
+                  </div>
+                </div>
+              }
+              @if (request.communityId && tags.length > 0) {
+                <div class="form-group">
+                  <label for="tag">Tag (optional)</label>
+                  <select id="tag" name="tag" [(ngModel)]="request.tagId" (ngModelChange)="onEdited()">
+                    <option [ngValue]="null">None</option>
+                    @for (t of tags; track t) {
+                      <option [ngValue]="t.id">{{ t.name }}</option>
+                    }
+                  </select>
+                </div>
+              }
+            </div>
+            <fieldset class="form-group type-chips">
+              <legend class="field-label">Type</legend>
+              <div class="chips" role="radiogroup" aria-label="Type" aria-describedby="type-hint">
+                @for (t of POST_TYPES; track t) {
+                  <label class="chip" [class.selected]="request.postType === t.value">
+                    <input type="radio" name="postType" [value]="t.value" [(ngModel)]="request.postType" (ngModelChange)="onEdited()" />
+                    <span>{{ t.label }}</span>
+                  </label>
+                }
+              </div>
+              <div class="media-hint" id="type-hint">{{ typeHint }}</div>
+            </fieldset>
+            <div class="form-group">
+              <label for="title">Title</label>
+              <input
+                id="title"
+                name="title"
+                [(ngModel)]="request.title"
+                (ngModelChange)="onEdited(); titleError = ''"
+                [attr.maxlength]="TITLE_MAX"
+                [attr.aria-invalid]="!!titleError || null"
+                [attr.aria-describedby]="titleError ? 'title-error' : null"
+                placeholder="Post title"
+                />
+              @if (titleError) {
+                <div class="error-hint" id="title-error">{{ titleError }}</div>
+              }
+            </div>
+            <div class="form-group" (focusin)="typing = true" (focusout)="onEditorBlur($event)">
+              <label for="content">Body</label>
+              <app-markdown-editor
+                inputId="content"
+                [composer]="true"
+                [invalid]="!!contentError"
+                [describedBy]="contentError ? 'content-error' : null"
+                [(value)]="request.content"
+                (valueChange)="onEdited(); contentError = ''"
+                [rows]="6"
+                placeholder="What's on your mind?"
+              ></app-markdown-editor>
+              @if (contentError) {
+                <div class="error-hint" id="content-error">{{ contentError }}</div>
+              }
+            </div>
+            @if (mode === 'create' || media.length > 0) {
+              <div class="form-group">
+                <span class="field-label">Media</span>
+                @if (mode === 'create') {
+                  <div class="media-upload-area">
+                    <input
+                      #fileInput
+                      id="media-input"
+                      type="file"
+                      accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm"
+                      multiple
+                      (change)="onFileSelect($event)"
+                      hidden
+                      />
+                    <button type="button" class="btn-add-media" (click)="fileInput.click()" [disabled]="media.length >= MAX_FILES">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m3 16 5-5 3 3 4-4 6 6"/></svg>
+                      Add image or video
+                    </button>
+                    <span class="media-hint">{{ media.length }}/{{ MAX_FILES }} files</span>
+                  </div>
+                }
+                @if (mode === 'edit') {
+                  <div class="media-hint">Media can't change once a post is published.</div>
+                }
+                @if (media.length > 0) {
+                  <ul class="media-previews">
+                    @for (item of media; track item; let i = $index) {
+                      <li class="media-preview-item" [class.has-error]="item.state === 'error'">
+                        @if (item.kind === 'image') {
+                          <img [src]="item.previewUrl" class="preview-thumb" alt="" />
+                        }
+                        @if (item.kind === 'video') {
+                          <div class="preview-video-label">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                            {{ item.name }}
+                          </div>
+                        }
+                        @if (item.state === 'uploading') {
+                          <div class="media-status">
+                            <progress max="100" [value]="item.progress" [attr.aria-label]="'Uploading ' + item.name"></progress>
+                          </div>
+                        }
+                        @if (item.state === 'error') {
+                          <div class="media-status media-status-error" role="alert">
+                            <span>{{ item.error }}</span>
+                            @if (item.file) {
+                              <button type="button" class="btn-link" (click)="retry(item)">Retry</button>
+                            }
+                          </div>
+                        }
+                        @if (mode === 'create') {
+                          <button type="button" class="btn-remove-media" (click)="removeMedia(i)" [attr.aria-label]="'Remove ' + item.name">&times;</button>
+                        }
+                      </li>
+                    }
+                  </ul>
+                }
+                @if (mediaError) {
+                  <div class="media-error" role="alert">{{ mediaError }}</div>
+                }
+              </div>
+            }
+            <!-- Collapsed until wanted; opens the date and the time zone (R-29). -->
+            @if (mode === 'create') {
+              <details class="form-group schedule" [open]="scheduleEnabled">
+                <summary>Schedule</summary>
+                <label class="checkbox-label">
+                  <input type="checkbox" [(ngModel)]="scheduleEnabled" (ngModelChange)="onEdited(); scheduleError = ''" name="scheduleEnabled" />
+                  <span>Schedule for later</span>
+                </label>
+                @if (scheduleEnabled) {
+                  <div class="schedule-fields">
+                    <label for="scheduleDate" class="visually-hidden">Publish at</label>
+                    <input
+                      id="scheduleDate"
+                      type="datetime-local"
+                      [(ngModel)]="scheduleDate"
+                      (ngModelChange)="onEdited(); scheduleError = ''"
+                      name="scheduleDate"
+                      [min]="scheduleMin"
+                      [attr.aria-invalid]="!!scheduleError || null"
+                      [attr.aria-describedby]="scheduleError ? 'schedule-error' : 'schedule-zone'"
+                      class="form-input schedule-date-input"
+                      />
+                    <div class="media-hint" id="schedule-zone">Your time zone: {{ timeZone }}</div>
+                    @if (scheduleError) {
+                      <div class="error-hint" id="schedule-error">{{ scheduleError }}</div>
+                    }
+                  </div>
+                }
+              </details>
+            }
+            <!-- The decision point: who you post as, and Post. Sticky, in thumb reach (R-28). -->
+            <div class="action-bar">
+              @if (!identityLocked) {
+                <div class="identity">
+                  <div class="identity-switch" role="radiogroup" aria-label="Post as" aria-describedby="identity-note">
+                    <label class="identity-option" [class.selected]="!request.isAnonymous">
+                      <input type="radio" name="identity" [value]="false" [(ngModel)]="request.isAnonymous" (ngModelChange)="onEdited()" />
+                      <span class="identity-avatar" aria-hidden="true">{{ initials }}</span>
+                      <span class="identity-name">{{ myName }}</span>
+                    </label>
+                    <label class="identity-option" [class.selected]="request.isAnonymous">
+                      <input type="radio" name="identity" [value]="true" [(ngModel)]="request.isAnonymous" (ngModelChange)="onEdited()" />
+                      <span class="identity-avatar identity-avatar--anon" aria-hidden="true">?</span>
+                      <span class="identity-name">Anonymous</span>
+                    </label>
+                  </div>
+                  <p class="identity-note" id="identity-note">{{ request.isAnonymous ? ANONYMITY_NOTE : SIGNED_NOTE }}</p>
+                </div>
+              } @else {
+                <div class="identity identity-locked" role="note">
+                  <strong>{{ request.isAnonymous ? 'Posted anonymously' : 'Posted as you' }}</strong>
+                  <span>This can't change once a post is published.</span>
+                </div>
+              }
+              <div class="form-actions">
+                @if (draftId && !dirty && !formError) {
+                  <span class="draft-status">Draft saved</span>
+                }
+                @if (mode === 'create') {
+                  <button type="button" class="btn-draft" (click)="saveDraft()" [disabled]="submitting">
+                    {{ savingDraft ? 'Saving…' : 'Save draft' }}
+                  </button>
+                }
+                <button type="submit" class="btn-submit" [disabled]="submitting">
+                  @if (submitting && !savingDraft) {
+                    <span class="spinner"></span>
+                  }
+                  {{ submitting && !savingDraft ? busyLabel : submitLabel }}
                 </button>
               </div>
+              @if (formError) {
+                <div class="error-message" role="alert">{{ formError }}</div>
+              }
             </div>
-
-            <div class="form-group" *ngIf="communityFixed">
-              <span class="field-label">To</span>
-              <div class="locked-community-display">
-                <span class="community-name">{{ fixedCommunityName }}</span>
-                <span class="community-slug" *ngIf="fixedCommunitySlug">c/{{ fixedCommunitySlug }}</span>
-              </div>
+          </form>
+          @if (mode === 'create' && drafts.length > 0) {
+            <div class="drafts-section" id="drafts">
+              <h3>Your drafts</h3>
+              @for (draft of drafts; track draft) {
+                <button type="button" class="draft-item" (click)="loadDraft(draft)" [class.current]="draft.id === draftId">
+                  <span class="draft-title">{{ draft.title || 'Untitled' }}</span>
+                  <span class="draft-date">{{ draft.updatedAt | date:'short' }}</span>
+                </button>
+              }
             </div>
-
-            <div class="form-group" *ngIf="request.communityId && tags.length > 0">
-              <label for="tag">Tag (optional)</label>
-              <select id="tag" name="tag" [(ngModel)]="request.tagId" (ngModelChange)="onEdited()">
-                <option [ngValue]="null">None</option>
-                <option *ngFor="let t of tags" [ngValue]="t.id">{{ t.name }}</option>
-              </select>
-            </div>
-          </div>
-
-          <fieldset class="form-group type-chips">
-            <legend class="field-label">Type</legend>
-            <div class="chips" role="radiogroup" aria-label="Type" aria-describedby="type-hint">
-              <label class="chip" *ngFor="let t of POST_TYPES" [class.selected]="request.postType === t.value">
-                <input type="radio" name="postType" [value]="t.value" [(ngModel)]="request.postType" (ngModelChange)="onEdited()" />
-                <span>{{ t.label }}</span>
-              </label>
-            </div>
-            <div class="media-hint" id="type-hint">{{ typeHint }}</div>
-          </fieldset>
-
-          <div class="form-group">
-            <label for="title">Title</label>
-            <input
-              id="title"
-              name="title"
-              [(ngModel)]="request.title"
-              (ngModelChange)="onEdited(); titleError = ''"
-              [attr.maxlength]="TITLE_MAX"
-              [attr.aria-invalid]="!!titleError || null"
-              [attr.aria-describedby]="titleError ? 'title-error' : null"
-              placeholder="Post title"
-            />
-            <div class="error-hint" id="title-error" *ngIf="titleError">{{ titleError }}</div>
-          </div>
-
-          <div class="form-group" (focusin)="typing = true" (focusout)="onEditorBlur($event)">
-            <label for="content">Body</label>
-            <app-markdown-editor
-              inputId="content"
-              [composer]="true"
-              [invalid]="!!contentError"
-              [describedBy]="contentError ? 'content-error' : null"
-              [(value)]="request.content"
-              (valueChange)="onEdited(); contentError = ''"
-              [rows]="6"
-              placeholder="What's on your mind?"
-            ></app-markdown-editor>
-            <div class="error-hint" id="content-error" *ngIf="contentError">{{ contentError }}</div>
-          </div>
-
-          <div class="form-group" *ngIf="mode === 'create' || media.length > 0">
-            <span class="field-label">Media</span>
-            <div class="media-upload-area" *ngIf="mode === 'create'">
-              <input
-                #fileInput
-                id="media-input"
-                type="file"
-                accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm"
-                multiple
-                (change)="onFileSelect($event)"
-                hidden
-              />
-              <button type="button" class="btn-add-media" (click)="fileInput.click()" [disabled]="media.length >= MAX_FILES">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m3 16 5-5 3 3 4-4 6 6"/></svg>
-                Add image or video
-              </button>
-              <span class="media-hint">{{ media.length }}/{{ MAX_FILES }} files</span>
-            </div>
-            <div class="media-hint" *ngIf="mode === 'edit'">Media can't change once a post is published.</div>
-            <ul class="media-previews" *ngIf="media.length > 0">
-              <li class="media-preview-item" *ngFor="let item of media; let i = index" [class.has-error]="item.state === 'error'">
-                <img *ngIf="item.kind === 'image'" [src]="item.previewUrl" class="preview-thumb" alt="" />
-                <div *ngIf="item.kind === 'video'" class="preview-video-label">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                  {{ item.name }}
-                </div>
-                <div class="media-status" *ngIf="item.state === 'uploading'">
-                  <progress max="100" [value]="item.progress" [attr.aria-label]="'Uploading ' + item.name"></progress>
-                </div>
-                <div class="media-status media-status-error" *ngIf="item.state === 'error'" role="alert">
-                  <span>{{ item.error }}</span>
-                  <button type="button" class="btn-link" (click)="retry(item)" *ngIf="item.file">Retry</button>
-                </div>
-                <button type="button" class="btn-remove-media" *ngIf="mode === 'create'" (click)="removeMedia(i)" [attr.aria-label]="'Remove ' + item.name">&times;</button>
-              </li>
-            </ul>
-            <div class="media-error" *ngIf="mediaError" role="alert">{{ mediaError }}</div>
-          </div>
-
-          <!-- Collapsed until wanted; opens the date and the time zone (R-29). -->
-          <details class="form-group schedule" *ngIf="mode === 'create'" [open]="scheduleEnabled">
-            <summary>Schedule</summary>
-            <label class="checkbox-label">
-              <input type="checkbox" [(ngModel)]="scheduleEnabled" (ngModelChange)="onEdited(); scheduleError = ''" name="scheduleEnabled" />
-              <span>Schedule for later</span>
-            </label>
-            <div *ngIf="scheduleEnabled" class="schedule-fields">
-              <label for="scheduleDate" class="visually-hidden">Publish at</label>
-              <input
-                id="scheduleDate"
-                type="datetime-local"
-                [(ngModel)]="scheduleDate"
-                (ngModelChange)="onEdited(); scheduleError = ''"
-                name="scheduleDate"
-                [min]="scheduleMin"
-                [attr.aria-invalid]="!!scheduleError || null"
-                [attr.aria-describedby]="scheduleError ? 'schedule-error' : 'schedule-zone'"
-                class="form-input schedule-date-input"
-              />
-              <div class="media-hint" id="schedule-zone">Your time zone: {{ timeZone }}</div>
-              <div class="error-hint" id="schedule-error" *ngIf="scheduleError">{{ scheduleError }}</div>
-            </div>
-          </details>
-
-          <!-- The decision point: who you post as, and Post. Sticky, in thumb reach (R-28). -->
-          <div class="action-bar">
-            <div class="identity" *ngIf="!identityLocked; else identityFixed">
-              <div class="identity-switch" role="radiogroup" aria-label="Post as" aria-describedby="identity-note">
-                <label class="identity-option" [class.selected]="!request.isAnonymous">
-                  <input type="radio" name="identity" [value]="false" [(ngModel)]="request.isAnonymous" (ngModelChange)="onEdited()" />
-                  <span class="identity-avatar" aria-hidden="true">{{ initials }}</span>
-                  <span class="identity-name">{{ myName }}</span>
-                </label>
-                <label class="identity-option" [class.selected]="request.isAnonymous">
-                  <input type="radio" name="identity" [value]="true" [(ngModel)]="request.isAnonymous" (ngModelChange)="onEdited()" />
-                  <span class="identity-avatar identity-avatar--anon" aria-hidden="true">?</span>
-                  <span class="identity-name">Anonymous</span>
-                </label>
-              </div>
-              <p class="identity-note" id="identity-note">{{ request.isAnonymous ? ANONYMITY_NOTE : SIGNED_NOTE }}</p>
-            </div>
-            <ng-template #identityFixed>
-              <div class="identity identity-locked" role="note">
-                <strong>{{ request.isAnonymous ? 'Posted anonymously' : 'Posted as you' }}</strong>
-                <span>This can't change once a post is published.</span>
-              </div>
-            </ng-template>
-
-            <div class="form-actions">
-              <span class="draft-status" *ngIf="draftId && !dirty && !formError">Draft saved</span>
-              <button type="button" class="btn-draft" *ngIf="mode === 'create'" (click)="saveDraft()" [disabled]="submitting">
-                {{ savingDraft ? 'Saving…' : 'Save draft' }}
-              </button>
-              <button type="submit" class="btn-submit" [disabled]="submitting">
-                <span class="spinner" *ngIf="submitting && !savingDraft"></span>
-                {{ submitting && !savingDraft ? busyLabel : submitLabel }}
-              </button>
-            </div>
-            <div class="error-message" *ngIf="formError" role="alert">{{ formError }}</div>
-          </div>
-        </form>
-
-        <div class="drafts-section" id="drafts" *ngIf="mode === 'create' && drafts.length > 0">
-          <h3>Your drafts</h3>
-          <button type="button" class="draft-item" *ngFor="let draft of drafts" (click)="loadDraft(draft)" [class.current]="draft.id === draftId">
-            <span class="draft-title">{{ draft.title || 'Untitled' }}</span>
-            <span class="draft-date">{{ draft.updatedAt | date:'short' }}</span>
-          </button>
+          }
         </div>
-      </div>
+      }
     </div>
-  `,
-  styles: [`
+    `,
+    styles: [`
     .composer {
       max-width: var(--container-feed);
       margin: 0 auto;
@@ -833,7 +900,7 @@ export class CreatePostComponent implements OnInit, OnDestroy, HasUnsavedChanges
 
   /** Back to where the user came from; opened directly, to the post being edited or the feed. */
   goBack(): void {
-    if (this.router.lastSuccessfulNavigation?.previousNavigation) this.location.back();
+    if (this.router.lastSuccessfulNavigation()?.previousNavigation) this.location.back();
     else this.router.navigate(this.editId ? ['/posts', this.editId] : ['/feed']);
   }
 

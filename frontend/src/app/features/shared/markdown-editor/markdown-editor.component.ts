@@ -1,13 +1,12 @@
 import { Component, Input, Output, EventEmitter, ViewChild, ElementRef, OnChanges, OnDestroy, OnInit, SimpleChanges } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { marked } from 'marked';
 
 @Component({
-  selector: 'app-markdown-editor',
-  standalone: true,
-  imports: [CommonModule, FormsModule],
-  template: `
+    selector: 'app-markdown-editor',
+    imports: [FormsModule],
+    template: `
     <div class="md-editor" [class.md-editor--composer]="composer" [class.md-editor--split]="split">
       <!-- Reachable by keyboard (R-30); in the composer on phones it rides above the keyboard. -->
       <div class="md-toolbar" role="toolbar" aria-label="Formatting">
@@ -22,36 +21,43 @@ import { marked } from 'marked';
         <button type="button" class="md-toolbar-btn" (click)="insertBulletList()" title="Bullet list" aria-label="Bullet list">&bull;</button>
         <button type="button" class="md-toolbar-btn" (click)="insertNumberedList()" title="Numbered list" aria-label="Numbered list">1.</button>
         <div class="md-toolbar-spacer"></div>
-        <ng-container *ngIf="!split">
+        @if (!split) {
           <button type="button" class="md-tab-btn" [class.active]="activeTab === 'write'" [attr.aria-pressed]="activeTab === 'write'" (click)="activeTab = 'write'">Write</button>
           <button type="button" class="md-tab-btn" [class.active]="activeTab === 'preview'" [attr.aria-pressed]="activeTab === 'preview'" (click)="activeTab = 'preview'">Preview</button>
-        </ng-container>
+        }
       </div>
 
       <div class="md-panes">
-        <div class="md-body" *ngIf="split || activeTab === 'write'">
-          <textarea
-            #mdTextarea
-            class="md-textarea"
-            [attr.id]="inputId"
-            [attr.aria-invalid]="invalid || null"
-            [attr.aria-describedby]="describedBy"
-            [value]="value"
-            (input)="onInput($event)"
-            (keydown)="onKeydown($event)"
-            [placeholder]="placeholder"
-            [rows]="rows"
-          ></textarea>
-        </div>
+        @if (split || activeTab === 'write') {
+          <div class="md-body">
+            <textarea
+              #mdTextarea
+              class="md-textarea"
+              [attr.id]="inputId"
+              [attr.aria-invalid]="invalid || null"
+              [attr.aria-describedby]="describedBy"
+              [value]="value"
+              (input)="onInput($event)"
+              (keydown)="onKeydown($event)"
+              [placeholder]="placeholder"
+              [rows]="rows"
+            ></textarea>
+          </div>
+        }
 
-        <div class="md-body md-preview" *ngIf="split || activeTab === 'preview'" [attr.aria-label]="split ? 'Preview' : null">
-          <div class="md-preview-empty" *ngIf="!value?.trim()">Nothing to preview</div>
-          <div class="md-preview-content" [innerHTML]="previewHtml" *ngIf="value?.trim()"></div>
-        </div>
+        @if (split || activeTab === 'preview') {
+          <div class="md-body md-preview" [attr.aria-label]="split ? 'Preview' : null">
+            @if (hasText) {
+              <div class="md-preview-content" [innerHTML]="previewHtml"></div>
+            } @else {
+              <div class="md-preview-empty">Nothing to preview</div>
+            }
+          </div>
+        }
       </div>
     </div>
-  `,
-  styles: [`
+    `,
+    styles: [`
     .md-editor {
       border: 1px solid var(--rule);
       border-radius: var(--r-soft);
@@ -171,6 +177,11 @@ import { marked } from 'marked';
 })
 export class MarkdownEditorComponent implements OnInit, OnChanges, OnDestroy {
   @Input() value = '';
+
+  /** A parent may still bind null at runtime, so this stays null-safe. */
+  get hasText(): boolean {
+    return !!this.value?.trim();
+  }
   @Input() placeholder = 'Write something...';
   @Input() rows = 4;
   /** Lets a page's <label for> name the field and focus it on an error. */

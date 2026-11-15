@@ -68,10 +68,10 @@ H-01 is split into five stories, each its own commit, in this order (deviation r
 
 H-01 is ticked when the five are done and no critical or high finding is open.
 
-**Status:** H-01a done 2026-11-15 (SEC-01…07 fixed; V52; `AnonymityLeakContractTest`). H-01b done 2026-11-15 (SEC-08…15 fixed; SEC-16 fixed except three Lows logged as accepted: client-trusted upload content type, moderator-on-moderator actions, DMs ignoring blocks; `VisibilityContractTest`). H-01d done 2026-11-15 (SEC-19 revocation with V53; SEC-20 rate limits; SEC-21 re-rated Low and pinned by test; SEC-24 headers on the API and nginx, with a full script CSP left for the H-03 drill; recovery codes logged Medium). H-01c done 2026-11-15 (SEC-17, SEC-18: cookie-authenticated STOMP handshake, participant-only topics, `/app`-only SEND, CORS origins, `/api/auth/token` removed; `StompSecurityTest` + live DM check).
+**Status:** H-01a done 2026-11-15 (SEC-01…07 fixed; V52; `AnonymityLeakContractTest`). H-01b done 2026-11-15 (SEC-08…15 fixed; SEC-16 fixed except three Lows logged as accepted: client-trusted upload content type, moderator-on-moderator actions, DMs ignoring blocks; `VisibilityContractTest`). H-01e done 2026-11-15 (SEC-22/23: Boot 3.5.16 with clean overrides, OSV down to 3 unreachable advisories left for H-01f; Angular 21, shipped bundle 0 advisories, full tree 0 high/critical). H-01d done 2026-11-15 (SEC-19 revocation with V53; SEC-20 rate limits; SEC-21 re-rated Low and pinned by test; SEC-24 headers on the API and nginx, with a full script CSP left for the H-03 drill; recovery codes logged Medium). H-01c done 2026-11-15 (SEC-17, SEC-18: cookie-authenticated STOMP handshake, participant-only topics, `/app`-only SEND, CORS origins, `/api/auth/token` removed; `StompSecurityTest` + live DM check).
 
 ## 5. Owner decisions (2026-11-15)
 
 - **Split** H-01 into H-01a…H-01e (above).
-- **Upgrades:** Spring Boot to the latest 3.5.x and Angular to a newer major, as H-01e.
+- **Upgrades:** Spring Boot to the latest 3.5.x and Angular to a newer major, as H-01e. *Revised the same day once release dates were checked:* Boot 3.5.16 (last 3.x, June 2026) in H-01e plus **H-01f** for Boot 4.1; Angular 21 (20's support is ending).
 - **Anonymous comments are hidden from everyone**, including the author of the anonymous post (SEC-07). Only the commenter sees that a comment is theirs; notifications say "Someone …".

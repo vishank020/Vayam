@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter, HostListener, ElementRef, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../../core/auth.service';
 import { CommentService } from '../../../../core/comment.service';
@@ -8,10 +8,9 @@ import { AnonymousBrowsingService } from '../../../../core/anonymous-browsing.se
 import { ActionSheetComponent } from '../../../../shared/components/action-sheet/action-sheet.component';
 
 @Component({
-  selector: 'app-comment-actions-menu',
-  standalone: true,
-  imports: [CommonModule, RouterLink, ActionSheetComponent],
-  template: `
+    selector: 'app-comment-actions-menu',
+    imports: [RouterLink, ActionSheetComponent],
+    template: `
     <div class="menu-container">
       <button type="button" class="trigger-btn" (click)="toggleMenu($event)" aria-label="More options" aria-haspopup="menu" [attr.aria-expanded]="isOpen">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -22,9 +21,9 @@ import { ActionSheetComponent } from '../../../../shared/components/action-sheet
       </button>
 
       <app-action-sheet [open]="isOpen" label="Comment actions" (dismissed)="isOpen = false">
-        
+
         <!-- OWNER MENU -->
-        <ng-container *ngIf="isOwner">
+        @if (isOwner) {
           <button class="menu-item" (click)="editComment()">
             Edit comment
           </button>
@@ -34,35 +33,37 @@ import { ActionSheetComponent } from '../../../../shared/components/action-sheet
           <button class="menu-item" (click)="copyLink()">
             Copy link
           </button>
-        </ng-container>
+        }
 
         <!-- VIEWER MENU -->
-        <ng-container *ngIf="!isOwner">
+        @if (!isOwner) {
           <button class="menu-item" (click)="copyLink()">
             Copy link
           </button>
-          <a *ngIf="authorUsername" [routerLink]="['/u', authorUsername]" class="menu-item" (click)="closeMenu()">
-            View profile
-          </a>
-        </ng-container>
+          @if (authorUsername) {
+            <a [routerLink]="['/u', authorUsername]" class="menu-item" (click)="closeMenu()">
+              View profile
+            </a>
+          }
+        }
 
       </app-action-sheet>
     </div>
-  `,
-  styles: [`
+    `,
+    styles: [`
     .menu-container { position: relative; display: inline-block; }
-    
+
     .trigger-btn { background: transparent; border: none; color: var(--muted); cursor: pointer; padding: var(--sp-xs); border-radius: var(--r-round); display: flex; align-items: center; justify-content: center; transition: background-color 0.15s, color 0.15s; width: 32px; height: 32px; margin-top: -6px; margin-right: calc(var(--sp-sm) * -1); }
     .trigger-btn:hover { background-color: var(--hover); color: var(--ink); }
-    
-    
+
+
     .menu-item { display: flex; align-items: center; gap: var(--sp-md); width: 100%; padding: var(--sp-md) var(--sp-lg); background: transparent; border: none; color: var(--ink); font-size: var(--fs-base); font-weight: 500; text-align: left; cursor: pointer; text-decoration: none; transition: background-color 0.1s; }
     .menu-item:hover:not(.disabled) { background-color: var(--hover); }
     .menu-item.disabled { opacity: 0.5; cursor: not-allowed; }
-    
+
     .text-danger { color: var(--danger); }
     .text-danger:hover { background-color: var(--danger-surface); }
-    
+
     @media (max-width: 767px) {
       .menu-item { padding: var(--sp-md) var(--sp-lg); font-size: var(--fs-lg); }
     }
@@ -73,7 +74,7 @@ export class CommentActionsMenuComponent implements OnInit {
   @Input() commentId!: string;
   @Input() authorId?: string | null;
   @Input() authorUsername?: string | null;
-  
+
   @Output() deleteRequested = new EventEmitter<void>();
   @Output() editRequested = new EventEmitter<void>();
 

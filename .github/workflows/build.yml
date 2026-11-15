@@ -41,7 +41,7 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24  # H-01e: Node 20 is end of life; Angular 21 supports 24 LTS
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 

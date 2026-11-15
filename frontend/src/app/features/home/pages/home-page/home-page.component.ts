@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { NgFor, NgIf } from '@angular/common';
+
 import { RouterLink } from '@angular/router';
 import { PostService, FeedPostResponse } from '../../../../core/post.service';
 import { ANONYMITY_NOTE, SIGNED_NOTE } from '../../../../core/anonymity';
@@ -28,10 +28,9 @@ interface RecentPost {
  * the writing on the left and its byline in the margin, the way the product reads.
  */
 @Component({
-  selector: 'app-home-page',
-  standalone: true,
-  imports: [NgFor, NgIf, RouterLink],
-  template: `
+    selector: 'app-home-page',
+    imports: [RouterLink],
+    template: `
     <div class="page">
       <section class="hero" aria-labelledby="home-title">
         <h1 id="home-title" class="title">Vayam means we.</h1>
@@ -64,31 +63,44 @@ interface RecentPost {
       </section>
 
       <!-- Real posts or nothing: on error or an empty page the section is not shown (L-06). -->
-      <section class="section recent" *ngIf="loading || recent.length" aria-labelledby="recent-title"
-               [attr.aria-busy]="loading">
-        <h2 id="recent-title" class="section-head">Recently written</h2>
-        <ng-container *ngIf="loading">
-          <div class="entry spread" *ngFor="let i of [0, 1, 2]" aria-hidden="true">
-            <div><div class="skeleton skeleton-text-lg"></div><div class="skeleton skeleton-text"></div></div>
-            <div class="margin"><div class="skeleton skeleton-text-sm"></div></div>
-          </div>
-        </ng-container>
-        <article class="entry spread" *ngFor="let post of recent">
-          <div>
-            <h3 class="entry-title"><a [routerLink]="['/posts', post.id]">{{ post.title }}</a></h3>
-            <p class="entry-preview" *ngIf="post.preview">{{ post.preview }}</p>
-          </div>
-          <div class="margin entry-meta">
-            <div class="byline" [class.byline--anon]="post.anonymous">
-              <img *ngIf="post.avatarUrl; else initials" [src]="post.avatarUrl" class="mark" alt="" />
-              <ng-template #initials><span class="mark" aria-hidden="true">{{ post.initials }}</span></ng-template>
-              <span class="who">{{ post.who }}</span>
-            </div>
-            <span class="where" *ngIf="post.where">{{ post.where }}</span>
-            <span class="when">{{ post.when }}</span>
-          </div>
-        </article>
-      </section>
+      @if (loading || recent.length) {
+        <section class="section recent" aria-labelledby="recent-title"
+          [attr.aria-busy]="loading">
+          <h2 id="recent-title" class="section-head">Recently written</h2>
+          @if (loading) {
+            @for (i of [0, 1, 2]; track i) {
+              <div class="entry spread" aria-hidden="true">
+                <div><div class="skeleton skeleton-text-lg"></div><div class="skeleton skeleton-text"></div></div>
+                <div class="margin"><div class="skeleton skeleton-text-sm"></div></div>
+              </div>
+            }
+          }
+          @for (post of recent; track post) {
+            <article class="entry spread">
+              <div>
+                <h3 class="entry-title"><a [routerLink]="['/posts', post.id]">{{ post.title }}</a></h3>
+                @if (post.preview) {
+                  <p class="entry-preview">{{ post.preview }}</p>
+                }
+              </div>
+              <div class="margin entry-meta">
+                <div class="byline" [class.byline--anon]="post.anonymous">
+                  @if (post.avatarUrl) {
+                    <img [src]="post.avatarUrl" class="mark" alt="" />
+                  } @else {
+                    <span class="mark" aria-hidden="true">{{ post.initials }}</span>
+                  }
+                  <span class="who">{{ post.who }}</span>
+                </div>
+                @if (post.where) {
+                  <span class="where">{{ post.where }}</span>
+                }
+                <span class="when">{{ post.when }}</span>
+              </div>
+            </article>
+          }
+        </section>
+      }
 
       <section class="section" aria-labelledby="places-title">
         <h2 id="places-title" class="section-head">Where to start</h2>
@@ -110,8 +122,8 @@ interface RecentPost {
         </nav>
       </div>
     </footer>
-  `,
-  styles: [`
+    `,
+    styles: [`
     :host {
       display: block;
       /* The byline column (L_landing §4.2); a local layout width, like the search and menu widths. */

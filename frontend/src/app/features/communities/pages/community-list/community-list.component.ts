@@ -6,61 +6,77 @@ import { AuthService } from '../../../../core/auth.service';
 import { PostSkeletonComponent } from '../../../../shared/components/post-skeleton.component';
 
 @Component({
-  selector: 'app-community-list',
-  standalone: true,
-  imports: [CommonModule, RouterLink, PostSkeletonComponent],
-  template: `
+    selector: 'app-community-list',
+    imports: [CommonModule, RouterLink, PostSkeletonComponent],
+    template: `
     <div class="container">
       <div class="header">
         <h1>Communities</h1>
         <!-- Guests get one sign-in prompt, not a button that bounces to the login wall (R-10). -->
-        <a *ngIf="authService.currentUser$ | async; else guestCreate" class="btn-primary" routerLink="/communities/new">Create community</a>
-        <ng-template #guestCreate>
+        @if (authService.currentUser$ | async) {
+          <a class="btn-primary" routerLink="/communities/new">Create community</a>
+        } @else {
           <a class="btn-secondary" routerLink="/login" [queryParams]="{ redirectUrl: '/communities/new' }">Sign in to create a community</a>
-        </ng-template>
+        }
       </div>
 
-      <app-post-skeleton *ngIf="loading" [count]="5"></app-post-skeleton>
-      <div *ngIf="error" class="error-message">{{ error }}</div>
+      @if (loading) {
+        <app-post-skeleton [count]="5"></app-post-skeleton>
+      }
+      @if (error) {
+        <div class="error-message">{{ error }}</div>
+      }
 
-      <div *ngIf="!loading && communities.length === 0" class="empty">
-        <p>No communities yet.</p>
-      </div>
-
-      <div class="community-list" *ngIf="!loading">
-        <div class="community-card" *ngFor="let c of communities" (click)="viewCommunity(c.slug)">
-          <div class="card-avatar-col">
-            <div class="card-avatar" *ngIf="c.avatarUrl">
-              <img [src]="c.avatarUrl" alt="" class="card-avatar-img">
-            </div>
-            <div class="card-avatar card-avatar-fallback" *ngIf="!c.avatarUrl">
-              {{ c.name.charAt(0).toUpperCase() }}
-            </div>
-          </div>
-          <div class="card-body">
-            <div class="card-top">
-              <h3>{{ c.name }}</h3>
-              <span class="badge" [class.public]="c.visibility === 'PUBLIC'" [class.private]="c.visibility === 'PRIVATE'">
-                {{ c.visibility === 'PUBLIC' ? 'Public' : 'Private' }}
-              </span>
-            </div>
-            <p class="description">{{ c.description || 'No description' }}</p>
-            <div class="card-meta">
-              <span>{{ c.memberCount }} {{ c.memberCount === 1 ? 'member' : 'members' }}</span>
-              <span>Created by u/{{ c.ownerUsername }}</span>
-            </div>
-          </div>
+      @if (!loading && communities.length === 0) {
+        <div class="empty">
+          <p>No communities yet.</p>
         </div>
-      </div>
+      }
 
-      <div class="pagination" *ngIf="totalPages > 1">
-        <button [disabled]="currentPage === 0" (click)="goToPage(currentPage - 1)">Previous</button>
-        <span>Page {{ currentPage + 1 }} of {{ totalPages }}</span>
-        <button [disabled]="currentPage >= totalPages - 1" (click)="goToPage(currentPage + 1)">Next</button>
-      </div>
+      @if (!loading) {
+        <div class="community-list">
+          @for (c of communities; track c) {
+            <div class="community-card" (click)="viewCommunity(c.slug)">
+              <div class="card-avatar-col">
+                @if (c.avatarUrl) {
+                  <div class="card-avatar">
+                    <img [src]="c.avatarUrl" alt="" class="card-avatar-img">
+                  </div>
+                }
+                @if (!c.avatarUrl) {
+                  <div class="card-avatar card-avatar-fallback">
+                    {{ c.name.charAt(0).toUpperCase() }}
+                  </div>
+                }
+              </div>
+              <div class="card-body">
+                <div class="card-top">
+                  <h3>{{ c.name }}</h3>
+                  <span class="badge" [class.public]="c.visibility === 'PUBLIC'" [class.private]="c.visibility === 'PRIVATE'">
+                    {{ c.visibility === 'PUBLIC' ? 'Public' : 'Private' }}
+                  </span>
+                </div>
+                <p class="description">{{ c.description || 'No description' }}</p>
+                <div class="card-meta">
+                  <span>{{ c.memberCount }} {{ c.memberCount === 1 ? 'member' : 'members' }}</span>
+                  <span>Created by u/{{ c.ownerUsername }}</span>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      @if (totalPages > 1) {
+        <div class="pagination">
+          <button [disabled]="currentPage === 0" (click)="goToPage(currentPage - 1)">Previous</button>
+          <span>Page {{ currentPage + 1 }} of {{ totalPages }}</span>
+          <button [disabled]="currentPage >= totalPages - 1" (click)="goToPage(currentPage + 1)">Next</button>
+        </div>
+      }
     </div>
-  `,
-  styles: [`
+    `,
+    styles: [`
     .container { max-width: var(--container-max-width); margin: var(--sp-xl) auto; padding: 0 var(--sp-md); }
     .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--sp-lg); flex-wrap: wrap; gap: var(--sp-md); }
     .header h1 { margin: 0; font-size: var(--fs-2xl); color: var(--ink); }

@@ -1,41 +1,44 @@
 import { Component, Input } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 
 @Component({
-  selector: 'app-post-skeleton',
-  standalone: true,
-  imports: [CommonModule],
-  template: `
-    <div class="post-skeleton-item" *ngFor="let _ of [].constructor(count); let i = index" [style.animation-delay]="(i % 6) * 0.08 + 's'">
-      <div class="skeleton-meta">
-        <div class="skeleton skeleton-round skeleton-avatar-round"></div>
-        <div class="skeleton-meta-body">
-          <div class="meta-skeleton-row">
-            <div class="skeleton skeleton-text-sm skeleton-meta-name"></div>
-            <div class="skeleton skeleton-bullet"></div>
-            <div class="skeleton skeleton-text-sm skeleton-meta-time"></div>
-            <div class="skeleton skeleton-bullet"></div>
-            <div class="skeleton skeleton-text-sm skeleton-meta-flair"></div>
-            <div class="skeleton skeleton-flair"></div>
+    selector: 'app-post-skeleton',
+    imports: [],
+    template: `
+    @for (_ of [].constructor(count); track _; let i = $index) {
+      <div class="post-skeleton-item" [style.animation-delay]="(i % 6) * 0.08 + 's'">
+        <div class="skeleton-meta">
+          <div class="skeleton skeleton-round skeleton-avatar-round"></div>
+          <div class="skeleton-meta-body">
+            <div class="meta-skeleton-row">
+              <div class="skeleton skeleton-text-sm skeleton-meta-name"></div>
+              <div class="skeleton skeleton-bullet"></div>
+              <div class="skeleton skeleton-text-sm skeleton-meta-time"></div>
+              <div class="skeleton skeleton-bullet"></div>
+              <div class="skeleton skeleton-text-sm skeleton-meta-flair"></div>
+              <div class="skeleton skeleton-flair"></div>
+            </div>
           </div>
+          <div class="skeleton skeleton-action-pill skeleton-more"></div>
         </div>
-        <div class="skeleton skeleton-action-pill skeleton-more"></div>
+        <div class="skeleton skeleton-text-lg skeleton-post-title"></div>
+        @if (showMedia) {
+          <div class="skeleton skeleton-media skeleton-media--block"></div>
+        }
+        <div class="skeleton skeleton-text skeleton-post-line"></div>
+        <div class="skeleton skeleton-text skeleton-post-line--92"></div>
+        <div class="skeleton skeleton-text skeleton-post-line--short"></div>
+        <div class="skeleton-action-bar">
+          <div class="skeleton skeleton-action-pill"></div>
+          <div class="skeleton skeleton-action-pill"></div>
+          <div class="skeleton skeleton-action-pill"></div>
+          <div class="skeleton skeleton-action-pill skeleton-pill-lg"></div>
+          <div class="skeleton skeleton-action-pill skeleton-pill-lg"></div>
+        </div>
       </div>
-      <div class="skeleton skeleton-text-lg skeleton-post-title"></div>
-      <div class="skeleton skeleton-media skeleton-media--block" *ngIf="showMedia"></div>
-      <div class="skeleton skeleton-text skeleton-post-line"></div>
-      <div class="skeleton skeleton-text skeleton-post-line--92"></div>
-      <div class="skeleton skeleton-text skeleton-post-line--short"></div>
-      <div class="skeleton-action-bar">
-        <div class="skeleton skeleton-action-pill"></div>
-        <div class="skeleton skeleton-action-pill"></div>
-        <div class="skeleton skeleton-action-pill"></div>
-        <div class="skeleton skeleton-action-pill skeleton-pill-lg"></div>
-        <div class="skeleton skeleton-action-pill skeleton-pill-lg"></div>
-      </div>
-    </div>
-  `,
-  styles: [`
+    }
+    `,
+    styles: [`
     .post-skeleton-item {
       padding: var(--sp-xl) 0;
       border-bottom: 1px solid var(--rule);

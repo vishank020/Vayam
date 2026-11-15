@@ -17,27 +17,42 @@ import { AnonymousBrowsingService } from '../../../core/anonymous-browsing.servi
 import { SignInService } from '../../../core/sign-in.service';
 
 @Component({
-  selector: 'app-comment',
-  standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, GifPickerComponent, MarkdownEditorComponent, CommentActionsMenuComponent],
-  template: `
+    selector: 'app-comment',
+    imports: [CommonModule, FormsModule, RouterLink, GifPickerComponent, MarkdownEditorComponent, CommentActionsMenuComponent],
+    template: `
     <div class="comment-item" [class.comment-depth-0]="depth === 0" [class.comment-depth-1]="depth > 0">
       <div class="comment-header">
-        <a *ngIf="!comment.isAnonymous" [routerLink]="['/u', comment.authorUsername]" class="comment-avatar-link">
-          <img *ngIf="comment.authorAvatarUrl" [src]="comment.authorAvatarUrl" alt="{{comment.authorUsername}} profile picture" class="avatar-img">
-          <span *ngIf="!comment.authorAvatarUrl" class="avatar-initials">{{ (comment.authorDisplayName || comment.authorUsername || '?')[0] | uppercase }}</span>
-        </a>
-        <span *ngIf="comment.isAnonymous" class="avatar-initials avatar-anon">A</span>
+        @if (!comment.isAnonymous) {
+          <a [routerLink]="['/u', comment.authorUsername]" class="comment-avatar-link">
+            @if (comment.authorAvatarUrl) {
+              <img [src]="comment.authorAvatarUrl" alt="{{comment.authorUsername}} profile picture" class="avatar-img">
+            }
+            @if (!comment.authorAvatarUrl) {
+              <span class="avatar-initials">{{ (comment.authorDisplayName || comment.authorUsername || '?')[0] | uppercase }}</span>
+            }
+          </a>
+        }
+        @if (comment.isAnonymous) {
+          <span class="avatar-initials avatar-anon">A</span>
+        }
 
-        <a *ngIf="!comment.isAnonymous" [routerLink]="['/u', comment.authorUsername]" class="comment-author-name">
-          <strong>{{ comment.authorDisplayName || comment.authorUsername }}</strong>
-        </a>
-        <strong *ngIf="comment.isAnonymous" class="comment-author-name">Anonymous</strong>
+        @if (!comment.isAnonymous) {
+          <a [routerLink]="['/u', comment.authorUsername]" class="comment-author-name">
+            <strong>{{ comment.authorDisplayName || comment.authorUsername }}</strong>
+          </a>
+        }
+        @if (comment.isAnonymous) {
+          <strong class="comment-author-name">Anonymous</strong>
+        }
 
-        <span *ngIf="comment.authorId && postAuthorId && comment.authorId === postAuthorId" class="author-tag">OP</span>
+        @if (comment.authorId && postAuthorId && comment.authorId === postAuthorId) {
+          <span class="author-tag">OP</span>
+        }
 
         <span class="comment-time"><span class="sep" aria-hidden="true">·</span>{{ commentTime }}</span>
-        <span *ngIf="isCommentEdited()" class="comment-edited-badge">Edited</span>
+        @if (isCommentEdited()) {
+          <span class="comment-edited-badge">Edited</span>
+        }
 
         <div class="comment-actions-slot">
           <app-comment-actions-menu
@@ -51,87 +66,105 @@ import { SignInService } from '../../../core/sign-in.service';
         </div>
       </div>
 
-      <div class="comment-body" *ngIf="!editing" [innerHTML]="parsedContent"></div>
+      @if (!editing) {
+        <div class="comment-body" [innerHTML]="parsedContent"></div>
+      }
 
-      <div class="edit-form" *ngIf="editing">
-        <app-markdown-editor
-          [(value)]="editContent"
-          placeholder="Edit your comment..."
-          [rows]="3">
-        </app-markdown-editor>
-        <div class="edit-actions">
-          <button class="btn-cancel btn-sm" (click)="cancelEditing()">Cancel</button>
-          <button class="btn-submit btn-sm" [disabled]="!editContent.trim() || submitting" (click)="submitEdit()">Save</button>
+      @if (editing) {
+        <div class="edit-form">
+          <app-markdown-editor
+            [(value)]="editContent"
+            placeholder="Edit your comment..."
+            [rows]="3">
+          </app-markdown-editor>
+          <div class="edit-actions">
+            <button class="btn-cancel btn-sm" (click)="cancelEditing()">Cancel</button>
+            <button class="btn-submit btn-sm" [disabled]="!editContent.trim() || submitting" (click)="submitEdit()">Save</button>
+          </div>
         </div>
-      </div>
+      }
 
       <div class="comment-actions">
         <!-- The post action bar's pills and states: like is the signal, dislike stays neutral (R-22). -->
         <button type="button" class="action-pill btn-vote" [class.active-like]="comment.userVote === 1" [attr.aria-pressed]="comment.userVote === 1"
-                [attr.aria-label]="'Like, ' + (comment.upvoteCount || 0) + ((comment.upvoteCount || 0) === 1 ? ' like' : ' likes')" (click)="vote(1)">
+          [attr.aria-label]="'Like, ' + (comment.upvoteCount || 0) + ((comment.upvoteCount || 0) === 1 ? ' like' : ' likes')" (click)="vote(1)">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg>
           <span aria-hidden="true">{{ comment.upvoteCount || 0 }}</span>
         </button>
         <button type="button" class="action-pill btn-vote" [class.active-dislike]="comment.userVote === -1" [attr.aria-pressed]="comment.userVote === -1"
-                [attr.aria-label]="'Dislike, ' + (comment.downvoteCount || 0) + ((comment.downvoteCount || 0) === 1 ? ' dislike' : ' dislikes')" (click)="vote(-1)">
+          [attr.aria-label]="'Dislike, ' + (comment.downvoteCount || 0) + ((comment.downvoteCount || 0) === 1 ? ' dislike' : ' dislikes')" (click)="vote(-1)">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"></path></svg>
           <span aria-hidden="true">{{ comment.downvoteCount || 0 }}</span>
         </button>
-        <button type="button" class="action-pill btn-reply" *ngIf="isLoggedIn" (click)="toggleReply()">Reply</button>
+        @if (isLoggedIn) {
+          <button type="button" class="action-pill btn-reply" (click)="toggleReply()">Reply</button>
+        }
       </div>
 
-      <div class="reply-form" *ngIf="replying">
-        <div class="textarea-container">
-          <app-markdown-editor
-            [(value)]="replyContent"
-            (valueChange)="onValueChange()"
-            (editorKeydown)="onKeydown($event)"
-            placeholder="Write a reply..."
-            [rows]="2">
-          </app-markdown-editor>
-
-          <div class="mention-dropdown" *ngIf="showMentions">
-            <div class="mention-item" *ngFor="let u of mentionResults; let i = index"
-                 [class.active]="i === mentionSelectedIndex"
-                 (click)="selectMention(u.username)">
-              <img *ngIf="u.avatarUrl" [src]="u.avatarUrl" alt="avatar" class="mention-avatar" />
-              <span *ngIf="!u.avatarUrl" class="mention-avatar avatar-initials">{{ u.username[0] | uppercase }}</span>
-              <span>{{ u.username }}</span>
+      @if (replying) {
+        <div class="reply-form">
+          <div class="textarea-container">
+            <app-markdown-editor
+              [(value)]="replyContent"
+              (valueChange)="onValueChange()"
+              (editorKeydown)="onKeydown($event)"
+              placeholder="Write a reply..."
+              [rows]="2">
+            </app-markdown-editor>
+            @if (showMentions) {
+              <div class="mention-dropdown">
+                @for (u of mentionResults; track u; let i = $index) {
+                  <div class="mention-item"
+                    [class.active]="i === mentionSelectedIndex"
+                    (click)="selectMention(u.username)">
+                    @if (u.avatarUrl) {
+                      <img [src]="u.avatarUrl" alt="avatar" class="mention-avatar" />
+                    }
+                    @if (!u.avatarUrl) {
+                      <span class="mention-avatar avatar-initials">{{ u.username[0] | uppercase }}</span>
+                    }
+                    <span>{{ u.username }}</span>
+                  </div>
+                }
+                @if (mentionLoading) {
+                  <div class="mention-loading">Searching...</div>
+                }
+              </div>
+            }
+          </div>
+          <div class="reply-actions">
+            <button class="btn-submit btn-sm" [disabled]="!replyContent.trim() || submitting" (click)="submitReply()">Post reply</button>
+            <div class="action-right">
+              <button type="button" class="btn-gif" (click)="showGifPicker = !showGifPicker" aria-haspopup="dialog" [attr.aria-expanded]="showGifPicker">GIF</button>
+              <button class="btn-cancel btn-sm" (click)="replying = false; replyContent = ''">Cancel</button>
             </div>
-            <div class="mention-loading" *ngIf="mentionLoading">Searching...</div>
+            <app-gif-picker
+              [visible]="showGifPicker"
+              (gifSelected)="onGifSelected($event)"
+              (closed)="showGifPicker = false">
+            </app-gif-picker>
           </div>
         </div>
+      }
 
-        <div class="reply-actions">
-          <button class="btn-submit btn-sm" [disabled]="!replyContent.trim() || submitting" (click)="submitReply()">Post reply</button>
-          <div class="action-right">
-            <button type="button" class="btn-gif" (click)="showGifPicker = !showGifPicker" aria-haspopup="dialog" [attr.aria-expanded]="showGifPicker">GIF</button>
-            <button class="btn-cancel btn-sm" (click)="replying = false; replyContent = ''">Cancel</button>
-          </div>
-
-          <app-gif-picker
-            [visible]="showGifPicker"
-            (gifSelected)="onGifSelected($event)"
-            (closed)="showGifPicker = false">
-          </app-gif-picker>
+      @if (depth === 0 && comment.replies?.length) {
+        <div class="replies">
+          @for (reply of comment.replies; track reply) {
+            <app-comment
+              [comment]="reply"
+              [depth]="1"
+              [postId]="postId"
+              [isLoggedIn]="isLoggedIn"
+              [postAuthorId]="postAuthorId"
+              (commentDeleted)="onChildDeleted($event)"
+              (replyAdded)="onChildReplyAdded($event)">
+            </app-comment>
+          }
         </div>
-      </div>
-
-      <div class="replies" *ngIf="depth === 0 && comment.replies?.length">
-        <app-comment
-          *ngFor="let reply of comment.replies"
-          [comment]="reply"
-          [depth]="1"
-          [postId]="postId"
-          [isLoggedIn]="isLoggedIn"
-          [postAuthorId]="postAuthorId"
-          (commentDeleted)="onChildDeleted($event)"
-          (replyAdded)="onChildReplyAdded($event)">
-        </app-comment>
-      </div>
+      }
     </div>
-  `,
-  styles: [`
+    `,
+    styles: [`
     .comment-item { }
     .author-tag {
       background: var(--signal);

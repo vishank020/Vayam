@@ -1,6 +1,6 @@
 # Vayam — AGENTS.md
 
-Package: `com.community` | Stack: Spring Boot 3.2 (source Java 17, runtime Java 21) + Angular 18 + PostgreSQL 16 + Maven
+Package: `com.community` | Stack: Spring Boot 3.5.16 (source Java 17, runtime Java 21) + Angular 21 + PostgreSQL 16 + Maven. Since H-01e templates use the `@if`/`@for` control flow and components are standalone by default (no `standalone: true`); Node 24 in CI and the frontend image. Boot 3.5 gets no more free patches: `pom.xml` overrides Tomcat, Jackson, PostgreSQL, Log4j, commons-lang3, Guava, Bouncy Castle and snappy-java with clean releases until H-01f moves to Boot 4.1
 
 > **Project memory:** read [`TRACKER.md`](TRACKER.md) first for status and next steps, then [`docs/PLAN.md`](docs/PLAN.md). Process entry point: [`CLAUDE.md`](CLAUDE.md). This file remains the code-convention source of truth.
 
@@ -84,7 +84,7 @@ cd frontend; ng build
 
 `.github/workflows/build.yml` runs on push/PR to `main`:
 - **Backend** (`Backend` job): JDK 17 (temurin), `./mvnw verify --batch-mode` — JUnit 5 + MockMvc + Testcontainers PostgreSQL 16 (Docker is available on `ubuntu-latest`).
-- **Frontend** (`Frontend` job): Node 20, `npm ci`, `npx ng test --watch=false --browsers=ChromeHeadless` (Chrome is preinstalled), `npx playwright test` (the A-21 overflow check at 360/768/1024 on a mocked API), `npx ng build`.
+- **Frontend** (`Frontend` job): Node 24, `npm ci`, `npx ng test --watch=false --browsers=ChromeHeadless` (Chrome is preinstalled), `npx playwright test` (the A-21 overflow check at 360/768/1024 on a mocked API), `npx ng build`.
 
 Both jobs are intended as required checks; branch protection is a repository setting, not part of the workflow. Test layout and conventions: [`backend/src/test/README.md`](backend/src/test/README.md) and [`frontend/README.md`](frontend/README.md).
 

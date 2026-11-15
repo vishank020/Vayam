@@ -1,12 +1,11 @@
 import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { RouterLink } from '@angular/router';
 
 @Component({
-  selector: 'app-privacy-policy',
-  standalone: true,
-  imports: [CommonModule, RouterLink],
-  template: `
+    selector: 'app-privacy-policy',
+    imports: [RouterLink],
+    template: `
     <div class="legal-page">
       <div class="legal-content">
         <div class="legal-header">
@@ -120,7 +119,7 @@ import { RouterLink } from '@angular/router';
       </div>
     </div>
   `,
-  styles: [`
+    styles: [`
     .legal-page {
       max-width: var(--container-max-width);
       margin: var(--sp-xl) auto;

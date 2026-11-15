@@ -10,18 +10,18 @@ import { PostSkeletonComponent } from '../../../../shared/components/post-skelet
 import { timeAgo } from '../../../../core/time-ago';
 
 @Component({
-  selector: 'app-question-list',
-  standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, PostSkeletonComponent],
-  template: `
+    selector: 'app-question-list',
+    imports: [CommonModule, FormsModule, RouterLink, PostSkeletonComponent],
+    template: `
     <div class="container">
       <div class="header">
         <h1>Questions</h1>
         <!-- Guests get one sign-in prompt, not a button that bounces to the login wall (R-10). -->
-        <button *ngIf="authService.currentUser$ | async; else guestAsk" class="btn-primary" (click)="askQuestion()">Ask question</button>
-        <ng-template #guestAsk>
+        @if (authService.currentUser$ | async) {
+          <button class="btn-primary" (click)="askQuestion()">Ask question</button>
+        } @else {
           <a class="btn-secondary" routerLink="/login" [queryParams]="{ redirectUrl: '/questions/new' }">Sign in to ask</a>
-        </ng-template>
+        }
       </div>
 
       <div class="search-bar">
@@ -30,7 +30,7 @@ import { timeAgo } from '../../../../core/time-ago';
           (ngModelChange)="onSearchChange()"
           placeholder="Search questions..."
           class="search-input"
-        />
+          />
       </div>
 
       <div class="filter-tabs" [class.filter-disabled]="searchQuery.trim().length > 0">
@@ -48,44 +48,56 @@ import { timeAgo } from '../../../../core/time-ago';
         >Unanswered</button>
       </div>
 
-      <app-post-skeleton *ngIf="loading" [count]="5"></app-post-skeleton>
-      <div *ngIf="error" class="error-message">{{ error }}</div>
+      @if (loading) {
+        <app-post-skeleton [count]="5"></app-post-skeleton>
+      }
+      @if (error) {
+        <div class="error-message">{{ error }}</div>
+      }
 
-      <div *ngIf="!loading && questions.length === 0" class="empty">
-        <p>{{ searchQuery.trim() ? 'No questions match your search.' : (activeFilter === 'unanswered' ? 'No unanswered questions.' : 'No questions yet.') }}</p>
-      </div>
-
-      <div class="question-list" *ngIf="!loading">
-        <div class="question-card" *ngFor="let q of questions" (click)="viewQuestion(q.id)">
-          <div class="stats">
-            <div class="stat">
-              <span class="stat-num">{{ q.voteCount }}</span>
-              <span class="stat-label">votes</span>
-            </div>
-            <div class="stat">
-              <span class="stat-num">{{ q.answerCount }}</span>
-              <span class="stat-label">{{ q.answerCount === 1 ? 'answer' : 'answers' }}</span>
-            </div>
-          </div>
-          <div class="card-body">
-            <h3>{{ q.title }}</h3>
-            <p class="body-preview">{{ q.body | slice:0:150 }}{{ q.body.length > 150 ? '...' : '' }}</p>
-            <div class="card-meta">
-              <span>Asked by &#64;{{ q.authorUsername }}</span>
-              <span>{{ timeAgo(q.createdAt) }}</span>
-            </div>
-          </div>
+      @if (!loading && questions.length === 0) {
+        <div class="empty">
+          <p>{{ searchQuery.trim() ? 'No questions match your search.' : (activeFilter === 'unanswered' ? 'No unanswered questions.' : 'No questions yet.') }}</p>
         </div>
-      </div>
+      }
 
-      <div class="pagination" *ngIf="totalPages > 1">
-        <button [disabled]="currentPage === 0" (click)="goToPage(currentPage - 1)">Previous</button>
-        <span>Page {{ currentPage + 1 }} of {{ totalPages }}</span>
-        <button [disabled]="currentPage >= totalPages - 1" (click)="goToPage(currentPage + 1)">Next</button>
-      </div>
+      @if (!loading) {
+        <div class="question-list">
+          @for (q of questions; track q) {
+            <div class="question-card" (click)="viewQuestion(q.id)">
+              <div class="stats">
+                <div class="stat">
+                  <span class="stat-num">{{ q.voteCount }}</span>
+                  <span class="stat-label">votes</span>
+                </div>
+                <div class="stat">
+                  <span class="stat-num">{{ q.answerCount }}</span>
+                  <span class="stat-label">{{ q.answerCount === 1 ? 'answer' : 'answers' }}</span>
+                </div>
+              </div>
+              <div class="card-body">
+                <h3>{{ q.title }}</h3>
+                <p class="body-preview">{{ q.body | slice:0:150 }}{{ q.body.length > 150 ? '...' : '' }}</p>
+                <div class="card-meta">
+                  <span>Asked by &#64;{{ q.authorUsername }}</span>
+                  <span>{{ timeAgo(q.createdAt) }}</span>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      @if (totalPages > 1) {
+        <div class="pagination">
+          <button [disabled]="currentPage === 0" (click)="goToPage(currentPage - 1)">Previous</button>
+          <span>Page {{ currentPage + 1 }} of {{ totalPages }}</span>
+          <button [disabled]="currentPage >= totalPages - 1" (click)="goToPage(currentPage + 1)">Next</button>
+        </div>
+      }
     </div>
-  `,
-  styles: [`
+    `,
+    styles: [`
     .container { max-width: var(--container-max-width); margin: var(--sp-xl) auto; padding: 0 var(--sp-md); }
     .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--sp-lg); flex-wrap: wrap; gap: var(--sp-md); }
     .header h1 { margin: 0; font-size: var(--fs-2xl); color: var(--ink); }

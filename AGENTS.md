@@ -25,7 +25,7 @@ Package: `com.community` | Stack: Spring Boot 3.2 (source Java 17, runtime Java 
 - **Flyway only**: `ddl-auto: validate`. Never `create` or `update`.
 - **CORS**: `CorsFilter` bean in `CorsConfig.java`. No `.cors()` in SecurityConfig (bean auto-registers anyway). No `@CrossOrigin` on controllers.
 - **Logout**: `POST /api/auth/logout` clears HttpOnly cookies via `Max-Age=0`.
-- **WebSocket (STOMP)**: Endpoint `/ws` with SockJS, prefixes `/topic`, `/queue`. Frontend uses `@stomp/stompjs`.
+- **WebSocket (STOMP)**: Endpoint `/ws` with SockJS, prefixes `/topic`, `/queue`. Frontend uses `@stomp/stompjs`. **Auth (H-01c):** the session user comes from the HttpOnly `access_token` cookie at the handshake (`config/StompHandshakeAuth`); there is no token endpoint and no CONNECT header. `StompAuthChannelInterceptor` refuses CONNECT without a user, SUBSCRIBE outside `/user/queue/**` and your own `/topic/chat/{id}`, and SEND outside `/app/**`; it puts the user in the security context for `@MessageMapping`. Allowed origins = the CORS list. `WebSocketService` disconnects when the user signs out.
 - **Relative timestamps**: `timeAgo()` from `core/time-ago.ts` — returns "just now", "2m ago", "5h ago", "1w ago", "2mo ago", "1y ago". No Angular `Date` pipe for relative display.
 - **Edited post detection**: `updatedAt > createdAt + 1s`. Yellow **Edited** badge with "Edited 2h ago".
 - **Comment `isAuthor`**: `CommentResponse` includes `boolean isAuthor` (per-request). Frontend shows delete button on hover.
@@ -272,8 +272,7 @@ Complete mobile-first responsive overhaul, shared vote/save logic, real-time DM 
 ### Constraints & Preferences
 - No `@PreAuthorize`, no Lombok, no field injection, DTOs as Records
 - Soft delete only for messages (is_deleted boolean)
-- STOMP CONNECT sends JWT via Authorization header; StompAuthChannelInterceptor validates it
-- /api/auth/token reads HttpOnly cookie server-side for STOMP JWT
+- (Superseded by H-01c, 2026-11-15: the socket is authenticated by the handshake cookie and `/api/auth/token` is removed.)
 - Use existing marked integration pattern (getter + `[innerHTML]`) for Markdown
 - Reuse VoteRequest DTO (`direction` field) — not a new `value` field
 - Reuse vote toggle pattern: same value → delete (retract), different → update, none → insert

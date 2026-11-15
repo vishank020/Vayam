@@ -40,26 +40,26 @@ export class WebSocketService {
       this.connected = false;
     };
 
+    // The socket carries the session it was opened with, so it closes when the user signs
+    // out; the next sign-in opens a new one with the new cookie (H-01c).
+    this.authService.currentUser$.subscribe(user => {
+      if (!user) this.disconnect();
+    });
+
+    // The socket is authenticated by the HttpOnly cookie sent with the handshake (H-01c);
+    // JavaScript never sees the token. If the session cookie had expired, checking the
+    // session refreshes it, and the next reconnect carries the new cookie.
     this.client.onStompError = (frame) => {
       const errMsg = frame.headers?.['message'] || '';
       if (errMsg.toLowerCase().includes('auth')) {
-        this.authService.getAccessToken().pipe(first()).subscribe(token => {
-          if (token) {
-            this.client.connectHeaders = { Authorization: `Bearer ${token}` };
-          }
-        });
+        this.authService.checkAuth().pipe(first()).subscribe();
       }
     };
   }
 
   connect(): void {
-    if (this.connected) return;
-    this.authService.getAccessToken().pipe(first()).subscribe(token => {
-      if (token) {
-        this.client.connectHeaders = { Authorization: `Bearer ${token}` };
-      }
-      this.client.activate();
-    });
+    if (this.connected || this.client.active) return;
+    this.client.activate();
   }
 
   private ensureConnected(): Promise<void> {
@@ -99,9 +99,9 @@ export class WebSocketService {
   }
 
   disconnect(): void {
-    if (this.connected) {
+    if (this.client.active) {
       this.client.deactivate();
-      this.connected = false;
     }
+    this.connected = false;
   }
 }

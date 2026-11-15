@@ -68,7 +68,7 @@ H-01 is split into five stories, each its own commit, in this order (deviation r
 
 H-01 is ticked when the five are done and no critical or high finding is open.
 
-**Status:** H-01a done 2026-11-15 (SEC-01…07 fixed; V52; `AnonymityLeakContractTest`). H-01b done 2026-11-15 (SEC-08…15 fixed; SEC-16 fixed except three Lows logged as accepted: client-trusted upload content type, moderator-on-moderator actions, DMs ignoring blocks; `VisibilityContractTest`).
+**Status:** H-01a done 2026-11-15 (SEC-01…07 fixed; V52; `AnonymityLeakContractTest`). H-01b done 2026-11-15 (SEC-08…15 fixed; SEC-16 fixed except three Lows logged as accepted: client-trusted upload content type, moderator-on-moderator actions, DMs ignoring blocks; `VisibilityContractTest`). H-01c done 2026-11-15 (SEC-17, SEC-18: cookie-authenticated STOMP handshake, participant-only topics, `/app`-only SEND, CORS origins, `/api/auth/token` removed; `StompSecurityTest` + live DM check).
 
 ## 5. Owner decisions (2026-11-15)
 

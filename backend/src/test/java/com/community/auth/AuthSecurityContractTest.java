@@ -167,6 +167,15 @@ class AuthSecurityContractTest extends AuthTestSupport {
                 .andExpect(status().isOk());
     }
 
+    @Test
+    @DisplayName("H-01c (AUTH-06): no endpoint hands the access token to JavaScript")
+    void accessTokenIsNeverReturnedToScripts() throws Exception {
+        TestUser user = createVerifiedUser("notoken");
+        MvcResult result = mockMvc.perform(get("/api/auth/token").cookie(user.access())).andReturn();
+        assertThat(result.getResponse().getStatus()).isEqualTo(404);
+        assertThat(result.getResponse().getContentAsString()).doesNotContain(user.access().getValue());
+    }
+
     private String tempToken(MvcResult loginResult) throws Exception {
         return objectMapper.readTree(loginResult.getResponse().getContentAsString())
                 .get("tempToken").asText();

@@ -40,7 +40,6 @@ No known documentation drift remains. W2-01 closed PLAN §2 F4; `docs/API.md` wa
 | POST | `/resend-verification` | auth | Re-sends the verification mail; **400** when already verified | ✅ | ✅ | ✅ W1-04 |
 | POST | `/forgot-password` | public | Always `200`; mails a 1-hour single-use link | ✅ | ✅ | ✅ W1-04 |
 | POST | `/reset-password` | public | `{token, newPassword}`; single use | ✅ | ✅ | ✅ W1-04 |
-| GET | `/token` | cookie | Access token for the STOMP CONNECT handshake | ✅ | ✅ | — |
 | POST | `/logout` | public | Clears both cookies with `Max-Age=0` | ✅ | ✅ | ✅ W1-04 |
 
 ## 2. Users and safety — `/api/users`

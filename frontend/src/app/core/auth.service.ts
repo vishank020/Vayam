@@ -48,8 +48,6 @@ export class AuthService {
   private cacheTimestamp = 0;
   private readonly CACHE_TTL_MS = 30_000;
 
-  private _accessToken: string | null = null;
-  private accessTokenFetching = false;
 
   constructor(private http: HttpClient, private router: Router) {}
 
@@ -141,25 +139,6 @@ export class AuthService {
     return this.checkAuth().pipe(map(user => user !== null));
   }
 
-  getAccessToken(): Observable<string | null> {
-    if (this._accessToken) {
-      return of(this._accessToken);
-    }
-    if (this.accessTokenFetching) {
-      return of(null);
-    }
-    this.accessTokenFetching = true;
-    return this.http.get<{ token: string }>(`${this.apiUrl}/token`).pipe(
-      tap(res => this._accessToken = res.token),
-      map(res => res.token),
-      catchError(() => {
-        this._accessToken = null;
-        return of(null);
-      }),
-      tap(() => this.accessTokenFetching = false)
-    );
-  }
-
   forgotPassword(email: string): Observable<void> {
     return this.http.post<void>(`${this.apiUrl}/forgot-password`, { email });
   }
@@ -177,7 +156,6 @@ export class AuthService {
   }
 
   logout(): void {
-    this._accessToken = null;
     this.clearCache();
     this.http.post<void>(`${this.apiUrl}/logout`, {}).subscribe({
       next: () => {

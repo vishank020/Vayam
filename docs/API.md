@@ -36,7 +36,6 @@ Base URL: `http://localhost:8080/api`
 | POST | `/resend-verification` | auth | Re-sends the verification mail; 400 if already verified |
 | POST | `/forgot-password` | public | `{email}`; always 200 (no enumeration); mails a 1-hour single-use token |
 | POST | `/reset-password` | public | `{token, newPassword}`; single use |
-| GET | `/token` | cookie | Returns `{token}` for the STOMP CONNECT handshake |
 | POST | `/logout` | public | Clears both cookies with `Max-Age=0` |
 
 ### Register
@@ -305,17 +304,18 @@ Requires `ADMIN`.
 ## WebSocket (STOMP)
 
 ```
-Endpoint: /ws (STOMP over WebSocket, SockJS fallback)
-CONNECT header: Authorization: Bearer <access_token>
+Endpoint: /ws (STOMP over WebSocket, SockJS fallback); the frontend uses the raw /ws/websocket transport
+Authentication: the HttpOnly access_token cookie sent with the handshake (no CONNECT header)
+Allowed origins: the CORS list (cors.allowed-origin)
 ```
 
-Subscribe:
+The session user comes from the cookie at the handshake (H-01c). A CONNECT with no signed-in user gets a STOMP ERROR. Subscribe only to:
 
 - `/user/queue/notifications` — real-time notifications
 - `/user/queue/messages` — DM delivery
-- `/topic/chat/{conversationId}` — conversation room
+- `/topic/chat/{conversationId}` — conversation room, **participants only**
 
-Obtain the access token for the handshake from `GET /api/auth/token` (server reads the HttpOnly cookie).
+Clients may SEND only to `/app/**` (`/app/chat.sendMessage`); a SEND to `/topic/**`, `/queue/**` or `/user/**` is refused. There is no endpoint that returns the access token: `GET /api/auth/token` was removed (AUTH-06). The socket keeps the user it was opened with, so the client closes it on sign-out.
 
 ---
 

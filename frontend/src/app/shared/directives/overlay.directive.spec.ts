@@ -27,6 +27,13 @@ describe('OverlayDirective', () => {
   let push: jasmine.Spy;
 
   beforeEach(() => {
+    // The directive keeps one overlay stack and one count of its own back() calls for the
+    // whole page. An overlay left open by an earlier spec (here or in a component spec) is
+    // destroyed at teardown and schedules a real back() for later, which bumped that count
+    // and made this spec's popstate look like one of ours, so it was ignored. Start clean.
+    const shared = OverlayDirective as unknown as { stack: unknown[]; ownBacks: number };
+    shared.stack = [];
+    shared.ownBacks = 0;
     TestBed.configureTestingModule({ imports: [HostComponent], providers: [provideRouter([])] });
     push = spyOn(history, 'pushState').and.callFake(() => {});
     // Like a browser: going back fires popstate a moment later.
@@ -39,11 +46,18 @@ describe('OverlayDirective', () => {
   const open = (which: 'a' | 'b') => { host[which] = true; fixture.detectChanges(); };
   const popstate = () => { window.dispatchEvent(new PopStateEvent('popstate')); fixture.detectChanges(); };
 
-  it('owns a history entry and locks page scroll while open', () => {
+  it('owns a history entry and locks page scroll while open', fakeAsync(() => {
     open('a');
     expect(push).toHaveBeenCalledTimes(1);
     expect(document.body.style.overflow).toBe('hidden');
-  });
+    // Close it here, so its back() and popstate run inside this test, not after it.
+    host.a = false;
+    fixture.detectChanges();
+    tick();
+    tick();
+    expect(back).toHaveBeenCalledTimes(1);
+    expect(document.body.style.overflow).toBe('');
+  }));
 
   it('closes on the back gesture without going back again', fakeAsync(() => {
     open('a');

@@ -35,6 +35,10 @@ test.describe('post action sheet on a phone', () => {
   });
 
   test('closes on the back gesture and stays on the page', async ({ page }) => {
+    // A person cannot press back before the sheet is there. Without this wait, CI pressed
+    // it before the sheet had added its history entry and left the page (about:blank).
+    await expect(page.locator('.sheet')).toBeVisible();
+    await expect.poll(() => page.evaluate(() => history.state?.['vayam-sheet'] === true)).toBe(true);
     await page.goBack();
     await expect(page.locator('.sheet')).toHaveCount(0);
     await expect(page).toHaveURL(/\/feed$/);

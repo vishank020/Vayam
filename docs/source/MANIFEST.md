@@ -7,9 +7,9 @@
 | File / path | What it is | Snapshot | Agent-readable | Known drift / notes |
 |---|---|---|---|---|
 | `README.md` | Project overview, feature tables, quick start, known issues | `75406ea` | Yes | Says V1–V36; actual V1–V51 and 32 tables. It does not claim a table count; `docs/database-schema.md` is the 15-table source. Links `PROGRESS.md`, which is absent. |
-| `DEVELOPMENT_PLAN.md` | Original 9-phase build roadmap and future work | `75406ea` | Yes | Stops at Phase 9; admin/drafts/legal/email verification are not listed |
+| `DEVELOPMENT_PLAN.md` (removed from the working tree 2026-11-16; read it with `git show 75406ea:DEVELOPMENT_PLAN.md`) | Original 9-phase build roadmap and future work | `75406ea` | Yes | Stops at Phase 9; admin/drafts/legal/email verification are not listed |
 | `AGENTS.md` | Code conventions, API gotchas, commands, production notes | `75406ea` | Yes | Migration count stale; cites `scripts/deploy-oci.sh`, `scripts/nginx-ssl.conf`, `.github/workflows/deploy.yml` and a settings audit report that do not exist |
-| `FRONTEND_AUDIT_REPORT.md` | Static frontend audit (2026-06-17) | `75406ea` | Yes | Audit is historical; not a current test result |
+| `FRONTEND_AUDIT_REPORT.md` (removed from the working tree 2026-11-16; read it with `git show 75406ea:FRONTEND_AUDIT_REPORT.md`) | Static frontend audit (2026-06-17) | `75406ea` | Yes | Audit is historical; not a current test result |
 | `docs/ARCHITECTURE.md` | System context, module dependencies, three data flows | `75406ea` | Yes | Does not cover admin, drafts, email verification, 2FA, mutes |
 | `docs/API.md` | REST + WebSocket endpoint reference | `75406ea` | Yes | Lags newer endpoints (email verification, reset, username/email change, admin, drafts, QnA votes/edits, DM deletion) |
 | `docs/AUTH.md` | JWT cookie flow, register/login/refresh | `75406ea` | Yes | May predate 2FA, email verification and password reset |

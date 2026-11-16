@@ -174,10 +174,10 @@ No `username` or `role`: the refresh path reloads the user, so a role change tak
 
 | Cookie | Path | Max-Age | HttpOnly | Secure | SameSite |
 |---|---|---|---|---|---|
-| `access_token` | `/` | 900s (15m) | true | `COOKIE_SECURE` | `None` when secure, else `Lax` |
-| `refresh_token` | `/api/auth` | 604800s (7d) | true | `COOKIE_SECURE` | `None` when secure, else `Lax` |
+| `access_token` | `/` | 900s (15m) | true | `COOKIE_SECURE` | `COOKIE_SAME_SITE`; blank: `None` when secure, else `Lax` |
+| `refresh_token` | `/api/auth` | 604800s (7d) | true | `COOKIE_SECURE` | `COOKIE_SAME_SITE`; blank: `None` when secure, else `Lax` |
 
-`COOKIE_SECURE=false` in local dev and `true` in `docker-compose.prod.yml`. Production is same-origin behind Nginx, so `SameSite=None` is not strictly required, but it is what the code sets whenever the cookie is secure.
+`COOKIE_SECURE=false` in local dev and `true` in production. `COOKIE_SAME_SITE` (`app.cookies.same-site`: `Strict`, `Lax` or `None`; `None` requires Secure) follows the deployment (SEC-25, H-03): `docker-compose.prod.yml` is one origin behind nginx and sets `Lax`; the Vercel + Render deployment leaves it blank, so the cookies are `SameSite=None` and travel from the Vercel origin to the Render API. See [`DEPLOYMENT.md`](DEPLOYMENT.md).
 
 ## Error semantics
 

@@ -2,6 +2,7 @@ package com.community.email;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
@@ -26,8 +27,14 @@ public class EmailService {
     @Value("${brevo.from-email}")
     private String fromEmail;
 
+    @Autowired
     public EmailService(@Value("${app.url}") String appUrl) {
-        this.httpClient = HttpClient.newBuilder().build();
+        this(appUrl, HttpClient.newBuilder().build());
+    }
+
+    /** For tests: a stubbed client instead of the Brevo API. */
+    EmailService(String appUrl, HttpClient httpClient) {
+        this.httpClient = httpClient;
         this.appUrl = appUrl;
     }
 
@@ -86,15 +93,11 @@ public class EmailService {
     }
 
     private boolean send(String to, String subject, String body) {
-        // ALWAYS log the email details to console/logs so it's easy to test and find links
-        System.out.println("\n=== [VAYAM EMAIL SENT via BREVO API] ===");
-        System.out.println("To: " + to);
-        System.out.println("Subject: " + subject);
-        System.out.println("Body:\n" + body);
-        System.out.println("============================================\n");
-
         if (apiKey == null || apiKey.isBlank()) {
-            log.error("Brevo API Key is missing. Email cannot be sent.");
+            // Development fallback: no mail can leave, so the message (with its verification
+            // or reset link) goes to the log instead. Only here: the body carries a live
+            // token, and H-03 found it printed on every send, key or not.
+            log.warn("Brevo API key is missing; email not sent. Message for {}:\nSubject: {}\n{}", to, subject, body);
             return false;
         }
 

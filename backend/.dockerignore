@@ -1,0 +1,2 @@
+# Only mvnw, pom.xml, .mvn and src are copied; keep the host build out of the context.
+target

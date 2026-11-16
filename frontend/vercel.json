@@ -1,5 +1,5 @@
 {
-  "buildCommand": "npm run build",
+  "buildCommand": "npx ng build --configuration production,render",
   "outputDirectory": "dist/frontend/browser",
   "framework": "angular",
   "installCommand": "npm ci",

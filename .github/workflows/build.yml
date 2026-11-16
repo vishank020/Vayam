@@ -59,3 +59,16 @@ jobs:
 
       - name: Build
         run: npx ng build
+
+  deploy-smoke:
+    name: Deployment smoke
+    # H-03: the suites can pass while the packaged app cannot start (H-01f, and two
+    # startup failures in the H-03 drill), so build and start the real
+    # docker-compose.prod.yml stack and check it end to end through nginx.
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build, start and check the production stack
+        run: ./scripts/deploy-smoke.sh

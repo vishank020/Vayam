@@ -1,14 +1,12 @@
 #!/usr/bin/env node
 /**
- * H-02 Lighthouse budgets. Builds with `--configuration production,perf` (production
- * optimisation, but the same-origin /api of environment.ts, as nginx serves it;
- * environment.prod.ts points at a remote host), serves dist/perf the way
- * frontend/nginx.conf does (gzip, SPA fallback, immutable hashed assets), answers /api
- * from the e2e guest fixtures, runs Lighthouse (mobile and desktop) on the main guest
- * routes and exits 1 when a budget is missed.
+ * H-02 Lighthouse budgets. Builds the production configuration (same-origin /api since
+ * H-03), serves dist/frontend the way frontend/nginx.conf does (gzip, SPA fallback,
+ * immutable hashed assets), answers /api from the e2e guest fixtures, runs Lighthouse
+ * (mobile and desktop) on the main guest routes and exits 1 when a budget is missed.
  *
  *   node perf/lighthouse.mjs              # build, serve, measure
- *   node perf/lighthouse.mjs --no-build   # reuse dist/perf
+ *   node perf/lighthouse.mjs --no-build   # reuse dist/frontend
  *   node perf/lighthouse.mjs --serve      # only serve, to run Lighthouse by hand
  *
  * Lighthouse is pinned and fetched by npx so it is not a project dependency. Chrome
@@ -25,7 +23,7 @@ import { guestApiResponse } from '../e2e/fixtures.ts';
 const LIGHTHOUSE = 'lighthouse@13.5.0';
 const PORT = 4400;
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const DIST = join(ROOT, 'dist', 'perf', 'browser');
+const DIST = join(ROOT, 'dist', 'frontend', 'browser');
 const REPORTS = join(ROOT, 'perf', 'reports');
 const ROUTES = ['/', '/feed', '/posts/p-table', '/login'];
 
@@ -62,7 +60,7 @@ function npx(args) {
 }
 
 if (!process.argv.includes('--no-build') && !process.argv.includes('--serve')) {
-  await npx(['ng', 'build', '--configuration', 'production,perf']);
+  await npx(['ng', 'build', '--configuration', 'production']);
 }
 if (!existsSync(join(DIST, 'index.html'))) {
   console.error(`No build at ${DIST}. Run without --no-build.`);

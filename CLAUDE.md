@@ -19,7 +19,7 @@ Community platform for college students and developers: communities, posts (incl
 4. **All authorization lives in `SecurityConfig`.** No `@PreAuthorize`, no `@EnableMethodSecurity`, no `@CrossOrigin`.
 5. **No secrets in the repo.** All secrets come from environment variables; no stack traces in API responses.
 6. **No Angular Material and no hardcoded CSS values.** Use the `var(--*)` tokens in `frontend/src/styles.css`.
-7. **Do not claim tests passed.** Report exactly what you ran. The suites exist: **103 backend tests** (`mvnw verify`, Testcontainers PostgreSQL 16) and **136 frontend specs** (`ng test --watch=false --browsers=ChromeHeadless`). Never weaken or delete a test to get green.
+7. **Do not claim tests passed.** Report exactly what you ran. The suites exist: **108 backend tests** (`mvnw verify`, Testcontainers PostgreSQL 16) and **136 frontend specs** (`ng test --watch=false --browsers=ChromeHeadless`). Never weaken or delete a test to get green.
 
 ## Commands
 
@@ -30,11 +30,12 @@ Run from the repo root unless noted.
 - `cd frontend; ng serve` — frontend on :4200.
 - `cd backend; mvnw.cmd package -DskipTests` — backend build only (no tests).
 - `cd frontend; npm ci; npx ng build` — frontend production build.
-- `cd backend; mvnw.cmd verify` — backend suite: 103 tests on Testcontainers PostgreSQL 16. Docker must be running.
+- `cd backend; mvnw.cmd verify` — backend suite: 108 tests on Testcontainers PostgreSQL 16. Docker must be running.
 - `cd frontend; npx ng test --watch=false --browsers=ChromeHeadless` — frontend suite: 136 specs.
 - `cd frontend; npx playwright test` — browser checks: 115 cases (39 overflow: 13 routes × 360/768/1024; 5 phone action sheet; 4 guest sign-in and share; 3 post-card hit area; 5 navigation by width; 6 focused shells; 5 composer; 6 phone density; 4 comments; 1 feed filter; 5 overlays and settings; 3 context column; 7 landing page; 18 accessibility: axe WCAG AA on 25 routes × 4 widths × 2 themes, plus toasts; 4 layout shift), mocked API, starts its own `ng serve` on :4300.
-- `cd frontend; node perf/lighthouse.mjs` — Lighthouse budgets (mobile and desktop, 4 routes) on a `production,perf` build; local only, exits 1 on a miss.
-- CI (`.github/workflows/build.yml`) runs `./mvnw verify --batch-mode`, then the frontend specs, the Playwright layout check and `ng build`, on push/PR to `main`.
+- `cd frontend; node perf/lighthouse.mjs` — Lighthouse budgets (mobile and desktop, 4 routes) on the production build; local only, exits 1 on a miss.
+- `scripts/deploy-smoke.sh` (Git Bash/Linux, Docker running) — builds and starts `docker-compose.prod.yml` as project `vayam-smoke` on :8088 with throwaway secrets, checks it through nginx, removes it. Deploy, backup and restore: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
+- CI (`.github/workflows/build.yml`) runs `./mvnw verify --batch-mode`, then the frontend specs, the Playwright checks and `ng build`, then the deployment smoke, on push/PR to `main`.
 
 ## Workflow (story loop and wave gate)
 

@@ -1,9 +1,19 @@
-version: "3.8"
+# Production stack: one origin. nginx (frontend) serves the SPA and proxies /api and /ws
+# to the backend; PostgreSQL and MinIO are internal only. Runbook: docs/DEPLOYMENT.md.
+#
+#   cp .env.prod.example .env    # then fill in every secret
+#   docker compose -f docker-compose.prod.yml up -d --build
+#
+# TLS is terminated in front of this stack (see the runbook); cookies are Secure.
+#
+# Not "vayam": that is the dev stack's project name (docker-compose.yml, named after the
+# checkout folder) and both declare postgres-data/minio-data, so on one machine this
+# stack would mount the dev volumes (H-03).
+name: vayam-prod
 
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: community-db
     restart: always
     environment:
       POSTGRES_DB: community_db
@@ -21,7 +31,6 @@ services:
 
   minio:
     image: quay.io/minio/minio:latest
-    container_name: community-storage
     command: server /data --console-address ":9001"
     restart: always
     environment:
@@ -40,9 +49,9 @@ services:
   backend:
     build:
       context: ./backend
-    container_name: community-api
     restart: always
     environment:
+      SPRING_PROFILES_ACTIVE: prod
       DB_URL: jdbc:postgresql://postgres:5432/community_db
       DB_USERNAME: community_user
       DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD required}
@@ -52,34 +61,42 @@ services:
       MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-minioadmin}
       MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:?MINIO_ROOT_PASSWORD required}
       MINIO_BUCKET: community
+      # application-prod.yml has no default; without it the MinIO client failed to start (H-03).
+      MINIO_REGION: ${MINIO_REGION:-us-east-1}
+      # Mail goes through the Brevo HTTP API. The key must be passed even when blank, or
+      # the placeholder cannot resolve and the API never starts (H-03). Blank = no mail.
+      BREVO_API_KEY: ${BREVO_API_KEY:-}
+      BREVO_FROM_EMAIL: ${BREVO_FROM_EMAIL:-}
       GIPHY_API_KEY: ${GIPHY_API_KEY:-}
-      CORS_ALLOWED_ORIGIN: ${DOMAIN:-https://localhost}
+      CORS_ALLOWED_ORIGIN: ${DOMAIN:?DOMAIN required}
+      APP_URL: ${DOMAIN:?DOMAIN required}
       COOKIE_SECURE: "true"
-      MAIL_HOST: ${MAIL_HOST:-smtp.sendgrid.net}
-      MAIL_PORT: ${MAIL_PORT:-587}
-      MAIL_USERNAME: ${MAIL_USERNAME:-apikey}
-      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
-      MAIL_FROM: ${MAIL_FROM:-byme2519@gmail.com}
-      APP_URL: ${DOMAIN:-https://localhost}
-      SPRING_PROFILES_ACTIVE: prod
+      # One origin: the session cookie never needs to travel cross-site (SEC-25, H-03).
+      COOKIE_SAME_SITE: Lax
     depends_on:
       postgres:
         condition: service_healthy
       minio:
         condition: service_healthy
+    healthcheck:
+      # A public read: 200 once Flyway has run and the context is up.
+      test: ["CMD-SHELL", "wget -q -O /dev/null 'http://localhost:8080/api/posts?size=1' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
     networks:
       - backend
 
   frontend:
     build:
       context: ./frontend
-    container_name: community-web
     restart: always
     ports:
-      - "80:80"
-      - "443:443"
+      - "${HTTP_PORT:-80}:80"
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
     networks:
       - backend
 

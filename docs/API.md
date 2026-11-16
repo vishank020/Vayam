@@ -76,7 +76,7 @@ With 2FA: `200` + `{requires2fa:true, tempToken, userId:null, username:null, rol
 - **Rate limits (H-01d):** `POST /login` (20/min per address), failed logins (10 per 15 min per username), `/login/verify` (10/min), `/register` (10/h), `/forgot-password` and `/resend-verification` (5 per 15 min), `/refresh` (60/min). Over the limit: **429** with `Retry-After`.
 - **Revocation (H-01d):** password change, password reset, `/logout-all` and refresh-token reuse end every older session at once. Tokens issued before V53 carry no version, so users sign in once after that upgrade.
 
-Cookie attributes: `HttpOnly`; `Secure` and `SameSite=None` when `COOKIE_SECURE=true` (prod), `SameSite=Lax` in dev; access `Max-Age=900`, refresh `Max-Age=604800`.
+Cookie attributes: `HttpOnly`; `Secure` when `COOKIE_SECURE=true` (prod); `SameSite` from `COOKIE_SAME_SITE` (`Lax` in `docker-compose.prod.yml`), or when blank `None` if secure (Vercel + Render) and `Lax` in dev; access `Max-Age=900`, refresh `Max-Age=604800`.
 
 ---
 

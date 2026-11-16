@@ -92,48 +92,53 @@ Both jobs are intended as required checks; branch protection is a repository set
 
 ## Production
 
-### Infrastructure (docker-compose.prod.yml)
+Runbook (deploy, TLS, update, backup, restore, smoke test, drill record): [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md). Two deployments exist (SEC-25, H-03):
+
+| Deployment | Frontend build | Cookies |
+|---|---|---|
+| Single origin: `docker-compose.prod.yml` (nginx serves the SPA and proxies `/api`, `/ws`) | `ng build --configuration production` → `environment.prod.ts` (`/api`, `/ws/websocket`) | `Secure; HttpOnly; SameSite=Lax` |
+| Vercel (`frontend/vercel.json`) + Render API | `ng build --configuration production,render` → `environment.render.ts` (Render URLs) | `Secure; HttpOnly; SameSite=None` |
+
+### Infrastructure (docker-compose.prod.yml, project `vayam-prod`)
 
 | Service | Image | Role |
 |---|---|---|
-| `postgres` | postgres:16-alpine | Database, port 5432 (internal) |
-| `minio` | minio:latest | File storage, port 9000 (internal) |
-| `backend` | Dockerfile (backend/) | Spring Boot API, port 8080 (internal) |
-| `frontend` | Dockerfile (frontend/) | Nginx → Angular static + proxy `/api` & `/ws` to backend, ports 80/443 |
+| `postgres` | postgres:16-alpine | Database, internal only |
+| `minio` | quay.io/minio/minio | Uploads and the backup copy, internal only |
+| `backend` | `backend/Dockerfile` | Spring Boot API, internal; health check on a public read |
+| `frontend` | `frontend/Dockerfile` | nginx: SPA + `/api`/`/ws` proxy + security headers; publishes `HTTP_PORT` (80). TLS terminates in front |
 
-### Environment Variables (`.env`)
+The project is `vayam-prod`, not `vayam`: the dev stack (`docker-compose.yml`) gets the checkout folder's name and declares the same volume names. Shell scripts and `mvnw` are LF in every checkout (`.gitattributes`).
 
-| Variable | Required | Default | Notes |
-|---|---|---|---|
-| `DOMAIN` | Yes | — | `https://your-domain.com` |
-| `DB_PASSWORD` | Yes | — | Provided in `.env` (no deploy script in repo) |
-| `JWT_SECRET` | Yes | — | ≥32 bytes; generate per environment |
-| `ENCRYPTION_SECRET` | Yes | — | ≥32 bytes; generate per environment |
-| `MINIO_ROOT_PASSWORD` | Yes | — | Generate per environment |
-| `GIPHY_API_KEY` | No | empty | Degrades gracefully |
-| `MAIL_HOST` | Yes | smtp.gmail.com | SMTP server for email sending |
-| `MAIL_PORT` | Yes | 587 | SMTP port (TLS) |
-| `MAIL_USERNAME` | Yes | — | Your Gmail address (for Gmail SMTP) |
-| `MAIL_PASSWORD` | Yes | — | Gmail App Password (16 chars, no spaces) |
-| `MAIL_FROM` | Yes | — | From address (same as MAIL_USERNAME for Gmail) |
+### Environment variables (`.env`, template `.env.prod.example`)
 
-### Security Notes
+| Variable | Required | Notes |
+|---|---|---|
+| `DOMAIN` | Yes | Public origin; CORS and email links |
+| `DB_PASSWORD`, `JWT_SECRET`, `ENCRYPTION_SECRET`, `MINIO_ROOT_PASSWORD` | Yes | Per environment; JWT/encryption ≥32 bytes |
+| `BREVO_API_KEY`, `BREVO_FROM_EMAIL` | For signups | Mail is the Brevo HTTP API. Blank: the API starts but every registration is refused (it needs the verification mail) and the message goes to the log |
+| `MINIO_ROOT_USER`, `MINIO_REGION`, `HTTP_PORT`, `GIPHY_API_KEY` | No | `minioadmin`, `us-east-1`, `80`, empty |
 
-- `COOKIE_SECURE=true` in prod (set in docker-compose.prod.yml)
-- `server.forward-headers-strategy: framework` in `application-prod.yml` — Spring Boot trusts X-Forwarded-Proto from Nginx
-- CORS is effectively irrelevant behind Nginx (same-origin), but `CORS_ALLOWED_ORIGIN` still set to the domain for correctness
-- All ports internal except 80/443 on the frontend container
-- Database backups: `scripts/db-backup.sh` (pg_dump → local file + MinIO)
+The `MAIL_*` / `spring.mail` settings are not used by `EmailService`.
 
-### Local Dev vs Prod
+### Security notes
 
-| Concern | Dev (`docker-compose up -d`) | Prod (`docker-compose.prod.yml`) |
+- `COOKIE_SECURE=true` and `COOKIE_SAME_SITE=Lax` in `docker-compose.prod.yml`; `COOKIE_SAME_SITE` blank keeps `None` for the cross-site Render deployment.
+- `server.forward-headers-strategy: framework` (`application-prod.yml`); nginx forwards the outer proxy's `X-Forwarded-Proto`.
+- nginx sends a full CSP: `script-src 'self'` plus the hashes of the built `index.html`'s inline code, computed at image build by `frontend/deploy/csp.mjs` (after HTML newline normalisation). Editing the pre-paint script needs no manual hash update.
+- `EmailService` logs a message body (it holds a live verification or reset link) only when no Brevo key is set.
+- Backups: `scripts/db-backup.sh` (dump + check + MinIO copy + retention), `scripts/db-restore.sh` (replaces the database). Uploads in MinIO are not backed up by them.
+- CI's `Deployment smoke` job runs `scripts/deploy-smoke.sh` against the real stack.
+
+### Local dev vs prod
+
+| Concern | Dev (`docker compose up -d`) | Prod (`docker-compose.prod.yml`) |
 |---|---|---|
 | DB port | Exposed on 5434 | Internal only |
 | MinIO ports | 9000 + 9001 exposed | Internal only |
-| Backend | Runs via `mvnw spring-boot:run` | Docker container (env vars from `.env`) |
-| Frontend | Runs via `ng serve` (proxy.conf.json) | Nginx container serving `dist/` |
-| Cookies | `COOKIE_SECURE=false` | `COOKIE_SECURE=true` |
+| Backend | `mvnw spring-boot:run` | Container, env from `.env` |
+| Frontend | `ng serve` (proxy.conf.json) | nginx container serving `dist/frontend/browser` |
+| Cookies | `COOKIE_SECURE=false`, `SameSite=Lax` | `Secure`, `SameSite=Lax` |
 | CORS origin | `http://localhost:4200` | `$DOMAIN` |
 
 ---
@@ -303,7 +308,7 @@ Complete mobile-first responsive overhaul, shared vote/save logic, real-time DM 
 - **Q&A Phase 5 — Voting**: V47 qna_votes table, toggle/retract logic, batch vote loading (2 queries), self-vote 403, read-only count in list.
 - **Fix 1 — Anonymous Browsing persist**: V48 migration, UserSettings.anonymousBrowsing, DTO field, settings toggle wired to PUT /api/settings with optimistic update + revert on error.
 - **Fix 2 — Account section (username/email)**: Backend UpdateUsernameRequest/UpdateEmailRequest DTOs, changeUsername()/changeEmail() in AuthService with current-password reauth + uniqueness checks, PUT /api/auth/username and PUT /api/auth/email endpoints. Email changes create a `CHANGE_EMAIL` token and apply only after the link is clicked. Frontend "Account" nav tab with forms following changePassword() pattern (validation, error display, success toast).
-- **OCI Production Deployment (partial)**: backend/Dockerfile, frontend/Dockerfile, frontend/nginx.conf, docker-compose.prod.yml, application-prod.yml, scripts/db-backup.sh, COOKIE_SECURE env var support in AuthController, CORS_ALLOWED_ORIGIN env var in CorsConfig. **Not in the repo:** `scripts/deploy-oci.sh`, `scripts/nginx-ssl.conf`, `.github/workflows/deploy.yml` — H-03 owns reconciling or removing those references.
+- **OCI Production Deployment (partial)**: backend/Dockerfile, frontend/Dockerfile, frontend/nginx.conf, docker-compose.prod.yml, application-prod.yml, scripts/db-backup.sh, COOKIE_SECURE env var support in AuthController, CORS_ALLOWED_ORIGIN env var in CorsConfig. `scripts/deploy-oci.sh`, `scripts/nginx-ssl.conf` and `.github/workflows/deploy.yml` were never in the repo; H-03 (2026-11-16) dropped those references: deployment is `docker-compose.prod.yml` per [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md), TLS terminates in front of it, and CI smoke-tests the stack instead of deploying it.
 - **Password visibility toggles (eye buttons)**: Custom SVGs added to all password inputs across login, register, reset password, and settings pages (both account & security settings).
 - **Strong password validations**: Configured `@Pattern` validation checks on backend DTOs (`RegisterRequest`, `ChangePasswordRequest`, `ResetPasswordRequest`) and template-driven/reactive validations on frontend components using standard strong regex pattern (`^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&._#\-]).{8,100}$`).
 - **Email verification**: V49 migration adds `email`/`email_verified` columns + `email_verification_tokens` table. `EmailService` sends async verification/password-reset emails via SMTP (Gmail-compatible). `AuthService.verifyEmail()` handles VERIFY_EMAIL + CHANGE_EMAIL tokens. `changeEmail()` creates verification token instead of immediate update. `forgotPassword()`/`resetPassword()` flow with 1hr expiry. Frontend `/verify-email`, `/forgot-password`, `/reset-password` pages. `spring.mail` env vars in docker-compose.prod.yml.

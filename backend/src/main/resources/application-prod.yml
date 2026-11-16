@@ -12,6 +12,8 @@ cors:
 app:
   cookies:
     secure: ${COOKIE_SECURE:true}
+    # Blank: None when secure (cross-site Vercel -> Render). docker-compose.prod.yml sets Lax.
+    same-site: ${COOKIE_SAME_SITE:}
   storage:
     endpoint: ${MINIO_ENDPOINT}
     access-key: ${MINIO_ACCESS_KEY}

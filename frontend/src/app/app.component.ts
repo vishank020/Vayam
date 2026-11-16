@@ -1,6 +1,6 @@
 import { Component, OnInit, Inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { RouterOutlet, NavigationEnd, Router, ActivatedRoute } from '@angular/router';
+import { RouterOutlet, NavigationCancel, NavigationEnd, NavigationError, Router, ActivatedRoute } from '@angular/router';
 import { AppHeaderComponent } from './app-header/app-header.component';
 import { AppSidebarComponent } from './app-sidebar/app-sidebar.component';
 import { ToastContainerComponent } from './shared/toast-container/toast-container.component';
@@ -20,7 +20,7 @@ import { ShellService, shellOf } from './core/shell.service';
     imports: [RouterOutlet, AppHeaderComponent, AppSidebarComponent, ToastContainerComponent, AnonymousExitModalComponent, BottomNavComponent, SignInSheetComponent, ShareDmModalComponent],
     template: `
     <app-header></app-header>
-    <div class="app-layout" [class.chrome-focus]="shell.current.chrome === 'focus'"
+    <div class="app-layout" [class.shell-pending]="!shell.resolved" [class.chrome-focus]="shell.current.chrome === 'focus'"
       [class.chrome-auth]="shell.current.chrome === 'auth'" [class.chrome-landing]="shell.current.chrome === 'landing'"
       [class.flush]="shell.current.flush">
       <!-- The landing page sits in front of the app, so it has no app navigation (A-22, W5-16). -->
@@ -33,7 +33,7 @@ import { ShellService, shellOf } from './core/shell.service';
     </div>
     <app-toast-container></app-toast-container>
     <app-anonymous-exit-modal></app-anonymous-exit-modal>
-    @if (shell.current.chrome === 'app') {
+    @if (shell.resolved && shell.current.chrome === 'app') {
       <app-bottom-nav></app-bottom-nav>
     }
     <app-sign-in-sheet></app-sign-in-sheet>
@@ -51,6 +51,8 @@ import { ShellService, shellOf } from './core/shell.service';
       display: flex;
       margin-top: var(--header-height);
     }
+    /* Not drawn until the route's chrome is known (ShellService.resolved). */
+    .app-layout.shell-pending { visibility: hidden; }
     .main-content {
       flex: 1;
       /* A flex item's default min-width is its min-content, so one unbreakable line
@@ -102,6 +104,9 @@ export class AppComponent implements OnInit {
       if (e instanceof NavigationEnd) {
         this.shell.set(shellOf(this.router.routerState.snapshot.root));
         this.updateSeoFromRoute();
+      } else if ((e instanceof NavigationCancel || e instanceof NavigationError) && !this.shell.resolved) {
+        // A first navigation that never lands must still reveal the shell.
+        this.shell.set(shellOf(this.router.routerState.snapshot.root));
       }
     });
   }

@@ -36,7 +36,6 @@ public interface CommentRepository extends JpaRepository<Comment, UUID> {
 
     void deleteByPostId(UUID postId);
 
-    java.util.List<Comment> findByPostIdAndParentIdIsNullOrderByCreatedAtAsc(UUID postId);
-
-    java.util.List<Comment> findByParentIdOrderByCreatedAtAsc(UUID parentId);
+    /** The whole thread in one query; {@code CommentService} groups the replies (H-02). */
+    java.util.List<Comment> findByPostIdOrderByCreatedAtAsc(UUID postId);
 }

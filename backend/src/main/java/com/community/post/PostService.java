@@ -27,6 +27,7 @@ import com.community.user.UserProfileRepository;
 import com.community.user.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.access.AccessDeniedException;
@@ -178,11 +179,10 @@ public class PostService {
     @Transactional(readOnly = true)
     public Page<FeedPostResponse> getFeed(PostType type, Pageable pageable, AuthPrincipal principal) {
         Page<Post> postPage;
-        UUID userId = null;
         if (principal == null) {
             postPage = postRepository.findGlobalFeed(type, pageable);
         } else {
-            userId = UUID.fromString(principal.userId());
+            UUID userId = UUID.fromString(principal.userId());
             List<UUID> excludedIds = new java.util.ArrayList<>(blockService.getBlockedUserIds(userId));
             excludedIds.addAll(muteService.getMutedUserIds(principal.userId()));
 
@@ -193,49 +193,7 @@ public class PostService {
             }
         }
 
-        List<Post> posts = postPage.getContent();
-        if (posts.isEmpty()) {
-            return postPage.map(p -> toFeedPostResponse(p, principal));
-        }
-
-        List<UUID> postIds = posts.stream().map(Post::getId).collect(Collectors.toList());
-        List<UUID> authorIds = posts.stream().map(Post::getUserId).distinct().collect(Collectors.toList());
-
-        Map<UUID, UserProfile> profilesByUserId = userProfileRepository.findByUserIdInWithUser(authorIds).stream()
-                .collect(Collectors.toMap(up -> up.getUser().getId(), Function.identity()));
-
-        List<UUID> commIds = posts.stream()
-                .map(Post::getCommunityId)
-                .filter(Objects::nonNull)
-                .distinct()
-                .collect(Collectors.toList());
-        Map<UUID, Community> communitiesById = commIds.isEmpty() ? Collections.emptyMap() :
-                communityRepository.findAllById(commIds).stream()
-                        .collect(Collectors.toMap(Community::getId, Function.identity()));
-
-        Map<UUID, Long> commentCounts = commentRepository.countByPostIdIn(postIds).stream()
-                .collect(Collectors.toMap(row -> (UUID) row[0], row -> (Long) row[1]));
-
-        Map<UUID, Long> upvoteCounts = postVoteRepository.countByPostIdInAndDirection(postIds, 1).stream()
-                .collect(Collectors.toMap(row -> (UUID) row[0], row -> (Long) row[1]));
-        Map<UUID, Long> downvoteCounts = postVoteRepository.countByPostIdInAndDirection(postIds, -1).stream()
-                .collect(Collectors.toMap(row -> (UUID) row[0], row -> (Long) row[1]));
-
-        Map<UUID, Integer> userVotes = Collections.emptyMap();
-        Set<UUID> savedPostIds = Collections.emptySet();
-        if (principal != null) {
-            userVotes = postVoteRepository.findByPostIdInAndUserId(postIds, userId).stream()
-                    .collect(Collectors.toMap(PostVote::getPostId, PostVote::getDirection));
-            savedPostIds = postSaveRepository.findByPostIdInAndUserId(postIds, userId).stream()
-                    .map(PostSave::getPostId)
-                    .collect(Collectors.toSet());
-        }
-
-        Map<UUID, Integer> finalUserVotes = userVotes;
-        Set<UUID> finalSavedPostIds = savedPostIds;
-
-        return postPage.map(p -> toFeedPostResponse(p, principal, profilesByUserId, communitiesById,
-                commentCounts, upvoteCounts, downvoteCounts, finalUserVotes, finalSavedPostIds));
+        return toFeedPage(postPage, principal);
     }
 
     @Transactional(readOnly = true)
@@ -249,12 +207,10 @@ public class PostService {
         }
 
         if (excludedIds.isEmpty()) {
-            return postRepository.findByCommunityIdOrderByCreatedAtDesc(communityId, type, tagId, pageable)
-                    .map(p -> toFeedPostResponse(p, principal));
+            return toFeedPage(postRepository.findByCommunityIdOrderByCreatedAtDesc(communityId, type, tagId, pageable), principal);
         }
 
-        return postRepository.findByCommunityIdExcluding(communityId, excludedIds, type, tagId, pageable)
-                .map(p -> toFeedPostResponse(p, principal));
+        return toFeedPage(postRepository.findByCommunityIdExcluding(communityId, excludedIds, type, tagId, pageable), principal);
     }
 
     @Transactional(readOnly = true)
@@ -263,21 +219,19 @@ public class PostService {
         Page<Post> posts = own
                 ? postRepository.findByUserIdOrderByCreatedAtDesc(userId, type, pageable)
                 : postRepository.findPublicByUserId(userId, principal != null ? UUID.fromString(principal.userId()) : null, type, pageable);
-        return posts.map(p -> toFeedPostResponse(p, principal));
+        return toFeedPage(posts, principal);
     }
 
     @Transactional(readOnly = true)
     public Page<FeedPostResponse> getUserSavedPosts(UUID userId, Pageable pageable, AuthPrincipal principal) {
         requireSelf(userId, principal, "saved");
-        return postRepository.findSavedPostsByUserId(userId, pageable)
-                .map(p -> toFeedPostResponse(p, principal));
+        return toFeedPage(postRepository.findSavedPostsByUserId(userId, pageable), principal);
     }
 
     @Transactional(readOnly = true)
     public Page<FeedPostResponse> getUserUpvotedPosts(UUID userId, Pageable pageable, AuthPrincipal principal) {
         requireSelf(userId, principal, "upvoted");
-        return postRepository.findUpvotedPostsByUserId(userId, pageable)
-                .map(p -> toFeedPostResponse(p, principal));
+        return toFeedPage(postRepository.findUpvotedPostsByUserId(userId, pageable), principal);
     }
 
     /** Saved and upvoted lists are the owner's own (H-01b, SEC-12). */
@@ -293,8 +247,7 @@ public class PostService {
             throw new IllegalArgumentException("Authentication required");
         }
         UUID userId = UUID.fromString(principal.userId());
-        return postRepository.findDraftsByUserId(userId, pageable)
-                .map(p -> toFeedPostResponse(p, principal));
+        return toFeedPage(postRepository.findDraftsByUserId(userId, pageable), principal);
     }
 
     @Transactional
@@ -600,106 +553,74 @@ public class PostService {
         );
     }
 
-    private FeedPostResponse toFeedPostResponse(Post post, AuthPrincipal principal) {
-        UserProfile profile = userProfileRepository.findByUserId(post.getUserId())
-                .orElse(null);
-
-        String communityName = null;
-        String communitySlug = null;
-        if (post.getCommunityId() != null) {
-            var communityOpt = communityRepository.findById(post.getCommunityId());
-            communityName = communityOpt.map(Community::getName).orElse(null);
-            communitySlug = communityOpt.map(Community::getSlug).orElse(null);
+    /**
+     * Builds a page of feed rows with one query per lookup, whatever the page
+     * size (H-02): profiles, communities, tags, comment and vote counts, and the
+     * viewer's own votes and saves are each read for the whole page at once.
+     */
+    private Page<FeedPostResponse> toFeedPage(Page<Post> postPage, AuthPrincipal principal) {
+        List<Post> posts = postPage.getContent();
+        if (posts.isEmpty()) {
+            return new PageImpl<>(List.of(), postPage.getPageable(), postPage.getTotalElements());
         }
 
-        long commentCount = commentRepository.countByPostId(post.getId());
-        long upvoteCount = postVoteRepository.countByPostIdAndDirection(post.getId(), 1);
-        long downvoteCount = postVoteRepository.countByPostIdAndDirection(post.getId(), -1);
-        Integer userVote = 0;
-        boolean isSaved = false;
+        List<UUID> postIds = posts.stream().map(Post::getId).collect(Collectors.toList());
+        List<UUID> authorIds = posts.stream().map(Post::getUserId).distinct().collect(Collectors.toList());
+
+        Map<UUID, UserProfile> profilesByUserId = userProfileRepository.findByUserIdInWithUser(authorIds).stream()
+                .collect(Collectors.toMap(up -> up.getUser().getId(), Function.identity()));
+
+        List<UUID> commIds = posts.stream()
+                .map(Post::getCommunityId)
+                .filter(Objects::nonNull)
+                .distinct()
+                .collect(Collectors.toList());
+        Map<UUID, Community> communitiesById = commIds.isEmpty() ? Collections.emptyMap() :
+                communityRepository.findAllById(commIds).stream()
+                        .collect(Collectors.toMap(Community::getId, Function.identity()));
+
+        // The tag is a lazy association: reading its id does not load it, its name would (one query per row).
+        List<UUID> tagIds = posts.stream()
+                .map(Post::getTag)
+                .filter(Objects::nonNull)
+                .map(CommunityTag::getId)
+                .distinct()
+                .collect(Collectors.toList());
+        Map<UUID, CommunityTag> tagsById = tagIds.isEmpty() ? Collections.emptyMap() :
+                communityTagRepository.findAllById(tagIds).stream()
+                        .collect(Collectors.toMap(CommunityTag::getId, Function.identity()));
+
+        Map<UUID, Long> commentCounts = commentRepository.countByPostIdIn(postIds).stream()
+                .collect(Collectors.toMap(row -> (UUID) row[0], row -> (Long) row[1]));
+
+        Map<UUID, Long> upvoteCounts = postVoteRepository.countByPostIdInAndDirection(postIds, 1).stream()
+                .collect(Collectors.toMap(row -> (UUID) row[0], row -> (Long) row[1]));
+        Map<UUID, Long> downvoteCounts = postVoteRepository.countByPostIdInAndDirection(postIds, -1).stream()
+                .collect(Collectors.toMap(row -> (UUID) row[0], row -> (Long) row[1]));
+
+        Map<UUID, Integer> userVotes = Collections.emptyMap();
+        Set<UUID> savedPostIds = Collections.emptySet();
         if (principal != null) {
-            userVote = postVoteRepository.findByPostIdAndUserId(post.getId(), UUID.fromString(principal.userId()))
-                    .map(PostVote::getDirection)
-                    .orElse(0);
-            isSaved = postSaveRepository.existsByPostIdAndUserId(post.getId(), UUID.fromString(principal.userId()));
+            UUID userId = UUID.fromString(principal.userId());
+            userVotes = postVoteRepository.findByPostIdInAndUserId(postIds, userId).stream()
+                    .collect(Collectors.toMap(PostVote::getPostId, PostVote::getDirection));
+            savedPostIds = postSaveRepository.findByPostIdInAndUserId(postIds, userId).stream()
+                    .map(PostSave::getPostId)
+                    .collect(Collectors.toSet());
         }
 
-        String statusName = post.getStatus() != null ? post.getStatus().name() : null;
-        List<String> mediaList = toMediaList(post);
+        Map<UUID, Integer> finalUserVotes = userVotes;
+        Set<UUID> finalSavedPostIds = savedPostIds;
 
-        UUID tagId = null;
-        String tagName = null;
-        String tagColor = null;
-        if (post.getTag() != null) {
-            tagId = post.getTag().getId();
-            tagName = post.getTag().getName();
-            tagColor = post.getTag().getColor();
-        }
-
-        if (post.isAnonymous()) {
-            return new FeedPostResponse(
-                    post.getId(),
-                    post.getTitle(),
-                    post.getContent(),
-                    post.getPostType(),
-                    null,
-                    null,
-                    null,
-                    null,
-                    true,
-                    post.getCommunityId(),
-                    communityName,
-                    communitySlug,
-                    post.getCreatedAt(),
-                    post.getUpdatedAt(),
-                    commentCount,
-                    upvoteCount,
-                    downvoteCount,
-                    userVote,
-                    mediaList,
-                    isSaved,
-                    post.isPinned(),
-                    statusName,
-                    tagId,
-                    tagName,
-                    tagColor
-            );
-        }
-
-        String username = (profile != null && profile.getUser() != null) ? profile.getUser().getUsername() : null;
-        return new FeedPostResponse(
-                post.getId(),
-                post.getTitle(),
-                post.getContent(),
-                post.getPostType(),
-                post.getUserId(),
-                username,
-                profile != null ? profile.getDisplayName() : null,
-                profile != null ? profile.getAvatarUrl() : null,
-                false,
-                post.getCommunityId(),
-                communityName,
-                communitySlug,
-                post.getCreatedAt(),
-                post.getUpdatedAt(),
-                commentCount,
-                upvoteCount,
-                downvoteCount,
-                userVote,
-                mediaList,
-                isSaved,
-                post.isPinned(),
-                statusName,
-                tagId,
-                tagName,
-                tagColor
-        );
+        return postPage.map(p -> toFeedPostResponse(p, principal, profilesByUserId, communitiesById, tagsById,
+                commentCounts, upvoteCounts, downvoteCounts, finalUserVotes, finalSavedPostIds));
     }
 
     private FeedPostResponse toFeedPostResponse(
             Post post, AuthPrincipal principal,
             Map<UUID, UserProfile> profilesByUserId,
             Map<UUID, Community> communitiesById,
+            Map<UUID, CommunityTag> tagsById,
             Map<UUID, Long> commentCountsByPostId,
             Map<UUID, Long> upvoteCountsByPostId,
             Map<UUID, Long> downvoteCountsByPostId,
@@ -736,8 +657,11 @@ public class PostService {
         String tagColor = null;
         if (post.getTag() != null) {
             tagId = post.getTag().getId();
-            tagName = post.getTag().getName();
-            tagColor = post.getTag().getColor();
+            CommunityTag tag = tagsById.get(tagId);
+            if (tag != null) {
+                tagName = tag.getName();
+                tagColor = tag.getColor();
+            }
         }
 
         if (post.isAnonymous()) {

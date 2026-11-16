@@ -27,7 +27,7 @@ import { SeoService } from '../../../../core/seo.service';
       }
 
       @if (!loading) {
-        <div class="message-list" #messageList>
+        <div class="message-list" #messageList role="log" aria-label="Messages" tabindex="0">
           @for (msg of messages; track msg) {
             <div
               class="message-wrapper"
@@ -86,11 +86,12 @@ import { SeoService } from '../../../../core/seo.service';
       <div class="message-form">
         <input
           [(ngModel)]="newMessage"
+          aria-label="Message"
           placeholder="Type a message..."
           (keyup.enter)="send()"
           [disabled]="sending"
           />
-        <button class="send-btn" (click)="send()" [disabled]="!newMessage.trim() || sending">
+        <button class="send-btn" (click)="send()" [disabled]="!newMessage.trim() || sending" aria-label="Send message">
           <span class="send-text">{{ sending ? '...' : 'Send' }}</span>
           <svg class="send-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
         </button>
@@ -211,7 +212,7 @@ import { SeoService } from '../../../../core/seo.service';
     }
     .edited-label {
       font-size: var(--fs-xs);
-      opacity: 0.6;
+      color: var(--muted);
       margin-left: var(--sp-xs);
     }
     .edit-mode {
@@ -250,12 +251,15 @@ import { SeoService } from '../../../../core/seo.service';
       border-color: var(--signal);
     }
     .message-body { word-wrap: break-word; }
+    /* Solid tokens, not opacity: 0.7 on the signal bubble fell under 4.5:1 (H-02). */
     .message-time {
       font-size: var(--fs-xs);
-      opacity: 0.7;
+      color: var(--muted);
       margin-top: var(--sp-xs);
       text-align: right;
     }
+    .own-bubble .message-time,
+    .own-bubble .edited-label { color: var(--on-signal); }
     .read-indicator { color: var(--on-signal); opacity: 1; }
     .message-form {
       display: flex;

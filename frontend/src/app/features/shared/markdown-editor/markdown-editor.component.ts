@@ -1,7 +1,7 @@
 import { Component, Input, Output, EventEmitter, ViewChild, ElementRef, OnChanges, OnDestroy, OnInit, SimpleChanges } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
-import { marked } from 'marked';
+import { renderMarkdown } from '../../../core/markdown';
 
 @Component({
     selector: 'app-markdown-editor',
@@ -10,16 +10,18 @@ import { marked } from 'marked';
     <div class="md-editor" [class.md-editor--composer]="composer" [class.md-editor--split]="split">
       <!-- Reachable by keyboard (R-30); in the composer on phones it rides above the keyboard. -->
       <div class="md-toolbar" role="toolbar" aria-label="Formatting">
-        <button type="button" class="md-toolbar-btn" (click)="insertBold()" title="Bold (Ctrl+B)" aria-label="Bold"><strong>B</strong></button>
-        <button type="button" class="md-toolbar-btn" (click)="insertItalic()" title="Italic (Ctrl+I)" aria-label="Italic"><em>I</em></button>
+        <button type="button" class="md-toolbar-btn" (click)="insertBold()" title="Bold (Ctrl+B)" aria-label="Bold"><span aria-hidden="true"><strong>B</strong></span></button>
+        <button type="button" class="md-toolbar-btn" (click)="insertItalic()" title="Italic (Ctrl+I)" aria-label="Italic"><span aria-hidden="true"><em>I</em></span></button>
         <button type="button" class="md-toolbar-btn" (click)="insertLink()" title="Link" aria-label="Link">
           <!-- an SVG: the UI font has no glyph for the link emoji, which drew an empty box -->
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
         </button>
-        <button type="button" class="md-toolbar-btn" (click)="insertCode()" title="Code" aria-label="Code">&lt;/&gt;</button>
-        <button type="button" class="md-toolbar-btn" (click)="insertQuote()" title="Quote" aria-label="Quote">&#10077;</button>
-        <button type="button" class="md-toolbar-btn" (click)="insertBulletList()" title="Bullet list" aria-label="Bullet list">&bull;</button>
-        <button type="button" class="md-toolbar-btn" (click)="insertNumberedList()" title="Numbered list" aria-label="Numbered list">1.</button>
+        <button type="button" class="md-toolbar-btn" (click)="insertCode()" title="Code" aria-label="Code"><span aria-hidden="true">&lt;/&gt;</span></button>
+        <button type="button" class="md-toolbar-btn" (click)="insertQuote()" title="Quote" aria-label="Quote"><span aria-hidden="true">&#10077;</span></button>
+        <button type="button" class="md-toolbar-btn" (click)="insertBulletList()" title="Bullet list" aria-label="Bullet list"><span aria-hidden="true">&bull;</span></button>
+        <button type="button" class="md-toolbar-btn" (click)="insertNumberedList()" title="Numbered list" aria-label="Numbered list">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"></line><line x1="10" y1="12" x2="21" y2="12"></line><line x1="10" y1="18" x2="21" y2="18"></line><path d="M4 6h1v4"></path><path d="M4 10h2"></path><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"></path></svg>
+        </button>
         <div class="md-toolbar-spacer"></div>
         @if (!split) {
           <button type="button" class="md-tab-btn" [class.active]="activeTab === 'write'" [attr.aria-pressed]="activeTab === 'write'" (click)="activeTab = 'write'">Write</button>
@@ -230,7 +232,7 @@ export class MarkdownEditorComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   get previewHtml(): string {
-    return marked.parse(this.value || '', { breaks: true }) as string;
+    return renderMarkdown(this.value || '');
   }
 
   onInput(event: Event): void {

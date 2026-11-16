@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of, BehaviorSubject } from 'rxjs';
 import { Router } from '@angular/router';
-import { catchError, map, tap, switchMap } from 'rxjs/operators';
+import { catchError, finalize, map, shareReplay, tap, switchMap } from 'rxjs/operators';
 import { UserResponse } from './user.service';
 import { environment } from '../../environments/environment';
 
@@ -47,6 +47,8 @@ export class AuthService {
   private cachedUser: UserResponse | null = null;
   private cacheTimestamp = 0;
   private readonly CACHE_TTL_MS = 30_000;
+  /** The session check already on the wire; concurrent callers share it (H-02). */
+  private inFlight: Observable<UserResponse | null> | null = null;
 
 
   constructor(private http: HttpClient, private router: Router) {}
@@ -54,6 +56,7 @@ export class AuthService {
   private clearCache(): void {
     this.cachedUser = null;
     this.cacheTimestamp = 0;
+    this.inFlight = null;
   }
 
   register(request: RegisterRequest): Observable<AuthResponse> {
@@ -120,8 +123,14 @@ export class AuthService {
     if (this.cachedUser !== null && (now - this.cacheTimestamp) < this.CACHE_TTL_MS) {
       return of(this.cachedUser);
     }
+    // A guest's answer is not cached (a sign-in must be seen at once), so every caller
+    // used to send its own request: three per guest page load (H-02). Callers that
+    // arrive while one is on the wire now share it.
+    if (this.inFlight) {
+      return this.inFlight;
+    }
 
-    return this.http.get<UserResponse>(`${this.apiUrl}/me`).pipe(
+    this.inFlight = this.http.get<UserResponse>(`${this.apiUrl}/me`).pipe(
       tap(user => {
         this.cachedUser = user;
         this.cacheTimestamp = Date.now();
@@ -131,8 +140,11 @@ export class AuthService {
         this.clearCache();
         this.currentUserSubject.next(null);
         return of(null);
-      })
+      }),
+      finalize(() => this.inFlight = null),
+      shareReplay({ bufferSize: 1, refCount: false })
     );
+    return this.inFlight;
   }
 
   isLoggedIn(): Observable<boolean> {

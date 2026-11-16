@@ -9,7 +9,7 @@ import { timeAgo } from '../../../../core/time-ago';
 import { SafePipe } from '../../../../core/safe.pipe';
 import { CommentListComponent } from '../../../comment/comment-list/comment-list.component';
 import { ToastService } from '../../../../core/toast.service';
-import { marked } from 'marked';
+import { renderMarkdown } from '../../../../core/markdown';
 import { PostActionsMenuComponent } from '../../components/post-actions-menu/post-actions-menu.component';
 import { PostDetailSkeletonComponent } from '../../../../shared/components/post-detail-skeleton.component';
 import { PostActionBarComponent } from '../../../../shared/components/post-action-bar.component';
@@ -20,7 +20,7 @@ import { CommunityService, CommunityResponse } from '../../../../core/community.
     selector: 'app-post-detail',
     imports: [CommonModule, RouterLink, CommentListComponent, SafePipe, PostActionsMenuComponent, PostDetailSkeletonComponent, PostActionBarComponent, SentenceCasePipe],
     template: `
-    <div class="post-detail-page" [class.has-context]="!!community">
+    <div class="post-detail-page" [class.has-context]="contextExpected">
       @if (loading) {
         <app-post-detail-skeleton></app-post-detail-skeleton>
       }
@@ -80,9 +80,8 @@ import { CommunityService, CommunityResponse } from '../../../../core/community.
                 <span class="context-separator"> &bull; </span>
               }
               @if (post.tagName) {
-                <span class="context-tag"
-                  [style.color]="post.tagColor || 'var(--muted)'"
-                  [style.border-color]="post.tagColor || 'var(--rule)'">
+                <!-- Border only: text in the tag's own colour can fail contrast (H-02). -->
+                <span class="context-tag" [style.border-color]="post.tagColor || 'var(--rule)'">
                   {{ post.tagName }}
                 </span>
               }
@@ -199,7 +198,7 @@ import { CommunityService, CommunityResponse } from '../../../../core/community.
     .context-community { color: var(--signal); text-decoration: none; }
     .context-community:hover { text-decoration: underline; }
     .context-separator { color: var(--muted); opacity: 0.5; }
-    .context-tag { font-size: var(--fs-label); padding: var(--sp-xs) var(--sp-sm); border: 1px solid; border-radius: var(--r-soft); font-weight: 600; }
+    .context-tag { font-size: var(--fs-label); color: var(--muted); padding: var(--sp-xs) var(--sp-sm); border: 1px solid; border-radius: var(--r-soft); font-weight: 600; }
 
     .post-title {
       margin: 0 0 var(--sp-md);
@@ -371,17 +370,23 @@ export class PostDetailComponent implements OnInit {
 
   /** The post's community, for the context column; fetched only where the column shows. */
   community: CommunityResponse | null = null;
+  /**
+   * The column's space is held from the moment the post names a community, so the
+   * article does not jump sideways when the community arrives (H-02: CLS 0.066).
+   */
+  contextExpected = false;
 
   private loadContext(post: PostResponse): void {
     this.community = null;
     const wide = typeof window !== 'undefined' && window.matchMedia?.('(min-width: 1280px)').matches;
-    if (!wide || !post.communityId) return;
+    this.contextExpected = !!(wide && post.communityId);
+    if (!this.contextExpected || !post.communityId) return;
     const lookup = post.communitySlug
       ? this.communityService.getBySlug(post.communitySlug)
       : this.communityService.getById(post.communityId);
     lookup.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: c => this.community = c,
-      error: () => this.community = null
+      error: () => { this.community = null; this.contextExpected = false; }
     });
   }
 
@@ -392,7 +397,7 @@ export class PostDetailComponent implements OnInit {
   }
 
   get renderedContent(): string {
-    return marked.parse(this.post?.content || '', { breaks: true }) as string;
+    return renderMarkdown(this.post?.content || '');
   }
 
   isImage(url: string): boolean {

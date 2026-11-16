@@ -37,12 +37,23 @@ export function shellOf(root: ActivatedRouteSnapshot): ShellState {
 export class ShellService {
   private readonly state = new BehaviorSubject<ShellState>({ chrome: 'app', flush: false });
   readonly state$ = this.state.asObservable();
+  private known = false;
 
   get current(): ShellState {
     return this.state.value;
   }
 
+  /**
+   * False until the first navigation settles. Before that the shell is only a guess
+   * (`app`), and drawing it moved `main` 240px when `/` or `/login` resolved to their
+   * own chrome: a 0.17 layout shift on desktop (H-02, Lighthouse CLS).
+   */
+  get resolved(): boolean {
+    return this.known;
+  }
+
   set(state: ShellState): void {
+    this.known = true;
     const now = this.state.value;
     if (now.chrome !== state.chrome || now.flush !== state.flush) {
       this.state.next(state);

@@ -12,10 +12,10 @@ Companion to [`../PLAN.md`](../PLAN.md) §8. How each screen or feature maps ont
 | Auth: forgot / reset / change email | `users`, `email_verification_tokens` | `email_verification_tokens`, `users.email` | Change-email only updates after the link is clicked |
 | Profile (own / public) | `users`, `user_profiles`, `follows`, `projects`, `posts`, `post_votes`, `post_saves` | `user_profiles`, `users` | Avatar/cover URLs point at MinIO |
 | Settings | `user_settings`, `users` | `user_settings` | Accent color, anonymity, notification/privacy flags, 2FA state |
-| Feed (global / community) | `posts`, `communities`, `community_members`, `post_votes`, `post_saves`, `follows`, `blocks`, `mutes` | — | Blocked/muted authors filtered; `post_anonymous_map` **not** joined |
+| Feed (global / community) | `posts`, `communities`, `community_members`, `community_tags`, `users`, `user_profiles`, `comments` (counts), `post_votes`, `post_saves`, `follows`, `blocks`, `mutes` | — | Blocked/muted authors filtered; `post_anonymous_map` **not** joined. Every post list (feed, community, profile, saved, upvoted, drafts) reads each lookup once per page, not per row (H-02, `ListQueryBudgetTest`) |
 | Post create / edit / delete | `posts`, `community_members` | `posts`, `post_anonymous_map` | Anonymous toggle adds/removes the map row |
 | Post detail | `posts`, `comments`, `comment_votes`, `post_votes`, `post_saves` | `post_votes`, `post_saves` | Author resolution for anonymous posts is author-only |
-| Comments | `comments`, `comment_votes` | `comments`, `comment_votes`, `notifications` | Nested via `parent_id`; soft response flag `isAuthor`. Every comment on an anonymous post is anonymous; its author is shown only to the commenter (H-01a) |
+| Comments | `comments`, `comment_votes`, `users`, `user_profiles` | `comments`, `comment_votes`, `notifications` | Nested via `parent_id`; the thread is one query, then one per lookup (H-02); soft response flag `isAuthor`. Every comment on an anonymous post is anonymous; its author is shown only to the commenter (H-01a) |
 | Drafts / scheduled / pinned | `posts` | `posts` | `status`, `scheduled_at`, `pinned` columns on `posts` |
 | Communities list / detail | `communities`, `community_members`, `community_tags`, `community_rules`, `community_bans` | `community_members` | Public/private visibility; role in membership |
 | Community admin | `community_invites`, `community_invite_links`, `community_join_requests`, `community_bans`, `moderation_log` | same + `moderation_log` | OWNER/MOD actions are logged |

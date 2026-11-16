@@ -12,11 +12,11 @@ import { ToastService, Toast } from '../../core/toast.service';
           <div class="toast" [class.toast--success]="toast.type === 'success'" [class.toast--error]="toast.type === 'error'" [class.toast--undo]="toast.type === 'undo'">
             <span class="toast-message">{{ toast.message }}</span>
             @if (toast.hasUndo) {
-              <button class="btn-undo" (click)="undo(toast)">Undo</button>
+              <button type="button" class="btn-undo" (click)="undo(toast)">Undo</button>
             }
             @if (!toast.hasUndo) {
-              <button class="btn-close" (click)="toastService.remove(toast.id)">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+              <button type="button" class="btn-close" (click)="toastService.remove(toast.id)" aria-label="Dismiss notification">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"></path></svg>
               </button>
             }
           </div>
@@ -59,17 +59,21 @@ import { ToastService, Toast } from '../../core/toast.service';
 
     .toast-message { flex-grow: 1; }
 
+    /* --signal on the ink toast measured 2.63 (light) and 2.42 (dark); the toast's own
+       --paper is 16.01, and the underline marks it as the action (H-02). Hover thickens
+       the underline instead of fading the text. */
     .btn-undo {
       background: transparent;
-      color: var(--signal);
+      color: var(--paper);
       border: none;
       font-weight: 600;
       font-size: var(--fs-label);
       cursor: pointer;
       padding: 0 var(--sp-sm);
-      transition: opacity 0.2s;
+      text-decoration: underline;
+      text-underline-offset: 2px;
     }
-    .btn-undo:hover { opacity: 0.7; }
+    .btn-undo:hover { text-decoration-thickness: 2px; }
 
     .btn-close {
       background: transparent;
@@ -78,6 +82,10 @@ import { ToastService, Toast } from '../../core/toast.service';
       opacity: 0.7;
       cursor: pointer;
       padding: 0;
+      /* A 24px target around the 14px icon (WCAG 2.5.8, H-02). */
+      min-width: var(--sp-lg);
+      min-height: var(--sp-lg);
+      justify-content: center;
       display: flex;
       align-items: center;
       transition: opacity 0.2s;

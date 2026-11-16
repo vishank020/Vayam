@@ -89,6 +89,10 @@
               ],
               "outputHashing": "all"
             },
+            "perf": {
+              "fileReplacements": [],
+              "outputPath": "dist/perf"
+            },
             "development": {
               "optimization": false,
               "extractLicenses": false,

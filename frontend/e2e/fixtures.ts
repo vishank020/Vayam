@@ -1,4 +1,4 @@
-import { Page, Route } from '@playwright/test';
+import type { Page, Route } from '@playwright/test';
 
 /**
  * A guest's view of the API, filled with the content that breaks layouts: long
@@ -116,23 +116,31 @@ const ROUTES: [RegExp, Handler][] = [
   ], total: 3, page: 0, size: 20 })],
 ];
 
+/**
+ * A guest's answer for one /api request. Also served over HTTP by perf/lighthouse.mjs
+ * (H-02), so the Lighthouse runs load the same content the layout checks do.
+ */
+export function guestApiResponse(method: string, url: URL): { status: number; json: unknown } {
+  if (method !== 'GET') {
+    return { status: 401, json: { status: 401, message: 'Authentication required' } };
+  }
+  for (const [re, handler] of ROUTES) {
+    if (re.test(url.pathname)) {
+      const body = handler(url) as { status?: number };
+      if (body && typeof body === 'object' && 'status' in body && Object.keys(body).length === 1) {
+        return { status: body.status!, json: { status: body.status, message: 'Unauthorized' } };
+      }
+      return { status: 200, json: body };
+    }
+  }
+  return { status: 404, json: { status: 404, message: 'Not mocked: ' + url.pathname } };
+}
+
 /** Route every /api request of a guest session to the fixtures above. */
 export async function mockGuestApi(p: Page): Promise<void> {
   await p.route('**/api/**', async (route: Route) => {
-    const url = new URL(route.request().url());
-    if (route.request().method() !== 'GET') {
-      return route.fulfill({ status: 401, json: { status: 401, message: 'Authentication required' } });
-    }
-    for (const [re, handler] of ROUTES) {
-      if (re.test(url.pathname)) {
-        const body = handler(url) as { status?: number };
-        if (body && typeof body === 'object' && 'status' in body && Object.keys(body).length === 1) {
-          return route.fulfill({ status: body.status!, json: { status: body.status, message: 'Unauthorized' } });
-        }
-        return route.fulfill({ status: 200, json: body });
-      }
-    }
-    return route.fulfill({ status: 404, json: { status: 404, message: 'Not mocked: ' + url.pathname } });
+    const answer = guestApiResponse(route.request().method(), new URL(route.request().url()));
+    return route.fulfill({ status: answer.status, json: answer.json });
   });
 }
 

@@ -132,7 +132,7 @@ import { OverlayDirective } from '../../../../shared/directives/overlay.directiv
                         [class.active]="selectedTagIdFilter === tag.id"
                         (click)="setTagIdFilter(tag.id)"
                         [style.border-color]="tag.color"
-                        [style.color]="selectedTagIdFilter === tag.id ? tagTextColor(tag.color) : tag.color"
+                        [style.color]="selectedTagIdFilter === tag.id ? tagTextColor(tag.color) : null"
                         [style.background-color]="selectedTagIdFilter === tag.id ? tag.color : 'transparent'">
                         {{ tag.name }}
                       </button>

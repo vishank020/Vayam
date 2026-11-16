@@ -52,8 +52,8 @@ import { PostActionBarComponent } from './post-action-bar.component';
 
         <span class="flair" [ngClass]="'flair--' + post.postType.toLowerCase()">{{ post.postType | sentenceCase }}</span>
         @if (post.tagName) {
-          <span class="post-tag"
-          [style.color]="post.tagColor || 'var(--muted)'" [style.border-color]="post.tagColor || 'var(--rule)'">{{ post.tagName }}</span>
+          <!-- The tag colour marks the border only; text in an arbitrary colour can fail contrast (H-02). -->
+          <span class="post-tag" [style.border-color]="post.tagColor || 'var(--rule)'">{{ post.tagName }}</span>
         }
       </div>
 
@@ -116,7 +116,7 @@ import { PostActionBarComponent } from './post-action-bar.component';
     .flair { flex-shrink: 0; }
     .post-tag {
       min-width: 0; max-width: 30%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-      font-size: var(--fs-label); font-weight: 600;
+      font-size: var(--fs-label); font-weight: 600; color: var(--muted);
       padding: var(--sp-xs) var(--sp-sm);
       border: 1px solid var(--rule); border-radius: var(--r-round);
     }

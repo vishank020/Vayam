@@ -20,7 +20,13 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -127,22 +133,23 @@ public class CommentService {
     }
 
     @Transactional(readOnly = true)
-    public java.util.List<CommentResponse> getComments(UUID postId, AuthPrincipal principal) {
-        Post post = postAccess.requireViewable(postId, principal);
+    public List<CommentResponse> getComments(UUID postId, AuthPrincipal principal) {
+        postAccess.requireViewable(postId, principal);
 
-        java.util.List<Comment> rootComments = commentRepository.findByPostIdAndParentIdIsNullOrderByCreatedAtAsc(postId);
+        // One query for the thread, then one per lookup for all of it (H-02).
+        List<Comment> thread = commentRepository.findByPostIdOrderByCreatedAtAsc(postId);
+        Lookups lookups = lookups(thread, principal);
+        Map<UUID, List<Comment>> repliesByParent = thread.stream()
+                .filter(c -> c.getParentId() != null)
+                .collect(Collectors.groupingBy(Comment::getParentId, LinkedHashMap::new, Collectors.toList()));
 
-        return rootComments.stream().map(root -> {
-            java.util.List<Comment> replies = commentRepository.findByParentIdOrderByCreatedAtAsc(root.getId());
-            // Only the commenter sees who wrote an anonymous comment, not the post author
-            // (owner decision 2026-11-15, SEC-07).
-            java.util.List<CommentResponse> replyResponses = replies.stream().map(reply -> {
-                boolean isAuthor = principal != null && principal.userId().equals(reply.getUserId().toString());
-                return toResponse(reply, isAuthor, principal, java.util.Collections.emptyList());
-            }).toList();
-
-            boolean isAuthor = principal != null && principal.userId().equals(root.getUserId().toString());
-            return toResponse(root, isAuthor, principal, replyResponses);
+        // Only the commenter sees who wrote an anonymous comment, not the post author
+        // (owner decision 2026-11-15, SEC-07).
+        return thread.stream().filter(c -> c.getParentId() == null).map(root -> {
+            List<CommentResponse> replyResponses = repliesByParent.getOrDefault(root.getId(), List.of()).stream()
+                    .map(reply -> toResponse(reply, isCommenter(reply, principal), principal, List.of(), lookups))
+                    .toList();
+            return toResponse(root, isCommenter(root, principal), principal, replyResponses, lookups);
         }).toList();
     }
 
@@ -152,11 +159,13 @@ public class CommentService {
         Page<Comment> comments = own
                 ? commentRepository.findByUserIdOrderByCreatedAtDesc(userId, pageable)
                 : commentRepository.findPublicByUserId(userId, principal != null ? UUID.fromString(principal.userId()) : null, pageable);
-        return comments.map(comment -> {
-            boolean isAuthor = principal != null && principal.userId().equals(comment.getUserId().toString());
-            // For user comments view, we don't fetch replies eagerly
-            return toResponse(comment, isAuthor, principal, java.util.Collections.emptyList());
-        });
+        Lookups lookups = lookups(comments.getContent(), principal);
+        // For user comments view, we don't fetch replies eagerly
+        return comments.map(comment -> toResponse(comment, isCommenter(comment, principal), principal, List.of(), lookups));
+    }
+
+    private static boolean isCommenter(Comment comment, AuthPrincipal principal) {
+        return principal != null && principal.userId().equals(comment.getUserId().toString());
     }
 
     @Transactional
@@ -202,23 +211,49 @@ public class CommentService {
     }
 
     private CommentResponse toResponse(Comment comment, boolean canRevealAuthor, AuthPrincipal principal) {
-        return toResponse(comment, canRevealAuthor, principal, java.util.Collections.emptyList());
+        return toResponse(comment, canRevealAuthor, principal, List.of(), lookups(List.of(comment), principal));
     }
 
-    private CommentResponse toResponse(Comment comment, boolean canRevealAuthor, AuthPrincipal principal, java.util.List<CommentResponse> replies) {
-        UserProfile profile = userProfileRepository.findByUserId(comment.getUserId())
-                .orElse(null);
+    /** Everything a list of comments needs beyond the rows themselves, read once per list. */
+    private record Lookups(Map<UUID, UserProfile> profilesByUserId,
+                           Map<UUID, Long> upvotes,
+                           Map<UUID, Long> downvotes,
+                           Map<UUID, Integer> viewerVotes) {
+    }
+
+    private Lookups lookups(List<Comment> comments, AuthPrincipal principal) {
+        if (comments.isEmpty()) {
+            return new Lookups(Map.of(), Map.of(), Map.of(), Map.of());
+        }
+        List<UUID> commentIds = comments.stream().map(Comment::getId).toList();
+        List<UUID> authorIds = comments.stream().map(Comment::getUserId).distinct().toList();
+
+        Map<UUID, UserProfile> profiles = userProfileRepository.findByUserIdInWithUser(authorIds).stream()
+                .collect(Collectors.toMap(up -> up.getUser().getId(), Function.identity()));
+
+        Map<UUID, Long> upvotes = new HashMap<>();
+        Map<UUID, Long> downvotes = new HashMap<>();
+        for (Object[] row : commentVoteRepository.countByCommentIdInGroupByDirection(commentIds)) {
+            int direction = ((Number) row[1]).intValue();
+            (direction > 0 ? upvotes : downvotes).put((UUID) row[0], ((Number) row[2]).longValue());
+        }
+
+        Map<UUID, Integer> viewerVotes = principal == null ? Map.of()
+                : commentVoteRepository.findByCommentIdInAndUserId(commentIds, UUID.fromString(principal.userId())).stream()
+                        .collect(Collectors.toMap(CommentVote::getCommentId, CommentVote::getDirection));
+
+        return new Lookups(profiles, upvotes, downvotes, viewerVotes);
+    }
+
+    private CommentResponse toResponse(Comment comment, boolean canRevealAuthor, AuthPrincipal principal,
+                                       List<CommentResponse> replies, Lookups lookups) {
+        UserProfile profile = lookups.profilesByUserId().get(comment.getUserId());
 
         String username = (profile != null && profile.getUser() != null) ? profile.getUser().getUsername() : null;
 
-        long upvoteCount = commentVoteRepository.countByCommentIdAndDirection(comment.getId(), 1);
-        long downvoteCount = commentVoteRepository.countByCommentIdAndDirection(comment.getId(), -1);
-        Integer userVote = 0;
-        if (principal != null) {
-            userVote = commentVoteRepository.findByCommentIdAndUserId(comment.getId(), UUID.fromString(principal.userId()))
-                    .map(CommentVote::getDirection)
-                    .orElse(0);
-        }
+        long upvoteCount = lookups.upvotes().getOrDefault(comment.getId(), 0L);
+        long downvoteCount = lookups.downvotes().getOrDefault(comment.getId(), 0L);
+        Integer userVote = principal == null ? 0 : lookups.viewerVotes().getOrDefault(comment.getId(), 0);
 
         if (comment.isAnonymous() && !canRevealAuthor) {
             return new CommentResponse(

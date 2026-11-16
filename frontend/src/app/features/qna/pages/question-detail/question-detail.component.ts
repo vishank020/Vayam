@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { FormsModule } from '@angular/forms';
-import { marked } from 'marked';
+import { renderMarkdown } from '../../../../core/markdown';
 import { QnaService, QuestionResponse, AnswerResponse } from '../../../../core/qna.service';
 import { AnonymousBrowsingService } from '../../../../core/anonymous-browsing.service';
 import { SeoService } from '../../../../core/seo.service';
@@ -372,7 +372,7 @@ export class QuestionDetailComponent implements OnInit {
   }
 
   renderMarkdown(text: string): string {
-    return marked.parse(text || '', { breaks: true }) as string;
+    return renderMarkdown(text || '');
   }
 
   startEditAnswer(answer: AnswerResponse): void {

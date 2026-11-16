@@ -10,7 +10,7 @@ import { UserService } from '../../../core/user.service';
 import { GifPickerComponent } from '../gif-picker/gif-picker.component';
 import { MarkdownEditorComponent } from '../../shared/markdown-editor/markdown-editor.component';
 import { ToastService } from '../../../core/toast.service';
-import { marked } from 'marked';
+import { renderMarkdown } from '../../../core/markdown';
 import { timeAgo } from '../../../core/time-ago';
 import { CommentActionsMenuComponent } from '../components/comment-actions-menu/comment-actions-menu.component';
 import { AnonymousBrowsingService } from '../../../core/anonymous-browsing.service';
@@ -322,7 +322,7 @@ export class CommentComponent implements OnDestroy {
   }
 
   get parsedContent(): string {
-    return marked.parse(this.comment?.content || '', { breaks: true }) as string;
+    return renderMarkdown(this.comment?.content || '');
   }
 
   get commentTime(): string {

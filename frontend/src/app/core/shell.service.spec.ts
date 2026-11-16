@@ -54,4 +54,12 @@ describe('ShellService', () => {
     expect(seen).toEqual(['app', 'auth']);
     expect(shell.current.chrome).toBe('auth');
   });
+
+  it('is unresolved until the first route sets it, so the guessed shell is never drawn (H-02)', () => {
+    const shell = new ShellService();
+    expect(shell.resolved).toBeFalse();
+    shell.set({ chrome: 'app', flush: false });
+    expect(shell.resolved).toBeTrue();
+    expect(shell.current).toEqual({ chrome: 'app', flush: false });
+  });
 });

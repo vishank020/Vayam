@@ -78,17 +78,17 @@ import { ShellService } from '../core/shell.service';
                   type="button"
                   class="avatar-trigger"
                   (click)="toggleDropdown($event)"
-                  aria-label="Account menu"
+                  [attr.aria-label]="accountMenuLabel(user)"
                   aria-haspopup="menu"
                   [attr.aria-expanded]="dropdownOpen"
                   >
                   @if (isAnonymousMode) {
-                    <span class="avatar-circle anon-avatar">
+                    <span class="avatar-circle anon-avatar" aria-hidden="true">
                       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
                     </span>
                   } @else {
                     @if (user.avatarUrl) {
-                      <img [src]="user.avatarUrl" class="avatar-img" alt="User avatar" />
+                      <img [src]="user.avatarUrl" class="avatar-img" alt="" />
                     }
                     @if (!user.avatarUrl) {
                       <span class="avatar-circle">
@@ -458,6 +458,15 @@ export class AppHeaderComponent implements OnInit {
   toggleDropdown(event: Event) {
     event.stopPropagation();
     this.dropdownOpen = !this.dropdownOpen;
+  }
+
+  /**
+   * WCAG 2.5.3 (H-02): when the button shows initials, its name starts with them, so a
+   * voice-control user can say what they see ("click AD").
+   */
+  accountMenuLabel(user: { username: string; displayName?: string | null; avatarUrl?: string | null }): string {
+    if (this.isAnonymousMode || user.avatarUrl) return 'Account menu';
+    return `${this.getInitials(user.displayName || user.username)}, account menu`;
   }
 
   getInitials(name: string): string {

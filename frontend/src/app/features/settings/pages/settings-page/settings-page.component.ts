@@ -41,6 +41,14 @@ export type SettingsSection = typeof SETTINGS_SECTIONS[number]['key'];
         <app-settings-skeleton></app-settings-skeleton>
       }
 
+      <!-- SET-14 (H-02): a failed load said so only in a toast and left an empty pane. -->
+      @if (!settingsLoading && !settings && settingsLoadFailed) {
+        <div class="settings-content settings-load-error" role="alert">
+          <p>Your settings could not be loaded.</p>
+          <button type="button" class="btn-primary" (click)="loadSettings()">Try again</button>
+        </div>
+      }
+
       @if (!settingsLoading && settings) {
         <div class="settings-content">
           <a routerLink="/settings" class="settings-back">
@@ -54,11 +62,11 @@ export type SettingsSection = typeof SETTINGS_SECTIONS[number]['key'];
               <p class="section-description">Customize how the application looks to you.</p>
               <div class="setting-item">
                 <div class="setting-info">
-                  <label>Theme</label>
-                  <p>Select your preferred color theme.</p>
+                  <label for="theme-select">Theme</label>
+                  <p id="theme-select-hint">Select your preferred color theme.</p>
                 </div>
                 <div class="setting-control">
-                  <select [(ngModel)]="settings.theme" (ngModelChange)="onThemeChange()">
+                  <select id="theme-select" aria-describedby="theme-select-hint" [(ngModel)]="settings.theme" (ngModelChange)="onThemeChange()">
                     <option value="system">System default</option>
                     <option value="light">Light</option>
                     <option value="dark">Dark</option>
@@ -245,7 +253,7 @@ export type SettingsSection = typeof SETTINGS_SECTIONS[number]['key'];
                   <div class="password-field">
                     <input [type]="showUsernamePassword ? 'text' : 'password'" [(ngModel)]="usernamePassword" placeholder="Current password" class="settings-input password-input" />
                     <button type="button" (click)="showUsernamePassword = !showUsernamePassword"
-                      class="password-toggle">
+                      class="password-toggle" aria-label="Show password" [attr.aria-pressed]="showUsernamePassword">
                       @if (showUsernamePassword) {
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                           <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
@@ -294,7 +302,7 @@ export type SettingsSection = typeof SETTINGS_SECTIONS[number]['key'];
                   <div class="password-field">
                     <input [type]="showEmailPassword ? 'text' : 'password'" [(ngModel)]="emailPassword" placeholder="Current password" class="settings-input password-input" />
                     <button type="button" (click)="showEmailPassword = !showEmailPassword"
-                      class="password-toggle">
+                      class="password-toggle" aria-label="Show password" [attr.aria-pressed]="showEmailPassword">
                       @if (showEmailPassword) {
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                           <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
@@ -330,7 +338,7 @@ export type SettingsSection = typeof SETTINGS_SECTIONS[number]['key'];
                   <div class="password-field">
                     <input [type]="showCurrentPassword ? 'text' : 'password'" [(ngModel)]="currentPassword" placeholder="Current password" class="settings-input password-input" />
                     <button type="button" (click)="showCurrentPassword = !showCurrentPassword"
-                      class="password-toggle">
+                      class="password-toggle" aria-label="Show password" [attr.aria-pressed]="showCurrentPassword">
                       @if (showCurrentPassword) {
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                           <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
@@ -348,7 +356,7 @@ export type SettingsSection = typeof SETTINGS_SECTIONS[number]['key'];
                   <div class="password-field">
                     <input [type]="showNewPassword ? 'text' : 'password'" [(ngModel)]="newPassword" placeholder="New password" class="settings-input password-input" />
                     <button type="button" (click)="showNewPassword = !showNewPassword"
-                      class="password-toggle">
+                      class="password-toggle" aria-label="Show password" [attr.aria-pressed]="showNewPassword">
                       @if (showNewPassword) {
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                           <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
@@ -371,7 +379,7 @@ export type SettingsSection = typeof SETTINGS_SECTIONS[number]['key'];
                   <div class="password-field">
                     <input [type]="showConfirmPassword ? 'text' : 'password'" [(ngModel)]="confirmPassword" placeholder="Confirm new password" class="settings-input password-input" />
                     <button type="button" (click)="showConfirmPassword = !showConfirmPassword"
-                      class="password-toggle">
+                      class="password-toggle" aria-label="Show password" [attr.aria-pressed]="showConfirmPassword">
                       @if (showConfirmPassword) {
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                           <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
@@ -821,6 +829,8 @@ export type SettingsSection = typeof SETTINGS_SECTIONS[number]['key'];
       border-color: var(--ink);
     }
 
+    .settings-load-error { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-md); }
+    .settings-load-error p { margin: 0; color: var(--ink); }
     .btn-primary {
       padding: var(--sp-md);
       background: var(--ink);
@@ -1010,6 +1020,7 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
   hasSection = false;
   settings: UserSettingsResponse | null = null;
   settingsLoading = true;
+  settingsLoadFailed = false;
   saveStatus = '';
   private saveTimeout: any;
   isAnonymousMode = false;
@@ -1107,6 +1118,7 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
 
   loadSettings(): void {
     this.settingsLoading = true;
+    this.settingsLoadFailed = false;
     this.settingsService.getSettings().subscribe({
       next: (res) => {
         this.settings = { ...res };
@@ -1118,7 +1130,7 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
       },
       error: () => {
         this.settingsLoading = false;
-        this.toastService.showError('Could not load settings. Try again.');
+        this.settingsLoadFailed = true;
       }
     });
   }

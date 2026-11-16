@@ -133,6 +133,19 @@ describe('SettingsPageComponent settings saves', () => {
     component.ngOnDestroy();
   }));
 
+  it('offers a retry when the settings fail to load, and recovers (SET-14)', () => {
+    settingsService.getSettings.and.returnValue(throwError(() => new Error('offline')));
+    component.settings = null;
+    component.loadSettings();
+    expect(component.settingsLoading).toBeFalse();
+    expect(component.settingsLoadFailed).toBeTrue();
+
+    settingsService.getSettings.and.returnValue(of({ ...serverSettings }));
+    component.loadSettings();
+    expect(component.settingsLoadFailed).toBeFalse();
+    expect((component.settings as UserSettingsResponse | null)?.theme).toBe('dark');
+  });
+
   it('requires the exact username and a password before enabling deletion', () => {
     component.currentUser = { username: 'alice' };
     authService.deleteAccount.and.returnValue(of(void 0));

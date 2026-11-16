@@ -312,7 +312,7 @@ Disposition: **deferred (High)** — enforcing these requires a cross-cutting st
 | SET-11 | "Email updated." while the change is pending verification | Low | 952–975 | **Done (W2-04)** |
 | SET-12 | 2FA success text overwritten by "Settings saved." | Low | 1014–1015, 1027–1028 | **Done (W2-04)** |
 | SET-13 | Dead `settings-page.component.html` (placeholder) / `.css` (0 bytes); unused `RouterLink` import | Low | component files; import line 4 | **Done (W2-04)** — files and import removed |
-| SET-14 | Failed load leaves a blank pane, no retry | Low | `loadSettings` 799–814 | Deferred — H-02 |
+| SET-14 | Failed load leaves a blank pane, no retry | Low | `loadSettings` 799–814 | **Done (H-02)** — "could not be loaded" + Try again, 1 spec |
 | SET-15 | 40 static inline `style="…"` attributes (2 with colour) | Low | template 19–456 | W3-05 (colours done in W2-03) |
 | SET-16 | Nav state not exposed; buttons lack `type="button"` | Low | 24–29 | **Done (W2-04)** — `aria-current` + `type` |
 

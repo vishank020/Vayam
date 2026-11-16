@@ -18,9 +18,13 @@ services:
       timeout: 5s
       retries: 5
 
+  # quay.io/minio/minio stopped being pullable (401) in 2026; Chainguard rebuilds the same
+  # server, pinned by digest (H-03 follow-up). It has no curl, so there is no health check.
+  # Runs as root here only because existing dev volumes were written by the old root image.
   minio:
-    image: quay.io/minio/minio:latest
+    image: cgr.dev/chainguard/minio@sha256:9158c67aa441627c366442e84656f689e16bec4809851ec64318561a365b69e4
     container_name: community-storage
+    user: "0:0"
     command: server /data --console-address ":9001"
     environment:
       MINIO_ROOT_USER: minioadmin
@@ -30,11 +34,6 @@ services:
       - "9001:9001"
     volumes:
       - minio-data:/data
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
 
 volumes:
   postgres-data:

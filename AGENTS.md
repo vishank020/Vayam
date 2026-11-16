@@ -104,7 +104,9 @@ Runbook (deploy, TLS, update, backup, restore, smoke test, drill record): [`docs
 | Service | Image | Role |
 |---|---|---|
 | `postgres` | postgres:16-alpine | Database, internal only |
-| `minio` | quay.io/minio/minio | Uploads and the backup copy, internal only |
+| `minio` | `cgr.dev/chainguard/minio` (digest-pinned; MinIO's own images return 401) | Uploads and the backup copy, internal only; uid 65532, no shell/curl/mc |
+| `minio-ready` | `cgr.dev/chainguard/minio-client` | One-shot `mc ready`; the API starts after it, because it checks its bucket only at startup |
+| `mc` (profile `tools`) | `cgr.dev/chainguard/minio-client` | `mc` for backups and restores: `run --rm --no-deps -T mc …` |
 | `backend` | `backend/Dockerfile` | Spring Boot API, internal; health check on a public read |
 | `frontend` | `frontend/Dockerfile` | nginx: SPA + `/api`/`/ws` proxy + security headers; publishes `HTTP_PORT` (80). TLS terminates in front |
 
@@ -115,7 +117,7 @@ The project is `vayam-prod`, not `vayam`: the dev stack (`docker-compose.yml`) g
 | Variable | Required | Notes |
 |---|---|---|
 | `DOMAIN` | Yes | Public origin; CORS and email links |
-| `DB_PASSWORD`, `JWT_SECRET`, `ENCRYPTION_SECRET`, `MINIO_ROOT_PASSWORD` | Yes | Per environment; JWT/encryption ≥32 bytes |
+| `DB_PASSWORD`, `JWT_SECRET`, `ENCRYPTION_SECRET`, `MINIO_ROOT_PASSWORD` | Yes | Per environment; JWT/encryption ≥32 bytes; MinIO credentials URL-safe (hex) for `mc` |
 | `BREVO_API_KEY`, `BREVO_FROM_EMAIL` | For signups | Mail is the Brevo HTTP API. Blank: the API starts but every registration is refused (it needs the verification mail) and the message goes to the log |
 | `MINIO_ROOT_USER`, `MINIO_REGION`, `HTTP_PORT`, `GIPHY_API_KEY` | No | `minioadmin`, `us-east-1`, `80`, empty |
 

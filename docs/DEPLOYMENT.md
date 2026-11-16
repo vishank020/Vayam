@@ -25,14 +25,14 @@ chmod 600 .env
 docker compose -f docker-compose.prod.yml up -d --build --wait
 ```
 
-`--wait` returns once PostgreSQL, MinIO, the API (it answers a public read once Flyway has migrated) and nginx are healthy. The compose project is **`vayam-prod`**: not `vayam`, which is the development stack's project name (both declare `postgres-data`/`minio-data`).
+`--wait` returns once PostgreSQL is healthy, `minio-ready` has seen MinIO answer, the API answers a public read (Flyway has migrated), and nginx is up. The compose project is **`vayam-prod`**: not `vayam`, which is the development stack's project name (both declare `postgres-data`/`minio-data`).
 
 `.env` variables (template: [`.env.prod.example`](../.env.prod.example)):
 
 | Variable | Required | Notes |
 |---|---|---|
 | `DOMAIN` | Yes | Public origin, e.g. `https://vayam.example.org`. Used for CORS and the links in emails |
-| `DB_PASSWORD`, `JWT_SECRET`, `ENCRYPTION_SECRET`, `MINIO_ROOT_PASSWORD` | Yes | Generate each separately (`openssl rand -base64 48`); the JWT and encryption secrets must be ≥32 bytes |
+| `DB_PASSWORD`, `JWT_SECRET`, `ENCRYPTION_SECRET`, `MINIO_ROOT_PASSWORD` | Yes | Generate each separately (`openssl rand -hex 32`); the JWT and encryption secrets must be ≥32 bytes. `MINIO_ROOT_USER`/`MINIO_ROOT_PASSWORD` must be URL-safe (hex, or letters and digits): the `mc` client reads them from a URL |
 | `BREVO_API_KEY`, `BREVO_FROM_EMAIL` | **For signups** | Mail goes through the Brevo HTTP API. Registration needs the verification mail to go out: without a key the API runs but **every signup is refused** (400, no account kept) and the message is written to the API log |
 | `MINIO_ROOT_USER`, `MINIO_REGION`, `HTTP_PORT`, `GIPHY_API_KEY` | No | Defaults: `minioadmin`, `us-east-1`, `80`, GIF picker off |
 
@@ -71,7 +71,7 @@ Flyway applies new migrations on start (`ddl-auto: validate`). Migrations are fo
 **What is not covered.**
 
 - **The MinIO copy is on the same host.** It survives a dropped database volume, not a lost machine. Copy `BACKUP_DIR` off the host (rsync, object storage, the provider's snapshots).
-- **Uploads are not backed up by this script.** Avatars, covers and post media live in the MinIO bucket `community`. Mirror it separately, for example `docker compose -f docker-compose.prod.yml exec -T minio sh -c 'mc alias set local http://localhost:9000 "$MINIO_ROOT_USER" "$MINIO_ROOT_PASSWORD" && mc mirror --overwrite local/community /data/mirror'` and copy that off the host. This step was not part of the H-03 drill.
+- **Uploads are not backed up by this script.** Avatars, covers and post media live in the MinIO bucket `community`. Mirror it separately (for example to another S3 target with `mc mirror`, run through the `mc` service) and keep it off the host. This step was not part of the H-03 drill.
 
 ## 5. Restore
 
@@ -80,18 +80,26 @@ Flyway applies new migrations on start (`ddl-auto: validate`). Migrations are fo
 ```bash
 scripts/db-restore.sh /opt/backups/postgres/community_db-20261116T030000Z.sql.gz
 # A dump that only exists in MinIO:
-docker compose -f docker-compose.prod.yml exec -T minio mc cat local/community-backups/<name> > <name>
+docker compose -f docker-compose.prod.yml run --rm --no-deps -T mc cat local/community-backups/<name> > <name>
 ```
 
 It works on a fresh stack too: after losing the host, deploy (section 2) on a new one, then restore. The stack must be running (the restore talks to the `postgres` service).
 
-## 6. Smoke test
+## 6. Object storage image
+
+MinIO's own images (`quay.io/minio/minio`, `minio/minio`, `minio/mc`) answer 401 since 2026, so a host without a cached copy could not start the stack. Both compose files use Chainguard's rebuild of the same server, `cgr.dev/chainguard/minio`, and its client `cgr.dev/chainguard/minio-client`, **pinned by digest** (Chainguard's free tier publishes only `:latest`).
+
+- The images have no shell, `curl` or `mc` in the server. Readiness is the one-shot `minio-ready` service (`mc ready local`, which retries until MinIO answers); backups and restores use the on-demand `mc` service (`docker compose -f docker-compose.prod.yml run --rm --no-deps -T mc <command>`).
+- **Updating:** `docker pull cgr.dev/chainguard/minio:latest` and `cgr.dev/chainguard/minio-client:latest`, copy the new `sha256:` digests (`docker image inspect --format '{{index .RepoDigests 0}}'`) into `docker-compose.prod.yml` and `docker-compose.yml`, then run `scripts/deploy-smoke.sh`.
+- **A volume written by the old image:** that image ran as root; this one runs as uid 65532 and cannot write root-owned files (`file access denied`). Before the first start on an existing volume: `docker run --rm -v vayam-prod_minio-data:/data postgres:16-alpine chown -R 65532:65532 /data`. The development compose runs MinIO as root instead, to keep existing dev volumes readable.
+
+## 7. Smoke test
 
 [`scripts/deploy-smoke.sh`](../scripts/deploy-smoke.sh) builds and starts the stack under its own project name (`vayam-smoke`, port 8088) with throwaway secrets, checks it through nginx, and removes it. CI runs it after the test suites (`Deployment smoke` job).
 
 It checks: the page and the SPA fallback; a CSP that allows the inline script **as the browser hashes it**; a bundle that calls `/api`, not the Render host; a public read through the proxy (database and migrations); 401 without a session; a refused signup leaving no account when mail is off; and `HttpOnly; Secure; SameSite=Lax` cookies.
 
-## 7. What the H-03 drill did
+## 8. What the H-03 drill did
 
 On a clean checkout of the H-03 commit (Windows host, Docker Desktop):
 
@@ -101,7 +109,7 @@ On a clean checkout of the H-03 commit (Windows host, Docker Desktop):
 4. `db-backup.sh`: 10 KiB dump on disk and in MinIO, identical checksums.
 5. `down -v` (all volumes, the MinIO copy included), `up --wait` on empty volumes, `db-restore.sh` from the file on disk: 3 s, Flyway validated 53 migrations, sign-in and both posts back, WebSocket connected.
 
-## 8. The Vercel + Render deployment
+## 9. The Vercel + Render deployment
 
 - **Frontend:** Vercel builds `frontend/` with `npx ng build --configuration production,render` (`vercel.json`) and serves `dist/frontend/browser`. The `render` build calls `https://vayam-backend.onrender.com` directly for the API and the WebSocket. `vercel.json` also rewrites `/api/*` to Render; the SPA does not use that rewrite.
 - **Backend:** the API on Render. How Render builds and configures it lives in the Render dashboard, not in this repository. If it runs the `prod` profile, leave `COOKIE_SAME_SITE` unset there: the cookies must be `SameSite=None` to travel from the Vercel origin to Render (that is the default when it is blank).

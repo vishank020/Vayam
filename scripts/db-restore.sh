@@ -6,7 +6,7 @@
 #   CONFIRM=yes scripts/db-restore.sh <file>     # no prompt (drills, automation)
 #
 # A dump kept only in MinIO: download it first, for example
-#   docker compose -f docker-compose.prod.yml exec -T minio mc cat local/community-backups/<name> > <name>
+#   docker compose -f docker-compose.prod.yml run --rm --no-deps -T mc cat local/community-backups/<name> > <name>
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

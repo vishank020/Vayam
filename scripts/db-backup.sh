@@ -27,14 +27,14 @@ trap 'rm -f "$PARTIAL"' EXIT
 gzip -t "$PARTIAL"
 mv "$PARTIAL" "$BACKUP_DIR/$NAME"
 
-# The old script copied a path that only existed on the host from inside the MinIO
-# container, so the copy never happened (H-03). Stream the file in instead.
-"${COMPOSE[@]}" exec -T minio sh -c '
-  mc alias set local http://localhost:9000 "$MINIO_ROOT_USER" "$MINIO_ROOT_PASSWORD" >/dev/null &&
-  mc mb --ignore-existing "local/$1" >/dev/null &&
-  mc pipe "local/$1/$2" >/dev/null' sh "$BUCKET" "$NAME" < "$BACKUP_DIR/$NAME"
+# Stream the file into MinIO through the on-demand mc service (the server image has no
+# shell or mc). The old script copied a host path from inside the MinIO container, so
+# the copy never happened (H-03).
+MC=("${COMPOSE[@]}" run --rm --no-deps -T mc)
+"${MC[@]}" mb --ignore-existing "local/$BUCKET" >/dev/null
+"${MC[@]}" pipe "local/$BUCKET/$NAME" < "$BACKUP_DIR/$NAME" >/dev/null
 
 find "$BACKUP_DIR" -name 'community_db-*.sql.gz' -mtime +"$RETENTION_DAYS" -delete
-"${COMPOSE[@]}" exec -T minio mc rm --recursive --force --older-than "${RETENTION_DAYS}d" "local/$BUCKET/" >/dev/null || true
+"${MC[@]}" rm --recursive --force --older-than "${RETENTION_DAYS}d" "local/$BUCKET/" >/dev/null || true
 
 echo "Backup complete: $BACKUP_DIR/$NAME ($(du -h "$BACKUP_DIR/$NAME" | cut -f1)), copied to minio $BUCKET/$NAME"

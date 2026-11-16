@@ -29,8 +29,12 @@ services:
     networks:
       - backend
 
+  # MinIO's own images (quay.io/minio/minio, minio/minio) stopped being pullable (401) in
+  # 2026; Chainguard rebuilds the same server. Pinned by digest: only :latest is free, so an
+  # update is a deliberate re-pin (docs/DEPLOYMENT.md). It runs as uid 65532 and has no
+  # shell, curl or mc, so readiness and backups use the minio-client image below.
   minio:
-    image: quay.io/minio/minio:latest
+    image: cgr.dev/chainguard/minio@sha256:9158c67aa441627c366442e84656f689e16bec4809851ec64318561a365b69e4
     command: server /data --console-address ":9001"
     restart: always
     environment:
@@ -38,11 +42,29 @@ services:
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?MINIO_ROOT_PASSWORD required}
     volumes:
       - minio-data:/data
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+    networks:
+      - backend
+
+  # One-shot readiness gate: `mc ready` retries until MinIO answers. The API checks its
+  # bucket once at startup and disables uploads if MinIO is not there yet.
+  minio-ready:
+    image: cgr.dev/chainguard/minio-client@sha256:1260ca38acf78bf8d2833845fda6636b27388ab919b750d79f2c7167fb45ec74
+    command: ["ready", "local"]
+    environment:
+      # mc reads the alias from a URL, so the MinIO credentials must be URL-safe.
+      MC_HOST_local: http://${MINIO_ROOT_USER:-minioadmin}:${MINIO_ROOT_PASSWORD:?MINIO_ROOT_PASSWORD required}@minio:9000
+    depends_on:
+      - minio
+    networks:
+      - backend
+
+  # The mc client for scripts/db-backup.sh and restores; started only on demand:
+  #   docker compose -f docker-compose.prod.yml run --rm -T mc ls local
+  mc:
+    image: cgr.dev/chainguard/minio-client@sha256:1260ca38acf78bf8d2833845fda6636b27388ab919b750d79f2c7167fb45ec74
+    profiles: ["tools"]
+    environment:
+      MC_HOST_local: http://${MINIO_ROOT_USER:-minioadmin}:${MINIO_ROOT_PASSWORD:?MINIO_ROOT_PASSWORD required}@minio:9000
     networks:
       - backend
 
@@ -76,8 +98,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-      minio:
-        condition: service_healthy
+      minio-ready:
+        condition: service_completed_successfully
     healthcheck:
       # A public read: 200 once Flyway has run and the context is up.
       test: ["CMD-SHELL", "wget -q -O /dev/null 'http://localhost:8080/api/posts?size=1' || exit 1"]

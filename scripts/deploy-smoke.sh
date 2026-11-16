@@ -76,6 +76,14 @@ check "GET /api/posts 200 (proxy, database, migrations)"
 [ "$(code "$BASE/api/auth/me")" = 401 ] || fail "GET /api/auth/me without a session did not return 401"
 check "GET /api/auth/me 401"
 
+# An upload URL ends in .png/.jpg; nginx's static-asset rule must not take it from the API.
+# The API answers in JSON; nginx's own 404 is an HTML page.
+media_type="$(curl -s -o /dev/null -w '%{content_type}' "$BASE/api/storage/download/posts/smoke-missing.png")"
+case "$media_type" in
+  application/json*) check "upload URLs reach the API (not nginx's static files)" ;;
+  *) fail "/api/storage/download/*.png was answered by nginx ($media_type), not the API" ;;
+esac
+
 # Mail is not configured here, and registration needs the verification mail to go out:
 # the request must be refused and leave no account behind (register is one transaction).
 user="smoke$(date +%s)"

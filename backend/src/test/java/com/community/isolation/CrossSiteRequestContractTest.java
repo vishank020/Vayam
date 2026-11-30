@@ -5,7 +5,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
@@ -49,5 +51,28 @@ class CrossSiteRequestContractTest extends IsolationTestSupport {
                         .cookie(user.access())
                         .header("Origin", "http://localhost:4200"))
                 .andExpect(status().is2xxSuccessful());
+    }
+
+    @Test
+    @DisplayName("A preflight from the app's origin to an authenticated endpoint is answered")
+    void preflightFromAllowedOriginIsAnswered() throws Exception {
+        // Browsers send preflights without cookies. If CORS ran after Spring Security the
+        // preflight got a 401 with no CORS headers and the SPA saw "Failed to fetch".
+        mockMvc.perform(options("/api/posts")
+                        .header("Origin", "http://localhost:4200")
+                        .header("Access-Control-Request-Method", "POST")
+                        .header("Access-Control-Request-Headers", "content-type"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:4200"))
+                .andExpect(header().string("Access-Control-Allow-Credentials", "true"));
+    }
+
+    @Test
+    @DisplayName("A preflight from another site is refused")
+    void preflightFromOtherOriginIsRefused() throws Exception {
+        mockMvc.perform(options("/api/posts")
+                        .header("Origin", "https://evil.example")
+                        .header("Access-Control-Request-Method", "POST"))
+                .andExpect(status().isForbidden());
     }
 }

@@ -28,7 +28,7 @@ import { SeoService } from '../../../../core/seo.service';
 
       @if (!loading) {
         <div class="message-list" #messageList role="log" aria-label="Messages" tabindex="0">
-          @for (msg of messages; track msg) {
+          @for (msg of messages; track msg.id) {
             <div
               class="message-wrapper"
               [ngClass]="{'own': msg.senderId === currentUserId}"
@@ -416,7 +416,11 @@ export class DmChatComponent implements OnInit, OnDestroy {
     this.sending = true;
     this.dmService.sendMessage(this.conversationId, this.newMessage).subscribe({
       next: (msg) => {
-        this.messages.push(msg);
+        // The WebSocket echo of our own message often arrives before this HTTP
+        // response, so the message can already be in the list. Add it only once.
+        if (!this.messages.some(m => m.id === msg.id)) {
+          this.messages.push(msg);
+        }
         this.newMessage = '';
         this.sending = false;
         setTimeout(() => this.scrollToBottom());
